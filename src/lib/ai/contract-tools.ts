@@ -9,6 +9,13 @@ import type { LlmToolDef } from "@/lib/ai/provider";
  * türetilmiyor); sunucu tarafında tool sonucu yine de sectionSchema'dan
  * geçirilir (bkz. app/api/contracts/[id]/turn/route.ts). `strict` bayrağının
  * kendisi artık sağlayıcı adaptörlerinin işi (bkz. src/lib/ai/provider/).
+ *
+ * DİKKAT — `minItems`/`maxItems` GİBİ SAYISAL SINIRLAR BURAYA YAZILAMAZ.
+ * OpenAI'ın strict (structured outputs) alt kümesi bu anahtarları kabul etmez
+ * ve 400 döner; `/turn` OpenAI'da çalıştığı için bu şema doğrudan o kapıdan
+ * geçiyor. Sınır iki yerde yaşar: modele `description` metniyle söylenir,
+ * sunucuda zod ile zorlanır. Yeni bir doğrulama anahtarı eklemeden önce her iki
+ * sağlayıcının strict alt kümesinde desteklendiğini doğrulayın.
  */
 const sectionInputSchema = {
   type: "object",
@@ -55,9 +62,7 @@ export const CONTRACT_TOOLS: LlmToolDef[] = [
         questions: {
           type: "array",
           items: { type: "string" },
-          minItems: 1,
-          maxItems: 4,
-          description: "En fazla 4 kısa soru.",
+          description: "En az 1, en fazla 4 kısa soru. Bu sınır şemada değil burada zorlanır (bkz. dosya başlığı).",
         },
       },
       required: ["questions"],
@@ -71,7 +76,7 @@ export const CONTRACT_TOOLS: LlmToolDef[] = [
     inputSchema: {
       type: "object",
       properties: {
-        sections: { type: "array", items: sectionInputSchema, minItems: 1 },
+        sections: { type: "array", items: sectionInputSchema },
       },
       required: ["sections"],
       additionalProperties: false,

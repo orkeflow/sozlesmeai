@@ -31,13 +31,20 @@ export type ModelRate = {
   /** USD / 1.000.000 token */
   inputPerMTok: number;
   outputPerMTok: number;
-  /** Cache'ten okunan girdi — normal girdiden çok daha ucuz (yalnızca Anthropic). */
+  /** Cache'ten okunan girdi — normal girdiden çok daha ucuz (her iki sağlayıcıda da olabilir). */
   cachedInputPerMTok: number;
   isPlaceholder: boolean;
 };
 
 /**
- * Anahtarlar `llm_usage.model` ile birebir eşleşmeli (GROQ_MODEL / ANTHROPIC_MODEL).
+ * Anahtarlar `llm_usage.model` ile birebir eşleşmeli (OPENAI_MODEL / ANTHROPIC_MODEL).
+ *
+ * Tarihte kullanılmış ama artık üretilmeyen bir model burada KALMALI: `costTryOf()`
+ * bilinmeyen bir model gördüğünde `null` döner, yani anahtarı silmek o modele ait
+ * satırları kapsayan her geçmiş pencereyi kalıcı olarak "fiyat tanımlı değil"e
+ * düşürür. Groq dönemine ait `openai/gpt-oss-120b` anahtarı 2026-09-13'te
+ * YALNIZCA `llm_usage` tablosu o tarihte tamamen boş olduğu (hiç satır
+ * yazılmamıştı) doğrulandıktan sonra kaldırıldı.
  *
  * HEPSİ PLACEHOLDER: gerçek birim fiyatlar bu projeye henüz girilmedi ve
  * uydurulmadı. `isPlaceholder` true olduğu sürece `costTryOf()` `null` döner ve
@@ -49,7 +56,7 @@ export type ModelRate = {
  * ve `isPlaceholder`'ı false yap. Başka hiçbir yeri değiştirmek gerekmez.
  */
 export const MODEL_RATES: Record<string, ModelRate> = {
-  "openai/gpt-oss-120b": {
+  "gpt-5.1": {
     inputPerMTok: 0,
     outputPerMTok: 0,
     cachedInputPerMTok: 0,

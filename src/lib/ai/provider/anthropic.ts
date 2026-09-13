@@ -8,8 +8,9 @@ export const ANTHROPIC_MODEL = "claude-opus-5";
 
 /**
  * İstemci TEMBEL kurulur — modül import edildiği anda değil, ilk istek
- * atıldığında. `LLM_PROVIDER=groq` iken `ANTHROPIC_API_KEY` boş/yer tutucu
- * olabilir; modül seviyesinde `new Anthropic()` bunu import anında patlatır
+ * atıldığında. `/turn` OpenAI'a gittiği için `ANTHROPIC_API_KEY` boş/yer tutucu
+ * olan bir ortamda da uygulamanın boot olması ve sohbet yolunun çalışması
+ * gerekir; modül seviyesinde `new Anthropic()` bunu import anında patlatırdı
  * (bkz. eski src/lib/ai/client.ts).
  */
 let client: Anthropic | undefined;

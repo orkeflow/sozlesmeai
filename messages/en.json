@@ -396,7 +396,7 @@
           "p2": "The transfer happens only in order to carry out the operation you requested, and is limited to it. Unless you start a chat or run a risk check, your contract content is not sent to a model provider.",
           "p3": "The model providers currently used are:",
           "i1": "Anthropic PBC — large language model inference (United States).",
-          "i2": "Groq, Inc. — large language model inference (United States).",
+          "i2": "OpenAI, L.L.C. — large language model inference (United States).",
           "p4": "Transmitted content is subject to the provider's own service and data processing terms. The Company is not in a position to give an independent undertaking about how long a provider retains data in its own systems. For that reason we recommend not writing identity, contact or financial details into contract texts unless they are needed.",
           "p5": "This section is updated whenever the provider in use changes."
         },
@@ -461,7 +461,7 @@
           "r1Value": "Authentication, database, file storage and delivery of transactional email. The infrastructure is in the European Union (Ireland) region.",
           "r2Label": "Anthropic PBC",
           "r2Value": "Large language model inference for contract drafting and risk checking.",
-          "r3Label": "Groq, Inc.",
+          "r3Label": "OpenAI, L.L.C.",
           "r3Value": "Large language model inference for contract drafting and risk checking.",
           "r4Label": "Application hosting provider",
           "r4Value": "Running the web application and serving it to end users.",

@@ -396,7 +396,7 @@
           "p2": "Aktarım yalnızca talep ettiğiniz işlemin yürütülmesi için ve o işlemle sınırlı olarak gerçekleşir. Sohbet başlatmadığınız veya risk kontrolü çalıştırmadığınız sürece sözleşme içeriğiniz model sağlayıcısına gönderilmez.",
           "p3": "Hâlihazırda kullanılan model sağlayıcıları şunlardır:",
           "i1": "Anthropic PBC — büyük dil modeli çıkarımı (Amerika Birleşik Devletleri).",
-          "i2": "Groq, Inc. — büyük dil modeli çıkarımı (Amerika Birleşik Devletleri).",
+          "i2": "OpenAI, L.L.C. — büyük dil modeli çıkarımı (Amerika Birleşik Devletleri).",
           "p4": "Aktarılan içerik, ilgili sağlayıcının kendi hizmet ve veri işleme şartlarına tabidir. Şirket, sağlayıcının verileri kendi sistemlerinde ne kadar süreyle tuttuğu konusunda bağımsız bir taahhütte bulunacak konumda değildir. Bu nedenle sözleşme metinlerine gerekmedikçe kimlik, iletişim veya finansal ayrıntı yazılmaması önerilir.",
           "p5": "Kullanılan sağlayıcı değiştiğinde bu bölüm güncellenir."
         },
@@ -461,7 +461,7 @@
           "r1Value": "Kimlik doğrulama, veritabanı, dosya depolama ve işlem e-postalarının gönderimi. Altyapı Avrupa Birliği (İrlanda) bölgesindedir.",
           "r2Label": "Anthropic PBC",
           "r2Value": "Sözleşme taslağı üretimi ve risk kontrolü için büyük dil modeli çıkarımı.",
-          "r3Label": "Groq, Inc.",
+          "r3Label": "OpenAI, L.L.C.",
           "r3Value": "Sözleşme taslağı üretimi ve risk kontrolü için büyük dil modeli çıkarımı.",
           "r4Label": "Uygulama barındırma sağlayıcısı",
           "r4Value": "Web uygulamasının çalıştırılması ve son kullanıcıya sunulması.",

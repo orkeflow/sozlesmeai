@@ -2,11 +2,11 @@ import "server-only";
 
 /**
  * Sağlayıcı-nötr tipler — turn/review rotaları bu tiplere karşı yazılır,
- * `@anthropic-ai/sdk` tiplerine doğrudan bağımlı değildir. Bu sayede
- * `LLM_PROVIDER` ile Anthropic/Groq arasında geçiş rota kodunu etkilemez.
+ * `@anthropic-ai/sdk` veya `openai` tiplerine doğrudan bağımlı değildir. Bu
+ * sayede hangi görevin hangi sağlayıcıda çalıştığı (bkz. provider/index.ts →
+ * TASK_DEFAULTS: turn → OpenAI, review → Anthropic) rota kodunu etkilemez.
  * Şekiller `src/lib/ai/contract-tools.ts` ve `review-tool.ts`'teki mevcut
- * JSON şemalarını (strict, additionalProperties:false) taşıyacak kadar
- * geniş; her iki sağlayıcı da bu oturumda bu şekillere karşı test edildi.
+ * JSON şemalarını (strict, additionalProperties:false) taşıyacak kadar geniş.
  */
 
 export type LlmToolDef = {
@@ -40,10 +40,10 @@ export type LlmRequest = {
   messages: LlmMessage[];
   maxTokens: number;
   /**
-   * Yalnızca destekleyen sağlayıcı uygular. Anthropic tarafında thinking
-   * açıkken tool_choice "auto"/"none" dışında bir şey kabul etmiyor
-   * (bkz. review/route.ts'teki mevcut yorum) — bu yüzden Anthropic adaptörü
-   * bunu YOK SAYAR; Groq'ta karşılığı var ve uygulanır.
+   * Yalnızca destekleyen sağlayıcı uygular. OpenAI adaptörü bunu gerçekten
+   * `tool_choice`'a çevirir; Anthropic adaptörü YOK SAYAR, çünkü orada thinking
+   * açıkken tool_choice "auto"/"none" dışında bir şey kabul edilmiyor (400)
+   * — bkz. review/route.ts'teki yorum.
    */
   forceTool?: string;
 };
@@ -52,16 +52,24 @@ export type LlmRequest = {
  * Bir LLM ÇAĞRISININ token tüketimi. Yönetim panelindeki API gideri KPI'ı
  * bunu `llm_usage` tablosuna yazar (bkz. src/lib/ai/usage.ts).
  *
- * `provider`/`model` burada taşınır çünkü sağlayıcı `LLM_PROVIDER` env'i ile
- * değişebiliyor ve her modelin birim fiyatı farklı: hangi fiyatın uygulanacağını
- * çağrının KENDİSİ söylemeli, sonradan env'e bakılarak tahmin edilmemeli.
+ * `provider`/`model` burada taşınır çünkü her görev farklı bir sağlayıcıda
+ * çalışıyor (ve env ile değiştirilebiliyor), her modelin birim fiyatı da
+ * farklı: hangi fiyatın uygulanacağını çağrının KENDİSİ söylemeli, sonradan
+ * env'e bakılarak tahmin edilmemeli.
  */
 export type LlmUsage = {
-  provider: "anthropic" | "groq";
+  provider: "anthropic" | "openai";
   model: string;
   inputTokens: number;
   outputTokens: number;
-  /** Yalnızca Anthropic (prompt caching açık); Groq'ta karşılığı yok, 0 kalır. */
+  /**
+   * Cache'ten okunan girdi — normal girdiden çok daha ucuz fiyatlandığı için
+   * ayrı tutulur. HER İKİ sağlayıcıda da dolabilir, ama ham sayılar ters
+   * semantikte gelir: Anthropic'te `input_tokens` cache okumasını İÇERMEZ,
+   * OpenAI'da `prompt_tokens` İÇERİR (orada adaptör payı çıkarır). Bu kolona
+   * yazılan değer her iki durumda da yalnızca cache payıdır ve `inputTokens`
+   * ile ÖRTÜŞMEZ.
+   */
   cachedInputTokens: number;
 };
 

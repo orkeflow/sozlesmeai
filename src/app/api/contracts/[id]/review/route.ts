@@ -87,13 +87,17 @@ export const POST = withApiErrors("contracts/review", async function POST(
 
   let findings: { code: string; severity: string; sectionKey: string | null; detail: string }[] = [];
   try {
+    // Bu yol Anthropic'te çalışır (provider/index.ts → TASK_DEFAULTS.review).
+    //
     // NOT: Anthropic tarafında thinking etkinken tool_choice yalnızca
     // "auto"/"none" olabilir — "tool"/"any" zorlaması 400 döner (bkz.
-    // provider/anthropic.ts). forceTool bu yüzden Anthropic'te yok sayılır;
-    // aracı çağırmama ihtimaline karşı sistem promptu zorunlu kılar ve
-    // aşağıdaki toolCalls kontrolü zaten eksik çağrıyı generic hataya çevirir.
-    // Groq'ta forceTool gerçekten uygulanır (tool_choice: {type:"function"}).
-    const result = await getLlmProvider().createMessage({
+    // provider/anthropic.ts). forceTool bu yüzden burada YOK SAYILIR; aracın
+    // her koşulda çağrılmasını sistem promptu ("HER ZAMAN report_findings
+    // çağır", bkz. buildReviewSystemPrompt) garanti eder ve aşağıdaki toolCalls
+    // kontrolü eksik çağrıyı zaten generic hataya çevirir. Alan yine de
+    // gönderiliyor: bu görev env ile OpenAI'a alınırsa orada gerçekten
+    // uygulanır (tool_choice: {type:"function"}).
+    const result = await getLlmProvider("review").createMessage({
       system: [{ text: buildReviewSystemPrompt() }],
       tools: [REVIEW_TOOL],
       forceTool: REVIEW_TOOL.name,

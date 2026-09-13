@@ -126,7 +126,7 @@ export const POST = withApiErrors("contracts/turn", async function POST(
   // DİKKAT, kontrol edilen işlem bu turun işlemi DEĞİL: taslak üretimi ve
   // düzenleme 0 kredi (ücret PDF'te düşüyor, 20260910120000_pay_as_you_go.sql),
   // dolayısıyla `draft_generate`/`ai_edit` sorulsaydı kapı her zaman açık
-  // olurdu ve sıfır bakiyeli bir hesap sınırsız Anthropic/Groq token'ı
+  // olurdu ve sıfır bakiyeli bir hesap sınırsız OpenAI token'ı
   // yakabilirdi. Kapı "bu tur kaça mal olur"u değil, "kullanıcı sonunda
   // çıktının parasını ödeyebilir mi"yi sorar.
   const affordResult = await dbRpc(
@@ -158,7 +158,10 @@ export const POST = withApiErrors("contracts/turn", async function POST(
   // gerektirir — bkz. plan notu).
   const idemBase = request.headers.get("x-idempotency-key")?.slice(0, 128) || crypto.randomUUID();
 
-  const provider = getLlmProvider();
+  // Bu yol OpenAI'da çalışır (provider/index.ts → TASK_DEFAULTS.turn). Seçim
+  // akış BAŞLAMADAN yapılır: yanlış yapılandırılmış bir env, ReadableStream
+  // kurulmadan önce patlasın ve withApiErrors'a düşsün.
+  const provider = getLlmProvider("turn");
 
   const encoder = new TextEncoder();
 
