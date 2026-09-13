@@ -310,9 +310,13 @@ export const getAdminAuditLog = cache(async (limit = 50) => {
  * = 1 sözleşme. Arayüz bunu açıkça böyle etiketler — arkasında para olmayan
  * bir sayıyı "gelir" diye göstermek yanlış kesinlik olurdu.
  *
- * `costTry` null olabilir: model birim fiyatları veya USD→TRY kuru
- * src/lib/billing/rates.ts'te hâlâ placeholder ise maliyet UYDURULMAZ
- * (bkz. costTryOf). Token sayıları her durumda gerçektir.
+ * `costTry` null olabilir: pencerede `MODEL_RATES`'te
+ * (src/lib/billing/rates.ts) karşılığı olmayan bir model varsa maliyet
+ * UYDURULMAZ — kısmi bir toplam raporu olduğundan kârlı gösterirdi (bkz.
+ * costTryOf). Birim fiyatlar ve kur 2026-09-13'te girildi; o tarihe kadar
+ * tetikleyici "fiyat hiç yazılmamış"tı, artık tek tetikleyici "yeni bir
+ * modele geçilip fiyatı buraya yazılmamış". Token sayıları her durumda
+ * gerçektir.
  */
 export const getAdminFinancials = cache(async (windowDays = 30) => {
   await requirePlatformAdmin();

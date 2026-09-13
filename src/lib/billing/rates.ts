@@ -13,19 +13,26 @@
 /**
  * 1 kredi = 1 sözleşme = 1 PDF (bkz. CLAUDE.md "Billing model").
  *
- * DİKKAT — ELLE SENKRON: aynı rakam `messages/{tr,en}.json` → `pricing.payg.price`
- * içinde "₺249" olarak da duruyor. Biri sayı (hesap), diğeri yerelleştirilmiş
- * görüntü metni; next-intl mesajları statik JSON olduğu için tek kaynağa
- * indirilemiyor. Fiyat değişirse İKİSİ birden güncellenmeli.
+ * DİKKAT — ELLE SENKRON: aynı rakam `messages/{tr,en}.json` →
+ * `pricing.payg.price` içinde "₺149" olarak da duruyor. 2026-09-13'ten beri
+ * İKİ locale de aynı dizeyi taşıyor (önceden `en` ayrı bir dolar fiyatıydı ve
+ * kurla birlikte ayrışmıştı), yani senkronlanacak yüzey küçüldü — ama
+ * kaybolmadı. Biri sayı (hesap), diğeri yerelleştirilmiş görüntü metni;
+ * next-intl mesajları statik JSON olduğu için tek kaynağa indirilemiyor.
+ * Fiyat değişirse ÜÇÜ birden güncellenmeli.
  */
-export const CREDIT_PRICE_TRY = 249;
+export const CREDIT_PRICE_TRY = 149;
 
 /**
  * API faturaları USD gelir, KPI ₺ gösterir. Canlı kur BİLEREK çekilmez —
  * yeni bir dış bağımlılık ve yeni bir hata yüzeyi olurdu; sabit kur, bir
  * yönetim raporu için yeterli ve öngörülebilir.
+ *
+ * Bedeli: bu rakam ELLE eskir. 48.5 değeri 2026-09-11'de okundu (Trading
+ * Economics). TL yılda ~%17 eridiği için kuru güncellememek maliyet raporunu
+ * olduğundan ucuz gösterir — çeyrek başı gözden geçirilmeli.
  */
-export const USD_TRY_RATE = { value: 0, isPlaceholder: true };
+export const USD_TRY_RATE = { value: 48.5, isPlaceholder: false };
 
 export type ModelRate = {
   /** USD / 1.000.000 token */
@@ -39,34 +46,38 @@ export type ModelRate = {
 /**
  * Anahtarlar `llm_usage.model` ile birebir eşleşmeli (OPENAI_MODEL / ANTHROPIC_MODEL).
  *
- * Tarihte kullanılmış ama artık üretilmeyen bir model burada KALMALI: `costTryOf()`
- * bilinmeyen bir model gördüğünde `null` döner, yani anahtarı silmek o modele ait
- * satırları kapsayan her geçmiş pencereyi kalıcı olarak "fiyat tanımlı değil"e
- * düşürür. Groq dönemine ait `openai/gpt-oss-120b` anahtarı 2026-09-13'te
- * YALNIZCA `llm_usage` tablosu o tarihte tamamen boş olduğu (hiç satır
- * yazılmamıştı) doğrulandıktan sonra kaldırıldı.
+ * Fiyatlar 2026-09-13'te sağlayıcıların kendi fiyat sayfalarından okundu:
+ *   gpt-5.1       — $1.25 girdi / $0.125 cache / $10 çıktı  (developers.openai.com/api/docs/pricing)
+ *   claude-opus-5 — $5.00 girdi / $0.50 cache / $25 çıktı   (cache okuma = girdinin 0.1 katı)
+ * Sağlayıcı fiyat değiştirdiğinde burası elle güncellenir; geçmiş pencereler
+ * yeni fiyatla yeniden hesaplanır (dosya başlığındaki karar).
  *
- * HEPSİ PLACEHOLDER: gerçek birim fiyatlar bu projeye henüz girilmedi ve
- * uydurulmadı. `isPlaceholder` true olduğu sürece `costTryOf()` `null` döner ve
- * arayüz rakam yerine "fiyat tanımlı değil" gösterir — yanlış bir maliyet
- * basmaktansa hiç basmamak yeğdir. `operation_costs.is_placeholder` ve
- * `legal.entity.*`'ın boş gelmesiyle aynı kalıp.
+ * BİLİNEN SAPMA (Anthropic yolu): `provider/anthropic.ts:toUsage()`
+ * `cache_creation_input_tokens`'ı `inputTokens`'a katıyor, oysa cache YAZMA
+ * normal girdinin ~1.25 katına fiyatlanır. Yani `/review` maliyeti bir miktar
+ * EKSİK hesaplanır. Placeholder'ken görünmeyen, gerçek fiyat girilince
+ * görünür hale gelen sınırlı ve kabul edilmiş bir sapma; kapatmak dördüncü
+ * bir token kolonu demek (o dosyanın kendi yorumuna bkz.).
  *
- * Doldurmak için: sağlayıcının fiyat sayfasındaki USD/1M token değerlerini yaz
- * ve `isPlaceholder`'ı false yap. Başka hiçbir yeri değiştirmek gerekmez.
+ * Tarihte kullanılmış ama artık üretilmeyen bir model burada KALMALI:
+ * `costTryOf()` bilinmeyen bir model gördüğünde `null` döner, yani anahtarı
+ * silmek o modele ait satırları kapsayan her geçmiş pencereyi kalıcı olarak
+ * "fiyat tanımlı değil"e düşürür. Groq dönemine ait `openai/gpt-oss-120b`
+ * anahtarı 2026-09-13'te YALNIZCA `llm_usage` tablosu o tarihte tamamen boş
+ * olduğu (hiç satır yazılmamıştı) doğrulandıktan sonra kaldırıldı.
  */
 export const MODEL_RATES: Record<string, ModelRate> = {
   "gpt-5.1": {
-    inputPerMTok: 0,
-    outputPerMTok: 0,
-    cachedInputPerMTok: 0,
-    isPlaceholder: true,
+    inputPerMTok: 1.25,
+    outputPerMTok: 10,
+    cachedInputPerMTok: 0.125,
+    isPlaceholder: false,
   },
   "claude-opus-5": {
-    inputPerMTok: 0,
-    outputPerMTok: 0,
-    cachedInputPerMTok: 0,
-    isPlaceholder: true,
+    inputPerMTok: 5,
+    outputPerMTok: 25,
+    cachedInputPerMTok: 0.5,
+    isPlaceholder: false,
   },
 };
 
@@ -85,6 +96,10 @@ export type TokenTotals = {
  *
  * Kısmi toplam döndürmek daha "yardımsever" görünürdü ama yanıltıcı olurdu:
  * eksik bir gider kalemi, raporu olduğundan kârlı gösterir. Ya hepsi ya hiçbiri.
+ *
+ * Fiyatlar girildiğinden beri (2026-09-13) bu `null`'ın tek tetikleyicisi
+ * MODEL_RATES'te karşılığı olmayan bir modelin pencerede görünmesi — yani yeni
+ * bir modele geçilip buraya fiyatı yazılmamış olması.
  */
 export function costTryOf(rows: TokenTotals[]): number | null {
   if (USD_TRY_RATE.isPlaceholder) return null;

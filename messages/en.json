@@ -136,7 +136,7 @@
     "perContract": "/ contract",
     "payg": {
       "name": "Pay as you go",
-      "price": "$9",
+      "price": "₺149",
       "tagline": "For freelancers through to legal teams — anyone drafting contracts, regularly or occasionally.",
       "cta": "Try it free",
       "note": "You are charged only when you generate a PDF. Further PDFs of the same contract are free.",
