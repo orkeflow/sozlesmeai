@@ -1186,6 +1186,7 @@
         "empty": "No issues found.",
         "disclaimer": "This check is not a legal opinion or guarantee of validity.",
         "error": "The check couldn't complete. Please try again.",
+        "limitReached": "You've used all risk checks for this contract (5 per contract). The allowance resets on a new contract.",
         "findings": {
           "party_name_mismatch": "Inconsistent party names",
           "date_inconsistency": "Date/term discrepancy",
@@ -1204,6 +1205,7 @@
         "disclaimer": "These suggestions are not legal advice or a guarantee of validity; read and adjust each one before adding it.",
         "empty": "No clause suggestions to add right now. Edit the draft and try again.",
         "error": "Suggestions could not be loaded. Please try again.",
+        "limitReached": "You've used all clause suggestions for this contract (5 per contract). The allowance resets on a new contract.",
         "apply": "Add to draft",
         "applying": "Adding…",
         "applyError": "The suggestion could not be added to the draft. Please try again.",

@@ -12,7 +12,11 @@ import {
 } from "@/lib/ai/suggest-tool";
 import { sectionsSchema } from "@/lib/contracts/schema";
 import { routing } from "@/i18n/routing";
-import { uuidSchema, consumeCreditsResultSchema } from "@/lib/db/schemas";
+import {
+  uuidSchema,
+  consumeCreditsResultSchema,
+  contractOperationQuotaResultSchema,
+} from "@/lib/db/schemas";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 
 export const dynamic = "force-dynamic";
@@ -119,6 +123,25 @@ export const POST = withApiErrors("contracts/suggest", async function POST(
   // `pdf_generate`i sorar — turn/review rotalarındakiyle aynı gerekçe: sıfır
   // bakiyeli bir hesabın sınırsız LLM token'ı yakmasını engellemek. Kapı
   // "çıktının parası ödenebilecek mi" diye sorar, bu işlemin maliyetini değil.
+  /* Sözleşme başına çalıştırma sınırı — gerekçe için bkz. review/route.ts. */
+  const quotaResult = await dbRpc(
+    "contracts/suggest:quota",
+    () =>
+      supabase.rpc("contract_operation_quota", {
+        p_contract_id: contractId,
+        p_operation: "ai_suggest",
+      }),
+    contractOperationQuotaResultSchema,
+  );
+  if (!quotaResult.ok) return dbResultToResponse(quotaResult);
+  const quota = quotaResult.data[0];
+  if (!quota?.allowed) {
+    return Response.json(
+      { error: "operation_limit_reached", used: quota?.used ?? 0, quota: quota?.quota ?? 0 },
+      { status: 429 },
+    );
+  }
+
   const affordResult = await dbRpc(
     "contracts/suggest:can_afford",
     () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: "pdf_generate" }),

@@ -1186,6 +1186,7 @@
         "empty": "Herhangi bir sorun bulunamadı.",
         "disclaimer": "Bu kontrol hukuki görüş veya geçerlilik garantisi değildir.",
         "error": "Kontrol tamamlanamadı. Lütfen tekrar dene.",
+        "limitReached": "Bu sözleşme için risk kontrolü hakkın doldu (sözleşme başına 5). Yeni bir sözleşmede tekrar kullanabilirsin.",
         "findings": {
           "party_name_mismatch": "Taraf isimlerinde tutarsızlık",
           "date_inconsistency": "Tarih/süre uyuşmazlığı",
@@ -1204,6 +1205,7 @@
         "disclaimer": "Bu öneriler hukuki görüş veya geçerlilik garantisi değildir; eklemeden önce okuyup kendine göre düzenle.",
         "empty": "Şu an eklenecek bir madde önerisi bulunamadı. Taslağı düzenleyip yeniden deneyebilirsin.",
         "error": "Öneriler alınamadı. Lütfen tekrar dene.",
+        "limitReached": "Bu sözleşme için madde önerisi hakkın doldu (sözleşme başına 5). Yeni bir sözleşmede tekrar kullanabilirsin.",
         "apply": "Taslağa ekle",
         "applying": "Ekleniyor…",
         "applyError": "Öneri taslağa eklenemedi. Lütfen tekrar dene.",

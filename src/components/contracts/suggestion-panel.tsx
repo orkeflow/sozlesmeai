@@ -22,7 +22,7 @@ export type Suggestion = {
 export type SuggestState = {
   items: Suggestion[];
   running: boolean;
-  error: boolean;
+  error: "limit" | "generic" | null;
   applyError: boolean;
   /** O an taslağa yazılan önerinin id'si — yalnızca o kartın butonu kilitlenir. */
   applyingId: string | null;
@@ -57,7 +57,11 @@ function SuggestionPanel({ state }: { state: SuggestState }) {
       <p className="mt-1 text-helper text-stone-600">{t("disclaimer")}</p>
 
       {running && <p className="mt-3 text-body text-stone-600">{t("running")}</p>}
-      {error && <p className="mt-3 text-helper text-state-error">{t("error")}</p>}
+      {error && (
+        <p className="mt-3 text-helper text-state-error">
+          {t(error === "limit" ? "limitReached" : "error")}
+        </p>
+      )}
       {applyError && <p className="mt-3 text-helper text-state-error">{t("applyError")}</p>}
 
       {!running && items.length === 0 && !error && (

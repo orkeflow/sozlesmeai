@@ -27,6 +27,19 @@ type TurnEvent =
  * (router.refresh() KULLANILMAZ — dashboard'daki workspace geçişinde
  * yaşanan istemci önbelleği tuzağını tekrarlamamak için).
  */
+/**
+ * /review ve /suggest'in iki ayırt edilebilir başarısızlığı.
+ *
+ * `limit` = 429 operation_limit_reached: sözleşme başına çalıştırma kotası
+ * doldu (operation_costs.per_contract_limit). Tekrar denemek işe YARAMAZ, o
+ * yüzden kullanıcıya ayrı bir metin gösterilir.
+ */
+type OperationError = "limit" | "generic" | null;
+
+function toOperationError(error: unknown): OperationError {
+  return error instanceof Error && error.message === "operation_limit_reached" ? "limit" : "generic";
+}
+
 function ContractWorkspace({
   contractId,
   contractTitle,
@@ -75,7 +88,12 @@ function ContractWorkspace({
 
   const [findings, setFindings] = React.useState(initialFindings);
   const [reviewing, setReviewing] = React.useState(false);
-  const [reviewError, setReviewError] = React.useState(false);
+  /* Boolean DEĞİL: sözleşme başına çalıştırma sınırına çarpmak ile "tekrar
+     dene"lik geçici bir hata kullanıcının yapacağı şey bakımından farklı, ve
+     sınıra çarpıldığında tekrar denemenin hiçbir faydası yok. Bu, CLAUDE.md'de
+     "her non-2xx'i tek boolean'a indirmek" diye kayıtlı olan hatanın bu iki
+     çağrı için kapatılmış hâli. */
+  const [reviewError, setReviewError] = React.useState<OperationError>(null);
 
   /**
    * Öneriler KALICI DEĞİL — DB'de tablosu yok, sayfa yenilenince gider
@@ -84,7 +102,7 @@ function ContractWorkspace({
    */
   const [suggestions, setSuggestions] = React.useState<Suggestion[]>([]);
   const [suggesting, setSuggesting] = React.useState(false);
-  const [suggestError, setSuggestError] = React.useState(false);
+  const [suggestError, setSuggestError] = React.useState<OperationError>(null);
   const [suggestApplyError, setSuggestApplyError] = React.useState(false);
   const [applyingSuggestionId, setApplyingSuggestionId] = React.useState<string | null>(null);
 
@@ -183,7 +201,7 @@ function ContractWorkspace({
 
   const handleRunReview = async () => {
     setReviewing(true);
-    setReviewError(false);
+    setReviewError(null);
     try {
       const res = await fetch(`/api/contracts/${contractId}/review`, { method: "POST" });
       const data = await res.json();
@@ -194,8 +212,8 @@ function ContractWorkspace({
         ),
       );
       setStatus("review");
-    } catch {
-      setReviewError(true);
+    } catch (error) {
+      setReviewError(toOperationError(error));
     } finally {
       setReviewing(false);
     }
@@ -203,7 +221,7 @@ function ContractWorkspace({
 
   const handleRunSuggest = async () => {
     setSuggesting(true);
-    setSuggestError(false);
+    setSuggestError(null);
     setSuggestApplyError(false);
     try {
       const res = await fetch(`/api/contracts/${contractId}/suggest`, {
@@ -219,8 +237,8 @@ function ContractWorkspace({
           id: `${Date.now()}-${i}`,
         })),
       );
-    } catch {
-      setSuggestError(true);
+    } catch (error) {
+      setSuggestError(toOperationError(error));
     } finally {
       setSuggesting(false);
     }

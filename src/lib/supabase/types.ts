@@ -445,16 +445,19 @@ export type Database = {
           credits: number
           is_placeholder: boolean
           operation: string
+          per_contract_limit: number | null
         }
         Insert: {
           credits: number
           is_placeholder?: boolean
           operation: string
+          per_contract_limit?: number | null
         }
         Update: {
           credits?: number
           is_placeholder?: boolean
           operation?: string
+          per_contract_limit?: number | null
         }
         Relationships: []
       }
@@ -701,6 +704,14 @@ export type Database = {
           version_id: string | null
           sections: Json | null
           storage_path: string | null
+        }[]
+      }
+      contract_operation_quota: {
+        Args: { p_contract_id: string; p_operation: string }
+        Returns: {
+          used: number
+          quota: number | null
+          allowed: boolean
         }[]
       }
       grant_purchased_credits: {

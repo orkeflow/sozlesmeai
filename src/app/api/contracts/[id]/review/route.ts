@@ -5,7 +5,11 @@ import { getLlmProvider } from "@/lib/ai/provider";
 import { recordLlmUsage } from "@/lib/ai/usage";
 import { REVIEW_TOOL, buildReviewSystemPrompt, reviewFindingsInputSchema } from "@/lib/ai/review-tool";
 import { sectionsSchema } from "@/lib/contracts/schema";
-import { uuidSchema, consumeCreditsResultSchema } from "@/lib/db/schemas";
+import {
+  uuidSchema,
+  consumeCreditsResultSchema,
+  contractOperationQuotaResultSchema,
+} from "@/lib/db/schemas";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 
 export const dynamic = "force-dynamic";
@@ -75,6 +79,28 @@ export const POST = withApiErrors("contracts/review", async function POST(
   // Risk kontrolünün kendisi 0 kredi (ücret PDF'te düşüyor), o yüzden kapı
   // `pdf_generate`i sorar — turn rotasındakiyle aynı gerekçe: sıfır bakiyeli
   // bir hesabın sınırsız LLM token'ı yakmasını engellemek.
+  /* Sözleşme başına çalıştırma sınırı (20260913170000). can_afford ile aynı
+     yerde ve aynı nedenle: sağlayıcı token'ı yanmadan ÖNCE. Fark şu — bu
+     işlem 0 kredi olduğu için arkada telafi edici bir düşüm yok, yani bu
+     kapı bir ön kontrol değil, sınırın KENDİSİ. */
+  const quotaResult = await dbRpc(
+    "contracts/review:quota",
+    () =>
+      supabase.rpc("contract_operation_quota", {
+        p_contract_id: contractId,
+        p_operation: "risk_check",
+      }),
+    contractOperationQuotaResultSchema,
+  );
+  if (!quotaResult.ok) return dbResultToResponse(quotaResult);
+  const quota = quotaResult.data[0];
+  if (!quota?.allowed) {
+    return Response.json(
+      { error: "operation_limit_reached", used: quota?.used ?? 0, quota: quota?.quota ?? 0 },
+      { status: 429 },
+    );
+  }
+
   const affordResult = await dbRpc(
     "contracts/review:can_afford",
     () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: "pdf_generate" }),

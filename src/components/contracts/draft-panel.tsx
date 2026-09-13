@@ -88,7 +88,7 @@ function DraftPanel({
   findings: Finding[];
   onRunReview: () => void;
   reviewing: boolean;
-  reviewError: boolean;
+  reviewError: "limit" | "generic" | null;
   /**
    * Öneri akışının yedi alanı TEK prop olarak geliyor. Bu imza zaten 20 düz
    * prop taşıyor; yedi tane daha eklemek okunmaz hale getirirdi (bkz.
@@ -365,7 +365,9 @@ function DraftPanel({
           </div>
         )}
         {reviewError && (
-          <p className="mt-3 text-helper text-state-error">{t("review.error")}</p>
+          <p className="mt-3 text-helper text-state-error">
+            {t(reviewError === "limit" ? "review.limitReached" : "review.error")}
+          </p>
         )}
 
         {!isViewingHistory && <SuggestionPanel state={suggest} />}

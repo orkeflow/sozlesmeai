@@ -31,6 +31,21 @@ export const createContractVersionResultSchema = z
   )
   .length(1);
 
+/**
+ * `contract_operation_quota` — SIFIR satır geçerli bir cevaptır ve
+ * "bilinmeyen işlem" demektir; çağıran bunu reddetme olarak işler, o yüzden
+ * `.max(1)` (get_shared_contract'takiyle aynı disiplin), `.length(1)` değil.
+ */
+export const contractOperationQuotaResultSchema = z
+  .array(
+    z.object({
+      used: z.number().int(),
+      quota: z.number().int().nullable(),
+      allowed: z.boolean(),
+    }),
+  )
+  .max(1);
+
 export const consumeCreditsResultSchema = z.number().int();
 
 export const adminAddCreditsResultSchema = z.number().int();
