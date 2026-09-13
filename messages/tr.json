@@ -182,7 +182,7 @@
       },
       "signature": {
         "question": "Elektronik imza var mı?",
-        "answer": "Henüz yok. İlk sürüm sözleşme oluşturma, düzenleme, PDF üretme ve arşivlemeye odaklanıyor. Elektronik imza, imza takibi ve imzalı belge arşivi sonraki fazda planlanıyor."
+        "answer": "Hayır, yok ve planlanmıyor. Ürün sözleşmeyi hazırlar, düzenlemene izin verir, PDF'ini üretir ve arşivler; belgeyi imzalamak — ıslak imzayla ya da kendi e-imza aracınla — sana kalır."
       },
       "types": {
         "question": "Hangi sözleşme türleri destekleniyor?",

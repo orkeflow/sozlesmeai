@@ -182,7 +182,7 @@
       },
       "signature": {
         "question": "Is there electronic signing?",
-        "answer": "Not yet. The first release focuses on creating, editing, exporting, and archiving contracts. Electronic signatures, signature tracking, and a signed-document archive are planned for a later phase."
+        "answer": "No, and it is not planned. The product prepares the contract, lets you edit it, generates the PDF and archives it; signing the document — on paper or with your own e-signature tool — is up to you."
       },
       "types": {
         "question": "Which contract types are supported?",

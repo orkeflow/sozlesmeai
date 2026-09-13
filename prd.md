@@ -4,7 +4,7 @@
 
 A SaaS platform where users describe their contract needs in natural language, AI creates professional drafts by asking for missing information, and makes it easy to manage documents as PDFs.
 
-The first version focuses on contract creation, editing, PDF generation, and archiving. Electronic signatures, signature tracking, and signed document archiving are in the next phase.
+The product focuses on contract creation, editing, PDF generation, and archiving. Electronic signatures, signature tracking, and signed document archiving are out of scope and not planned: the product prepares the contract and produces the PDF, and signing it is left to the user.
 
 **Centered Value Proposition:** “Describe your contract, AI prepares it. Send it to your client as a PDF.”
 
@@ -37,6 +37,8 @@ The user registers (starting with a trial credit), describes their needs, answer
 - Basic admin panel
 
 ### Outside of MVP Scope
+
+The four signature items below are not deferred work — signing was removed from the roadmap and the product will not do it. The rest are scope decisions for this release.
 
 - Electronic signature
 - Customer signing via secure connection

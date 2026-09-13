@@ -2,7 +2,7 @@
 
 ## 1. Design Aspect
 
-This product is a professional SaaS platform that manages contract drafting, document management, and future electronic signature processes.
+This product is a professional SaaS platform that manages contract drafting and document management. It does not sign documents; signature features are out of scope and not planned.
 
 ### Design Goals
 
@@ -247,7 +247,7 @@ Common Menu:
 - Reminders
 - Settings
 
-Signature features should be added to the menu in a later phase; do not highlight a feature that is not active in the MVP in the main navigation.
+Signature features are out of scope and not planned, so they never appear in the menu. The general rule stands on its own: do not highlight a feature in the main navigation that is not active in the product.
 
 ### 7.2 Overview — everyone
 
@@ -397,7 +397,6 @@ The admin panel should be more robust and operational than the end-user dashboar
 - [ ] Is it unmistakable that the charge happens at PDF generation, and only once per contract?
 - [ ] Are critical actions securely separated on the admin screen?
 - [ ] Do empty states redirect the user to the next step? - [ ] Is the contract creation flow usable on mobile?
-- [ ] Are signature features not shown as main features in the interface if they are outside the MVP?
 
 ## 13. Brief Design Summary
 
