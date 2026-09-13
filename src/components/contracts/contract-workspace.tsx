@@ -3,10 +3,11 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 
-import { saveManualSectionsAction, approveContractAction } from "@/actions/contracts";
+import { saveManualSectionsAction, approveContractAction, applySuggestionAction } from "@/actions/contracts";
 import { ChatPanel, type ChatMessage } from "@/components/contracts/chat-panel";
 import { DraftPanel, type Finding, type VersionEntry } from "@/components/contracts/draft-panel";
 import { SharePanel, type ShareEntry } from "@/components/contracts/share-panel";
+import type { Suggestion } from "@/components/contracts/suggestion-panel";
 import type { ContractSection } from "@/lib/contracts/schema";
 import type { AppLocale } from "@/i18n/routing";
 
@@ -75,6 +76,17 @@ function ContractWorkspace({
   const [findings, setFindings] = React.useState(initialFindings);
   const [reviewing, setReviewing] = React.useState(false);
   const [reviewError, setReviewError] = React.useState(false);
+
+  /**
+   * Öneriler KALICI DEĞİL — DB'de tablosu yok, sayfa yenilenince gider
+   * (bkz. 20260913140000_ai_suggestions.sql). Kabul edilen öneri zaten bir
+   * sürüm olarak kalıcılaşıyor; reddedilen için saklanacak bir şey yok.
+   */
+  const [suggestions, setSuggestions] = React.useState<Suggestion[]>([]);
+  const [suggesting, setSuggesting] = React.useState(false);
+  const [suggestError, setSuggestError] = React.useState(false);
+  const [suggestApplyError, setSuggestApplyError] = React.useState(false);
+  const [applyingSuggestionId, setApplyingSuggestionId] = React.useState<string | null>(null);
 
   const [pdfUrl, setPdfUrl] = React.useState<string | null>(null);
   const [generatingPdf, setGeneratingPdf] = React.useState(false);
@@ -189,6 +201,66 @@ function ContractWorkspace({
     }
   };
 
+  const handleRunSuggest = async () => {
+    setSuggesting(true);
+    setSuggestError(false);
+    setSuggestApplyError(false);
+    try {
+      const res = await fetch(`/api/contracts/${contractId}/suggest`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ locale }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error ?? "generic");
+      setSuggestions(
+        (data.suggestions as Omit<Suggestion, "id">[]).map((s, i) => ({
+          ...s,
+          id: `${Date.now()}-${i}`,
+        })),
+      );
+    } catch {
+      setSuggestError(true);
+    } finally {
+      setSuggesting(false);
+    }
+  };
+
+  /**
+   * Kabul → yeni sürüm. Kalan öneriler listede BIRAKILIR: her biri bağımsız
+   * bir bölüm anahtarına yazıyor ve sunucu her seferinde güncel sürümü
+   * yeniden okuyor, yani ikinci kabul birincisini ezmez.
+   */
+  const handleApplySuggestion = async (suggestion: Suggestion) => {
+    setApplyingSuggestionId(suggestion.id);
+    setSuggestApplyError(false);
+    const result = await applySuggestionAction(contractId, {
+      sectionKey: suggestion.sectionKey,
+      title: suggestion.title,
+      body: suggestion.body,
+      missing: suggestion.missing,
+    });
+    setApplyingSuggestionId(null);
+    if (result.error || !result.sections) {
+      setSuggestApplyError(true);
+      return;
+    }
+    setVersions((prev) => [
+      {
+        id: `pending-${Date.now()}`,
+        versionNo: (prev[0]?.versionNo ?? 0) + 1,
+        source: "ai_edit",
+        sections: result.sections!,
+      },
+      ...prev,
+    ]);
+    setSuggestions((prev) => prev.filter((s) => s.id !== suggestion.id));
+  };
+
+  const handleDismissSuggestion = (id: string) => {
+    setSuggestions((prev) => prev.filter((s) => s.id !== id));
+  };
+
   const handleApprove = async () => {
     setApproving(true);
     const result = await approveContractAction(contractId);
@@ -258,6 +330,16 @@ function ContractWorkspace({
           onRunReview={handleRunReview}
           reviewing={reviewing}
           reviewError={reviewError}
+          suggest={{
+            items: suggestions,
+            running: suggesting,
+            error: suggestError,
+            applyError: suggestApplyError,
+            applyingId: applyingSuggestionId,
+            onRun: handleRunSuggest,
+            onApply: handleApplySuggestion,
+            onDismiss: handleDismissSuggestion,
+          }}
           onApprove={handleApprove}
           approving={approving}
           shareSlot={

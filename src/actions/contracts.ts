@@ -9,7 +9,12 @@ import { createClient } from "@/lib/supabase/server";
 import { getWorkspaceContext, verifySession } from "@/lib/dal";
 import { validateContractTitle, type FieldErrors } from "@/lib/validation";
 import type { AppErrorKey } from "@/lib/i18n-keys";
-import { sectionToolInputSchema, type ContractSection } from "@/lib/contracts/schema";
+import {
+  sectionToolInputSchema,
+  sectionsSchema,
+  upsertSections,
+  type ContractSection,
+} from "@/lib/contracts/schema";
 import { uuidSchema, createContractVersionResultSchema } from "@/lib/db/schemas";
 import { dbRpc } from "@/lib/db/safe";
 import { z } from "zod";
@@ -143,6 +148,78 @@ export async function saveManualSectionsAction(
         p_contract_id: parsedId.data,
         p_sections: merged,
         p_source: "manual",
+        p_idempotency_key: crypto.randomUUID(),
+      }),
+    createContractVersionResultSchema,
+  );
+
+  if (!result.ok) {
+    return { error: result.code };
+  }
+
+  revalidatePath(`/contracts/${parsedId.data}`);
+  return { sections: merged };
+}
+
+/**
+ * Öneriyi taslağa yazar — AI madde önerisi panelindeki "taslağa ekle".
+ *
+ * `saveManualSectionsAction`ın kardeşi, üç farkla:
+ *   - İstemci TÜM bölüm dizisini göndermez, yalnızca kabul ettiği öneriyi.
+ *     Güncel bölümler SUNUCUDA yeniden okunur; art arda iki öneri kabul
+ *     edildiğinde ikincisinin birinciyi ezmesi böyle yapısal olarak engellenir.
+ *   - Sürüm kaynağı `ai_edit` (elle düzenleme değil) — RPC bunu `ai_edit`
+ *     işlem koduna eşler, maliyeti 0'dır.
+ *   - `status` her zaman "draft", `lastEditedBy` her zaman "ai"; ikisi de
+ *     istemciden GELMEZ. design.md §8: AI çıktısı otomatik "nihai" gösterilmez.
+ *
+ * `rationale` bilerek kabul edilmez: o bir açıklama, sözleşme metni değil.
+ */
+const suggestionInputSchema = z.object({
+  sectionKey: z.string().min(1).max(80),
+  title: z.string().min(1).max(200),
+  body: z.string().min(1).max(8000),
+  missing: z.array(z.string().max(200)).max(20),
+});
+
+export async function applySuggestionAction(
+  contractId: string,
+  suggestion: z.infer<typeof suggestionInputSchema>,
+): Promise<{ error?: string; sections?: ContractSection[] }> {
+  const parsedId = uuidSchema.safeParse(contractId);
+  if (!parsedId.success) return { error: "invalid_input" };
+
+  const parsedSuggestion = suggestionInputSchema.safeParse(suggestion);
+  if (!parsedSuggestion.success) return { error: "invalid_input" };
+
+  await verifySession();
+  const supabase = await createClient();
+
+  const { data: latestVersion } = await supabase
+    .from("contract_versions")
+    .select("sections")
+    .eq("contract_id", parsedId.data)
+    .order("version_no", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  const current = latestVersion ? (sectionsSchema.safeParse(latestVersion.sections).data ?? []) : [];
+  if (current.length === 0) return { error: "not_found" };
+
+  const { sectionKey, title, body, missing } = parsedSuggestion.data;
+  const merged = upsertSections(
+    current,
+    [{ key: sectionKey, title, body, status: "draft", missing }],
+    "ai",
+  );
+
+  const result = await dbRpc(
+    "contracts:applySuggestionAction",
+    () =>
+      supabase.rpc("create_contract_version", {
+        p_contract_id: parsedId.data,
+        p_sections: merged,
+        p_source: "ai_edit",
         p_idempotency_key: crypto.randomUUID(),
       }),
     createContractVersionResultSchema,

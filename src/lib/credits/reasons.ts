@@ -29,6 +29,7 @@ export const KNOWN_REASON_KEYS = [
   "draft_generate",
   "ai_edit",
   "risk_check",
+  "ai_suggest",
   "pdf_generate",
   "manual_edit",
 ] as const;

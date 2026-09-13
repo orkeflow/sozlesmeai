@@ -699,6 +699,7 @@
         "draft_generate": "AI taslağı oluşturuldu",
         "ai_edit": "AI ile düzenlendi",
         "risk_check": "Risk kontrolü çalıştırıldı",
+        "ai_suggest": "AI madde önerisi",
         "pdf_generate": "PDF oluşturuldu",
         "manual_edit": "Elle düzenlendi",
         "admin_adjustment": "Admin",
@@ -1179,6 +1180,24 @@
           "empty_critical_field": "Boş kritik alan",
           "conflicting_clause": "Çelişen madde",
           "other": "Diğer"
+        }
+      },
+      "suggest": {
+        "run": "AI ile madde öner",
+        "rerun": "Yeniden öner",
+        "running": "Öneriler hazırlanıyor…",
+        "title": "AI madde önerileri",
+        "disclaimer": "Bu öneriler hukuki görüş veya geçerlilik garantisi değildir; eklemeden önce okuyup kendine göre düzenle.",
+        "empty": "Şu an eklenecek bir madde önerisi bulunamadı. Taslağı düzenleyip yeniden deneyebilirsin.",
+        "error": "Öneriler alınamadı. Lütfen tekrar dene.",
+        "apply": "Taslağa ekle",
+        "applying": "Ekleniyor…",
+        "applyError": "Öneri taslağa eklenemedi. Lütfen tekrar dene.",
+        "dismiss": "Yoksay",
+        "rationaleLabel": "Gerekçe",
+        "kinds": {
+          "add_clause": "Yeni madde",
+          "revise_clause": "Mevcut maddeyi değiştir"
         }
       },
       "approve": "Onayla",

@@ -699,6 +699,7 @@
         "draft_generate": "AI draft generated",
         "ai_edit": "Edited with AI",
         "risk_check": "Risk check run",
+        "ai_suggest": "AI clause suggestion",
         "pdf_generate": "PDF generated",
         "manual_edit": "Edited manually",
         "admin_adjustment": "Admin",
@@ -1179,6 +1180,24 @@
           "empty_critical_field": "Empty critical field",
           "conflicting_clause": "Conflicting clause",
           "other": "Other"
+        }
+      },
+      "suggest": {
+        "run": "Suggest clauses with AI",
+        "rerun": "Suggest again",
+        "running": "Preparing suggestions…",
+        "title": "AI clause suggestions",
+        "disclaimer": "These suggestions are not legal advice or a guarantee of validity; read and adjust each one before adding it.",
+        "empty": "No clause suggestions to add right now. Edit the draft and try again.",
+        "error": "Suggestions could not be loaded. Please try again.",
+        "apply": "Add to draft",
+        "applying": "Adding…",
+        "applyError": "The suggestion could not be added to the draft. Please try again.",
+        "dismiss": "Dismiss",
+        "rationaleLabel": "Why",
+        "kinds": {
+          "add_clause": "New clause",
+          "revise_clause": "Replace existing clause"
         }
       },
       "approve": "Approve",

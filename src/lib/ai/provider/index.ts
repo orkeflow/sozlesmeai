@@ -8,10 +8,11 @@ export type { LlmMessage, LlmProvider, LlmRequest, LlmResult, LlmSystemBlock, Ll
 
 /**
  * Sağlayıcı seçimi GÖREVE göre yapılır, tek bir küresel anahtara göre değil:
- * iki LLM yolunun işi birbirinden farklı ve farklı modellerde daha iyi sonuç
- * veriyor. Union bilerek `llm_usage.operation` ile aynı (bkz. usage.ts).
+ * LLM yollarının işi birbirinden farklı ve farklı modellerde daha iyi sonuç
+ * veriyor. Union bilerek `llm_usage.operation` ile aynı (bkz. usage.ts ve
+ * 20260913140000_ai_suggestions.sql'deki CHECK).
  */
-export type LlmTask = "turn" | "review";
+export type LlmTask = "turn" | "review" | "suggest";
 
 type ProviderName = "openai" | "anthropic";
 
@@ -21,17 +22,23 @@ const PROVIDERS: Record<ProviderName, LlmProvider> = {
 };
 
 /**
- * - `turn`   → uzun Türkçe metin üretimi, akış ve 4 tura kadar araç döngüsü.
- * - `review` → tek çağrılık, şablonlu, deterministik denetim.
+ * - `turn`    → uzun Türkçe metin üretimi, akış ve 4 tura kadar araç döngüsü.
+ * - `review`  → tek çağrılık, şablonlu, deterministik denetim.
+ * - `suggest` → tek çağrılık, ama ÜRETİM işi: belgeye girecek madde metni
+ *   yazıyor, yani `turn` ile aynı cinsten. Ayrıca OpenAI adaptörü `forceTool`u
+ *   gerçekten uyguluyor (Anthropic'te thinking açıkken zorlanamıyor), bu da
+ *   tek araç çağrısını garanti altına alıyor.
  */
 const TASK_DEFAULTS: Record<LlmTask, ProviderName> = {
   turn: "openai",
   review: "anthropic",
+  suggest: "openai",
 };
 
 const TASK_ENV: Record<LlmTask, string> = {
   turn: "LLM_PROVIDER_TURN",
   review: "LLM_PROVIDER_REVIEW",
+  suggest: "LLM_PROVIDER_SUGGEST",
 };
 
 function read(name: string): string | undefined {
@@ -40,8 +47,9 @@ function read(name: string): string | undefined {
 
 /**
  * Çözümleme sırası — ilk DOLU olan kazanır:
- *   1. `LLM_PROVIDER_TURN` / `LLM_PROVIDER_REVIEW` — göreve özel override
- *   2. `LLM_PROVIDER` — küresel override; iki görevi birden tek sağlayıcıya
+ *   1. `LLM_PROVIDER_TURN` / `LLM_PROVIDER_REVIEW` / `LLM_PROVIDER_SUGGEST`
+ *      — göreve özel override
+ *   2. `LLM_PROVIDER` — küresel override; tüm görevleri tek sağlayıcıya
  *      sabitler (tek bir API anahtarı varken gereken kaçış kapağı). Bu yüzden
  *      `.env.example`'da BOŞ bırakılır — dolu olsaydı görev dağılımı hiç
  *      devreye girmezdi.

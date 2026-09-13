@@ -18,7 +18,7 @@ import type { LlmUsage } from "@/lib/ai/provider";
  */
 export async function recordLlmUsage(
   usage: LlmUsage | null,
-  context: { workspaceId: string; contractId: string; operation: "turn" | "review" },
+  context: { workspaceId: string; contractId: string; operation: "turn" | "review" | "suggest" },
 ): Promise<void> {
   // Sağlayıcı usage döndürmediyse satır YAZILMAZ — sıfır yazmak maliyeti
   // sessizce eksik gösterirdi (bkz. LlmResult.usage yorumu).

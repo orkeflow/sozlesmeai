@@ -10,6 +10,7 @@ import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ContractDocument } from "@/components/contracts/contract-document";
+import { SuggestionPanel, type SuggestState } from "@/components/contracts/suggestion-panel";
 import { A4 } from "@/lib/contracts/document-model";
 import type { ContractSection } from "@/lib/contracts/schema";
 
@@ -64,6 +65,7 @@ function DraftPanel({
   onRunReview,
   reviewing,
   reviewError,
+  suggest,
   onApprove,
   approving,
   shareSlot,
@@ -87,6 +89,12 @@ function DraftPanel({
   onRunReview: () => void;
   reviewing: boolean;
   reviewError: boolean;
+  /**
+   * Öneri akışının yedi alanı TEK prop olarak geliyor. Bu imza zaten 20 düz
+   * prop taşıyor; yedi tane daha eklemek okunmaz hale getirirdi (bkz.
+   * suggestion-panel.tsx → SuggestState).
+   */
+  suggest: SuggestState;
   onApprove: () => void;
   approving: boolean;
   shareSlot?: React.ReactNode;
@@ -359,6 +367,8 @@ function DraftPanel({
         {reviewError && (
           <p className="mt-3 text-helper text-state-error">{t("review.error")}</p>
         )}
+
+        {!isViewingHistory && <SuggestionPanel state={suggest} />}
       </div>
 
       {!isViewingHistory && (
@@ -380,6 +390,20 @@ function DraftPanel({
 
           {!editMode && canEdit && sections.length > 0 && (
             <div className="flex items-center gap-2">
+              {/* Her zaman `secondary`: ekranın tek birincil aksiyonu risk
+                  kontrolü (taslakta) ya da onay/PDF'tir (design.md §5/§12). */}
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={suggest.onRun}
+                disabled={suggest.running || suggest.applyingId !== null}
+              >
+                {suggest.running
+                  ? t("suggest.running")
+                  : suggest.items.length > 0
+                    ? t("suggest.rerun")
+                    : t("suggest.run")}
+              </Button>
               <Button
                 variant={reviewIsPrimary ? "primary" : "secondary"}
                 size="sm"

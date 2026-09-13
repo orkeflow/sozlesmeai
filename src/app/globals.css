@@ -256,6 +256,7 @@
   .contract-toolbar,
   .contract-actions,
   .contract-findings,
+  .contract-suggestions,
   .contract-chat,
   /* şablon doldurma ekranının sol paneli — sözleşme ekranındaki
      .contract-chat'in karşılığı (bkz. templates/template-builder.tsx) */
