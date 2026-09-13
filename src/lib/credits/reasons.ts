@@ -19,6 +19,9 @@
 export const KNOWN_REASON_KEYS = [
   "signup_grant",
   "signup_starter_grant",
+  // Creem webhook'u (grant_purchased_credits). Bakiyeyi artıran üçüncü ve
+  // kullanıcının kendi başlatabildiği TEK yol.
+  "purchase",
   "adjustment",
   "refund",
   "admin_adjustment",

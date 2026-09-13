@@ -703,6 +703,15 @@ export type Database = {
           storage_path: string | null
         }[]
       }
+      grant_purchased_credits: {
+        Args: {
+          p_workspace_id: string
+          p_amount: number
+          p_idempotency_key: string
+          p_order_ref?: string
+        }
+        Returns: number
+      }
       recompute_workspace_credits: {
         Args: { p_workspace_id: string }
         Returns: number

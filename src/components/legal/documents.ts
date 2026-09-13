@@ -159,6 +159,7 @@ export const TERMS_ARTICLES: readonly LegalArticle[] = [
       { kind: "p", key: "legal.terms.articles.plans.p3" },
       { kind: "p", key: "legal.terms.articles.plans.p4" },
       { kind: "p", key: "legal.terms.articles.plans.p5" },
+      { kind: "p", key: "legal.terms.articles.plans.p6" },
     ],
   },
   {
@@ -427,6 +428,10 @@ export const PRIVACY_ARTICLES: readonly LegalArticle[] = [
           {
             label: "legal.privacy.articles.processors.r4Label",
             value: "legal.privacy.articles.processors.r4Value",
+          },
+          {
+            label: "legal.privacy.articles.processors.r5Label",
+            value: "legal.privacy.articles.processors.r5Value",
           },
         ],
       },

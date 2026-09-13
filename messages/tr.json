@@ -300,7 +300,8 @@
           "p2": "Krediler önceden yüklenir. Sözleşme taslağının oluşturulması, düzenlenmesi ve risk kontrolü kredi tüketmez; bakiyeden düşüm yalnızca sözleşmenin PDF belgesi oluşturulduğunda yapılır. Aynı sözleşmenin sonraki PDF üretimleri için yeniden düşüm yapılmaz. Bakiyenin yetersiz olması hâlinde ilgili işlem başlatılmaz.",
           "p3": "Hesap oluşturulurken Kullanıcı'nın kişisel çalışma alanına tek seferlik deneme kredisi tanımlanabilir. Bu kredi bir taahhüt niteliğinde değildir ve kapsamı Şirket tarafından belirlenir.",
           "p4": "Krediler Çalışma Alanı'na tanımlıdır; devredilemez ve nakde çevrilemez. Kredilerin kullanım süresi sınırlı değildir.",
-          "p5": "Şirket, birim ücreti değiştirme hakkını saklı tutar; değişiklik önceden yüklenmiş kredilerin geçerliliğini etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır."
+          "p5": "Şirket, birim ücreti değiştirme hakkını saklı tutar; değişiklik önceden yüklenmiş kredilerin geçerliliğini etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır.",
+          "p6": "Kredi satın alımları Creem altyapısı üzerinden yapılır. Creem bu satışlarda kayıtlı satıcı (merchant of record) sıfatıyla hareket eder; ödemenin tahsili, faturalandırma ve satış vergisi/KDV yükümlülükleri Creem tarafından yerine getirilir ve ödemeye ilişkin belge Creem tarafından düzenlenir. İade ve cayma talepleri bu kanal üzerinden işletilir. Kart bilgileri Şirket tarafından işlenmez ve saklanmaz."
         },
         "ip": {
           "title": "Fikri mülkiyet",
@@ -465,6 +466,8 @@
           "r3Value": "Sözleşme taslağı üretimi ve risk kontrolü için büyük dil modeli çıkarımı.",
           "r4Label": "Uygulama barındırma sağlayıcısı",
           "r4Value": "Web uygulamasının çalıştırılması ve son kullanıcıya sunulması.",
+          "r5Label": "Creem",
+          "r5Value": "Kredi satın alımlarının tahsili, faturalandırma ve satış vergisi/KDV yükümlülükleri. Creem kayıtlı satıcı (merchant of record) sıfatıyla hareket eder. Kart bilgileri doğrudan Creem tarafından işlenir; Şirket'in sunucularına hiçbir zaman ulaşmaz ve Şirket tarafından saklanmaz.",
           "p2": "PDF çıktıları dış bir hizmete gönderilmeden Şirket'in kendi sunucusunda oluşturulur. Arayüz yazı tipleri uygulama ile birlikte sunulur; sayfa görüntülenirken üçüncü taraf sunuculara istek gönderilmez.",
           "p3": "Sağlayıcı listesi değiştiğinde bu bölüm güncellenir."
         },
@@ -684,7 +687,6 @@
       "balanceValue": "{count} kredi",
       "spentLast30Days": "Son 30 günde",
       "perContractNote": "Her sözleşmenin PDF'i 1 kredi.",
-      "topUpSoon": "Kredi yükleme yakında; şimdilik bakiye yalnızca yönetici tarafından tanımlanabilir.",
       "ledger": {
         "date": "Tarih",
         "description": "İşlem",
@@ -693,6 +695,7 @@
       },
       "reasons": {
         "signup_grant": "Kayıt kredisi",
+        "purchase": "Kredi satın alımı",
         "signup_starter_grant": "Kayıt kredisi",
         "adjustment": "Manuel düzeltme",
         "refund": "İade",
@@ -708,6 +711,17 @@
         "findings_delete_failed": "Risk kontrolü başarısız — iade",
         "findings_insert_failed": "Risk kontrolü başarısız — iade",
         "other": "Diğer işlem"
+      },
+      "topUp": {
+        "cta": "Kredi satın al",
+        "pending": "Ödeme sayfasına yönlendiriliyorsun…",
+        "note": "Ödeme Creem üzerinden alınır; kart bilgilerin bu uygulamaya ulaşmaz.",
+        "returned": "Ödeme sayfasından döndün. Ödeme tamamlandıysa bakiyen birkaç saniye içinde güncellenir; sayfayı yenileyebilirsin.",
+        "errors": {
+          "forbidden": "Kredi satın almak için çalışma alanı yöneticisi olmalısın.",
+          "unavailable": "Ödeme şu anda kullanılamıyor. Kısa süre sonra tekrar dene.",
+          "generic": "Ödeme başlatılamadı. Lütfen tekrar dene."
+        }
       }
     },
     "chart": {

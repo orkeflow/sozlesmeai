@@ -1,12 +1,12 @@
 "use server";
 
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 
 import { redirect } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
+import { getBaseUrl } from "@/lib/site-url";
 import { authErrorKey } from "@/lib/auth-errors";
 import type { AuthErrorKey } from "@/lib/i18n-keys";
 import {
@@ -20,31 +20,6 @@ import {
 export type AuthFormState =
   | { fieldErrors?: FieldErrors; formError?: AuthErrorKey; success?: boolean }
   | undefined;
-
-/**
- * E-posta bağlantılarının (onay, parola sıfırlama) mutlak kökü.
- *
- * `NEXT_PUBLIC_SITE_URL` tanımlıysa O kazanır. Sebebi: Supabase bu değeri
- * "Redirect URLs" allow-list'iyle karşılaştırır ve eşleşmezse SESSİZCE atıp
- * Dashboard'daki Site URL'e düşer (hata döndürmez, e-posta yine gider) —
- * `Host` başlığından türetilen kök ise her origin'de değişir (apex/www,
- * preview dağıtımı, LAN IP, localhost) ve hepsinin ayrı ayrı listede olması
- * gerekir. Sabit bir env değeri bu sınıf hatayı kökten kapatır.
- *
- * Host hiç yoksa `http://null/...` gibi GoTrue'nun reddedeceği bir dize
- * üretmemek için localhost'a düşülür.
- */
-async function getBaseUrl() {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (configured) return configured.replace(/\/+$/, "");
-
-  const h = await headers();
-  const host = h.get("host");
-  if (!host) return "http://localhost:3000";
-
-  const proto = h.get("x-forwarded-proto") ?? (process.env.NODE_ENV === "production" ? "https" : "http");
-  return `${proto}://${host}`;
-}
 
 export async function signupAction(
   _prev: AuthFormState,

@@ -5,12 +5,20 @@ import { Link } from "@/i18n/navigation";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getCurrentUser, getWorkspaceContext } from "@/lib/dal";
+import { BuyCreditsButton } from "@/components/billing/buy-credits-button";
+import { getCurrentUser, getMembershipRole, getWorkspaceContext } from "@/lib/dal";
 import { isPlatformAdmin } from "@/lib/admin/dal";
 
-export default async function SettingsPage({ params }: PageProps<"/[locale]/settings">) {
+export default async function SettingsPage({ params, searchParams }: PageProps<"/[locale]/settings">) {
   const { locale } = await params;
   setRequestLocale(locale);
+
+  /* Creem ödeme sonrası buraya döndürür ve adrese `checkout_id` ekler. Bu
+     BİR BAŞARI KANITI DEĞİLDİR — kredi yalnızca webhook geldiğinde yazılır ve
+     kullanıcı bu sayfaya hiç dönmeyebilir. Bu yüzden metin de bir iddia
+     taşımaz ("tamamlandıysa..."): uydurulmuş bir bağlantı, kullanıcıya
+     ödeme yapılmış izlenimi veremez. */
+  const returnedFromCheckout = Boolean((await searchParams).checkout_id);
 
   const t = await getTranslations("dashboard");
   const tCredits = await getTranslations("dashboard.credits");
@@ -22,6 +30,11 @@ export default async function SettingsPage({ params }: PageProps<"/[locale]/sett
     getWorkspaceContext(),
     isPlatformAdmin(),
   ]);
+
+  /* Satın alma cüzdanı değiştirdiği için yalnızca workspace admini görür —
+     route de aynı kontrolü yapıyor (403), buradaki gizleme yalnızca
+     çalışmayacak bir düğme göstermemek için. */
+  const canBuy = (await getMembershipRole(workspace.id)) === "admin";
 
   return (
     <>
@@ -44,9 +57,10 @@ export default async function SettingsPage({ params }: PageProps<"/[locale]/sett
             <p className="text-body text-stone-600">
               {tCredits("balanceValue", { count: credits.balance })}
             </p>
-            {/* Ödeme sağlayıcısı entegre değil — çalışmayan bir "yükle"
-                butonu koymak yerine durum olduğu gibi yazılır. */}
-            <p className="text-helper text-stone-600">{tCredits("topUpSoon")}</p>
+            {returnedFromCheckout && (
+              <p className="text-helper text-stone-600">{tCredits("topUp.returned")}</p>
+            )}
+            {canBuy && <BuyCreditsButton />}
           </CardContent>
         </Card>
 

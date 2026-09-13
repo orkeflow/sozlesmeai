@@ -53,6 +53,7 @@ const MESSAGE_ALLOWLIST = new Set([
   "unauthorized",
   "unknown_operation",
   "invalid_amount",
+  "invalid_input", // grant_purchased_credits: idempotency anahtarı boş
   "not_found",
   "append_only",
   "immutable_column",
@@ -90,7 +91,7 @@ export function toPublicError(
     if (label === "insufficient_credits") return { code: "insufficient_credits", reference: ref };
     if (label === "unauthorized") return { code: "forbidden", reference: ref };
     if (label === "not_found") return { code: "not_found", reference: ref };
-    if (label === "unknown_operation" || label === "invalid_amount") {
+    if (label === "unknown_operation" || label === "invalid_amount" || label === "invalid_input") {
       return { code: "invalid_input", reference: ref };
     }
     if (label === "append_only" || label === "immutable_column") {
