@@ -1274,7 +1274,7 @@
       "costNote": "{calls} LLM çağrısı · {tokens} token",
       "net": "Net",
       "ratesMissing": "Fiyat tanımlı değil",
-      "ratesMissingNote": "Token birim fiyatları ve USD→TRY kuru src/lib/billing/rates.ts içinde henüz girilmedi.",
+      "ratesMissingNote": "Pencerede birim fiyatı tanımlı olmayan bir model var; kısmi bir toplam raporu olduğundan kârlı gösterirdi, o yüzden maliyet hiç hesaplanmıyor. Modeli src/lib/billing/rates.ts içindeki MODEL_RATES'e ekleyin.",
       "noData": "Ölçüm bu tarihten itibaren başlıyor — henüz veri yok."
     },
     "users": {

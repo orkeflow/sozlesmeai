@@ -1274,7 +1274,7 @@
       "costNote": "{calls} LLM calls · {tokens} tokens",
       "net": "Net",
       "ratesMissing": "No rates configured",
-      "ratesMissingNote": "Token unit prices and the USD→TRY rate are not yet set in src/lib/billing/rates.ts.",
+      "ratesMissingNote": "A model in this window has no unit price. A partial total would make the report look more profitable than it is, so no cost is computed at all. Add the model to MODEL_RATES in src/lib/billing/rates.ts.",
       "noData": "Measurement starts from this date — no data yet."
     },
     "users": {
