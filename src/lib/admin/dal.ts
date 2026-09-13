@@ -13,6 +13,13 @@ import type { Database } from "@/lib/supabase/types";
 
 type ContractStatus = Database["public"]["Enums"]["contract_status"];
 
+/** Durum dağılımının hem SAYIM hem RENDER listesi — iki kopya olmasın diye
+ *  burada. Dağılımda HER durum gösterilir, sayısı 0 olan da: "error 0" bilgi,
+ *  eksik satır belirsizlik. Sıra belge yaşam döngüsünü izler. `satisfies`
+ *  yazılan değerlerin geçerli olduğunu doğrular, listenin TAM olduğunu değil. */
+export const CONTRACT_STATUSES = ["draft", "review", "ready", "shared", "error"] as const satisfies
+  readonly ContractStatus[];
+
 /** Sayfa kapısı — admin olmayan kullanıcıyı sessizce dashboard'a döndürür
  * (design.md §9: "açık erişim değil, rol tabanlı yetki mesajları" — burada
  * mesaj bile göstermeden yönlendirmek, admin ekranlarının varlığını sızdırmaz). */
@@ -99,11 +106,13 @@ export const getAdminWorkspaces = cache(async () => {
   await requirePlatformAdmin();
   const supabase = await createClient();
 
+  /* `created_at` yalnızca SIRALAMA için: PostgREST seçilmemiş bir sütuna göre
+     sıralayabilir, o yüzden select'te yeri yok. Üyelik embed'i de kaldırıldı —
+     tek tüketicisi silinen /admin/workspaces ekranıydı ve platform genelindeki
+     her üyelik için bir satır çekiyordu. */
   const { data, error } = await supabase
     .from("workspaces")
-    .select(
-      "id, name, owner_id, is_personal, created_at, workspace_credits(balance), workspace_members(user_id)",
-    )
+    .select("id, name, owner_id, is_personal, workspace_credits(balance)")
     .order("created_at", { ascending: false });
 
   if (error) throw new DbError("admin/dal:getAdminWorkspaces", error);
@@ -119,9 +128,7 @@ export const getAdminWorkspaces = cache(async () => {
     name: w.name,
     isPersonal: w.is_personal,
     ownerLabel: owners.get(w.owner_id) ?? null,
-    createdAt: w.created_at,
     balance: w.workspace_credits?.balance ?? 0,
-    memberCount: w.workspace_members?.length ?? 0,
   }));
 });
 
@@ -163,34 +170,79 @@ export const getAdminUsageStats = cache(async () => {
  */
 type AdminClient = Awaited<ReturnType<typeof createClient>>;
 
+/**
+ * `in.(…)` listesi PostgREST'te GET sorgu DİZESİNE gömülür — uuid başına ~37
+ * bayt. İki sınır var ve ikisi de habersiz vurur: liste Kong/nginx'in istek
+ * satırı tamponunu aşınca 414 döner (sayfayı komple düşüren bir DbError),
+ * ondan ÖNCE de `db-max-rows` (Supabase varsayılanı 1000) sonucu sessizce
+ * KIRPAR. Kırpılan bir `profiles` sonucu hata vermez, yalnızca sahibi
+ * çözülemez gösterir ve workspaceLabel genel "Kişisel" etiketine düşer (bkz.
+ * workspace-label.ts) — yani admin, kredinin kime gittiğini görmeden onaylar.
+ *
+ * Bu yüzden sınır çağıranda değil BURADA: hiçbir çağıran girdi boyutunu
+ * sınırlamıyor (getAdminWorkspaces bütün workspace'leri, getAdminContracts
+ * bütün sözleşmeleri limitsiz çeker). 100'lük parça ~3,7 kB'lık bir sorgu
+ * dizesi demek ve her parça satır sınırının çok altında kalır.
+ */
+const IN_CHUNK_SIZE = 100;
+
+function chunked<T>(items: T[], size = IN_CHUNK_SIZE): T[][] {
+  if (items.length <= size) return items.length === 0 ? [] : [items];
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
 async function profileNames(supabase: AdminClient, ids: (string | null)[]) {
   const unique = [...new Set(ids.filter((id): id is string => !!id))];
   if (unique.length === 0) return new Map<string, string>();
 
-  const { data, error } = await supabase.from("profiles").select("id, full_name, email").in("id", unique);
-  if (error) throw new DbError("admin/dal:profileNames", error);
+  const pages = await Promise.all(
+    chunked(unique).map(async (chunk) => {
+      const { data, error } = await supabase.from("profiles").select("id, full_name, email").in("id", chunk);
+      if (error) throw new DbError("admin/dal:profileNames", error);
+      return data ?? [];
+    }),
+  );
 
-  return new Map((data ?? []).map((p) => [p.id, p.full_name || p.email] as const));
+  return new Map(pages.flat().map((p) => [p.id, p.full_name || p.email] as const));
 }
 
 type WorkspaceLabel = { name: string; isPersonal: boolean; ownerLabel: string | null };
+type WorkspaceRow = { id: string; name: string; owner_id: string; is_personal: boolean };
 
-async function workspaceLabels(supabase: AdminClient, ids: string[]) {
+/**
+ * Getirme ile etiketleme BİLEREK ayrı iki parça.
+ *
+ * Tek fonksiyonken sahip adlarını kendi içinde çözüyordu; çağıranları ise
+ * `created_by` / `actor_id` için zaten ayrı bir profileNames çalıştırıyordu.
+ * Yani her ekran `profiles`'a İKİ istek atıyor ve içteki dıştakiyle
+ * örtüşemiyordu. Ayrıldıklarında çağıran, iki id kümesinin BİRLEŞİMİ üzerinde
+ * tek bir profileNames çağırabiliyor — toWorkspaceLabels saf olduğu için (ağ
+ * yok) sonuç aynı, istek bir eksik. Aynı disiplin için bkz.
+ * src/lib/admin/workspace-label.ts: IO ve i18n dışarıda.
+ */
+async function workspaceRows(supabase: AdminClient, ids: string[]): Promise<WorkspaceRow[]> {
   const unique = [...new Set(ids)];
-  if (unique.length === 0) return new Map<string, WorkspaceLabel>();
+  if (unique.length === 0) return [];
 
-  const { data, error } = await supabase
-    .from("workspaces")
-    .select("id, name, owner_id, is_personal")
-    .in("id", unique);
-  if (error) throw new DbError("admin/dal:workspaceLabels", error);
-  const rows = data ?? [];
+  const pages = await Promise.all(
+    chunked(unique).map(async (chunk) => {
+      const { data, error } = await supabase
+        .from("workspaces")
+        .select("id, name, owner_id, is_personal")
+        .in("id", chunk);
+      if (error) throw new DbError("admin/dal:workspaceRows", error);
+      return data ?? [];
+    }),
+  );
+  return pages.flat();
+}
 
-  /* getAdminWorkspaces ile aynı gerekçe: kişisel workspace sahibinin adıyla
-     yazılır, `name` ("Kişisel") ile değil. */
-  const owners = await profileNames(supabase, rows.map((w) => w.owner_id));
-
-  return new Map(
+/* getAdminWorkspaces ile aynı gerekçe: kişisel workspace sahibinin adıyla
+   yazılır, `name` ("Kişisel") ile değil. */
+function toWorkspaceLabels(rows: WorkspaceRow[], owners: Map<string, string>) {
+  return new Map<string, WorkspaceLabel>(
     rows.map(
       (w) =>
         [
@@ -222,10 +274,15 @@ export const getAdminContracts = cache(async () => {
   if (error) throw new DbError("admin/dal:getAdminContracts", error);
   const rows = data ?? [];
 
-  const [owners, workspaces] = await Promise.all([
-    profileNames(supabase, rows.map((r) => r.created_by)),
-    workspaceLabels(supabase, rows.map((r) => r.workspace_id)),
+  /* Tek `profiles` sorgusu: sözleşme sahipleri + workspace sahipleri aynı
+     birleşimden çözülür (gerekçe için bkz. workspaceRows). profileNames girdiyi
+     zaten tekilleştirdiği için ortak id'ler kendiliğinden birleşir. */
+  const wsRows = await workspaceRows(supabase, rows.map((r) => r.workspace_id));
+  const names = await profileNames(supabase, [
+    ...rows.map((r) => r.created_by),
+    ...wsRows.map((w) => w.owner_id),
   ]);
+  const workspaces = toWorkspaceLabels(wsRows, names);
 
   return rows.map((row) => ({
     id: row.id,
@@ -234,30 +291,46 @@ export const getAdminContracts = cache(async () => {
     status: row.status,
     isArchived: row.archived_at !== null,
     updatedAt: row.updated_at,
-    ownerName: row.created_by ? (owners.get(row.created_by) ?? null) : null,
+    ownerName: row.created_by ? (names.get(row.created_by) ?? null) : null,
     workspace: workspaces.get(row.workspace_id) ?? null,
   }));
 });
 
 /**
- * Sözleşme durum dağılımı.
+ * Sözleşme durum dağılımı — durum başına bir EXACT HEAD-COUNT.
  *
- * ÖDÜN: doğrusu `count(*) ... group by status` yapan bir RPC'dir, ama o yeni
- * bir migration demek ve bu ekran bilerek migration'sız yapıldı. Bugünkü
- * hacimde (bkz. admin_usage_stats.total_contracts) sorun değil; birkaç bin
- * sözleşmeden sonra `admin_usage_stats()`'a bir `status_counts jsonb`
- * eklenmeli ve burası ona bağlanmalı.
+ * Önceden bütün `contracts` satırları çekilip JS'te sayılıyordu. O ödün "ara
+ * sıra açılan bir ekran" varsayımıyla verilmişti; 2026-09-13'te dağılım admin
+ * panelinin İNİŞ sayfasına taşındı, yani her admin girişinde tam tablo
+ * taranıyordu. Asıl sorun maliyet değil TUTARSIZLIK: satır limiti devreye
+ * girdiğinde dağılım, aynı ekranda iki satır yukarıda duran totalContracts'tan
+ * küçük çıkardı — o sayı admin_usage_stats() içinde SECURITY DEFINER bir
+ * count(*)'tan geliyor — ve hangi sayının yanlış olduğunu hiçbir şey
+ * söylemezdi. `head: true` ile SIFIR satır taşınır, yalnızca Content-Range
+ * sayacı döner; sayım platform geneli, çünkü contracts_select politikası
+ * "... or private.is_platform_admin()" içeriyor.
+ *
+ * KALAN UYARI: toplam SECURITY DEFINER yolundan, dağılım RLS yolundan geliyor.
+ * Bugün aynı sonucu veriyorlar ama kaynak hâlâ iki tane; tek kaynağa indirmek
+ * admin_usage_stats()'a bir `status_counts jsonb` eklemek demek — migration
+ * gerektirdiği için bilerek ertelendi.
  */
 export const getAdminContractStatusCounts = cache(async () => {
   await requirePlatformAdmin();
   const supabase = await createClient();
 
-  const { data, error } = await supabase.from("contracts").select("status");
-  if (error) throw new DbError("admin/dal:getAdminContractStatusCounts", error);
+  const results = await Promise.all(
+    CONTRACT_STATUSES.map(async (status) => {
+      const { count, error } = await supabase
+        .from("contracts")
+        .select("id", { count: "exact", head: true })
+        .eq("status", status);
+      if (error) throw new DbError("admin/dal:getAdminContractStatusCounts", error);
+      return [status, count ?? 0] as const;
+    }),
+  );
 
-  const counts = new Map<ContractStatus, number>();
-  for (const row of data ?? []) counts.set(row.status, (counts.get(row.status) ?? 0) + 1);
-  return counts;
+  return new Map<ContractStatus, number>(results);
 });
 
 /**
@@ -280,10 +353,14 @@ export const getAdminCreditLedger = cache(async (limit = 100) => {
   if (error) throw new DbError("admin/dal:getAdminCreditLedger", error);
   const rows = data ?? [];
 
-  const [actors, workspaces] = await Promise.all([
-    profileNames(supabase, rows.map((r) => r.actor_id)),
-    workspaceLabels(supabase, rows.map((r) => r.workspace_id)),
+  /* getAdminContracts ile aynı şekilde tek `profiles` sorgusu — aktörler ve
+     workspace sahipleri aynı birleşimden çözülür. */
+  const wsRows = await workspaceRows(supabase, rows.map((r) => r.workspace_id));
+  const names = await profileNames(supabase, [
+    ...rows.map((r) => r.actor_id),
+    ...wsRows.map((w) => w.owner_id),
   ]);
+  const workspaces = toWorkspaceLabels(wsRows, names);
 
   return rows.map((row) => ({
     id: row.id,
@@ -291,7 +368,7 @@ export const getAdminCreditLedger = cache(async (limit = 100) => {
     entryType: row.entry_type,
     amount: row.amount,
     reason: row.reason,
-    actorName: row.actor_id ? (actors.get(row.actor_id) ?? null) : null,
+    actorName: row.actor_id ? (names.get(row.actor_id) ?? null) : null,
     workspace: workspaces.get(row.workspace_id) ?? null,
   }));
 });

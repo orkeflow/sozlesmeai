@@ -8,18 +8,13 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { actorLabel, isKnownAction } from "@/lib/admin/audit";
 import { workspaceLabel } from "@/lib/admin/workspace-label";
 import {
+  CONTRACT_STATUSES,
   getAdminAuditLog,
   getAdminContractStatusCounts,
   getAdminFinancials,
   getAdminUsageStats,
   getAdminWorkspaces,
 } from "@/lib/admin/dal";
-import type { Database } from "@/lib/supabase/types";
-
-/** Dağılımda HER durum gösterilir — sayısı 0 olan da. "error 0" bilgi,
- *  eksik satır belirsizlik. Sıra belge yaşam döngüsünü izler. */
-const STATUSES = ["draft", "review", "ready", "shared", "error"] as const satisfies
-  readonly Database["public"]["Enums"]["contract_status"][];
 
 /**
  * Admin panelinin iniş sayfası. Önceden burası yalnızca /admin/users'a
@@ -138,7 +133,7 @@ export default async function AdminOverviewPage({ params }: PageProps<"/[locale]
 
         <h3 className="mt-6 mb-3 text-body font-medium text-ink-950">{tUsage("statusBreakdown")}</h3>
         <div className="flex flex-wrap gap-3">
-          {STATUSES.map((status) => (
+          {CONTRACT_STATUSES.map((status) => (
             <div
               key={status}
               className="flex items-center gap-2 rounded-[var(--radius)] border border-stone-200 bg-paper-50 px-3 py-2"
