@@ -161,7 +161,26 @@ Four or five-step horizontal/vertical process:
 - Connecting lines: `stone-200`
 - Each step should include a short, concrete description.
 
-#### 6.5 Features
+#### 6.5 Ready templates
+
+There are two ways into a contract, not one: fill in a ready-made template, or describe the
+need in your own words. This section is the first one, and it sits right after the product
+flow because it is an entry path, not a feature.
+
+- Background: `paper-50`
+- Cards: `paper-100`, card border: `stone-200` — the inverse of §6.6's recipe, so the two
+  card sections never merge into one block
+- Icon: `ink-900`, a line icon per template category
+- Category label: `stone-600`; card title: `ink-950`; card text: `stone-600`
+- **No red inside the cards.** The cards are not links — templates live behind signup, and
+  five card CTAs would be five competing actions (§3, §5). The section carries one secondary
+  action instead.
+- The list is rendered from the template registry, never from hand-written names: a template
+  added to the product shows up here on its own.
+- One plain line below the cards must say that a template is not required — the described-in-
+  your-own-words path stays equally valid.
+
+#### 6.6 Features
 
 - Background: `paper-100`
 - Cards: `paper-50`
@@ -169,7 +188,7 @@ Four or five-step horizontal/vertical process:
 - Icon: `ink-900`
 - Featured card: `ink-950` background, `paper-50` text and small red highlight
 
-#### 6.6 Price
+#### 6.7 Price
 
 There are no packages. The product is pay-as-you-go: a single unit price per contract,
 charged only when the user generates the PDF. One centred card, not a comparison grid —
@@ -182,13 +201,13 @@ there is nothing to compare against.
 - Below the CTA, one plain line stating when the charge happens — this is the single most
   important sentence on the section and must not read as marketing
 
-#### 6.7 Trust Section
+#### 6.8 Trust Section
 
 - Background: `paper-50`
 - Trust messages: data control, version history, document archive, user confirmation
 - Red should only be used for critical emphasis. - Avoid claims such as legal guarantees or “completely error-free contract”.
 
-#### 6.8 Final CTA
+#### 6.9 Final CTA
 
 - Background: `brand-red-700` or `ink-950`
 

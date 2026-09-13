@@ -6,7 +6,7 @@ import { Container } from "@/components/landing/container";
 import { SectionHeading } from "@/components/landing/section-heading";
 
 /**
- * design.md §6.6 — eskiden üç paket kartı vardı. Paket/abonelik modeli
+ * design.md §6.7 — eskiden üç paket kartı vardı. Paket/abonelik modeli
  * terk edildiği için (20260910120000_pay_as_you_go.sql) tek bir
  * "kullandıkça öde" kartı kaldı: fiyat sözleşme başınadır ve yalnızca
  * kullanıcı PDF'ini aldığında tahsil edilir.

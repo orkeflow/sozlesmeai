@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Describe your contract, get a working draft",
-    "description": "Describe what you need in your own words. Missing details get asked one by one, an editable contract draft is prepared, and you export it as a PDF."
+    "description": "Fill in a ready-made template or describe what you need in your own words. Missing details get asked one by one, an editable contract draft is prepared, and you export it as a PDF."
   },
   "nav": {
     "skipToContent": "Skip to content",
@@ -24,7 +24,7 @@
     "eyebrow": "Contract drafting and document management",
     "titleLead": "Describe your contract,",
     "titleHighlight": "get a working draft",
-    "description": "Start in your own words instead of with a blank template or a long form. Missing details are asked one at a time, a sectioned draft is prepared, and you edit, approve, and share it as a PDF.",
+    "description": "Fill in a ready-made template — rental, employment, NDA and more — or describe what you need in your own words. Missing details are asked one at a time, a sectioned draft is prepared, and you edit, approve, and share it as a PDF.",
     "primaryCta": "Create your first draft",
     "secondaryCta": "See how it works",
     "note": "Every output is editable and waits for your approval.",
@@ -54,7 +54,7 @@
     "items": {
       "blank": {
         "title": "The blank page",
-        "body": "Downloading a template and adapting it often takes longer than writing from scratch."
+        "body": "A generic template downloaded from the web rarely fits the job at hand, and writing from scratch means knowing where to start."
       },
       "missing": {
         "title": "Clauses that slip through",
@@ -68,7 +68,7 @@
   },
   "flow": {
     "title": "A usable document in five steps",
-    "description": "You see what happens at every step; the system does not decide for you.",
+    "description": "Whether you start from a template or from your own words, the steps are the same. You see what happens at every step; the system does not decide for you.",
     "stepLabel": "Step {number}",
     "steps": {
       "describe": {
@@ -92,6 +92,12 @@
         "body": "Download the document or send it directly; every version stays in the archive."
       }
     }
+  },
+  "readyTemplates": {
+    "title": "Start from a ready-made contract",
+    "description": "The most common contracts are already written: fill in the fields and the document takes shape as you type. Once it exists you can keep editing it with AI, run the consistency check and turn it into a PDF.",
+    "note": "No template fits? Describe what you need in your own words — the steps after that are the same.",
+    "cta": "Start with a template"
   },
   "features": {
     "title": "You stay in charge of the draft",
@@ -180,7 +186,7 @@
       },
       "types": {
         "question": "Which contract types are supported?",
-        "answer": "The three most common types are supported in the first release. The system suggests a type that fits your needs, and you can accept or change that suggestion."
+        "answer": "There are ready-made templates for rental, employment, confidentiality (NDA), services and resignation — fill them in and the contract is created right away. If none of them fits, describe what you need instead: the system suggests a type, and you can accept or change that suggestion."
       },
       "credits": {
         "question": "When am I charged?",

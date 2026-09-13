@@ -9,12 +9,13 @@ import { ProblemSection } from "@/components/landing/problem-section";
 import { PricingSection } from "@/components/landing/pricing-section";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
+import { TemplatesSection } from "@/components/landing/templates-section";
 import { TrustSection } from "@/components/landing/trust-section";
 
 /**
  * Landing page — design.md §6'daki bölüm sırası.
- * Navbar → Hero → Problem → Ürün akışı → Özellikler → Paketler → Güven
- * → SSS → Final CTA.
+ * Navbar → Hero → Problem → Ürün akışı → Hazır şablonlar → Özellikler
+ * → Fiyat → Güven → SSS → Final CTA.
  */
 export default async function LandingPage({
   params,
@@ -29,6 +30,7 @@ export default async function LandingPage({
         <Hero />
         <ProblemSection />
         <FlowSection />
+        <TemplatesSection />
         <FeaturesSection />
         <PricingSection />
         <TrustSection />

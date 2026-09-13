@@ -22,7 +22,7 @@ const ITEMS = [
 ] as const;
 
 /**
- * design.md §6.5 — paper-100 zemin, paper-50 kartlar, stone-200 border,
+ * design.md §6.6 — paper-100 zemin, paper-50 kartlar, stone-200 border,
  * ink-900 ikon. Öne çıkan kart: ink-950 zemin, paper-50 metin, küçük
  * kırmızı vurgu.
  */

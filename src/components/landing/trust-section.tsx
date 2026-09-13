@@ -12,7 +12,7 @@ const ITEMS = [
 ] as const;
 
 /**
- * design.md §6.7 — paper-50 zemin. Güven mesajları: veri kontrolü, sürüm
+ * design.md §6.8 — paper-50 zemin. Güven mesajları: veri kontrolü, sürüm
  * geçmişi, belge arşivi, kullanıcı onayı.
  *
  * Hukuki garanti veya "tamamen hatasız sözleşme" iddiası YASAK; bunun yerine

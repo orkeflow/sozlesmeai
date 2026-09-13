@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Sözleşmeni anlat, taslağın hazır olsun",
-    "description": "İhtiyacını kendi cümlelerinle yaz; eksik bilgiler sorulsun, düzenleyebileceğin bir sözleşme taslağı hazırlansın, PDF olarak dışa aktar."
+    "description": "Hazır bir şablonu doldur ya da ihtiyacını kendi cümlelerinle yaz; eksik bilgiler sorulsun, düzenleyebileceğin bir sözleşme taslağı hazırlansın, PDF olarak dışa aktar."
   },
   "nav": {
     "skipToContent": "İçeriğe geç",
@@ -24,7 +24,7 @@
     "eyebrow": "Sözleşme hazırlama ve belge yönetimi",
     "titleLead": "Sözleşmeni anlat,",
     "titleHighlight": "taslağın hazır olsun",
-    "description": "Boş şablonlar ve uzun formlar yerine kendi cümlelerinle başla. Sistem eksik bilgileri tek tek sorar, bölümlere ayrılmış bir taslak hazırlar; sen düzenler, onaylar ve PDF olarak paylaşırsın.",
+    "description": "Kira, iş ve gizlilik gibi hazır şablonlardan birini doldur ya da ihtiyacını kendi cümlelerinle anlat. Eksik bilgiler tek tek sorulur, bölümlere ayrılmış bir taslak hazırlanır; sen düzenler, onaylar ve PDF olarak paylaşırsın.",
     "primaryCta": "İlk taslağını oluştur",
     "secondaryCta": "Nasıl çalıştığını gör",
     "note": "Her çıktı düzenlenebilir ve senin onayına tabidir.",
@@ -54,7 +54,7 @@
     "items": {
       "blank": {
         "title": "Boş sayfa",
-        "body": "Şablon indirip kendine uyarlamak, çoğu zaman sıfırdan yazmaktan daha uzun sürüyor."
+        "body": "İnternetten indirilen genel şablonlar çoğu zaman kendi işine uymuyor; sıfırdan yazmak ise nereden başlayacağını bilmeyi gerektiriyor."
       },
       "missing": {
         "title": "Gözden kaçan maddeler",
@@ -68,7 +68,7 @@
   },
   "flow": {
     "title": "Beş adımda kullanılabilir bir belge",
-    "description": "Her adımda ne olduğunu görürsün; sistem senin yerine karar vermez.",
+    "description": "Şablonla da başlasan, ihtiyacını kendi cümlelerinle de anlatsan adımlar aynı. Her adımda ne olduğunu görürsün; sistem senin yerine karar vermez.",
     "stepLabel": "Adım {number}",
     "steps": {
       "describe": {
@@ -92,6 +92,12 @@
         "body": "Belgeyi indir veya doğrudan gönder; her sürüm arşivde saklanır."
       }
     }
+  },
+  "readyTemplates": {
+    "title": "Hazır sözleşmelerle başla",
+    "description": "Sık kullanılan sözleşmeler hazır duruyor: alanları doldur, belge anında şekillensin. Oluşturduktan sonra AI ile düzenleyebilir, tutarlılık kontrolünden geçirebilir ve PDF'e dönüştürebilirsin.",
+    "note": "Uygun bir şablon yoksa ihtiyacını kendi cümlelerinle anlat; sonraki adımlar aynı.",
+    "cta": "Şablonlarla başla"
   },
   "features": {
     "title": "Taslağı sen yönetirsin",
@@ -180,7 +186,7 @@
       },
       "types": {
         "question": "Hangi sözleşme türleri destekleniyor?",
-        "answer": "İlk sürümde en yaygın üç tür destekleniyor. Sistem ihtiyacına uygun türü önerir; önerdiği türü kabul edebilir ya da değiştirebilirsin."
+        "answer": "Kira, iş, gizlilik (NDA), hizmet ve istifa için hazır şablonlar var; alanları doldurup sözleşmeyi anında oluşturabilirsin. Uygun bir şablon yoksa ihtiyacını anlatarak başla: sistem uygun türü önerir, önerdiği türü kabul edebilir ya da değiştirebilirsin."
       },
       "credits": {
         "question": "Ücret ne zaman alınır?",
