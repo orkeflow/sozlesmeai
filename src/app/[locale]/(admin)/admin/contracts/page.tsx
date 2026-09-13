@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getAdminContracts } from "@/lib/admin/dal";
+import { workspaceLabel } from "@/lib/admin/workspace-label";
 
 /** messages/*.json → dashboard.newContract.types ile birebir. `contract_type`
  *  artık null olabiliyor (sıfırdan oluşturma akışı tür yazmıyor) ve serbest
@@ -58,13 +59,7 @@ export default async function AdminContractsPage({ params }: PageProps<"/[locale
                     <span className="ml-2 text-helper font-normal text-stone-600">{t("archived")}</span>
                   )}
                 </TableCell>
-                <TableCell>
-                  {contract.workspace
-                    ? contract.workspace.isPersonal
-                      ? tWorkspaces("personal")
-                      : contract.workspace.name
-                    : "—"}
-                </TableCell>
+                <TableCell>{workspaceLabel(contract.workspace, tWorkspaces("personal"))}</TableCell>
                 <TableCell>
                   {contract.contractType &&
                   (KNOWN_TYPES as readonly string[]).includes(contract.contractType)

@@ -5,10 +5,26 @@ import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-/** design.md §9 admin sidebar navigasyonu. "Yakında" öğeleri (Şablonlar,
- * Sistem bildirimleri, Destek talepleri) bilerek Link DEĞİL, tıklanamaz
- * satırlar — design.md §7.1'in "aktif olmayan özelliği ana özellik gibi
- * gösterme" kuralı admin panelinde de geçerli. */
+/** design.md §9 admin sidebar navigasyonu — minimalist: az öğe, sessiz kabuk.
+ *
+ * "Yakında" satırları (Şablonlar, Sistem bildirimleri, Destek talepleri)
+ * SİLİNDİ, gizlenmedi: arkalarında tablo, DAL fonksiyonu veya route yoktu ve
+ * CLAUDE.md'nin kuralı net — arkasında hiçbir şey olmayan nav öğesi stub'lanmaz,
+ * silinir ("Hatırlatmalar" 2026-09-12'de aynı gerekçeyle gitmişti). Özellik
+ * gerçekten yazıldığında satır geri eklenir.
+ *
+ * Aktif durum dolu kırmızı blok DEĞİL, 2px'lik sol şerit: design.md §9'un özel
+ * kuralı "admin arayüzünde kırmızı, normal navigasyon rengi değil kritik eylem
+ * rengidir" diyor; aynı §9'un renk listesi ise aktif öğeyi `brand-red-600`
+ * olarak veriyor. Şerit ikisini birden sağlar — renk aynı kalır, kapladığı alan
+ * §3'ün %5 kırmızı oranını sidebar'da tek başına tüketmeyecek kadar iner.
+ * Kullanıcı dashboard'u (`dashboard/sidebar-nav-links.tsx`) dolu bloğu KORUR:
+ * orası design.md §7.1'e bağlı, bu bilinçli bir ayrım — kopyalamayın.
+ *
+ * Şerit her satırda var, pasiflerde `border-transparent`: yalnızca aktife
+ * verilseydi aktif satır 2px sağa kayardı. Aynı nedenle "Uygulamaya dön"
+ * bağlantısı da saydam şeridi taşır.
+ */
 export function AdminNavLinks() {
   const t = useTranslations("admin.sidebar");
   const pathname = usePathname();
@@ -18,17 +34,13 @@ export function AdminNavLinks() {
   const items = [
     { href: "/admin" as const, label: t("overview"), exact: true },
     { href: "/admin/users" as const, label: t("users"), exact: false },
-    { href: "/admin/workspaces" as const, label: t("workspaces"), exact: false },
     { href: "/admin/contracts" as const, label: t("contracts"), exact: false },
-    { href: "/admin/usage" as const, label: t("usage"), exact: false },
     { href: "/admin/audit-log" as const, label: t("auditLog"), exact: false },
     { href: "/admin/billing" as const, label: t("billing"), exact: false },
   ];
 
-  const comingSoon = [t("comingSoon.templates"), t("comingSoon.notifications"), t("comingSoon.support")];
-
   return (
-    <nav className="flex flex-col gap-1">
+    <nav aria-label={t("navLabel")} className="flex flex-col gap-1">
       {items.map((item) => {
         const active = item.exact
           ? pathname === item.href
@@ -39,8 +51,10 @@ export function AdminNavLinks() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-[var(--radius)] px-3 py-2 text-body transition-colors",
-              active ? "bg-brand-red-600 text-paper-50" : "text-stone-400 hover:bg-paper-50/10 hover:text-paper-50",
+              "border-l-2 px-3 py-2 text-body transition-colors",
+              active
+                ? "border-brand-red-600 text-paper-50"
+                : "border-transparent text-stone-400 hover:text-paper-50",
             )}
           >
             {item.label}
@@ -48,19 +62,9 @@ export function AdminNavLinks() {
         );
       })}
       <div className="my-2 border-t border-ink-800" />
-      {comingSoon.map((label) => (
-        <span
-          key={label}
-          className="flex items-center justify-between rounded-[var(--radius)] px-3 py-2 text-body text-stone-600"
-        >
-          {label}
-          <span className="text-helper">…</span>
-        </span>
-      ))}
-      <div className="my-2 border-t border-ink-800" />
       <Link
         href="/dashboard"
-        className="rounded-[var(--radius)] px-3 py-2 text-body text-stone-400 hover:bg-paper-50/10 hover:text-paper-50"
+        className="border-l-2 border-transparent px-3 py-2 text-body text-stone-400 transition-colors hover:text-paper-50"
       >
         {t("backToApp")}
       </Link>

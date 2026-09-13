@@ -102,16 +102,23 @@ export const getAdminWorkspaces = cache(async () => {
   const { data, error } = await supabase
     .from("workspaces")
     .select(
-      "id, name, is_personal, created_at, workspace_credits(balance), workspace_members(user_id)",
+      "id, name, owner_id, is_personal, created_at, workspace_credits(balance), workspace_members(user_id)",
     )
     .order("created_at", { ascending: false });
 
   if (error) throw new DbError("admin/dal:getAdminWorkspaces", error);
+  const rows = data ?? [];
 
-  return (data ?? []).map((w) => ({
+  /* Kişisel workspace'in `name` alanı kimseyi tanımlamaz; sahibi ayrıca
+     çözülür — bkz. src/lib/admin/workspace-label.ts. Embed edilemiyor:
+     `owner_id` FK'si `auth.users`'a bakıyor, `profiles`'a değil. */
+  const owners = await profileNames(supabase, rows.map((w) => w.owner_id));
+
+  return rows.map((w) => ({
     id: w.id,
     name: w.name,
     isPersonal: w.is_personal,
+    ownerLabel: owners.get(w.owner_id) ?? null,
     createdAt: w.created_at,
     balance: w.workspace_credits?.balance ?? 0,
     memberCount: w.workspace_members?.length ?? 0,
@@ -166,16 +173,32 @@ async function profileNames(supabase: AdminClient, ids: (string | null)[]) {
   return new Map((data ?? []).map((p) => [p.id, p.full_name || p.email] as const));
 }
 
-type WorkspaceLabel = { name: string; isPersonal: boolean };
+type WorkspaceLabel = { name: string; isPersonal: boolean; ownerLabel: string | null };
 
 async function workspaceLabels(supabase: AdminClient, ids: string[]) {
   const unique = [...new Set(ids)];
   if (unique.length === 0) return new Map<string, WorkspaceLabel>();
 
-  const { data, error } = await supabase.from("workspaces").select("id, name, is_personal").in("id", unique);
+  const { data, error } = await supabase
+    .from("workspaces")
+    .select("id, name, owner_id, is_personal")
+    .in("id", unique);
   if (error) throw new DbError("admin/dal:workspaceLabels", error);
+  const rows = data ?? [];
 
-  return new Map((data ?? []).map((w) => [w.id, { name: w.name, isPersonal: w.is_personal }] as const));
+  /* getAdminWorkspaces ile aynı gerekçe: kişisel workspace sahibinin adıyla
+     yazılır, `name` ("Kişisel") ile değil. */
+  const owners = await profileNames(supabase, rows.map((w) => w.owner_id));
+
+  return new Map(
+    rows.map(
+      (w) =>
+        [
+          w.id,
+          { name: w.name, isPersonal: w.is_personal, ownerLabel: owners.get(w.owner_id) ?? null },
+        ] as const,
+    ),
+  );
 }
 
 /**

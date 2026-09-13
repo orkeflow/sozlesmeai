@@ -1246,16 +1246,10 @@
       "backToApp": "Uygulamaya dön",
       "overview": "Genel bakış",
       "users": "Kullanıcılar",
-      "workspaces": "Workspace ve ekipler",
       "contracts": "Sözleşmeler",
-      "usage": "Kullanım istatistikleri",
       "auditLog": "İşlem günlükleri",
       "billing": "Kredi ve kullanım yönetimi",
-      "comingSoon": {
-        "templates": "Şablonlar",
-        "notifications": "Sistem bildirimleri",
-        "support": "Destek talepleri"
-      }
+      "navLabel": "Yönetici navigasyonu"
     },
     "overview": {
       "title": "Genel bakış",
@@ -1289,13 +1283,9 @@
       }
     },
     "workspaces": {
-      "title": "Workspace ve ekipler",
-      "description": "Tüm çalışma alanları ve kredi bakiyeleri.",
       "table": {
         "name": "Ad",
-        "members": "Üye",
-        "balance": "Bakiye",
-        "created": "Oluşturulma"
+        "balance": "Bakiye"
       },
       "personal": "Kişisel"
     },
@@ -1314,8 +1304,7 @@
       "empty": "Henüz sözleşme yok."
     },
     "usage": {
-      "title": "AI / sözleşme kullanım istatistikleri",
-      "description": "Platform genelinde kullanım özeti.",
+      "title": "Kullanım istatistikleri",
       "metrics": {
         "totalUsers": "Toplam kullanıcı",
         "totalWorkspaces": "Toplam workspace",

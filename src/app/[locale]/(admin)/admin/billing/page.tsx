@@ -5,6 +5,7 @@ import { AddCreditsDialog } from "@/components/admin/add-credits-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getAdminCreditLedger, getAdminWorkspaces } from "@/lib/admin/dal";
 import { isKnownReason } from "@/lib/credits/reasons";
+import { workspaceLabel } from "@/lib/admin/workspace-label";
 
 export default async function AdminBillingPage({ params }: PageProps<"/[locale]/admin/billing">) {
   const { locale } = await params;
@@ -35,11 +36,14 @@ export default async function AdminBillingPage({ params }: PageProps<"/[locale]/
           {workspaces.map((ws) => (
             <TableRow key={ws.id}>
               <TableCell className="font-medium text-ink-950">
-                {ws.isPersonal ? tWorkspaces("personal") : ws.name}
+                {workspaceLabel(ws, tWorkspaces("personal"))}
               </TableCell>
               <TableCell data-numeric>{ws.balance}</TableCell>
               <TableCell>
-                <AddCreditsDialog workspaceId={ws.id} />
+                <AddCreditsDialog
+                  workspaceId={ws.id}
+                  subject={workspaceLabel(ws, tWorkspaces("personal"))}
+                />
               </TableCell>
             </TableRow>
           ))}
@@ -73,13 +77,7 @@ export default async function AdminBillingPage({ params }: PageProps<"/[locale]/
                     {new Date(entry.createdAt).toLocaleDateString()}
                   </time>
                 </TableCell>
-                <TableCell>
-                  {entry.workspace
-                    ? entry.workspace.isPersonal
-                      ? tWorkspaces("personal")
-                      : entry.workspace.name
-                    : "—"}
-                </TableCell>
+                <TableCell>{workspaceLabel(entry.workspace, tWorkspaces("personal"))}</TableCell>
                 <TableCell>{reasonLabel(entry.reason)}</TableCell>
                 <TableCell className="text-stone-600">{entry.actorName ?? "—"}</TableCell>
                 <TableCell

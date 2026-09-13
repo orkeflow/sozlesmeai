@@ -25,13 +25,16 @@ import { Input } from "@/components/ui/input";
  */
 function AddCreditsDialog({
   workspaceId,
-  /** Kredinin kime yazıldığını modalda göstermek için — /admin/users satırında
-   * kullanıcı adı + e-posta veriliyor. /admin/billing workspace listesinde
-   * satırın kendisi zaten bağlamı taşıdığı için boş bırakılır. */
+  /** Kredinin kime yazıldığı — modalda "Alıcı: …" satırı olarak basılır.
+   * ZORUNLU: /admin/billing eskiden geçmiyordu ve gerekçesi "satırın kendisi
+   * zaten bağlamı taşıyor" diye yazılıydı; taşımıyordu — o tablodaki bütün
+   * kişisel workspace'ler "Kişisel" görünüyordu, yani admin kredinin kime
+   * gittiğini bilmeden onaylıyordu. Zorunlu olması, yeni bir çağrı yerinin
+   * aynı hatayı sessizce tekrarlamasını tsc ile engeller. */
   subject,
 }: {
   workspaceId: string;
-  subject?: string;
+  subject: string;
 }) {
   const t = useTranslations("admin.billing.dialog");
   const tBilling = useTranslations("admin.billing");
@@ -70,9 +73,10 @@ function AddCreditsDialog({
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
-        {subject ? (
-          <p className="text-sm font-medium text-ink-950">{t("subject", { subject })}</p>
-        ) : null}
+        {/* mb-4: DialogContent düz bir blok (grid/gap yok), aralıkları çocuklar
+            kendi taşır — header mb-4, footer mt-6. Bu satırın marjı yoktu ve
+            "Miktar" etiketine sıfır boşlukla yapışıyordu. */}
+        <p className="mb-4 text-sm font-medium text-ink-950">{t("subject", { subject })}</p>
         <Field
           id="add-credits-amount"
           label={t("amountLabel")}

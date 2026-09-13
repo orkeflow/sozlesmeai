@@ -1246,16 +1246,10 @@
       "backToApp": "Back to app",
       "overview": "Overview",
       "users": "Users",
-      "workspaces": "Workspaces & teams",
       "contracts": "Contracts",
-      "usage": "Usage statistics",
       "auditLog": "Activity logs",
       "billing": "Credits & usage management",
-      "comingSoon": {
-        "templates": "Templates",
-        "notifications": "System notifications",
-        "support": "Support requests"
-      }
+      "navLabel": "Admin navigation"
     },
     "overview": {
       "title": "Overview",
@@ -1289,13 +1283,9 @@
       }
     },
     "workspaces": {
-      "title": "Workspaces & teams",
-      "description": "All workspaces and their credit balances.",
       "table": {
         "name": "Name",
-        "members": "Members",
-        "balance": "Balance",
-        "created": "Created"
+        "balance": "Balance"
       },
       "personal": "Personal"
     },
@@ -1314,8 +1304,7 @@
       "empty": "No contracts yet."
     },
     "usage": {
-      "title": "AI / contract usage statistics",
-      "description": "Platform-wide usage summary.",
+      "title": "Usage statistics",
       "metrics": {
         "totalUsers": "Total users",
         "totalWorkspaces": "Total workspaces",

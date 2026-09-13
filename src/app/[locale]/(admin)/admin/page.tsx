@@ -4,30 +4,53 @@ import { Link } from "@/i18n/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { MetricCard } from "@/components/dashboard/metric-card";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { actorLabel, isKnownAction } from "@/lib/admin/audit";
-import { getAdminAuditLog, getAdminFinancials, getAdminUsageStats, getAdminWorkspaces } from "@/lib/admin/dal";
+import { workspaceLabel } from "@/lib/admin/workspace-label";
+import {
+  getAdminAuditLog,
+  getAdminContractStatusCounts,
+  getAdminFinancials,
+  getAdminUsageStats,
+  getAdminWorkspaces,
+} from "@/lib/admin/dal";
+import type { Database } from "@/lib/supabase/types";
+
+/** Dağılımda HER durum gösterilir — sayısı 0 olan da. "error 0" bilgi,
+ *  eksik satır belirsizlik. Sıra belge yaşam döngüsünü izler. */
+const STATUSES = ["draft", "review", "ready", "shared", "error"] as const satisfies
+  readonly Database["public"]["Enums"]["contract_status"][];
 
 /**
  * Admin panelinin iniş sayfası. Önceden burası yalnızca /admin/users'a
  * yönlendiriyordu; admin panele girince bir kullanıcı listesiyle karşılaşıyor,
  * "şu an ne oluyor" sorusunun cevabını hiçbir yerde bulamıyordu.
  *
- * Ham toplamlar /admin/usage'da KALIR, burada tekrar edilmez. Bu sayfa
- * operasyonel: neye müdahale etmem gerekiyor?
+ * 2026-09-13: /admin/usage bu sayfaya TAŞINDI, route silindi. Bu dosyanın eski
+ * yorumu "ham toplamlar /admin/usage'da KALIR, burada tekrar edilmez" diyordu
+ * ve zaten tutmuyordu — dört sayı iki ekranda birden basılıyordu. Artık tek
+ * yerdeler. Sıralama bilinçli, yukarıdan aşağı "ne kadar acil" ekseninde:
+ *   1. Gelir ve gider            — para
+ *   2. Kullanım istatistikleri   — platformun ölçüsü + sözleşme durum dağılımı
+ *   3. Kredisi tükenenler / son admin işlemleri — bir EYLEM bekleyenler
+ * Referans sayılar tek bakışta tüketilir; en alttaki iki kart okunduktan sonra
+ * admin'den bir şey yapmasını ister, o yüzden sayfanın sonunda dururlar.
  */
 export default async function AdminOverviewPage({ params }: PageProps<"/[locale]/admin">) {
   const { locale } = await params;
   setRequestLocale(locale);
 
   const t = await getTranslations("admin.overview");
-  const tUsage = await getTranslations("admin.usage.metrics");
+  const tUsage = await getTranslations("admin.usage");
+  const tStatus = await getTranslations("dashboard.status");
   const tAudit = await getTranslations("admin.auditLog");
   const tWorkspaces = await getTranslations("admin.workspaces");
   const tBilling = await getTranslations("admin.billing");
   const tFin = await getTranslations("admin.financials");
 
-  const [stats, workspaces, recent, financials] = await Promise.all([
+  const [stats, statusCounts, workspaces, recent, financials] = await Promise.all([
     getAdminUsageStats(),
+    getAdminContractStatusCounts(),
     getAdminWorkspaces(),
     getAdminAuditLog(5),
     getAdminFinancials(),
@@ -97,12 +120,37 @@ export default async function AdminOverviewPage({ params }: PageProps<"/[locale]
         )}
       </section>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <MetricCard label={tUsage("totalUsers")} value={stats.totalUsers} />
-        <MetricCard label={tUsage("totalWorkspaces")} value={stats.totalWorkspaces} />
-        <MetricCard label={tUsage("totalContracts")} value={stats.totalContracts} />
-        <MetricCard label={tUsage("creditsConsumed")} value={stats.creditsConsumed} />
-      </div>
+      {/* Eski /admin/usage. Altı kart 2×3 dizilir (lg:grid-cols-3): altısı yan
+          yana sıkıştırılırsa "Harcanan toplam kredi" gibi uzun etiketler sarar.
+          Durum dağılımı aynı bölümün içinde, h3 olarak kalır — ikisi de
+          "platform ne kadar büyük" sorusunun cevabı, ayrı bir h2 hak etmiyor. */}
+      <section>
+        <h2 className="mb-3 text-card-title font-heading text-ink-950">{tUsage("title")}</h2>
+
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+          <MetricCard label={tUsage("metrics.totalUsers")} value={stats.totalUsers} />
+          <MetricCard label={tUsage("metrics.totalWorkspaces")} value={stats.totalWorkspaces} />
+          <MetricCard label={tUsage("metrics.totalContracts")} value={stats.totalContracts} />
+          <MetricCard label={tUsage("metrics.totalVersions")} value={stats.totalVersions} />
+          <MetricCard label={tUsage("metrics.totalMessages")} value={stats.totalMessages} />
+          <MetricCard label={tUsage("metrics.creditsConsumed")} value={stats.creditsConsumed} />
+        </div>
+
+        <h3 className="mt-6 mb-3 text-body font-medium text-ink-950">{tUsage("statusBreakdown")}</h3>
+        <div className="flex flex-wrap gap-3">
+          {STATUSES.map((status) => (
+            <div
+              key={status}
+              className="flex items-center gap-2 rounded-[var(--radius)] border border-stone-200 bg-paper-50 px-3 py-2"
+            >
+              <StatusBadge status={status}>{tStatus(status)}</StatusBadge>
+              <span className="text-body font-medium text-ink-950" data-numeric>
+                {statusCounts.get(status) ?? 0}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Card>
@@ -117,7 +165,7 @@ export default async function AdminOverviewPage({ params }: PageProps<"/[locale]
                 {lowBalance.map((ws) => (
                   <li key={ws.id} className="flex items-center justify-between gap-3">
                     <span className="truncate text-body font-medium text-ink-950">
-                      {ws.isPersonal ? tWorkspaces("personal") : ws.name}
+                      {workspaceLabel(ws, tWorkspaces("personal"))}
                     </span>
                     <span className="shrink-0 text-helper text-stone-600" data-numeric>
                       {ws.balance}
