@@ -80,5 +80,31 @@ begin
     raise exception 'İDDİA BAŞARISIZ: % tabloda hiç RLS politikası yok', v_count;
   end if;
 
+  -- 7) `authenticated` rolünde, karşılığında RLS politikası OLMAYAN hiçbir
+  --    yazma ayrıcalığı yok (20260913180000). İki ayrı şeyi birden korur:
+  --    a) politikasız INSERT/UPDATE/DELETE grant'i bugün kullanılamaz ama
+  --       ileride biri izin veren bir politika eklediğinde sessizce açılır;
+  --    b) TRUNCATE'i RLS HİÇ kapsamaz — orada tek koruma ayrıcalığın kendisi,
+  --       ve bu sorgu (hiçbir polcmd TRUNCATE'e eşlenmediği için) her TRUNCATE
+  --       grant'ini yakalar.
+  select count(*) into v_count
+  from information_schema.role_table_grants g
+  where g.table_schema = 'public'
+    and g.grantee = 'authenticated'
+    and g.privilege_type in ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE')
+    and not exists (
+      select 1
+      from pg_policy p
+      join pg_class c on c.oid = p.polrelid
+      where c.relnamespace = 'public'::regnamespace
+        and c.relname = g.table_name
+        and (p.polcmd = '*' or
+             case p.polcmd when 'a' then 'INSERT' when 'w' then 'UPDATE'
+                           when 'd' then 'DELETE' end = g.privilege_type)
+    );
+  if v_count > 0 then
+    raise exception 'İDDİA BAŞARISIZ: authenticated rolünde politikasız % yazma ayrıcalığı var', v_count;
+  end if;
+
   raise notice 'Tüm güvenlik iddiaları geçti.';
 end $$;
