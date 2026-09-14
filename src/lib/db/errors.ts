@@ -2,6 +2,8 @@ import "server-only";
 
 import type { PostgrestError } from "@supabase/supabase-js";
 
+import { recordError } from "@/lib/dev/error-log";
+
 /**
  * İstemciye giden hata sözlüğü — 5. sütun (denetim izi ve hassas veri
  * koruma) uygulama yarısı. Buradaki kod dışında HİÇBİR şey (tablo adı, SQL
@@ -74,32 +76,41 @@ export function toPublicError(
 ): { code: PublicErrorCode; reference: string } {
   const ref = reference();
   const pgCode = error?.code ?? "";
-  const code = PG_CODE_MAP[pgCode] ?? "generic";
-
-  console.error(`[${scope}] ${ref}`, {
+  const code = narrow(PG_CODE_MAP[pgCode] ?? "generic", error?.message);
+  const detail = {
     code: pgCode,
     message: error?.message,
     details: error?.details,
     hint: error?.hint,
-  });
+  };
 
-  // Mesaj metnini yalnızca allowlist'teyse (kendi RPC etiketlerimiz) ve
-  // SQLSTATE zaten P0001/42501/22023 gibi "kendi raise'imiz" bir koda
-  // eşleniyorsa daha isabetli bir public koda daraltmayı dene.
-  const label = (error?.message ?? "").trim();
-  if (MESSAGE_ALLOWLIST.has(label)) {
-    if (label === "insufficient_credits") return { code: "insufficient_credits", reference: ref };
-    if (label === "unauthorized") return { code: "forbidden", reference: ref };
-    if (label === "not_found") return { code: "not_found", reference: ref };
-    if (label === "unknown_operation" || label === "invalid_amount" || label === "invalid_input") {
-      return { code: "invalid_input", reference: ref };
-    }
-    if (label === "append_only" || label === "immutable_column") {
-      return { code: "forbidden", reference: ref };
-    }
-  }
+  console.error(`[${scope}] ${ref}`, detail);
+  // Konsol satırı terminal scrollback'inde kaybolduğu için aynı hata
+  // `hata.md`'ye de yazılır (dev-only, bkz. lib/dev/error-log.ts). Burası
+  // projedeki en geniş boğaz noktası: her DAL/action/route DB hatası buradan
+  // geçer ve SQLSTATE ile referans kodu zaten elimizde.
+  recordError({ scope, code: pgCode, reference: ref, publicCode: code }, [detail]);
 
   return { code, reference: ref };
+}
+
+/**
+ * Mesaj metnini yalnızca allowlist'teyse (kendi RPC etiketlerimiz) ve SQLSTATE
+ * zaten P0001/42501/22023 gibi "kendi raise'imiz" bir koda eşleniyorsa daha
+ * isabetli bir public koda daraltır.
+ */
+function narrow(code: PublicErrorCode, message: string | undefined): PublicErrorCode {
+  const label = (message ?? "").trim();
+  if (!MESSAGE_ALLOWLIST.has(label)) return code;
+
+  if (label === "insufficient_credits") return "insufficient_credits";
+  if (label === "unauthorized") return "forbidden";
+  if (label === "not_found") return "not_found";
+  if (label === "unknown_operation" || label === "invalid_amount" || label === "invalid_input") {
+    return "invalid_input";
+  }
+  if (label === "append_only" || label === "immutable_column") return "forbidden";
+  return code;
 }
 
 /**

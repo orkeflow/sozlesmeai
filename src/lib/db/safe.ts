@@ -4,6 +4,7 @@ import type { PostgrestError } from "@supabase/supabase-js";
 import type { ZodType } from "zod";
 
 import { DbError, toPublicError, type PublicErrorCode } from "@/lib/db/errors";
+import { recordError } from "@/lib/dev/error-log";
 
 export type DbResult<T> =
   | { ok: true; data: T }
@@ -47,6 +48,7 @@ export async function dbRpc<T>(
   if (!parsed.success) {
     const reference = crypto.randomUUID().slice(0, 8).toUpperCase();
     console.error(`[${scope}] ${reference} rpc_result_shape_mismatch`, parsed.error.message);
+    recordError({ scope: `${scope}: rpc_result_shape_mismatch`, reference }, [parsed.error.message]);
     return { ok: false, code: "generic", reference };
   }
   return { ok: true, data: parsed.data };
@@ -91,6 +93,10 @@ export function withApiErrors<Args extends unknown[]>(
       }
       const reference = crypto.randomUUID().slice(0, 8).toUpperCase();
       console.error(`[${scope}] ${reference} unhandled`, error);
+      // Yakalanmamış istisna burada DURDURULUYOR, yani Next'in
+      // `onRequestError` kancası bunu asla görmez — kaydı buradan geçmek
+      // zorunda (bkz. src/instrumentation.ts başlığı).
+      recordError({ scope: `${scope}: unhandled`, reference }, [error]);
       return Response.json({ error: "generic", reference }, { status: 500 });
     }
   };

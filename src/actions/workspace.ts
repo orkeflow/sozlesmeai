@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { verifySession, ACTIVE_WORKSPACE_COOKIE } from "@/lib/dal";
 import { validateWorkspaceName, type FieldErrors } from "@/lib/validation";
 import type { AppErrorKey } from "@/lib/i18n-keys";
+import { logAppError } from "@/lib/dev/error-log";
 
 export type WorkspaceFormState =
   | { fieldErrors?: FieldErrors; formError?: AppErrorKey; success?: boolean }
@@ -61,7 +62,7 @@ export async function createWorkspaceAction(
     .insert({ name: name.trim(), slug, owner_id: userId, is_personal: false });
 
   if (insertError) {
-    console.error("[workspace] createWorkspaceAction insert:", insertError.code, insertError.message);
+    logAppError("workspace: createWorkspaceAction insert", insertError.code, insertError.message);
     return { formError: "generic" };
   }
 
@@ -72,7 +73,7 @@ export async function createWorkspaceAction(
     .single();
 
   if (error || !data) {
-    console.error("[workspace] createWorkspaceAction fetch:", error?.code, error?.message);
+    logAppError("workspace: createWorkspaceAction fetch", error?.code, error?.message);
     return { formError: "generic" };
   }
 

@@ -11,6 +11,7 @@ import {
   contractOperationQuotaResultSchema,
 } from "@/lib/db/schemas";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
+import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
 
@@ -149,7 +150,7 @@ export const POST = withApiErrors("contracts/review", async function POST(
     }
     findings = parsed.data.findings;
   } catch (error) {
-    console.error("[contracts/review]", error);
+    logAppError("contracts/review", error);
     return Response.json({ error: "generic" }, { status: 500 });
   }
 

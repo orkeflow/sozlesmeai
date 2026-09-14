@@ -7,6 +7,7 @@ import { shareTokenSchema, sharedContractResultSchema } from "@/lib/db/schemas";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { logAppError } from "@/lib/dev/error-log";
 
 const SIGNED_URL_TTL_SECONDS = 300;
 
@@ -39,7 +40,7 @@ export default async function SharedContractPage({ params }: PageProps<"/[locale
     ? await (async () => {
         const { data, error } = await supabase.rpc("get_shared_contract", { p_token: parsedToken.data });
         if (error) {
-          console.error("[s/token] get_shared_contract:", error.code, error.message);
+          logAppError("s/token: get_shared_contract", error.code, error.message);
           return null;
         }
         const parsed = sharedContractResultSchema.safeParse(data);

@@ -7,6 +7,7 @@ import { getBaseUrl } from "@/lib/site-url";
 import { routing } from "@/i18n/routing";
 import { CreemConfigError } from "@/lib/payments/creem/config";
 import { createCreditCheckout } from "@/lib/payments/creem/checkout";
+import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
 
@@ -80,7 +81,7 @@ export const POST = withApiErrors("credits/checkout", async function POST(reques
   } catch (error) {
     if (error instanceof CreemConfigError) {
       // Kurulum eksiği, kod hatası değil: 503 "şu an kullanılamıyor" demek.
-      console.error("[credits/checkout] creem yapılandırması eksik", error.message);
+      logAppError("credits/checkout: creem yapılandırması eksik", error.message);
       return Response.json({ error: "unavailable" }, { status: 503 });
     }
     throw error;

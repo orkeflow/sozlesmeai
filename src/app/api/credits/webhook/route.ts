@@ -8,6 +8,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CREDITS_PER_UNIT, creemWebhookSecret, CreemConfigError } from "@/lib/payments/creem/config";
 import { parseWebhookEvent, verifyWebhookSignature } from "@/lib/payments/creem/webhook";
+import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
     secret = creemWebhookSecret();
   } catch (error) {
     if (error instanceof CreemConfigError) {
-      console.error("[credits/webhook] CREEM_WEBHOOK_SECRET tanımlı değil");
+      logAppError("credits/webhook", "CREEM_WEBHOOK_SECRET tanımlı değil");
       return Response.json({ error: "unavailable" }, { status: 503 });
     }
     throw error;
@@ -47,14 +48,14 @@ export async function POST(request: Request) {
   const rawBody = await request.text();
 
   if (!verifyWebhookSignature(rawBody, request.headers.get("creem-signature"), secret)) {
-    console.error("[credits/webhook] imza doğrulanamadı");
+    logAppError("credits/webhook", "imza doğrulanamadı");
     return Response.json({ error: "invalid_signature" }, { status: 400 });
   }
 
   const parsed = parseWebhookEvent(rawBody);
 
   if (parsed.kind === "invalid") {
-    console.error("[credits/webhook] gövde beklenen şekilde değil");
+    logAppError("credits/webhook", "gövde beklenen şekilde değil");
     return Response.json({ error: "invalid_body" }, { status: 400 });
   }
 
@@ -80,7 +81,7 @@ export async function POST(request: Request) {
 
   if (error) {
     // Ham hata yalnızca sunucu logunda; Creem'e giden gövdede detay yok.
-    console.error("[credits/webhook] grant_purchased_credits başarısız", {
+    logAppError("credits/webhook: grant_purchased_credits başarısız", {
       code: error.code,
       message: error.message,
       workspace_id: object.metadata.workspace_id,

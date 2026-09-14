@@ -8,6 +8,7 @@ import { renderContractPdf } from "@/lib/pdf/render";
 import { sectionsSchema } from "@/lib/contracts/schema";
 import { uuidSchema, consumeCreditsResultSchema } from "@/lib/db/schemas";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
+import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
 
@@ -165,7 +166,7 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
       formRequirement,
     });
   } catch (error) {
-    console.error("[contracts/pdf] render:", error);
+    logAppError("contracts/pdf: render", error);
     return Response.json({ error: "generic" }, { status: 500 });
   }
 
@@ -179,7 +180,7 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
     .from("contracts")
     .upload(storagePath, buffer, { contentType: "application/pdf", upsert: true });
   if (uploadError) {
-    console.error("[contracts/pdf] upload:", uploadError.message);
+    logAppError("contracts/pdf: upload", uploadError.message);
     return Response.json({ error: "generic" }, { status: 500 });
   }
 
@@ -190,7 +191,7 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
     });
   if (signError || !signed) {
     // Kredi HENÜZ düşülmedi (tahsilat aşağıda) — telafi gerekmiyor.
-    console.error("[contracts/pdf] signed url:", signError?.message);
+    logAppError("contracts/pdf: signed url", signError?.message);
     return Response.json({ error: "generic" }, { status: 500 });
   }
 
@@ -235,7 +236,7 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
     // yanmış kalır, dolayısıyla bu nadir daldan sonraki deneme ücretsiz
     // geçer. Kapatmak PDF satırı yazımını da consume ile aynı transaction'a,
     // yani bir RPC'ye taşımayı gerektirir (bkz. create_contract_version).
-    console.error("[contracts/pdf] document row:", docError.message);
+    logAppError("contracts/pdf: document row", docError.message);
     await supabase.rpc("refund_credits", {
       p_workspace_id: contract.workspace_id,
       p_idempotency_key: idempotencyKey,

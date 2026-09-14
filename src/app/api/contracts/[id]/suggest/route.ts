@@ -18,6 +18,7 @@ import {
   contractOperationQuotaResultSchema,
 } from "@/lib/db/schemas";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
+import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
 
@@ -182,7 +183,7 @@ export const POST = withApiErrors("contracts/suggest", async function POST(
     // alt kümesi reddediyor), araç açıklamasındaki "en fazla 5" bağlayıcı değil.
     suggestions = parsed.data.suggestions.slice(0, MAX_SUGGESTIONS);
   } catch (error) {
-    console.error("[contracts/suggest]", error);
+    logAppError("contracts/suggest", error);
     return Response.json({ error: "generic" }, { status: 500 });
   }
 

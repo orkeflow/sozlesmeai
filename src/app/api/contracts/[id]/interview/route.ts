@@ -22,6 +22,7 @@ import {
   contractOperationQuotaResultSchema,
 } from "@/lib/db/schemas";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
+import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
 
@@ -215,7 +216,7 @@ export const POST = withApiErrors("contracts/interview", async function POST(
 
     nextState = mergeInterviewStep(state, parsedStep.data, askedField, answer);
   } catch (error) {
-    console.error("[contracts/interview]", error);
+    logAppError("contracts/interview", error);
     return Response.json({ error: "generic" }, { status: 500 });
   }
 

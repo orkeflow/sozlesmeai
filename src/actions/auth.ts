@@ -16,6 +16,7 @@ import {
   validateSignup,
   type FieldErrors,
 } from "@/lib/validation";
+import { logAppError } from "@/lib/dev/error-log";
 
 export type AuthFormState =
   | { fieldErrors?: FieldErrors; formError?: AuthErrorKey; success?: boolean }
@@ -127,7 +128,7 @@ export async function requestPasswordResetAction(
 
   // Kullanıcı sayımı hijyeni: sonuç ne olursa olsun aynı başarı durumu
   // gösterilir; gerçek hata yalnızca sunucu tarafında loglanır.
-  if (error) console.error("[auth] requestPasswordResetAction:", error.code, error.message);
+  if (error) logAppError("auth: requestPasswordResetAction", error.code, error.message);
 
   return { success: true };
 }

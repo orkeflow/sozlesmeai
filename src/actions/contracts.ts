@@ -19,6 +19,7 @@ import { emptyInterviewState } from "@/lib/contracts/interview";
 import { uuidSchema, createContractVersionResultSchema } from "@/lib/db/schemas";
 import { dbRpc } from "@/lib/db/safe";
 import { z } from "zod";
+import { logAppError } from "@/lib/dev/error-log";
 
 export type ContractFormState =
   | { fieldErrors?: FieldErrors; formError?: AppErrorKey }
@@ -62,7 +63,7 @@ export async function createContractAction(
   if (error || !data) {
     // RLS contracts_insert politikası viewer rolünü zaten reddeder — bu dal
     // öncelikle beklenmeyen hatalar (ağ, kısıt ihlali) içindir.
-    console.error("[contracts] createContractAction:", error?.code, error?.message);
+    logAppError("contracts: createContractAction", error?.code, error?.message);
     return { formError: "generic" };
   }
 
@@ -84,7 +85,7 @@ export async function createContractAction(
     .from("contract_interviews")
     .insert({ contract_id: data.id, state: emptyInterviewState(locale), revision: 0 });
   if (interviewError) {
-    console.error("[contracts] interview row:", interviewError.code, interviewError.message);
+    logAppError("contracts: interview row", interviewError.code, interviewError.message);
   }
 
   revalidatePath("/", "layout");
@@ -112,7 +113,7 @@ export async function archiveContractAction(formData: FormData): Promise<void> {
     .eq("id", parsed.data);
 
   if (error) {
-    console.error("[contracts] archiveContractAction:", error.code, error.message);
+    logAppError("contracts: archiveContractAction", error.code, error.message);
   }
   revalidatePath("/", "layout");
 }
@@ -129,7 +130,7 @@ export async function restoreContractAction(formData: FormData): Promise<void> {
     .eq("id", parsed.data);
 
   if (error) {
-    console.error("[contracts] restoreContractAction:", error.code, error.message);
+    logAppError("contracts: restoreContractAction", error.code, error.message);
   }
   revalidatePath("/", "layout");
 }
@@ -273,7 +274,7 @@ export async function approveContractAction(contractId: string): Promise<{ error
     .in("status", ["draft", "review"]);
 
   if (error) {
-    console.error("[contracts] approveContractAction:", error.code, error.message);
+    logAppError("contracts: approveContractAction", error.code, error.message);
     return { error: "generic" };
   }
   revalidatePath(`/contracts/${parsed.data}`);

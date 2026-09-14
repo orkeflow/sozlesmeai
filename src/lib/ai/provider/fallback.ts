@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { LlmProvider, LlmRequest, LlmResult } from "./types";
+import { logAppError } from "@/lib/dev/error-log";
 
 /**
  * Sağlayıcı yedeklemesi (spec §21'in `fallback.ts`i).
@@ -79,7 +80,7 @@ export function withFallback(
         return await primary.createMessage(req);
       } catch (error) {
         if (!isProviderOutage(error)) throw error;
-        console.error(`[llm-fallback] ${task}: birincil sağlayıcı düştü (${label(error)}), ikincil deneniyor`);
+        logAppError(`llm-fallback: ${task}`, `birincil sağlayıcı düştü (${label(error)}), ikincil deneniyor`, error);
         return await secondary.createMessage(req);
       }
     },
@@ -96,7 +97,7 @@ export function withFallback(
       } catch (error) {
         // Metin aktıysa devretme — yukarıdaki "AKIŞTA KURAL DAHA KATI" notu.
         if (emitted || !isProviderOutage(error)) throw error;
-        console.error(`[llm-fallback] ${task}: birincil akış düştü (${label(error)}), ikincil deneniyor`);
+        logAppError(`llm-fallback: ${task}`, `birincil akış düştü (${label(error)}), ikincil deneniyor`, error);
         return await secondary.streamTurn(req, onText);
       }
     },

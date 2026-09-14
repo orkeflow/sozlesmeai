@@ -18,6 +18,7 @@ import {
   contractOperationQuotaResultSchema,
 } from "@/lib/db/schemas";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
+import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
 
@@ -206,7 +207,7 @@ export const POST = withApiErrors("contracts/draft", async function POST(
     // design.md §8: AI çıktısı asla "nihai" gösterilmez.
     sections = upsertSections([], parsed.data.sections, "ai");
   } catch (error) {
-    console.error("[contracts/draft]", error);
+    logAppError("contracts/draft", error);
     return Response.json({ error: "generic" }, { status: 500 });
   }
 

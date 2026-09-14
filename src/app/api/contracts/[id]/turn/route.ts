@@ -15,6 +15,7 @@ import { sectionsSchema, upsertSections, type ContractSections } from "@/lib/con
 import { routing } from "@/i18n/routing";
 import { uuidSchema, createContractVersionResultSchema } from "@/lib/db/schemas";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
+import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
 
@@ -271,7 +272,7 @@ export const POST = withApiErrors("contracts/turn", async function POST(
 
         emit({ type: "done" });
       } catch (error) {
-        console.error("[contracts/turn]", error);
+        logAppError("contracts/turn", error);
         emit({ type: "error", message: "generic" });
       } finally {
         controller.close();
@@ -311,7 +312,7 @@ async function executeTool(params: {
         .update({ contract_type: parsed.data.code })
         .eq("id", contractId);
       if (error) {
-        console.error("[contracts/turn] propose_contract_type:", error.message);
+        logAppError("contracts/turn: propose_contract_type", error.message);
         return { output: "db_error", isError: true };
       }
 

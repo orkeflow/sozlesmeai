@@ -1,6 +1,7 @@
 import type { AuthError } from "@supabase/supabase-js";
 
 import type { AuthErrorKey } from "@/lib/i18n-keys";
+import { logAppError } from "@/lib/dev/error-log";
 
 /**
  * Supabase Auth `error.code` → messages/*.json'daki `auth.errors.*` anahtarı.
@@ -24,7 +25,7 @@ export function authErrorKey(error: AuthError): AuthErrorKey {
     case "otp_expired":
       return "expiredLink";
     default:
-      console.error("[auth] handled error with no mapped key:", error.code, error.message);
+      logAppError("auth: handled error with no mapped key", error.code, error.message);
       return "generic";
   }
 }

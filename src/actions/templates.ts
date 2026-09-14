@@ -21,6 +21,7 @@ import { validateContractTitle, type FieldErrors } from "@/lib/validation";
 import type { AppErrorKey } from "@/lib/i18n-keys";
 import { createContractVersionResultSchema } from "@/lib/db/schemas";
 import { dbRpc } from "@/lib/db/safe";
+import { logAppError } from "@/lib/dev/error-log";
 
 export type TemplateFormState = {
   formError?: AppErrorKey;
@@ -102,7 +103,7 @@ export async function createFromTemplateAction(
   const sections = renderTemplateSections(template, values, locale, labels);
   const validSections = sectionsSchema.safeParse(sections);
   if (!validSections.success || validSections.data.length === 0) {
-    console.error("[templates] rendered sections failed schema:", templateId);
+    logAppError("templates: rendered sections failed schema", templateId);
     return { formError: "generic" };
   }
 
@@ -125,7 +126,7 @@ export async function createFromTemplateAction(
 
   if (insertError || !contract) {
     // RLS contracts_insert politikası viewer rolünü zaten reddeder.
-    console.error("[templates] insert contract:", insertError?.code, insertError?.message);
+    logAppError("templates: insert contract", insertError?.code, insertError?.message);
     return { formError: "generic" };
   }
 
@@ -146,7 +147,7 @@ export async function createFromTemplateAction(
     // workspace_activity'nin append-only tarafıyla birlikte tasarlanmalı
     // (bkz. CLAUDE.md "Append-only audit tables"). Kullanıcı sözleşmeyi
     // /contracts listesinde görür ve oradan arşivleyebilir.
-    console.error("[templates] create_contract_version:", result.code);
+    logAppError("templates: create_contract_version", result.code);
     return { formError: "generic" };
   }
 

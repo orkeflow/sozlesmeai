@@ -2,6 +2,7 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import type { LlmTask, LlmUsage } from "@/lib/ai/provider";
+import { logAppError } from "@/lib/dev/error-log";
 
 /**
  * Bir LLM çağrısının token tüketimini `llm_usage`'a yazar.
@@ -37,9 +38,9 @@ export async function recordLlmUsage(
       p_cached_input_tokens: usage.cachedInputTokens,
     });
     if (error) {
-      console.error("[llm_usage] kayıt başarısız:", error.message);
+      logAppError("llm_usage: kayıt başarısız", error.message);
     }
   } catch (cause) {
-    console.error("[llm_usage] kayıt başarısız:", cause);
+    logAppError("llm_usage: kayıt başarısız", cause);
   }
 }

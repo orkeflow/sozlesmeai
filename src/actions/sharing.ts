@@ -10,6 +10,7 @@ import { unstable_rethrow } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { verifySession, requireWorkspaceRole } from "@/lib/dal";
 import { uuidSchema } from "@/lib/db/schemas";
+import { logAppError } from "@/lib/dev/error-log";
 
 /**
  * design.md/plan C4 — paylaşım. E-posta sağlayıcısı yapılandırılmadığı için
@@ -61,7 +62,7 @@ export async function createShareAction(
     .insert({ contract_id: parsedId.data, token, created_by: userId });
 
   if (error) {
-    console.error("[sharing] createShareAction:", error.code, error.message);
+    logAppError("sharing: createShareAction", error.code, error.message);
     return { error: "generic" };
   }
 
@@ -101,7 +102,7 @@ export async function revokeShareAction(
     .eq("id", parsedShareId.data);
 
   if (error) {
-    console.error("[sharing] revokeShareAction:", error.code, error.message);
+    logAppError("sharing: revokeShareAction", error.code, error.message);
     revalidatePath(`/contracts/${parsedContractId.data}`);
     return { error: "generic" };
   }

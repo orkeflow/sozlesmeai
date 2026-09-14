@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/types";
 import { DbError } from "@/lib/db/errors";
 import { isFormRequirement } from "@/lib/contracts/form-requirement";
+import { logAppError } from "@/lib/dev/error-log";
 
 type WorkspaceRole = Database["public"]["Enums"]["workspace_role"];
 type ContractStatus = Database["public"]["Enums"]["contract_status"];
@@ -242,7 +243,7 @@ export const getContractFormRequirement = cache(async (code: string | null) => {
     .maybeSingle();
 
   if (error) {
-    console.error("[dal:getContractFormRequirement]", error.code, error.message);
+    logAppError("dal: getContractFormRequirement", error.code, error.message);
     return null;
   }
   if (!data) return null;
@@ -329,7 +330,7 @@ export const getContractInterview = cache(async (contractId: string) => {
    * sohbet yoluna düşüyor, ki satır gerçekten yokken zaten yaptığı şey bu.
    */
   if (error) {
-    console.error("[dal:getContractInterview]", error.code, error.message);
+    logAppError("dal: getContractInterview", error.code, error.message);
     return null;
   }
   return data;
