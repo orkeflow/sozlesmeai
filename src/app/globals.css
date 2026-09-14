@@ -257,6 +257,9 @@
   .contract-actions,
   .contract-findings,
   .contract-suggestions,
+  /* şekil şartı uyarısı — tezgâh kroması; aynı bilgi belgenin kendi
+     disclaimer satırında basılıyor (contract-document.tsx) */
+  .contract-form-notice,
   .contract-chat,
   /* şablon doldurma ekranının sol paneli — sözleşme ekranındaki
      .contract-chat'in karşılığı (bkz. templates/template-builder.tsx) */

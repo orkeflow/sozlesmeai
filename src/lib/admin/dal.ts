@@ -435,22 +435,81 @@ export const getAdminFinancials = cache(async (windowDays = 30) => {
 
   const usagePromise = supabase.rpc("admin_llm_usage_summary", { p_since: since });
 
-  const [{ data: consumed, error: consumedError }, { data: usage, error: usageError }] =
-    await Promise.all([consumedPromise, usagePromise]);
+  /**
+   * Görüşme hunisi (spec §29). Kaynak `credit_ledger`, `llm_usage` DEĞİL —
+   * `contract_operation_quota` için yazılan gerekçenin aynısı: telemetri,
+   * sağlayıcı usage döndürmediğinde HİÇBİR ŞEY yazmıyor, yani eksik sayardı.
+   * Defterde ise her başarılı çalıştırmanın tam bir satırı var.
+   *
+   * Tek sorgu + JS'te gruplama: pencere 30 gün ve yalnızca iki kolon
+   * seçiliyor; `creditsConsumed`ın hemen yukarıda aynı şeyi yapmasıyla aynı
+   * gerekçe. Satır sayısı buradaki kadarken SQL tarafında bir RPC açmak
+   * ölçüsüz olurdu — ama büyürse yeri orası.
+   */
+  const funnelPromise = supabase
+    .from("credit_ledger")
+    .select("contract_id, reason")
+    .eq("entry_type", "consume")
+    .in("reason", ["interview_turn", "draft_generate"])
+    .gte("created_at", since);
+
+  const [
+    { data: consumed, error: consumedError },
+    { data: usage, error: usageError },
+    { data: funnelRows, error: funnelError },
+  ] = await Promise.all([consumedPromise, usagePromise, funnelPromise]);
 
   if (consumedError) throw new DbError("admin/dal:getAdminFinancials:credits", consumedError);
   if (usageError) throw new DbError("admin/dal:getAdminFinancials:usage", usageError);
+  if (funnelError) throw new DbError("admin/dal:getAdminFinancials:funnel", funnelError);
 
   const creditsConsumed = (consumed ?? []).reduce((sum, row) => sum + Math.abs(row.amount), 0);
 
   const totals: TokenTotals[] = (usage ?? []).map((row) => ({
     provider: row.provider,
     model: row.model,
+    operation: row.operation,
     calls: Number(row.calls),
     inputTokens: Number(row.input_tokens),
     outputTokens: Number(row.output_tokens),
     cachedInputTokens: Number(row.cached_input_tokens),
   }));
+
+  /**
+   * "Başlamış görüşme" = en az bir tur harcamış sözleşme.
+   * "Taslağa ulaşmış" = aynı sözleşmede ayrıca bir `draft_generate` satırı var.
+   *
+   * Kesişim şart: `draft_generate` görüşmeden GELMEYEN taslakları da sayıyor
+   * (sohbet yolunda ilk `upsert_sections` de version_no = 1 yazıyor), o yüzden
+   * ham `draft_generate` sayısı bu huninin paydası olamaz.
+   */
+  const turnsByContract = new Map<string, number>();
+  const draftedContracts = new Set<string>();
+  for (const row of funnelRows ?? []) {
+    if (!row.contract_id) continue;
+    if (row.reason === "interview_turn") {
+      turnsByContract.set(row.contract_id, (turnsByContract.get(row.contract_id) ?? 0) + 1);
+    } else {
+      draftedContracts.add(row.contract_id);
+    }
+  }
+  const startedIds = [...turnsByContract.keys()];
+  const completedIds = startedIds.filter((id) => draftedContracts.has(id));
+  const questionsOnCompleted = completedIds.reduce((sum, id) => sum + (turnsByContract.get(id) ?? 0), 0);
+
+  const interviewFunnel = {
+    started: startedIds.length,
+    completed: completedIds.length,
+    /**
+     * Terk edilen görüşme oranı — fiyatın EN DUYARLI olduğu girdi: kredi
+     * PDF'te düştüğü için yarıda bırakılan her görüşme saf zarar
+     * (CLAUDE.md "Ücretlendirme modeli", başabaş dönüşüm hesabı).
+     * Hiç görüşme yoksa `null`; 0/0'ı %0 diye göstermek yanlış olurdu.
+     */
+    abandonRate: startedIds.length === 0 ? null : 1 - completedIds.length / startedIds.length,
+    /** Spec §29'un ana KPI'ı: tamamlanan sözleşme başına ortalama tur. Hedef < 8. */
+    avgTurns: completedIds.length === 0 ? null : questionsOnCompleted / completedIds.length,
+  };
 
   const revenueTry = creditsConsumed * CREDIT_PRICE_TRY;
   const costTry = costTryOf(totals);
@@ -466,6 +525,9 @@ export const getAdminFinancials = cache(async (windowDays = 30) => {
     netTry: costTry === null ? null : revenueTry - costTry,
     calls,
     tokens,
+    /** Sağlayıcı+model+işlem kırılımı — hangi yolun ne kadar tuttuğu. */
+    totals,
+    interviewFunnel,
     /** Hiç ölçüm yoksa arayüz "₺0" değil, "ölçüm bu tarihten başlıyor" gösterir. */
     hasData: creditsConsumed > 0 || calls > 0,
     /** Fiyatlar placeholder — maliyet ve net hesaplanamıyor. */

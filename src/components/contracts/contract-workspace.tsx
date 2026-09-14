@@ -4,12 +4,13 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 
 import { saveManualSectionsAction, approveContractAction, applySuggestionAction } from "@/actions/contracts";
-import { ChatPanel, type ChatMessage } from "@/components/contracts/chat-panel";
+import { ChatPanel, type ChatErrorKind, type ChatMessage } from "@/components/contracts/chat-panel";
 import { DraftPanel, type Finding, type VersionEntry } from "@/components/contracts/draft-panel";
 import { SharePanel, type ShareEntry } from "@/components/contracts/share-panel";
 import type { Suggestion } from "@/components/contracts/suggestion-panel";
 import type { ContractSection } from "@/lib/contracts/schema";
 import type { AppLocale } from "@/i18n/routing";
+import type { FormRequirement } from "@/lib/contracts/form-requirement";
 
 type ContractStatus = "draft" | "review" | "ready" | "shared" | "error";
 
@@ -17,6 +18,13 @@ type TurnEvent =
   | { type: "text"; text: string }
   | { type: "tool"; name: string; input: unknown }
   | { type: "sections"; sections: ContractSection[] }
+  /**
+   * Yalnızca `propose_contract_type` DB'ye YAZABİLDİĞİNDE yayımlanır — `tool`
+   * olayı başarısız araç çağrılarında da akıyor, ondan okumak DB'nin kabul
+   * etmediği bir tür için uyarı gösterirdi. `formRequirement` sunucuda
+   * sözlükten okunuyor; kod→şekil eşlemesi istemciye kopyalanmıyor.
+   */
+  | { type: "contract_type"; code: string; formRequirement: FormRequirement | null }
   | { type: "error"; message: string }
   | { type: "done" };
 
@@ -40,6 +48,16 @@ function toOperationError(error: unknown): OperationError {
   return error instanceof Error && error.message === "operation_limit_reached" ? "limit" : "generic";
 }
 
+/**
+ * Sohbetin ayırt edilebilir başarısızlıkları. Bu da boolean DEĞİL, ve aynı
+ * gerekçeyle: `/turn` sıfır bakiyeli bir workspace'i 402 `insufficient_credits`
+ * ile kapıda durduruyor (LLM token'ı yakmamak için, bkz. route yorumu) ama
+ * kullanıcı bugüne dek "Mesaj gönderilemedi. Lütfen tekrar dene." görüyordu —
+ * tekrar denemenin hiçbir işe yaramadığı tek durumda. Kredi yükleme yolu artık
+ * var (/settings), dolayısıyla mesaj kullanıcıyı oraya götürebilir.
+ */
+type ChatError = ChatErrorKind;
+
 function ContractWorkspace({
   contractId,
   contractTitle,
@@ -50,6 +68,7 @@ function ContractWorkspace({
   initialVersions,
   initialFindings,
   initialShares,
+  initialFormRequirement,
 }: {
   contractId: string;
   contractTitle: string;
@@ -60,6 +79,8 @@ function ContractWorkspace({
   initialVersions: VersionEntry[];
   initialFindings: Finding[];
   initialShares: ShareEntry[];
+  /** `contract_types.form_requirement`; tür yoksa veya sözlükte değilse null. */
+  initialFormRequirement: FormRequirement | null;
 }) {
   const tChat = useTranslations("dashboard.contractScreen.chat");
   const tDraft = useTranslations("dashboard.contractScreen.draft");
@@ -78,7 +99,7 @@ function ContractWorkspace({
   const [messages, setMessages] = React.useState(initialMessages);
   const [streamingText, setStreamingText] = React.useState("");
   const [isStreaming, setIsStreaming] = React.useState(false);
-  const [chatError, setChatError] = React.useState(false);
+  const [chatError, setChatError] = React.useState<ChatError>(null);
 
   const [versions, setVersions] = React.useState(initialVersions);
   const [viewingVersionId, setViewingVersionId] = React.useState<string | null>(null);
@@ -106,6 +127,14 @@ function ContractWorkspace({
   const [suggestApplyError, setSuggestApplyError] = React.useState(false);
   const [applyingSuggestionId, setApplyingSuggestionId] = React.useState<string | null>(null);
 
+  /**
+   * Sunucudan gelen değer BAŞLANGIÇ değeri: `propose_contract_type` sohbetin
+   * ortasında türü değiştirebiliyor ve bu bileşen bilerek `router.refresh()`
+   * çağırmıyor. Akıştan gelen `contract_type` olayı burayı günceller, yoksa
+   * kullanıcı sözleşmesinin kefalet olduğunu öğrendiği turda uyarıyı GÖREMEZ.
+   */
+  const [formRequirement, setFormRequirement] = React.useState(initialFormRequirement);
+
   const [pdfUrl, setPdfUrl] = React.useState<string | null>(null);
   const [generatingPdf, setGeneratingPdf] = React.useState(false);
   const [pdfError, setPdfError] = React.useState(false);
@@ -121,12 +150,13 @@ function ContractWorkspace({
   const previousSections = versions[displayedIndex + 1]?.sections;
 
   const sendMessage = async (text: string) => {
-    setChatError(false);
+    setChatError(null);
     setMessages((prev) => [...prev, { id: `local-${Date.now()}`, role: "user", content: text }]);
     setIsStreaming(true);
     setStreamingText("");
 
     let assistantText = "";
+    let failure: ChatError = null;
 
     try {
       const res = await fetch(`/api/contracts/${contractId}/turn`, {
@@ -135,7 +165,14 @@ function ContractWorkspace({
         body: JSON.stringify({ message: text, locale }),
       });
 
-      if (!res.ok || !res.body) throw new Error("no_stream");
+      /* Gövde AKIŞTAN ÖNCE okunur. Rota hata kodunu (402 insufficient_credits)
+         düz JSON olarak döndürüyor, NDJSON olarak değil — akışa girmeden önce
+         bakılmazsa o kod tamamen kayboluyordu. */
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error === "insufficient_credits" ? "insufficient_credits" : "no_stream");
+      }
+      if (!res.body) throw new Error("no_stream");
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
@@ -164,6 +201,8 @@ function ContractWorkspace({
               },
               ...prev,
             ]);
+          } else if (event.type === "contract_type") {
+            setFormRequirement(event.formRequirement);
           } else if (event.type === "tool" && event.name === "ask_missing_info") {
             const input = event.input as { questions?: string[] };
             const questions = input.questions ?? [];
@@ -171,18 +210,23 @@ function ContractWorkspace({
             assistantText = assistantText ? `${assistantText}\n\n${narrative}` : narrative;
             setStreamingText(assistantText);
           } else if (event.type === "error") {
-            setChatError(true);
+            failure = "generic";
           }
         }
       }
-    } catch {
-      setChatError(true);
+    } catch (error) {
+      failure = error instanceof Error && error.message === "insufficient_credits" ? "credits" : "generic";
     }
 
-    setMessages((prev) => [
-      ...prev,
-      { id: `local-${Date.now()}-a`, role: "assistant", content: assistantText || "…" },
-    ]);
+    setChatError(failure);
+    /* Hiçbir şey akmadan başarısız olan bir turda boş bir asistan balonu
+       ("…") bırakma — hata metni zaten altta görünüyor. */
+    if (assistantText || !failure) {
+      setMessages((prev) => [
+        ...prev,
+        { id: `local-${Date.now()}-a`, role: "assistant", content: assistantText || "…" },
+      ]);
+    }
     setIsStreaming(false);
     setStreamingText("");
   };
@@ -290,7 +334,14 @@ function ContractWorkspace({
     setGeneratingPdf(true);
     setPdfError(false);
     try {
-      const res = await fetch(`/api/contracts/${contractId}/pdf`, { method: "POST" });
+      // Dil gövdeden gider: bu rota `[locale]` segmentinin dışında, sunucu
+      // `hasLocale` ile doğruluyor (bkz. pdf/route.ts). Belge, kullanıcının o
+      // an okuduğu ön izlemeyle aynı dilde basılsın diye.
+      const res = await fetch(`/api/contracts/${contractId}/pdf`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ locale }),
+      });
       const data = await res.json();
       if (!res.ok || !data.url) throw new Error(data?.error ?? "generic");
       setPdfUrl(data.url);
@@ -371,6 +422,7 @@ function ContractWorkspace({
           }
           onGeneratePdf={handleGeneratePdf}
           generatingPdf={generatingPdf}
+          formRequirement={formRequirement}
           pdfUrl={pdfUrl}
           pdfError={pdfError}
         />

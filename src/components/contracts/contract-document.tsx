@@ -9,11 +9,13 @@ import {
   A4_CONTENT_HEIGHT,
   A4_CONTENT_WIDTH,
   buildDocumentBlocks,
+  formatDocumentDate,
   partyLabels,
   splitBodyParagraphs,
   type DocumentBlock,
 } from "@/lib/contracts/document-model";
 import type { ContractSection } from "@/lib/contracts/schema";
+import type { FormRequirement } from "@/lib/contracts/form-requirement";
 
 /**
  * design.md §8 sağ panel — artık kart listesi değil, GERÇEK BİR A4 BELGE.
@@ -123,11 +125,19 @@ function ContractDocument({
   previousSections,
   scale = 1,
   className,
+  formRequirement,
 }: {
   title: string;
   versionNo: number;
   sections: ContractSection[];
   previousSections?: ContractSection[];
+  /**
+   * Şekil şartı notu disclaimer'ın YANINA yazılır, belgenin gövdesine DEĞİL:
+   * madde değil, belge hakkında bir nottur — mevcut "bu bir taslaktır"
+   * cümlesiyle aynı meta alanına aittir. Aynı cümle PDF'te de basılır
+   * (lib/pdf/contract-html.ts), iki çıktı ayrışmasın diye.
+   */
+  formRequirement?: FormRequirement | null;
   /** Yalnızca görsel. transform layout'u etkilemediği için ölçüm bundan etkilenmez. */
   scale?: number;
   className?: string;
@@ -163,11 +173,9 @@ function ContractDocument({
   // Sunucu ile tarayıcının saat dilimi ayrılırsa (gün dönümüne yakın) iki
   // taraf farklı tarih üretebilir — metin için suppressHydrationWarning'in
   // tam olarak var olduğu durum. Bir state + effect turuna gerek yok.
-  const today = new Date().toLocaleDateString(locale === "en" ? "en-GB" : "tr-TR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  // Biçim document-model.ts'te: PDF de aynı fonksiyonu çağırıyor, yoksa
+  // ekran "14 Eylül 2026" derken PDF "14.09.2026" basıyordu.
+  const today = formatDocumentDate(new Date(), locale);
 
   const [pages, setPages] = React.useState<number[][]>(() => [fragments.map((_, i) => i)]);
   const measureRef = React.useRef<HTMLDivElement>(null);
@@ -305,6 +313,9 @@ function ContractDocument({
         return (
           <p className="pt-8 text-helper leading-relaxed text-stone-600">
             {t("document.disclaimer")}
+            {formRequirement && formRequirement !== "simple_written"
+              ? ` ${t(`formRequirement.documentNote.${formRequirement}`)}`
+              : ""}
           </p>
         );
     }

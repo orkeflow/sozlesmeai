@@ -700,6 +700,7 @@
         "adjustment": "Manual adjustment",
         "refund": "Refund",
         "draft_generate": "AI draft generated",
+        "interview_turn": "Interview turn",
         "ai_edit": "Edited with AI",
         "risk_check": "Risk check run",
         "ai_suggest": "AI clause suggestion",
@@ -824,7 +825,11 @@
         "freelance": "Freelance services agreement",
         "rental": "Lease agreement",
         "employment": "Employment agreement",
-        "resignation": "Resignation letter"
+        "resignation": "Resignation letter",
+        "real_estate_sale": "Real estate sale agreement",
+        "vehicle_sale": "Vehicle sale agreement",
+        "surety": "Surety agreement",
+        "limited_share_transfer": "Limited company share transfer"
       }
     },
     "templates": {
@@ -930,7 +935,8 @@
             "obligations": "Obligations of the Parties",
             "utilities": "Dues and Utilities",
             "termination": "Termination",
-            "special_terms": "Special Terms"
+            "special_terms": "Special Terms",
+            "final_provisions": "Final Provisions"
           }
         },
         "employment": {
@@ -993,7 +999,8 @@
             "leave": "Annual Leave",
             "confidentiality": "Confidentiality",
             "termination": "Termination",
-            "special_terms": "Special Terms"
+            "special_terms": "Special Terms",
+            "final_provisions": "Final Provisions"
           }
         },
         "nda": {
@@ -1034,7 +1041,8 @@
             "obligations": "Obligations",
             "term": "Term",
             "exceptions": "Exceptions",
-            "remedies": "Breach and Remedies"
+            "remedies": "Breach and Remedies",
+            "final_provisions": "Final Provisions"
           }
         },
         "service": {
@@ -1082,7 +1090,8 @@
             "payment": "Fees and Payment",
             "term": "Term",
             "termination": "Termination",
-            "liability": "Liability"
+            "liability": "Liability",
+            "final_provisions": "Final Provisions"
           }
         },
         "resignation": {
@@ -1122,7 +1131,8 @@
             "handover": "Handover",
             "receivables": "Entitlements",
             "confidentiality": "Confidentiality",
-            "special_terms": "Additional Notes"
+            "special_terms": "Additional Notes",
+            "delivery_receipt": "Counterparts and Delivery"
           }
         }
       }
@@ -1134,7 +1144,9 @@
         "send": "Send",
         "empty": "Describe your need and the draft will take shape here.",
         "thinking": "Thinking…",
-        "error": "Couldn't send the message. Please try again."
+        "error": "Couldn't send the message. Please try again.",
+        "errorCredits": "Your balance is 0. Credit is only spent when you generate the PDF, but AI actions cannot start at zero balance.",
+        "errorCreditsLink": "Add credit"
       },
       "draft": {
         "title": "Preview",
@@ -1176,6 +1188,27 @@
           "ai_draft": "AI draft",
           "ai_edit": "AI edit",
           "manual": "Manual edit"
+        }
+      },
+      "formRequirement": {
+        "title": "This contract type is subject to a form requirement",
+        "kinds": {
+          "written_mandatory": "Employment contracts of one year or longer, and fixed-term employment contracts, must be made in writing (Labour Act arts. 8/2, 11/1). Without a wet-signed written copy, an oral agreement is not sufficient for this type.",
+          "notarized": "A contract of this type is not valid unless executed before a notary. You can use this text as preparation, but the transfer must be completed at the notary.",
+          "official_deed": "A sale of immovable property is valid only by official deed drawn up at the land registry (Code of Obligations art. 237). A privately signed sale agreement does not transfer ownership.",
+          "handwritten_surety": "In a surety agreement, the maximum amount the surety is liable for, the date, and the intent to be a joint surety must be written in the surety's own handwriting (Code of Obligations art. 583). A married surety also needs their spouse's written consent (art. 584). A printed text does not satisfy these requirements on its own."
+        },
+        "documentNote": {
+          "written_mandatory": "Written form is mandatory for this type; the document has no effect until signed by the parties.",
+          "notarized": "A contract of this type is not valid unless executed before a notary.",
+          "official_deed": "A sale of immovable property is valid only by official deed at the land registry; this text does not replace that deed.",
+          "handwritten_surety": "In a surety agreement the maximum amount, the date and the joint-surety wording must be in the surety's own handwriting; this text alone is not sufficient."
+        },
+        "confirm": {
+          "title": "Generate the PDF?",
+          "charge": "This uses 1 credit; later PDFs of the same contract are free.",
+          "action": "Generate anyway",
+          "cancel": "Cancel"
         }
       },
       "review": {
@@ -1242,6 +1275,116 @@
         "error": "Couldn't generate the PDF. Please try again."
       }
     },
+    "interview": {
+      "title": "Interview",
+      "intro": "Describe what you need in your own words; we'll fill in the rest together.",
+      "answerPlaceholder": "Type your answer…",
+      "send": "Send",
+      "thinking": "Thinking…",
+      "questionCounter": "Question {count} of up to {max}",
+      "skip": "I don't know this",
+      "booleanYes": "Yes",
+      "booleanNo": "No",
+      "selectPlaceholder": "Select…",
+      "collectedTitle": "Collected information",
+      "collectedEmpty": "Nothing collected yet.",
+      "readinessTitle": "Readiness",
+      "readinessValue": "{score}%",
+      "blockersTitle": "Still required for the draft",
+      "warningsTitle": "Recommended to add",
+      "noBlockers": "All required information has been collected.",
+      "contradictionsTitle": "Conflicting information",
+      "readyTitle": "The required information is complete.",
+      "generateDraft": "Generate draft",
+      "generating": "Preparing the draft…",
+      "cappedTitle": "Question limit reached.",
+      "cappedBody": "The items below are still missing. You can generate the draft anyway, or keep going by typing the missing details.",
+      "disclaimer": "This interview is not legal advice; the resulting draft carries no guarantee of validity.",
+      "errors": {
+        "generic": "Your answer could not be processed. Please try again.",
+        "credits": "Your balance is 0. The interview and the draft are free, but since credit is spent at the PDF, they cannot start at zero balance.",
+        "creditsLink": "Add credit",
+        "limit": "You have used up the interview turns for this contract. You can generate the draft with what you have.",
+        "stale": "This interview was updated elsewhere. Refresh the page.",
+        "notReady": "The draft cannot be generated until the required information is complete.",
+        "draftFailed": "The draft could not be generated. Please try again."
+      },
+      "fields": {
+        "provider": "Service provider",
+        "client": "Client",
+        "serviceDescription": "Scope of service",
+        "price": "Fee",
+        "paymentTerms": "Payment terms",
+        "termDuration": "Contract term",
+        "startDate": "Start date",
+        "terminationNotice": "Termination notice",
+        "liabilityCap": "Liability cap",
+        "confidentiality": "Confidentiality obligation",
+        "governingLaw": "Governing law",
+        "contactDetails": "Contact details",
+        "disclosingParty": "Disclosing party",
+        "receivingParty": "Receiving party",
+        "purpose": "Purpose of disclosure",
+        "confidentialScope": "Scope of confidential information",
+        "mutual": "Mutual confidentiality",
+        "exceptions": "Confidentiality exceptions",
+        "remedies": "Remedies for breach",
+        "deliveryDeadline": "Delivery deadline",
+        "ipOwnership": "IP ownership",
+        "revisions": "Revision rounds",
+        "landlord": "Landlord",
+        "tenant": "Tenant",
+        "propertyAddress": "Property address",
+        "propertyType": "Property type",
+        "monthlyRent": "Monthly rent",
+        "leaseStart": "Lease start",
+        "leaseDuration": "Lease term",
+        "depositAmount": "Deposit",
+        "paymentDay": "Payment day of month",
+        "utilitiesResponsibility": "Utilities and dues",
+        "maintenanceResponsibility": "Maintenance and repairs",
+        "employer": "Employer",
+        "employee": "Employee",
+        "positionTitle": "Position",
+        "salary": "Salary",
+        "employmentDuration": "Contract type",
+        "workingHours": "Working hours",
+        "workplaceAddress": "Workplace address",
+        "probationPeriod": "Probation period",
+        "annualLeave": "Annual leave",
+        "lastWorkingDay": "Last working day",
+        "noticePeriod": "Notice period",
+        "handoverDetails": "Handover",
+        "outstandingReceivables": "Outstanding receivables",
+        "contractPurpose": "Purpose of the contract",
+        "partyA": "First party",
+        "partyB": "Second party",
+        "companyTitle": "Company name and registry no",
+        "deedRecord": "Title deed details (block/parcel)",
+        "encumbrances": "Encumbrances and annotations",
+        "principalDebt": "Principal debt",
+        "principalDebtor": "Principal debtor",
+        "shareDetails": "Share details (count/nominal)",
+        "suretyMaxAmount": "Surety's maximum liability",
+        "suretyType": "Type of suretyship",
+        "vehicleIdentity": "Vehicle details (plate/chassis)",
+        "warranties": "Representations and warranties"
+      },
+      "options": {
+        "propertyType": {
+          "residential": "Residential",
+          "commercial": "Commercial"
+        },
+        "employmentDuration": {
+          "indefinite": "Indefinite term",
+          "fixedTerm": "Fixed term"
+        },
+        "suretyType": {
+          "ordinary": "Ordinary suretyship",
+          "joint": "Joint and several suretyship"
+        }
+      }
+    },
     "lowBalance": {
       "message": "Your balance is running low.",
       "link": "Adding credits"
@@ -1285,7 +1428,14 @@
       "net": "Net",
       "ratesMissing": "No rates configured",
       "ratesMissingNote": "A model in this window has no unit price. A partial total would make the report look more profitable than it is, so no cost is computed at all. Add the model to MODEL_RATES in src/lib/billing/rates.ts.",
-      "noData": "Measurement starts from this date — no data yet."
+      "noData": "Measurement starts from this date — no data yet.",
+      "interviewTitle": "Interview funnel",
+      "interviewNoData": "No interview started in this window.",
+      "interviewStarted": "Interviews started",
+      "interviewCompleted": "Reached a draft",
+      "interviewAbandonRate": "Abandonment rate",
+      "interviewAvgTurns": "{turns} turns on average per completed contract. The target is under 8; since credit is charged at the PDF, every abandoned interview is a pure loss.",
+      "interviewNoCompleted": "No interview reached a draft in this window, so the average turn count cannot be computed."
     },
     "users": {
       "title": "Users",

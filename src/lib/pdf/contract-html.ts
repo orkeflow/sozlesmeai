@@ -1,8 +1,12 @@
 import "server-only";
 
+import { getTranslations } from "next-intl/server";
+
 import { getContractFontDataUrls } from "@/lib/pdf/fonts";
-import { buildDocumentBlocks, partyLabels } from "@/lib/contracts/document-model";
+import { buildDocumentBlocks, formatDocumentDate, partyLabels } from "@/lib/contracts/document-model";
 import type { ContractSections } from "@/lib/contracts/schema";
+import type { AppLocale } from "@/i18n/routing";
+import type { FormRequirement } from "@/lib/contracts/form-requirement";
 
 function escapeHtml(value: string): string {
   return value
@@ -30,14 +34,31 @@ function escapeHtml(value: string): string {
  * Kenar boşlukları da burada DEĞİL, page.pdf({ margin }) içinde (render.ts):
  * gövdeye verilen bir padding yalnızca ilk sayfaya uygulanır, sonraki
  * sayfalarda metin kağıdın kenarına yapışır.
+ *
+ * DİL (2026-09-14). Bu dosya "TARAFLAR", "Ad Soyad", "İmza", "Tarih" ve
+ * disclaimer'ı Türkçe GÖMÜLÜ basıyordu: `/en` altındaki bir kullanıcı
+ * İngilizce bir ekrandan Türkçe bir PDF indiriyordu. Anahtarların hepsi
+ * `dashboard.contractScreen.document.*` altında iki dilde ZATEN vardı —
+ * ekrandaki ön izleme onları kullanıyordu, PDF kullanmıyordu.
+ *
+ * `getTranslations({ locale, namespace })` bu rotada güvenli: rota
+ * `[locale]` segmentinin DIŞINDA (src/proxy.ts `/api`'yi hariç tutuyor), ama
+ * açık-locale formu i18n/request.ts'e `requestLocale` olarak geçiyor, yani
+ * dil ile mesaj dosyası ayrışamıyor. Aynı desen: app/global-not-found.tsx.
  */
-export function buildContractHtml(params: {
+export async function buildContractHtml(params: {
   title: string;
   versionNo: number;
   generatedAt: Date;
   sections: ContractSections;
-}): string {
-  const { title, versionNo, generatedAt, sections } = params;
+  locale: AppLocale;
+  /** Şekil şartı notu. Belgenin GÖVDESİNE değil, disclaimer satırının
+   *  devamına yazılır — ekrandaki ön izlemeyle birebir aynı yer
+   *  (contract-document.tsx `disclaimer` parçası). */
+  formRequirement?: FormRequirement | null;
+}): Promise<string> {
+  const { title, versionNo, generatedAt, sections, locale, formRequirement } = params;
+  const t = await getTranslations({ locale, namespace: "dashboard.contractScreen" });
   const fonts = getContractFontDataUrls();
   const blocks = buildDocumentBlocks(sections);
 
@@ -53,7 +74,7 @@ export function buildContractHtml(params: {
           .join("\n");
         return `
         <section class="preamble">
-          <h2 class="preamble-heading">TARAFLAR</h2>
+          <h2 class="preamble-heading">${escapeHtml(t("document.partiesHeading"))}</h2>
           ${rows}
         </section>`;
       }
@@ -66,18 +87,23 @@ export function buildContractHtml(params: {
     .join("\n");
 
   const parties = partyLabels(blocks);
-  const [partyOne, partyTwo] = parties.length === 2 ? parties : ["Taraf 1", "Taraf 2"];
+  // partyLabels() ikiden az rol bulursa boş döner — jenerik başlık, yanlış
+  // başlıktan iyidir (bkz. document-model.ts). Yedek artık çeviriden geliyor.
+  const [partyOne, partyTwo] =
+    parties.length === 2
+      ? parties
+      : [t("document.signatureParty", { n: 1 }), t("document.signatureParty", { n: 2 })];
 
   const signatureColumn = (party: string) => `
         <div class="sign-col">
           <p class="sign-party">${escapeHtml(party)}</p>
-          <div class="sign-line"></div><p class="sign-caption">Ad Soyad</p>
-          <div class="sign-line"></div><p class="sign-caption">İmza</p>
-          <div class="sign-line"></div><p class="sign-caption">Tarih</p>
+          <div class="sign-line"></div><p class="sign-caption">${escapeHtml(t("document.signatureName"))}</p>
+          <div class="sign-line"></div><p class="sign-caption">${escapeHtml(t("document.signatureSignature"))}</p>
+          <div class="sign-line"></div><p class="sign-caption">${escapeHtml(t("document.signatureDate"))}</p>
         </div>`;
 
   return `<!doctype html>
-<html lang="tr">
+<html lang="${locale}">
 <head>
 <meta charset="utf-8" />
 <title>${escapeHtml(title)}</title>
@@ -214,13 +240,17 @@ export function buildContractHtml(params: {
 </head>
 <body>
   <h1>${escapeHtml(title)}</h1>
-  <p class="meta">Sürüm ${versionNo} · ${generatedAt.toLocaleDateString("tr-TR")}</p>
+  <p class="meta">${escapeHtml(t("document.version", { versionNo }))} · ${escapeHtml(formatDocumentDate(generatedAt, locale))}</p>
   ${bodyHtml}
   <div class="signatures">
 ${signatureColumn(partyOne)}
 ${signatureColumn(partyTwo)}
   </div>
-  <p class="disclaimer">Bu belge bir sözleşme taslağıdır; hukuki görüş veya geçerlilik garantisi değildir.</p>
+  <p class="disclaimer">${escapeHtml(
+    formRequirement && formRequirement !== "simple_written"
+      ? `${t("document.disclaimer")} ${t(`formRequirement.documentNote.${formRequirement}`)}`
+      : t("document.disclaimer"),
+  )}</p>
 </body>
 </html>`;
 }

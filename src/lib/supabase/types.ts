@@ -196,6 +196,41 @@ export type Database = {
           },
         ]
       }
+      // 20260913190000 uygulandı (2026-09-14). Bu blok o sırada elle yazılmıştı;
+      // uygulandıktan sonra `generate_typescript_types` çıktısıyla KARŞILAŞTIRILDI
+      // ve birebir aynı çıktı — o yüzden olduğu gibi bırakıldı.
+      contract_interviews: {
+        Row: {
+          contract_id: string
+          created_at: string
+          revision: number
+          state: Json
+          updated_at: string
+        }
+        Insert: {
+          contract_id: string
+          created_at?: string
+          revision?: number
+          state: Json
+          updated_at?: string
+        }
+        Update: {
+          contract_id?: string
+          created_at?: string
+          revision?: number
+          state?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contract_interviews_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: true
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contract_messages: {
         Row: {
           content: string
@@ -231,16 +266,19 @@ export type Database = {
       contract_types: {
         Row: {
           code: string
+          form_requirement: string
           name_key: string
           section_keys: string[]
         }
         Insert: {
           code: string
+          form_requirement?: string
           name_key: string
           section_keys: string[]
         }
         Update: {
           code?: string
+          form_requirement?: string
           name_key?: string
           section_keys?: string[]
         }
@@ -651,6 +689,7 @@ export type Database = {
           calls: number
           input_tokens: number
           model: string
+          operation: string
           output_tokens: number
           provider: string
         }[]

@@ -15,6 +15,7 @@ import {
   upsertSections,
   type ContractSection,
 } from "@/lib/contracts/schema";
+import { emptyInterviewState } from "@/lib/contracts/interview";
 import { uuidSchema, createContractVersionResultSchema } from "@/lib/db/schemas";
 import { dbRpc } from "@/lib/db/safe";
 import { z } from "zod";
@@ -63,6 +64,27 @@ export async function createContractAction(
     // öncelikle beklenmeyen hatalar (ağ, kısıt ihlali) içindir.
     console.error("[contracts] createContractAction:", error?.code, error?.message);
     return { formError: "generic" };
+  }
+
+  /**
+   * Görüşme satırı — sözleşme ekranının hangi moda düşeceğini bu belirliyor
+   * (sürüm yok + görüşme satırı var => görüşme).
+   *
+   * Başarısız olursa sözleşme satırı BIRAKILIYOR ve kullanıcı klasik sohbet
+   * yoluna düşüyor: `createFromTemplateAction`ın "sürüm yazılamazsa boş
+   * sözleşme satırı bilerek kalır" kararıyla aynı gerekçe — `workspace_activity`
+   * zaten bir `contract_created` satırı yazdı ve silme yolu ayrıca tasarlanmalı.
+   *
+   * Bilerek BOŞ state: ilk mesajı kullanıcı görüşme panelinde yazıyor (spec
+   * §30'un "Ne oluşturmak istiyorsunuz?" girişi), formda ikinci bir alan
+   * olarak değil. Böylece form tek alanlı kalıyor ve tek birincil aksiyon
+   * kuralı (design.md §5) bozulmuyor.
+   */
+  const { error: interviewError } = await supabase
+    .from("contract_interviews")
+    .insert({ contract_id: data.id, state: emptyInterviewState(locale), revision: 0 });
+  if (interviewError) {
+    console.error("[contracts] interview row:", interviewError.code, interviewError.message);
   }
 
   revalidatePath("/", "layout");

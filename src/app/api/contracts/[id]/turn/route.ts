@@ -30,6 +30,14 @@ type TurnEvent =
   | { type: "text"; text: string }
   | { type: "tool"; name: string; input: unknown }
   | { type: "sections"; sections: ContractSections }
+  /**
+   * Tür DEĞİŞTİĞİNDE ve DB'ye YAZILDIĞINDA yayımlanır. İstemci bunu bir
+   * `tool` olayından okuyamaz: o olay `executeTool` hata döndürdüğünde de
+   * akıyor, dolayısıyla DB'nin kabul etmediği bir tür için şekil uyarısı
+   * gösterilirdi. `formRequirement` sözlükten SUNUCUDA okunuyor — kod→şekil
+   * eşlemesi istemciye kopyalanmıyor (bkz. interview/registry.ts kuralı).
+   */
+  | { type: "contract_type"; code: string; formRequirement: string | null }
   | { type: "error"; message: string }
   | { type: "done" };
 
@@ -151,6 +159,17 @@ export const POST = withApiErrors("contracts/turn", async function POST(
       ? { role: "user" as const, content: m.content }
       : { role: "assistant" as const, text: m.content, toolCalls: [] },
   );
+  /**
+   * BU TURUN mesajı. `history` yukarıda, INSERT'ten ÖNCE okunuyor — o yüzden
+   * içinde YOK ve buraya elle eklenmek zorunda. Eklenmediği sürece model
+   * konuşmayı bir tur geriden görüyordu ve İLK turda tamamen boş bir mesaj
+   * dizisi alıyordu (yani kullanıcının ihtiyacını anlattığı ilk cümle modele
+   * hiç ulaşmıyordu).
+   *
+   * Alternatifi `history`'yi INSERT'ten sonra okumaktı; bir sorgu daha pahalı
+   * ve aynı şeyi yapıyor.
+   */
+  messages.push({ role: "user", content: message });
   // Bu POST çağrısının kendi mantıksal kimliği — istemci ileride
   // X-Idempotency-Key göndermeye başlarsa aynı retry aynı anahtarı taşır;
   // göndermiyorsa (bugünkü durum) burada üretilir ve YALNIZCA bu çağrı
@@ -227,7 +246,14 @@ export const POST = withApiErrors("contracts/turn", async function POST(
               latestVersionNo += 1;
               emit({ type: "sections", sections: sectionsState });
             }
-            if (result.contractType) currentContractType = result.contractType;
+            if (result.contractType) {
+              currentContractType = result.contractType;
+              emit({
+                type: "contract_type",
+                code: result.contractType,
+                formRequirement: result.formRequirement ?? null,
+              });
+            }
             if (result.narrative) narrativeParts.push(result.narrative);
 
             toolResults.push({ id: toolCall.id, content: result.output, isError: result.isError });
@@ -270,6 +296,7 @@ async function executeTool(params: {
   isError?: boolean;
   updatedSections?: ContractSections;
   contractType?: string;
+  formRequirement?: string | null;
   narrative?: string;
 }> {
   const { toolCall, supabase, contractId, currentSections, latestVersionNo, idempotencyKey } = params;
@@ -288,7 +315,21 @@ async function executeTool(params: {
         return { output: "db_error", isError: true };
       }
 
-      return { output: "ok", contractType: parsed.data.code };
+      // Şekil şartı aynı turda okunuyor: istemci uyarıyı sayfayı
+      // yenilemeden gösterebilsin diye (contract-workspace.tsx bilerek
+      // router.refresh() çağırmıyor). 5–30 sn süren bir LLM turunun içinde
+      // tek bir ek gidiş-dönüş.
+      const { data: typeRow } = await supabase
+        .from("contract_types")
+        .select("form_requirement")
+        .eq("code", parsed.data.code)
+        .maybeSingle();
+
+      return {
+        output: "ok",
+        contractType: parsed.data.code,
+        formRequirement: typeRow?.form_requirement ?? null,
+      };
     }
 
     case "ask_missing_info": {

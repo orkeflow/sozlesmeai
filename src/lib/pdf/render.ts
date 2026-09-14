@@ -4,6 +4,8 @@ import puppeteer from "puppeteer";
 
 import { buildContractFooterTemplate, buildContractHtml } from "@/lib/pdf/contract-html";
 import type { ContractSections } from "@/lib/contracts/schema";
+import type { AppLocale } from "@/i18n/routing";
+import type { FormRequirement } from "@/lib/contracts/form-requirement";
 
 /**
  * Chromium'un kendi Skia/HarfBuzz metin dizilim motoruyla üretir — bkz.
@@ -17,8 +19,13 @@ export async function renderContractPdf(params: {
   versionNo: number;
   generatedAt: Date;
   sections: ContractSections;
+  /** Belgenin basılacağı dil. `buildContractFooterTemplate()` bunu İSTEMEZ:
+   *  yalnızca marka kelimesini (iki dilde aynı) ve Puppeteer'ın kendi
+   *  pageNumber/totalPages span'larını taşır. */
+  locale: AppLocale;
+  formRequirement?: FormRequirement | null;
 }): Promise<Buffer> {
-  const html = buildContractHtml(params);
+  const html = await buildContractHtml(params);
 
   const browser = await puppeteer.launch({ headless: true });
   try {

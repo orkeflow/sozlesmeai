@@ -130,6 +130,27 @@ Devir teslim, İşveren'in belirleyeceği kişiye yazılı olarak yapılacaktır
         omitWhenEmpty: "specialTerms",
         body: `{{specialTerms}}`,
       },
+      /**
+       * Kapanış maddesi (2026-09-14). Nüsha sayısı ve teslim, ispat gücü
+       * bakımından belgenin en pratik cümlesi: HMK m.200 anlamında senedin
+       * kimde olduğunu gösterir.
+       *
+       * YETKİLİ MAHKEME MADDESİ BİLEREK YOK. HMK m.17 yetki sözleşmesini
+       * yalnız tacirlere ve kamu tüzel kişilerine tanıyor; bu şablonların
+       * taraflarından en az biri normalde gerçek kişi. İş davalarında yetki
+       * İş Mahkemeleri K. m.6 ile KESİN, taşınmaza ilişkin ayni hak
+       * davalarında HMK m.12 ile kesin. Kalıp bir yetki maddesi bu üç halde
+       * ya geçersiz ya yanıltıcı olurdu — yalnızca uygulanacak hukuk yazılıyor.
+       *
+       * "İmzalayanlar temsile yetkilidir" beyanı da YOK: taraf gerçek kişi
+       * olabiliyor (bkz. parties maddesindeki "T.C. Kimlik / Vergi No"), ve
+       * imzalı bir belgenin içine yanlış olabilecek bir beyan konmaz.
+       */
+      {
+        key: "delivery_receipt",
+        titleKey: "items.resignation.articles.delivery_receipt",
+        body: `İşbu dilekçe iki nüsha olarak düzenlenmiştir. Bir nüshası işverene teslim edilmiş, imzalı ve kayıt tarihli diğer nüshası tarafımda kalmıştır.`,
+      },
     ],
     en: [
       {
@@ -177,6 +198,11 @@ The handover will be made in writing to the person nominated by the Employer.`,
         titleKey: "items.resignation.articles.special_terms",
         omitWhenEmpty: "specialTerms",
         body: `{{specialTerms}}`,
+      },
+      {
+        key: "delivery_receipt",
+        titleKey: "items.resignation.articles.delivery_receipt",
+        body: `This letter has been drawn up in two counterparts. One counterpart has been delivered to the employer; the other, signed and date-stamped as received, remains with me.`,
       },
     ],
   },

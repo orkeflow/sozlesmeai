@@ -115,6 +115,52 @@ export default async function AdminOverviewPage({ params }: PageProps<"/[locale]
         )}
       </section>
 
+      {/* Görüşme hunisi (spec §29). Ayrı bir bölüm, gelir şeridinin İÇİNDE
+          değil: buradaki sayılar para değil DAVRANIŞ ölçüyor, ve terk edilme
+          oranı fiyatın en duyarlı olduğu girdi — kredi PDF'te düştüğü için
+          yarıda bırakılan her görüşme saf zarar. Hiç görüşme başlamadıysa
+          bölüm "veri yok" der; 0/0'ı %0 diye göstermek yanlış olurdu. */}
+      <section className="mb-6">
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <h2 className="text-card-title font-heading text-ink-950">{tFin("interviewTitle")}</h2>
+          <span className="text-helper text-stone-600">
+            {tFin("windowNote", { days: financials.windowDays })}
+          </span>
+        </div>
+
+        {financials.interviewFunnel.started === 0 ? (
+          <p className="text-body text-stone-600">{tFin("interviewNoData")}</p>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <MetricCard
+                label={tFin("interviewStarted")}
+                value={String(financials.interviewFunnel.started)}
+              />
+              <MetricCard
+                label={tFin("interviewCompleted")}
+                value={String(financials.interviewFunnel.completed)}
+              />
+              <MetricCard
+                label={tFin("interviewAbandonRate")}
+                value={
+                  financials.interviewFunnel.abandonRate === null
+                    ? "—"
+                    : `%${Math.round(financials.interviewFunnel.abandonRate * 100)}`
+                }
+              />
+            </div>
+            <p className="mt-3 text-helper leading-relaxed text-stone-600">
+              {financials.interviewFunnel.avgTurns === null
+                ? tFin("interviewNoCompleted")
+                : tFin("interviewAvgTurns", {
+                    turns: financials.interviewFunnel.avgTurns.toFixed(1),
+                  })}
+            </p>
+          </>
+        )}
+      </section>
+
       {/* Eski /admin/usage. Altı kart 2×3 dizilir (lg:grid-cols-3): altısı yan
           yana sıkıştırılırsa "Harcanan toplam kredi" gibi uzun etiketler sarar.
           Durum dağılımı aynı bölümün içinde, h3 olarak kalır — ikisi de

@@ -122,6 +122,27 @@ Yetkili bir merci tarafından hukuken zorunlu kılınan açıklamalar bu maddeye
         titleKey: "items.nda.articles.remedies",
         body: `Gizlilik yükümlülüğünün ihlali hâlinde Açıklayan Taraf, ihlalin durdurulmasını ve doğan zararının giderilmesini talep edebilir. Bu sözleşme, taraflar arasında ayrıca bir ticari ilişki kurulduğu anlamına gelmez ve hiçbir tarafa lisans veya kullanım hakkı vermez.`,
       },
+      /**
+       * Kapanış maddesi (2026-09-14). Nüsha sayısı ve teslim, ispat gücü
+       * bakımından belgenin en pratik cümlesi: HMK m.200 anlamında senedin
+       * kimde olduğunu gösterir.
+       *
+       * YETKİLİ MAHKEME MADDESİ BİLEREK YOK. HMK m.17 yetki sözleşmesini
+       * yalnız tacirlere ve kamu tüzel kişilerine tanıyor; bu şablonların
+       * taraflarından en az biri normalde gerçek kişi. İş davalarında yetki
+       * İş Mahkemeleri K. m.6 ile KESİN, taşınmaza ilişkin ayni hak
+       * davalarında HMK m.12 ile kesin. Kalıp bir yetki maddesi bu üç halde
+       * ya geçersiz ya yanıltıcı olurdu — yalnızca uygulanacak hukuk yazılıyor.
+       *
+       * "İmzalayanlar temsile yetkilidir" beyanı da YOK: taraf gerçek kişi
+       * olabiliyor (bkz. parties maddesindeki "T.C. Kimlik / Vergi No"), ve
+       * imzalı bir belgenin içine yanlış olabilecek bir beyan konmaz.
+       */
+      {
+        key: "final_provisions",
+        titleKey: "items.nda.articles.final_provisions",
+        body: `İşbu sözleşme iki nüsha olarak düzenlenmiş, taraflarca okunarak imzalanmış ve her iki tarafa birer nüsha verilmiştir. Sözleşmeden doğan uyuşmazlıklarda Türk hukuku uygulanır.`,
+      },
     ],
     en: [
       {
@@ -165,6 +186,11 @@ A disclosure legally required by a competent authority does not breach this arti
         key: "remedies",
         titleKey: "items.nda.articles.remedies",
         body: `In the event of a breach, the Disclosing Party may require the breach to stop and claim compensation for the loss suffered. This agreement does not establish any further commercial relationship between the parties and grants no licence or right of use to either of them.`,
+      },
+      {
+        key: "final_provisions",
+        titleKey: "items.nda.articles.final_provisions",
+        body: `This agreement has been drawn up in two counterparts, read and signed by the parties, and one counterpart has been delivered to each party. Turkish law applies to disputes arising from this agreement.`,
       },
     ],
   },

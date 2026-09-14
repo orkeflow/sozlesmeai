@@ -700,6 +700,7 @@
         "adjustment": "Manuel düzeltme",
         "refund": "İade",
         "draft_generate": "AI taslağı oluşturuldu",
+        "interview_turn": "Görüşme turu",
         "ai_edit": "AI ile düzenlendi",
         "risk_check": "Risk kontrolü çalıştırıldı",
         "ai_suggest": "AI madde önerisi",
@@ -824,7 +825,11 @@
         "freelance": "Serbest çalışma sözleşmesi",
         "rental": "Kira sözleşmesi",
         "employment": "İş sözleşmesi",
-        "resignation": "İstifa dilekçesi"
+        "resignation": "İstifa dilekçesi",
+        "real_estate_sale": "Taşınmaz satış sözleşmesi",
+        "vehicle_sale": "Araç satış sözleşmesi",
+        "surety": "Kefalet sözleşmesi",
+        "limited_share_transfer": "Limited şirket pay devri"
       }
     },
     "templates": {
@@ -930,7 +935,8 @@
             "obligations": "Tarafların Yükümlülükleri",
             "utilities": "Aidat ve Abonelikler",
             "termination": "Fesih",
-            "special_terms": "Özel Şartlar"
+            "special_terms": "Özel Şartlar",
+            "final_provisions": "Son Hükümler"
           }
         },
         "employment": {
@@ -993,7 +999,8 @@
             "leave": "Yıllık İzin",
             "confidentiality": "Gizlilik",
             "termination": "Fesih",
-            "special_terms": "Özel Şartlar"
+            "special_terms": "Özel Şartlar",
+            "final_provisions": "Son Hükümler"
           }
         },
         "nda": {
@@ -1034,7 +1041,8 @@
             "obligations": "Yükümlülükler",
             "term": "Süre",
             "exceptions": "İstisnalar",
-            "remedies": "Aykırılık ve Sonuçları"
+            "remedies": "Aykırılık ve Sonuçları",
+            "final_provisions": "Son Hükümler"
           }
         },
         "service": {
@@ -1082,7 +1090,8 @@
             "payment": "Bedel ve Ödeme",
             "term": "Süre",
             "termination": "Fesih",
-            "liability": "Sorumluluk"
+            "liability": "Sorumluluk",
+            "final_provisions": "Son Hükümler"
           }
         },
         "resignation": {
@@ -1122,7 +1131,8 @@
             "handover": "Devir Teslim",
             "receivables": "Hak ve Alacaklar",
             "confidentiality": "Gizlilik",
-            "special_terms": "Ek Açıklamalar"
+            "special_terms": "Ek Açıklamalar",
+            "delivery_receipt": "Nüsha ve Teslim"
           }
         }
       }
@@ -1134,7 +1144,9 @@
         "send": "Gönder",
         "empty": "İhtiyacını anlat, taslağın burada şekillensin.",
         "thinking": "Düşünüyor…",
-        "error": "Mesaj gönderilemedi. Lütfen tekrar dene."
+        "error": "Mesaj gönderilemedi. Lütfen tekrar dene.",
+        "errorCredits": "Bakiyen 0. Ücret yalnızca PDF oluştururken düşüyor, ama sıfır bakiyeyle AI işlemleri başlatılamıyor.",
+        "errorCreditsLink": "Kredi yükle"
       },
       "draft": {
         "title": "Ön İzleme",
@@ -1176,6 +1188,27 @@
           "ai_draft": "AI taslağı",
           "ai_edit": "AI düzenlemesi",
           "manual": "Elle düzenleme"
+        }
+      },
+      "formRequirement": {
+        "title": "Bu sözleşme türü şekil şartına tabi",
+        "kinds": {
+          "written_mandatory": "Bir yıl ve daha uzun süreli iş sözleşmeleri ile belirli süreli iş sözleşmelerinin yazılı yapılması zorunludur (İş K. m.8/2, m.11/1). Sözleşmenin ıslak imzalı yazılı bir nüshası olmadan sözlü anlaşma bu türde yeterli değildir.",
+          "notarized": "Bu tür sözleşme noterde yapılmadıkça geçerli değildir. Buradaki metni hazırlık olarak kullanabilirsin, ancak devir işlemi noterde tamamlanmalıdır.",
+          "official_deed": "Taşınmaz satışı yalnızca tapu müdürlüğünde düzenlenen resmî senetle geçerlidir (TBK m.237). Harici olarak imzalanan bir satış sözleşmesi mülkiyeti geçirmez.",
+          "handwritten_surety": "Kefalette kefilin sorumlu olacağı azami miktar, kefalet tarihi ve müteselsil kefil olma iradesi kefilin kendi el yazısıyla yazılmalıdır (TBK m.583). Evli kefil için eşin yazılı rızası da aranır (TBK m.584). Yazdırılmış bir metin bu şartları tek başına karşılamaz."
+        },
+        "documentNote": {
+          "written_mandatory": "Bu türde yazılı şekil zorunludur; belge taraflarca imzalanmadıkça hüküm doğurmaz.",
+          "notarized": "Bu tür sözleşme noterde yapılmadıkça geçerli değildir.",
+          "official_deed": "Taşınmaz satışı yalnızca tapuda düzenlenen resmî senetle geçerlidir; bu metin resmî senedin yerini tutmaz.",
+          "handwritten_surety": "Kefalette azami miktar, tarih ve müteselsil kefil ibaresi kefilin el yazısıyla yazılmalıdır; bu metin tek başına yeterli değildir."
+        },
+        "confirm": {
+          "title": "PDF oluşturulsun mu?",
+          "charge": "Bu işlem 1 kredi düşer; aynı sözleşme için sonraki PDF'ler ücretsizdir.",
+          "action": "Yine de oluştur",
+          "cancel": "Vazgeç"
         }
       },
       "review": {
@@ -1242,6 +1275,116 @@
         "error": "PDF oluşturulamadı. Lütfen tekrar dene."
       }
     },
+    "interview": {
+      "title": "Görüşme",
+      "intro": "İhtiyacını kendi cümlelerinle anlat; gerisini birlikte tamamlayalım.",
+      "answerPlaceholder": "Cevabını yaz…",
+      "send": "Gönder",
+      "thinking": "Düşünüyor…",
+      "questionCounter": "{count}. soru / en fazla {max}",
+      "skip": "Bu bilgiyi bilmiyorum",
+      "booleanYes": "Evet",
+      "booleanNo": "Hayır",
+      "selectPlaceholder": "Seç…",
+      "collectedTitle": "Toplanan bilgiler",
+      "collectedEmpty": "Henüz bilgi toplanmadı.",
+      "readinessTitle": "Hazırlık",
+      "readinessValue": "%{score}",
+      "blockersTitle": "Taslak için hâlâ gerekli",
+      "warningsTitle": "Eklenmesi önerilir",
+      "noBlockers": "Zorunlu bilgilerin tamamı toplandı.",
+      "contradictionsTitle": "Çelişkili bilgi",
+      "readyTitle": "Gerekli bilgiler tamamlandı.",
+      "generateDraft": "Taslağı oluştur",
+      "generating": "Taslak hazırlanıyor…",
+      "cappedTitle": "Soru sınırına ulaşıldı.",
+      "cappedBody": "Aşağıdaki bilgiler hâlâ eksik. Yine de taslağı oluşturabilir veya eksikleri yazarak devam edebilirsin.",
+      "disclaimer": "Bu görüşme hukuki danışmanlık değildir; oluşturulan taslak bir geçerlilik garantisi taşımaz.",
+      "errors": {
+        "generic": "Cevabın işlenemedi. Lütfen tekrar dene.",
+        "credits": "Bakiyen 0. Görüşme ve taslak ücretsiz, ama ücret PDF'te düştüğü için sıfır bakiyeyle başlatılamıyor.",
+        "creditsLink": "Kredi yükle",
+        "limit": "Bu sözleşme için görüşme hakkın doldu. Taslağı mevcut bilgilerle oluşturabilirsin.",
+        "stale": "Görüşme başka bir yerden güncellendi. Sayfayı yenile.",
+        "notReady": "Zorunlu bilgiler tamamlanmadan taslak oluşturulamaz.",
+        "draftFailed": "Taslak oluşturulamadı. Lütfen tekrar dene."
+      },
+      "fields": {
+        "provider": "Hizmeti sağlayan",
+        "client": "Müşteri",
+        "serviceDescription": "Hizmetin konusu",
+        "price": "Ücret",
+        "paymentTerms": "Ödeme şartları",
+        "termDuration": "Sözleşme süresi",
+        "startDate": "Başlangıç tarihi",
+        "terminationNotice": "Fesih bildirim süresi",
+        "liabilityCap": "Sorumluluk sınırı",
+        "confidentiality": "Gizlilik yükümlülüğü",
+        "governingLaw": "Uygulanacak hukuk",
+        "contactDetails": "İletişim bilgileri",
+        "disclosingParty": "Bilgiyi açıklayan taraf",
+        "receivingParty": "Bilgiyi alan taraf",
+        "purpose": "Paylaşımın amacı",
+        "confidentialScope": "Gizli bilginin kapsamı",
+        "mutual": "Karşılıklı gizlilik",
+        "exceptions": "Gizlilik istisnaları",
+        "remedies": "İhlal hâlinde yaptırım",
+        "deliveryDeadline": "Teslim süresi",
+        "ipOwnership": "Fikri mülkiyet sahipliği",
+        "revisions": "Revizyon hakkı",
+        "landlord": "Kiraya veren",
+        "tenant": "Kiracı",
+        "propertyAddress": "Taşınmazın adresi",
+        "propertyType": "Taşınmazın niteliği",
+        "monthlyRent": "Aylık kira",
+        "leaseStart": "Kira başlangıcı",
+        "leaseDuration": "Kira süresi",
+        "depositAmount": "Depozito",
+        "paymentDay": "Ödeme günü",
+        "utilitiesResponsibility": "Aidat ve faturalar",
+        "maintenanceResponsibility": "Bakım ve onarım",
+        "employer": "İşveren",
+        "employee": "Çalışan",
+        "positionTitle": "Görev/unvan",
+        "salary": "Ücret",
+        "employmentDuration": "Sözleşme tipi",
+        "workingHours": "Çalışma saatleri",
+        "workplaceAddress": "İş yeri adresi",
+        "probationPeriod": "Deneme süresi",
+        "annualLeave": "Yıllık izin",
+        "lastWorkingDay": "Son çalışma günü",
+        "noticePeriod": "İhbar süresi",
+        "handoverDetails": "Devir teslim",
+        "outstandingReceivables": "Kalan alacaklar",
+        "contractPurpose": "Sözleşmenin amacı",
+        "partyA": "Birinci taraf",
+        "partyB": "İkinci taraf",
+        "companyTitle": "Şirket unvanı ve sicil no",
+        "deedRecord": "Tapu bilgileri (ada/parsel)",
+        "encumbrances": "Takyidat ve şerhler",
+        "principalDebt": "Asıl borç",
+        "principalDebtor": "Asıl borçlu",
+        "shareDetails": "Pay bilgileri (adet/nominal)",
+        "suretyMaxAmount": "Kefilin azami sorumluluk tutarı",
+        "suretyType": "Kefalet türü",
+        "vehicleIdentity": "Araç bilgileri (plaka/şasi)",
+        "warranties": "Beyan ve taahhütler"
+      },
+      "options": {
+        "propertyType": {
+          "residential": "Konut",
+          "commercial": "İşyeri"
+        },
+        "employmentDuration": {
+          "indefinite": "Belirsiz süreli",
+          "fixedTerm": "Belirli süreli"
+        },
+        "suretyType": {
+          "ordinary": "Adi kefalet",
+          "joint": "Müteselsil kefalet"
+        }
+      }
+    },
     "lowBalance": {
       "message": "Bakiyen azalıyor.",
       "link": "Kredi yükleme"
@@ -1285,7 +1428,14 @@
       "net": "Net",
       "ratesMissing": "Fiyat tanımlı değil",
       "ratesMissingNote": "Pencerede birim fiyatı tanımlı olmayan bir model var; kısmi bir toplam raporu olduğundan kârlı gösterirdi, o yüzden maliyet hiç hesaplanmıyor. Modeli src/lib/billing/rates.ts içindeki MODEL_RATES'e ekleyin.",
-      "noData": "Ölçüm bu tarihten itibaren başlıyor — henüz veri yok."
+      "noData": "Ölçüm bu tarihten itibaren başlıyor — henüz veri yok.",
+      "interviewTitle": "Görüşme hunisi",
+      "interviewNoData": "Bu pencerede hiç görüşme başlamadı.",
+      "interviewStarted": "Başlayan görüşme",
+      "interviewCompleted": "Taslağa ulaşan",
+      "interviewAbandonRate": "Terk edilme oranı",
+      "interviewAvgTurns": "Tamamlanan sözleşme başına ortalama {turns} tur. Hedef 8'in altı; ücret PDF'te düştüğü için yarıda bırakılan her görüşme saf zarardır.",
+      "interviewNoCompleted": "Bu pencerede hiçbir görüşme taslağa ulaşmadı; ortalama tur sayısı hesaplanamıyor."
     },
     "users": {
       "title": "Kullanıcılar",

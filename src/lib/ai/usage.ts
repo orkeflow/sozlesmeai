@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
-import type { LlmUsage } from "@/lib/ai/provider";
+import type { LlmTask, LlmUsage } from "@/lib/ai/provider";
 
 /**
  * Bir LLM çağrısının token tüketimini `llm_usage`'a yazar.
@@ -18,7 +18,7 @@ import type { LlmUsage } from "@/lib/ai/provider";
  */
 export async function recordLlmUsage(
   usage: LlmUsage | null,
-  context: { workspaceId: string; contractId: string; operation: "turn" | "review" | "suggest" },
+  context: { workspaceId: string; contractId: string; operation: LlmTask },
 ): Promise<void> {
   // Sağlayıcı usage döndürmediyse satır YAZILMAZ — sıfır yazmak maliyeti
   // sessizce eksik gösterirdi (bkz. LlmResult.usage yorumu).

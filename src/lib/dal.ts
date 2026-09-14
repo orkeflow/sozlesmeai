@@ -8,6 +8,7 @@ import { redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/types";
 import { DbError } from "@/lib/db/errors";
+import { isFormRequirement } from "@/lib/contracts/form-requirement";
 
 type WorkspaceRole = Database["public"]["Enums"]["workspace_role"];
 type ContractStatus = Database["public"]["Enums"]["contract_status"];
@@ -203,6 +204,51 @@ export const getContract = cache(async (contractId: string) => {
   return data;
 });
 
+/**
+ * Türün şekil şartı — `contract_types.form_requirement`
+ * (20260914100000_contract_type_form_requirement.sql).
+ *
+ * `contract_types` sözlüğünü okuyan İLK DAL yardımcısı; tablo bugüne dek
+ * yalnızca iki API rotasından (`/suggest`, `/draft`) `section_keys` için
+ * okunuyordu. Tek kolon seçiliyor: sözlüğün geri kalanı ekranın işine
+ * yaramıyor ve `select *` yeni kolonları sessizce içeri alırdı.
+ *
+ * Eşleme TS'e KOPYALANMIYOR — hangi türün hangi şekle tabi olduğu DB'de satır
+ * olarak duruyor (bkz. `interview/registry.ts`teki aynı kural). Burada dönen
+ * şey yalnızca o satırın değeri; arayüz metni `messages/*.json` içinde.
+ *
+ * `null` üç farklı şeyi birden anlatır ve üçünde de doğru davranış aynı:
+ * tür henüz belirlenmemiş (sıfırdan açılan sözleşme), kod sözlükte yok, ya da
+ * sorgu hata verdi. Hiçbirinde uyarı gösterilmez — yanlış uyarı, uyarısızlıktan
+ * kötüdür.
+ *
+ * FIRLATMIYOR, `getContractInterview` ile aynı gerekçeyle: bu okuma sözleşme
+ * ekranının `Promise.all`'ı içinde ve şekil uyarısı o ekranın İSTEĞE BAĞLI bir
+ * parçası. Fırlatsaydı, sözlükten tek bir kolon okunamadığında ekranın tamamı
+ * hata sınırına düşerdi — 2026-09-14'te `contract_interviews` eksikken aynen
+ * bu yaşandı. `contract_types` tohumlanmış ve durağan bir sözlük olduğu için
+ * risk düşük, ama başarısızlığın ŞEKLİ aynı ve bedeli asimetrik: kaybedilen
+ * şey bir uyarı satırı, kazanılan şey ekranın ayakta kalması.
+ */
+export const getContractFormRequirement = cache(async (code: string | null) => {
+  if (!code) return null;
+  await verifySession();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("contract_types")
+    .select("form_requirement")
+    .eq("code", code)
+    .maybeSingle();
+
+  if (error) {
+    console.error("[dal:getContractFormRequirement]", error.code, error.message);
+    return null;
+  }
+  if (!data) return null;
+  return isFormRequirement(data.form_requirement) ? data.form_requirement : null;
+});
+
 export const getArchivedContracts = cache(async (workspaceId: string, limit = 50) => {
   await verifySession();
   const supabase = await createClient();
@@ -246,6 +292,47 @@ export const getContractMessages = cache(async (contractId: string) => {
 
   if (error) throw new DbError("dal:getContractMessages", error);
   return data ?? [];
+});
+
+/**
+ * Görüşme state'i + `revision`. Satır YOKSA null döner ve bu anlamlı bir
+ * cevap: sözleşme ya şablondan doğmuş ya da interview motoru gelmeden önce
+ * açılmış demektir — sayfa o zaman klasik sohbet yoluna düşer.
+ *
+ * `state` burada BİLEREK doğrulanmıyor: `Json` olarak döner ve çağıran taraf
+ * `interviewStateSchema.safeParse` ile geçirir. Şema sürümü değiştiğinde
+ * ayrışmayı 500 olarak değil, "baştan başla" olarak ele almak istiyoruz ve o
+ * karar DAL'ın değil ekranın/rotanın kararı.
+ */
+export const getContractInterview = cache(async (contractId: string) => {
+  await verifySession();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("contract_interviews")
+    .select("state, revision, updated_at")
+    .eq("contract_id", contractId)
+    .maybeSingle();
+
+  /**
+   * FIRLATMIYOR — bu DAL'daki diğer okuyucuların aksine, ve gerekçesi bir
+   * olaydan geliyor: 2026-09-14'te `contract_interviews` migration'ı henüz
+   * uygulanmamışken bu fonksiyon her çağrıda DbError fırlattı, sayfadaki
+   * `Promise.all` reddedildi ve SÖZLEŞME EKRANININ TAMAMI hata sınırına
+   * düştü. Oysa görüşme, o ekranın İSTEĞE BAĞLI bir parçası: mesajlar,
+   * sürümler ve bulgular olmadan sayfa anlamsız, görüşme satırı olmadan
+   * sayfa gayet çalışıyor (şablondan doğan her sözleşmede zaten öyle).
+   *
+   * Yani bu bir "hatayı yut" kararı değil, kritiklik ayrımı: okunamayan bir
+   * görüşme, sözleşmeyi görüntülemeyi engellememeli. Hata sunucuya loglanıyor
+   * ve `null` dönüyor — çağıran taraf bunu "görüşme yok" diye ele alıp klasik
+   * sohbet yoluna düşüyor, ki satır gerçekten yokken zaten yaptığı şey bu.
+   */
+  if (error) {
+    console.error("[dal:getContractInterview]", error.code, error.message);
+    return null;
+  }
+  return data;
 });
 
 /** version_no'ya göre yeniden yeniye — [0] her zaman en güncel sürümdür. */

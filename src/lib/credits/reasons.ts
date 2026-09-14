@@ -30,6 +30,7 @@ export const KNOWN_REASON_KEYS = [
   "findings_delete_failed",
   "findings_insert_failed",
   "draft_generate",
+  "interview_turn",
   "ai_edit",
   "risk_check",
   "ai_suggest",

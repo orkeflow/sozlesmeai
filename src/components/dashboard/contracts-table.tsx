@@ -2,6 +2,7 @@ import { Archive } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { archiveContractAction } from "@/actions/contracts";
+import { isContractTypeCode } from "@/lib/contracts/interview/codes";
 import { Link } from "@/i18n/navigation";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -15,24 +16,12 @@ type ContractRow = {
 };
 
 /**
- * `contract_types` tablosundaki kodların tamamı. Eskiden burada yalnızca üçü
- * vardı, dolayısıyla şablonla üretilen kira/iş/istifa sözleşmeleri listede
- * türsüz ("—") görünüyordu.
+ * Kod listesi ELLE KOPYALANMIYOR (2026-09-14). Burada kendi dizisi vardı ve
+ * `tsc` onu denetleyemediği için sessizce bayatlıyordu: bir zamanlar yalnızca
+ * üç kod içeriyordu, dolayısıyla şablonla üretilen kira/iş/istifa sözleşmeleri
+ * listede türsüz ("—") görünüyordu. Tek kaynak `interview/codes.ts` — o dosya
+ * zaten bağımlılıksız tutuluyor ki istemci paketine girebilsin.
  */
-const CONTRACT_TYPE_CODES = [
-  "service",
-  "nda",
-  "freelance",
-  "rental",
-  "employment",
-  "resignation",
-] as const;
-
-type ContractTypeCode = (typeof CONTRACT_TYPE_CODES)[number];
-
-function isKnownType(code: string): code is ContractTypeCode {
-  return CONTRACT_TYPE_CODES.includes(code as ContractTypeCode);
-}
 
 /**
  * design.md §7.3 — "Her belge satırında net durum ve sonraki aksiyon
@@ -65,7 +54,7 @@ function ContractsTable({ contracts, canArchive }: { contracts: ContractRow[]; c
               {contract.title || t("untitled")}
             </TableCell>
             <TableCell>
-              {contract.contract_type && isKnownType(contract.contract_type)
+              {contract.contract_type && isContractTypeCode(contract.contract_type)
                 ? tTypes(contract.contract_type)
                 : "—"}
             </TableCell>

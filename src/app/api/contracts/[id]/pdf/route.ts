@@ -1,6 +1,9 @@
+import { hasLocale } from "next-intl";
 import { z } from "zod";
 
+import { routing, type AppLocale } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
+import { isFormRequirement, type FormRequirement } from "@/lib/contracts/form-requirement";
 import { renderContractPdf } from "@/lib/pdf/render";
 import { sectionsSchema } from "@/lib/contracts/schema";
 import { uuidSchema, consumeCreditsResultSchema } from "@/lib/db/schemas";
@@ -9,6 +12,37 @@ import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 export const dynamic = "force-dynamic";
 
 const SIGNED_URL_TTL_SECONDS = 300;
+
+/**
+ * İmzalı URL'e verilecek dosya adı.
+ *
+ * İki iş yapar. (1) Supabase'e `download` seçeneği geçildiğinde yanıta
+ * `Content-Disposition: attachment` ekleniyor — onsuz tarayıcı PDF'i gömülü
+ * görüntüleyicide AÇIYOR, yani "İndir" butonu indirmiyor önizliyor.
+ * (2) Depodaki yol sürüme göre `v3.pdf` diye adlandırılmış durumda (tetikleyici
+ * öyle üretiyor, değişmiyor); kullanıcının diskine düşen ad ise sözleşmenin
+ * kendi adı olmalı.
+ *
+ * ASCII'ye indirgeniyor, çünkü dosya adı bir HTTP başlığında taşınıyor ve
+ * `Content-Disposition`ın düz `filename=` biçimi latin-1 dışına çıkamaz —
+ * "Kira Sözleşmesi" burada "kira-sozlesmesi" olur. Başlık tamamen ASCII dışı
+ * ise (ör. yalnızca noktalama) geriye `sozlesme` kalır.
+ */
+const TR_ASCII: Record<string, string> = {
+  ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u",
+  Ç: "c", Ğ: "g", İ: "i", Ö: "o", Ş: "s", Ü: "u",
+};
+
+function pdfFileName(title: string, versionNo: number): string {
+  const slug = title
+    .replace(/[çğıöşüÇĞİÖŞÜ]/g, (ch) => TR_ASCII[ch] ?? ch)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60)
+    .replace(/-+$/, "");
+  return `${slug || "sozlesme"}-v${versionNo}.pdf`;
+}
 
 /**
  * POST /api/contracts/[id]/pdf — FR-08. Plan C2: yalnız `ready` durumundaki
@@ -21,9 +55,17 @@ const SIGNED_URL_TTL_SECONDS = 300;
  * zincirinin kökü kapatıldı). Kredi, render+upload BAŞARILI olduktan SONRA
  * düşülür (B6 — render/upload patlarsa kredi hiç yanmaz); idempotency
  * anahtarı çift harcamayı önler (B5).
+ *
+ * DİL (2026-09-14): belge, kullanıcının o an okuduğu arayüzün dilinde
+ * basılır. Bu rota `[locale]` segmentinin DIŞINDA ve src/proxy.ts `/api`'yi
+ * hariç tuttuğu için `getLocale()` burada sessizce varsayılana düşer; değer
+ * istemciden gelir ve `hasLocale` ile doğrulanır — credits/checkout ile aynı
+ * desen. `profiles.locale` BİLEREK kullanılmadı: kayıt sırasında seçilip bir
+ * daha dönülmeyen bir tercih, ekrandaki ön izlemeyle PDF'i ayrıştırırdı ve
+ * ortak belge modelinin var oluş sebebi tam olarak bunu engellemek.
  */
 export const POST = withApiErrors("contracts/pdf", async function POST(
-  _request: Request,
+  request: Request,
   ctx: RouteContext<"/api/contracts/[id]/pdf">,
 ) {
   const { id: rawContractId } = await ctx.params;
@@ -32,6 +74,17 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
     return Response.json({ error: "invalid_input" }, { status: 400 });
   }
   const contractId = parsedId.data;
+
+  let locale: AppLocale = routing.defaultLocale;
+  try {
+    const body: unknown = await request.json();
+    const requested = (body as { locale?: unknown } | null)?.locale;
+    if (typeof requested === "string" && hasLocale(routing.locales, requested)) {
+      locale = requested;
+    }
+  } catch {
+    // Gövdesiz istek geçerli: varsayılan dile düşülür.
+  }
 
   const supabase = await createClient();
 
@@ -43,7 +96,7 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
 
   const { data: contract } = await supabase
     .from("contracts")
-    .select("id, title, status, workspace_id")
+    .select("id, title, status, workspace_id, contract_type")
     .eq("id", contractId)
     .maybeSingle();
   if (!contract) {
@@ -86,6 +139,21 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
     return Response.json({ error: "insufficient_credits" }, { status: 402 });
   }
 
+  // Şekil şartı: belgeye basılan not ekrandaki ön izlemedekiyle aynı olsun
+  // diye burada da okunuyor. Tür null ise (sıfırdan açılıp henüz
+  // sınıflandırılmamış sözleşme) sorgu atlanır ve not basılmaz.
+  let formRequirement: FormRequirement | null = null;
+  if (contract.contract_type) {
+    const { data: typeRow } = await supabase
+      .from("contract_types")
+      .select("form_requirement")
+      .eq("code", contract.contract_type)
+      .maybeSingle();
+    if (typeRow && isFormRequirement(typeRow.form_requirement)) {
+      formRequirement = typeRow.form_requirement;
+    }
+  }
+
   let buffer: Buffer;
   try {
     buffer = await renderContractPdf({
@@ -93,6 +161,8 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
       versionNo: latestVersion.version_no,
       generatedAt: new Date(),
       sections,
+      locale,
+      formRequirement,
     });
   } catch (error) {
     console.error("[contracts/pdf] render:", error);
@@ -115,7 +185,9 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
 
   const { data: signed, error: signError } = await supabase.storage
     .from("contracts")
-    .createSignedUrl(storagePath, SIGNED_URL_TTL_SECONDS);
+    .createSignedUrl(storagePath, SIGNED_URL_TTL_SECONDS, {
+      download: pdfFileName(contract.title, latestVersion.version_no),
+    });
   if (signError || !signed) {
     // Kredi HENÜZ düşülmedi (tahsilat aşağıda) — telafi gerekmiyor.
     console.error("[contracts/pdf] signed url:", signError?.message);

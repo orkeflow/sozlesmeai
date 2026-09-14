@@ -2,18 +2,22 @@ import { notFound } from "next/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 
 import { ContractWorkspace } from "@/components/contracts/contract-workspace";
+import { InterviewWorkspace } from "@/components/contracts/interview-workspace";
 import type { ChatMessage } from "@/components/contracts/chat-panel";
 import type { Finding, VersionEntry } from "@/components/contracts/draft-panel";
 import type { ShareEntry } from "@/components/contracts/share-panel";
 import {
   getContract,
   getContractFindings,
+  getContractFormRequirement,
+  getContractInterview,
   getContractMessages,
   getContractShares,
   getContractVersions,
   getMembershipRole,
 } from "@/lib/dal";
 import { sectionsSchema } from "@/lib/contracts/schema";
+import { interviewStateSchema } from "@/lib/contracts/interview";
 import type { AppLocale } from "@/i18n/routing";
 
 /**
@@ -29,13 +33,53 @@ export default async function ContractDetailPage({ params }: PageProps<"/[locale
 
   const t = await getTranslations("dashboard.contracts");
 
-  const [role, rawMessages, rawVersions, rawFindings, rawShares] = await Promise.all([
-    getMembershipRole(contract.workspace_id),
-    getContractMessages(id),
-    getContractVersions(id),
-    getContractFindings(id),
-    getContractShares(id),
-  ]);
+  const [role, rawMessages, rawVersions, rawFindings, rawShares, rawInterview, formRequirement] =
+    await Promise.all([
+      getMembershipRole(contract.workspace_id),
+      getContractMessages(id),
+      getContractVersions(id),
+      getContractFindings(id),
+      getContractShares(id),
+      getContractInterview(id),
+      // Şekil şartı türden geliyor; `contract_type` null ise sorgu hiç
+      // atılmıyor (bkz. getContractFormRequirement).
+      getContractFormRequirement(contract.contract_type),
+    ]);
+
+  const canEdit = role !== null && role !== "viewer";
+
+  /**
+   * EKRAN SEÇİMİ SÜRÜM VARLIĞINDAN türetiliyor, `contracts.status`tan değil.
+   *
+   * `status` beş değerli bir enum ve işi gözden geçirme yaşam döngüsü; her
+   * sözleşme kökeni ne olursa olsun `draft` diye başlıyor ve `get_shared_contract`
+   * onu okuyor — görüşme ilerlemesini oraya yüklemek başka işi olan bir kolonu
+   * aşırı yüklemek olurdu. Sürüm satırı ise TASLAĞIN KENDİSİ; gerçeklikten
+   * ayrışamaz (`contracts.current_version_id` aynı olguyu taşıyor ama
+   * `getContract` onu seçmiyor ve `rawVersions` zaten elimizde). Yan faydası: şablondan doğan sözleşme daha oluşturulurken v1
+   * yazdığı için hiç özel duruma gerek kalmadan doğrudan sözleşme ekranına
+   * düşüyor.
+   *
+   * Üçüncü dal (ne sürüm ne görüşme satırı) motor gelmeden önce açılmış
+   * sözleşmeleri çalışır tutuyor.
+   */
+  const interviewState = rawInterview ? interviewStateSchema.safeParse(rawInterview.state) : null;
+  if (rawVersions.length === 0 && interviewState?.success) {
+    return (
+      <div>
+        <h1 className="mb-4 text-page-title font-heading text-ink-950">
+          {contract.title || t("untitled")}
+        </h1>
+        <InterviewWorkspace
+          contractId={id}
+          locale={locale as AppLocale}
+          canEdit={canEdit}
+          initialState={interviewState.data}
+          initialRevision={rawInterview!.revision}
+        />
+      </div>
+    );
+  }
 
   const messages: ChatMessage[] = rawMessages.map((m) => ({
     id: String(m.id),
@@ -70,11 +114,12 @@ export default async function ContractDetailPage({ params }: PageProps<"/[locale
         contractTitle={heading}
         locale={locale as AppLocale}
         initialStatus={contract.status}
-        canEdit={role !== null && role !== "viewer"}
+        canEdit={canEdit}
         initialMessages={messages}
         initialVersions={versions}
         initialFindings={findings}
         initialShares={shares}
+        initialFormRequirement={formRequirement}
       />
     </div>
   );

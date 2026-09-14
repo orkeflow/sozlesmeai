@@ -85,6 +85,13 @@ export const MODEL_RATES: Record<string, ModelRate> = {
 export type TokenTotals = {
   provider: string;
   model: string;
+  /**
+   * `llm_usage.operation` — 20260914100000'den beri gruplamada. Fiyatlama
+   * MODELE göre yapılıyor, yani `costTryOf` bu alanı kullanmıyor; alan,
+   * "hangi yol ne kadar tutuyor" sorusunu cevaplayabilmek için var
+   * (/review ile /draft aynı model üzerinde çalışıyor).
+   */
+  operation: string;
   calls: number;
   inputTokens: number;
   outputTokens: number;

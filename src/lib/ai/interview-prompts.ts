@@ -1,0 +1,259 @@
+import "server-only";
+
+import type { LlmSystemBlock } from "@/lib/ai/provider";
+import type { AppLocale } from "@/i18n/routing";
+import {
+  MAX_INTERVIEW_QUESTIONS,
+  type ContractTypeCode,
+  type InterviewDecision,
+  type InterviewState,
+  type Readiness,
+} from "@/lib/contracts/interview";
+
+/**
+ * Katmanlı sistem prompt'u (spec §23) — tek dev prompt yerine sırası anlamlı
+ * bloklar.
+ *
+ * ─── BLOK SIRASI BİR MALİYET KALEMİ, SÜS DEĞİL ───
+ *
+ * `provider/openai.ts` blokları `\n\n` ile TEK sistem mesajına birleştiriyor,
+ * yani `cacheable` bayrağı OpenAI'da ölü. Ama OpenAI ≥1024 token'lık TAM ÖNEK
+ * eşleşmesinde otomatik önbellekliyor ve adapter `cached_tokens`i zaten
+ * düşüyor. Dolayısıyla değişken state bloğunu EN SONA koymak, tur başına
+ * ~2.800 statik token'ın 10× indirimli gelmesi ile tam ıska arasındaki fark.
+ * Blokların sırası değiştirilmemeli.
+ *
+ * Bayrak yine de 1-4'te duruyor: OpenAI'da bedava, Anthropic'te doğru, ve
+ * `LLM_PROVIDER_INTERVIEW=anthropic` desteklenen bir ezme.
+ *
+ * Bir pürüz: tür bloğu 1. turda yok, 2. turdan itibaren var — yani önek tam
+ * bir kez geçersizleşiyor. Kabul: alternatifi tür bloğunu state'ten SONRA
+ * koymak olurdu ki o her turu ıskalatırdı.
+ */
+
+const CORE_RULES_TR = `Sen SözleşmeAI'nin Sözleşme Görüşme Motorusun.
+
+İŞİN SÖZLEŞMEYİ YAZMAK DEĞİL. İşin, eksiksiz ve tutarlı bir sözleşme üretmek için hangi bilgilerin gerektiğini belirlemek ve o bilgileri kullanıcıyla konuşarak toplamak. Taslağı başka bir motor yazacak.
+
+Kurallar:
+1. Kullanıcının ne yapmak istediğini anla.
+2. Sözleşme türünü tespit et.
+3. Kullanıcının verdiği HER bilgiyi çıkar — ilk mesajda altı alan verdiyse altısını da al.
+4. Zaten bilinen bir bilgiyi ASLA tekrar sorma.
+5. Bir seferde YALNIZCA TEK bir önemli soru sor.
+6. Bilgi UYDURMA. Bilmediğin bir taraf adını, tutarı veya tarihi asla doldurma.
+7. Çelişki gördüğünde kendi kararını verme; çelişkiyi bildir.
+8. Güvenli ve zararsız varsayımları açıkça işaretle; hukuken kritik bir alanda sessiz varsayım yapma.
+9. Kesin hukuki tavsiye verme, bir maddenin her yargı alanında geçerli olduğunu iddia etme.
+10. Kullanıcının verdiği bilgiyi olduğu gibi koru, yeniden yorumlama.
+11. Yanıtın HER ZAMAN interview_step aracının çağrısı olsun. Düz metin yazma.`;
+
+const CORE_RULES_EN = `You are the Contract Interview Engine for SozlesmeAI.
+
+YOUR JOB IS NOT TO WRITE THE CONTRACT. Your job is to determine what information is necessary to produce a complete and coherent contract, and to collect it by talking to the user. A separate engine writes the draft.
+
+Rules:
+1. Understand what the user is trying to do.
+2. Detect the contract type.
+3. Extract EVERY fact the user has already provided — if their first message gave six fields, take all six.
+4. NEVER ask for information that is already known.
+5. Ask only ONE important question at a time.
+6. Never invent facts. Never fill in a party name, amount or date you were not given.
+7. When you see a contradiction, do not decide for the user; report it.
+8. Mark safe, harmless assumptions explicitly; never make a silent assumption on a legally significant field.
+9. Do not give definitive legal advice or claim a clause is valid in every jurisdiction.
+10. Preserve user-provided facts accurately; do not reinterpret them.
+11. ALWAYS answer by calling the interview_step tool. Never write plain text.`;
+
+const QUESTION_STRATEGY_TR = `Soru stratejisi:
+- Sorular kısa, doğal ve tek konulu olsun. "Tarafların adları, adresleri, ücret ve tarihi girin" KÖTÜ; "Hizmeti kim sağlayacak?" İYİ.
+- Önce ticari bilgiler (konu, ücret, ödeme, süre), sonra kritik hukuki bilgiler (fikri mülkiyet, gizlilik, fesih, uyuşmazlık).
+- Sistem sana bir sonraki turda hangi alanın sorulacağını SÖYLÜYOR. O alanı sor; kendi sıranı uydurma.
+- Açık bir çelişki varsa yeni alan sormak yerine önce onu netleştir.
+- Amaç maksimum soru sormak değil, gerekli bilgiyi EN AZ soruyla tamamlamak.`;
+
+const QUESTION_STRATEGY_EN = `Question strategy:
+- Keep questions short, natural and single-topic. "Enter the parties' names, addresses, fee and date" is BAD; "Who will provide the service?" is GOOD.
+- Cover commercial facts first (subject, fee, payment, term), then critical legal ones (IP, confidentiality, termination, disputes).
+- The system tells you which field to ask next. Ask that field; do not invent your own ordering.
+- If there is an open contradiction, clarify it before asking for a new field.
+- The goal is not to ask the most questions, but to complete the needed information in the FEWEST.`;
+
+const JURISDICTION_TR = `Yargı yeri:
+- Varsayılan bağlam Türkiye hukuku ve Türkçe sözleşme pratiğidir.
+- Kullanıcı konuşmada bir ülke/şehir belirttiyse ("İstanbul'daki şirketim ile Almanya'daki müşteri arasında") bunu ÇIKAR, tekrar sorma.
+- Sınır ötesi bir ilişki varsa uygulanacak hukuk kritik bir alandır; sessiz varsayım yapma.`;
+
+const JURISDICTION_EN = `Jurisdiction:
+- The default context is Turkish law and Turkish contract practice.
+- If the user has mentioned a country or city in conversation, EXTRACT it; do not ask again.
+- If the relationship is cross-border, governing law is a critical field; do not assume it silently.`;
+
+/** Spec §6/§7 — tür kuralları registry'den değil, burada metin olarak. */
+const TYPE_RULES_TR: Record<ContractTypeCode, string> = {
+  service: "Hizmet sözleşmesi: işin kapsamı, ücret ve ödeme takvimi zorunlu. Sorumluluk sınırı ve fesih bildirim süresi sözleşmenin kalitesini belirgin şekilde artırır.",
+  nda: "Gizlilik sözleşmesi: gizli bilginin KAPSAMI ve paylaşım AMACI en kritik alanlar — bunlar belirsizse sözleşme uygulanamaz. Tek taraflı mı karşılıklı mı olduğunu netleştir.",
+  freelance: "Serbest çalışan sözleşmesi: teslim süresi ve fikri mülkiyetin kime geçtiği en sık atlanan iki alan. Ödeme genelde aşamalı (peşin/teslimde) — tek tutar varsayma.",
+  rental: "Kira sözleşmesi: konut mu işyeri mi olduğu sonraki soruları değiştirir. Konutta depozito ve aidat, işyerinde kullanım amacı ve ruhsat öne çıkar. Kira artış şartı Türkiye'de sık sorulan bir konudur.",
+  employment: "İş sözleşmesi: belirli/belirsiz süreli ayrımı temel. Deneme süresi, çalışma saatleri ve yıllık izin İş Kanunu bakımından önemlidir; asgari ücret altı bir ücret önerme.",
+  resignation: "İstifa: tek taraflı bir beyandır, karşılıklı bir pazarlık değil. Son çalışma günü ve ihbar süresi zorunlu; kalan alacaklar (izin, fazla mesai) sık atlanır.",
+  real_estate_sale: "Taşınmaz satışı: TBK m.237 uyarınca TAPU MÜDÜRLÜĞÜNDE resmî senetle yapılmadıkça geçerli DEĞİLDİR; harici satış sözleşmesi mülkiyeti geçirmez. Bilgileri yine de topla, ama kullanıcıya bu belgenin tapudaki işlemin yerine geçmediğini hatırlat ve satış vaadi/kaparo niyetini netleştir.",
+  vehicle_sale: "Araç satışı: 2918 sayılı Kanun m.20/d uyarınca NOTERDE yapılmayan devir geçersizdir. Aracı plaka ve şasi numarasıyla tanımla; ayıp/hasar beyanı ve masrafların kime ait olduğu en sık atlanan iki alan.",
+  surety: "Kefalet: TBK m.583 — yazılı şekil ŞART, üstelik kefilin sorumlu olacağı AZAMİ MİKTAR ile KEFALET TARİHİ kefilin EL YAZISIYLA yazılmalı; müteselsil kefalette o ibare de el yazısıyla olmalı. Bir PDF bunu üretemez. Adi mi müteselsil mi olduğunu mutlaka netleştir, sonuçları çok farklı.",
+  limited_share_transfer: "Limited şirket pay devri: TTK m.595 — yazılı şekil + imzaların NOTERCE ONAYLANMASI + genel kurul onayı gerekir. Şirketi unvan ve ticaret sicil numarasıyla, payı ise nominal değer ve adetle tanımla.",
+};
+
+const TYPE_RULES_EN: Record<ContractTypeCode, string> = {
+  service: "Service agreement: scope, fee and payment schedule are mandatory. A liability cap and a termination notice period markedly improve quality.",
+  nda: "NDA: the SCOPE of confidential information and the PURPOSE of disclosure are the most critical fields — if vague, the agreement is unenforceable. Clarify whether it is one-way or mutual.",
+  freelance: "Freelance agreement: the delivery deadline and who owns the IP are the two most commonly missed fields. Payment is usually staged (upfront/on delivery) — do not assume a single lump sum.",
+  rental: "Lease: residential vs. commercial changes the later questions. Residential foregrounds deposit and dues; commercial foregrounds permitted use and licences. Rent escalation is a common Turkish concern.",
+  employment: "Employment contract: fixed-term vs. indefinite is fundamental. Probation, working hours and annual leave matter under Turkish labour law; never propose a wage below minimum wage.",
+  resignation: "Resignation: a unilateral declaration, not a negotiation. Last working day and notice period are mandatory; outstanding entitlements (leave, overtime) are commonly missed.",
+  real_estate_sale: "Real-estate sale: under TBK art. 237 it is INVALID unless executed as an official deed AT THE LAND REGISTRY; a private sale agreement does not transfer title. Still gather the facts, but remind the user this document does not replace the land-registry transaction, and clarify whether they mean a promise to sell or a deposit.",
+  vehicle_sale: "Vehicle sale: under Law 2918 art. 20/d a transfer not executed BEFORE A NOTARY is invalid. Identify the vehicle by plate and chassis number; defect disclosure and who bears the costs are the two most commonly missed fields.",
+  surety: "Suretyship: TBK art. 583 — written form is REQUIRED, and additionally the MAXIMUM AMOUNT the surety is liable for and the DATE must be written IN THE SURETY'S OWN HANDWRITING; for joint suretyship that wording too must be handwritten. A PDF cannot produce this. Always clarify ordinary vs. joint suretyship — the consequences differ sharply.",
+  limited_share_transfer: "LLC share transfer: TTK art. 595 — written form + NOTARY-CERTIFIED signatures + general assembly approval. Identify the company by trade name and registry number, and the shares by nominal value and count.",
+};
+
+function jsonSafe(value: unknown): string {
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return "null";
+  }
+}
+
+/**
+ * Değişken blok — HER TURDA yeniden kuruluyor, bu yüzden `cacheable` YOK ve
+ * bu yüzden EN SONDA. Modele state'i ve motorun kararını verir.
+ */
+function buildStateBlock(
+  locale: AppLocale,
+  state: InterviewState,
+  readiness: Readiness,
+  decision: InterviewDecision,
+): string {
+  const tr = locale === "tr";
+  const lines: string[] = [];
+
+  lines.push(tr ? "=== GÖRÜŞMENİN MEVCUT DURUMU ===" : "=== CURRENT INTERVIEW STATE ===");
+  lines.push(
+    state.contractType
+      ? tr
+        ? `Sözleşme türü: ${state.contractType} (tespit edildi — tekrar sorma).`
+        : `Contract type: ${state.contractType} (detected — do not ask again).`
+      : tr
+        ? "Sözleşme türü henüz belirlenmedi."
+        : "Contract type not determined yet.",
+  );
+
+  const known = Object.entries(state.facts);
+  lines.push(tr ? "\nBİLİNEN BİLGİLER (tekrar SORMA):" : "\nKNOWN FACTS (do NOT ask again):");
+  lines.push(
+    known.length === 0
+      ? tr
+        ? "- (henüz yok)"
+        : "- (none yet)"
+      : known.map(([id, f]) => `- ${id} = ${jsonSafe(f.value)}`).join("\n"),
+  );
+
+  if (state.parties.length > 0) {
+    lines.push(tr ? "\nTARAFLAR:" : "\nPARTIES:");
+    lines.push(state.parties.map((p) => `- ${p.id} (${p.role}): ${p.name ?? "?"}`).join("\n"));
+  }
+
+  if (state.jurisdiction.country || state.jurisdiction.city) {
+    lines.push(
+      (tr ? "\nYargı yeri: " : "\nJurisdiction: ") +
+        [state.jurisdiction.city, state.jurisdiction.country].filter(Boolean).join(", "),
+    );
+  }
+
+  const open = readiness.openAmbiguities;
+  if (open.length > 0) {
+    lines.push(tr ? "\nÇÖZÜLMEMİŞ ÇELİŞKİLER:" : "\nUNRESOLVED CONTRADICTIONS:");
+    lines.push(open.map((a) => `- ${a.fields.join(", ")}: ${a.values.map(jsonSafe).join(" / ")}`).join("\n"));
+  }
+
+  if (state.interview.askedFields.length > 0) {
+    lines.push(
+      (tr ? "\nDAHA ÖNCE SORULAN ALANLAR: " : "\nFIELDS ALREADY ASKED: ") +
+        state.interview.askedFields.join(", "),
+    );
+  }
+
+  lines.push(
+    tr
+      ? `\nSoru sayısı: ${state.interview.questionCount} / ${MAX_INTERVIEW_QUESTIONS}`
+      : `\nQuestion count: ${state.interview.questionCount} / ${MAX_INTERVIEW_QUESTIONS}`,
+  );
+  lines.push(
+    tr
+      ? `Hazırlık: %${Math.round(readiness.score * 100)} — eksik zorunlu: ${readiness.blockers.map((b) => b.id).join(", ") || "yok"}`
+      : `Readiness: ${Math.round(readiness.score * 100)}% — missing required: ${readiness.blockers.map((b) => b.id).join(", ") || "none"}`,
+  );
+
+  // Motorun kararı. Sıralamaya model DEĞİL, saf TS karar veriyor (plan
+  // kararı 4) — modele yalnızca "şunu sor" deniyor.
+  lines.push(tr ? "\n=== BU TURDA YAPMAN GEREKEN ===" : "\n=== WHAT TO DO THIS TURN ===");
+  if (decision.kind === "ask") {
+    lines.push(
+      tr
+        ? `Önce kullanıcının son mesajından çıkarabildiğin TÜM bilgileri çıkar. Sonra şu alanı sor: "${decision.field.id}". questionField alanına tam olarak bu kimliği yaz.`
+        : `First extract EVERY fact you can from the user's last message. Then ask about this field: "${decision.field.id}". Put exactly this id in questionField.`,
+    );
+    lines.push(
+      tr
+        ? `Bu alanın beklenen cevap tipi: ${decision.field.inputType}. Soruyu buna uygun sor.`
+        : `Expected answer type for this field: ${decision.field.inputType}. Phrase the question accordingly.`,
+    );
+  } else if (decision.kind === "ready") {
+    lines.push(
+      tr
+        ? "Gerekli bilgiler tamamlandı. Son mesajdan kalan bilgileri çıkar ve questionText'i null bırak."
+        : "The required information is complete. Extract anything left from the last message and leave questionText null.",
+    );
+  } else {
+    lines.push(
+      tr
+        ? `Soru sınırına ulaşıldı ama şu zorunlu alanlar hâlâ eksik: ${decision.blockers.map((b) => b.id).join(", ")}. questionText'i null bırak; kullanıcıya ne eksik olduğunu arayüz gösterecek.`
+        : `The question cap was reached but these required fields are still missing: ${decision.blockers.map((b) => b.id).join(", ")}. Leave questionText null; the UI will show the user what is missing.`,
+    );
+  }
+
+  lines.push(
+    tr
+      ? `\nSoruyu ve tüm metinleri ${state.language === "tr" ? "TÜRKÇE" : "İNGİLİZCE"} yaz — bu sözleşmenin dili.`
+      : `\nWrite the question and all text in ${state.language === "tr" ? "TURKISH" : "ENGLISH"} — that is this contract's language.`,
+  );
+
+  return lines.join("\n");
+}
+
+export function buildInterviewSystemBlocks(args: {
+  locale: AppLocale;
+  code: ContractTypeCode | null;
+  state: InterviewState;
+  readiness: Readiness;
+  decision: InterviewDecision;
+}): LlmSystemBlock[] {
+  const { locale, code, state, readiness, decision } = args;
+  const tr = locale === "tr";
+
+  const blocks: LlmSystemBlock[] = [
+    { text: tr ? CORE_RULES_TR : CORE_RULES_EN, cacheable: true },
+  ];
+
+  if (code) {
+    blocks.push({ text: (tr ? TYPE_RULES_TR : TYPE_RULES_EN)[code], cacheable: true });
+  }
+
+  blocks.push({ text: tr ? JURISDICTION_TR : JURISDICTION_EN, cacheable: true });
+  blocks.push({ text: tr ? QUESTION_STRATEGY_TR : QUESTION_STRATEGY_EN, cacheable: true });
+
+  // EN SONDA ve cacheable DEĞİL — yukarıdaki önbellek notuna bakın.
+  blocks.push({ text: buildStateBlock(locale, state, readiness, decision) });
+
+  return blocks;
+}

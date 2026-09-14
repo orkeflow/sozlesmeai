@@ -4,9 +4,13 @@ import * as React from "react";
 import { Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export type ChatMessage = { id: string; role: "user" | "assistant"; content: string };
+
+/** Bkz. contract-workspace.tsx'teki `ChatError` — boolean DEĞİL. */
+export type ChatErrorKind = "credits" | "generic" | null;
 
 /**
  * design.md §8 sol panel — AI mesajı ink-800/paper-50, kullanıcı mesajı
@@ -25,7 +29,7 @@ function ChatPanel({
   messages: ChatMessage[];
   streamingText: string;
   isStreaming: boolean;
-  error: boolean;
+  error: ChatErrorKind;
   disabled: boolean;
   onSend: (text: string) => void;
 }) {
@@ -69,7 +73,15 @@ function ChatPanel({
             </div>
           </div>
         )}
-        {error && <p className="text-helper text-brand-red-500">{t("error")}</p>}
+        {error === "generic" && <p className="text-helper text-brand-red-500">{t("error")}</p>}
+        {error === "credits" && (
+          <p className="text-helper text-brand-red-500">
+            {t("errorCredits")}{" "}
+            <Link href="/settings" className="text-paper-50 underline underline-offset-2">
+              {t("errorCreditsLink")}
+            </Link>
+          </p>
+        )}
       </div>
       <div className="shrink-0 border-t border-ink-800 p-3">
         <div className="flex items-end gap-2">

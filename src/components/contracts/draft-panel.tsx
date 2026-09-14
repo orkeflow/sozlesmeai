@@ -9,9 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ContractDocument } from "@/components/contracts/contract-document";
 import { SuggestionPanel, type SuggestState } from "@/components/contracts/suggestion-panel";
 import { A4 } from "@/lib/contracts/document-model";
+import { requiresExternalForm, type FormRequirement } from "@/lib/contracts/form-requirement";
 import type { ContractSection } from "@/lib/contracts/schema";
 
 export type VersionEntry = {
@@ -73,6 +75,7 @@ function DraftPanel({
   generatingPdf,
   pdfUrl,
   pdfError,
+  formRequirement,
 }: {
   status: "draft" | "review" | "ready" | "shared" | "error";
   contractTitle: string;
@@ -102,6 +105,8 @@ function DraftPanel({
   generatingPdf: boolean;
   pdfUrl: string | null;
   pdfError: boolean;
+  /** `contract_types.form_requirement` — null: tür yok ya da sözlükte değil. */
+  formRequirement: FormRequirement | null;
 }) {
   const t = useTranslations("dashboard.contractScreen");
   const tStatus = useTranslations("dashboard.status");
@@ -261,6 +266,20 @@ function DraftPanel({
         ref={deskRef}
         className="contract-desk flex-1 overflow-auto bg-paper-100 p-4 shadow-[inset_0_2px_4px_rgba(13,13,15,0.05)]"
       >
+        {/* Şekil şartı uyarısı. `simple_written` türlerde HİÇ çıkmaz: ekranı
+            her sözleşmede bir uyarıyla açmak, uyarıyı görünmez yapardı.
+            `.contract-form-notice` baskıda gizlenir (globals.css) — not
+            belgenin kendi disclaimer satırında zaten basılıyor, bu kutu
+            ekran kroması. */}
+        {formRequirement && formRequirement !== "simple_written" && !isViewingHistory && (
+          <Alert variant="warning" className="contract-form-notice mb-4">
+            <p className="font-medium">{t("formRequirement.title")}</p>
+            <AlertDescription className="mt-1">
+              {t(`formRequirement.kinds.${formRequirement}`)}
+            </AlertDescription>
+          </Alert>
+        )}
+
         {isViewingHistory && (
           <Alert variant="neutral" className="mb-4 flex items-center justify-between gap-3">
             <AlertDescription>{t("draft.viewingOldVersion")}</AlertDescription>
@@ -272,6 +291,7 @@ function DraftPanel({
 
         {!editMode ? (
           <ContractDocument
+            formRequirement={formRequirement}
             title={contractTitle}
             versionNo={versionNo}
             sections={sections}
@@ -427,6 +447,25 @@ function DraftPanel({
                         {t("pdf.download")}
                       </a>
                     </Button>
+                  ) : requiresExternalForm(formRequirement) ? (
+                    /* Belge tek başına geçerlilik için yetmiyor: kullanıcı
+                       PDF'i almadan ÖNCE bunu bir kez açıkça okusun. Onay
+                       `primary`, `danger` DEĞİL — yıkıcı bir işlem değil, ve
+                       ekranın birincil eylemi zaten PDF (design.md §3/§10). */
+                    <ConfirmDialog
+                      trigger={
+                        <Button size="sm" disabled={generatingPdf}>
+                          {generatingPdf ? t("pdf.generating") : t("pdf.generate")}
+                        </Button>
+                      }
+                      title={t("formRequirement.confirm.title")}
+                      description={`${t(`formRequirement.kinds.${formRequirement}`)} ${t("formRequirement.confirm.charge")}`}
+                      confirmLabel={t("formRequirement.confirm.action")}
+                      cancelLabel={t("formRequirement.confirm.cancel")}
+                      confirmVariant="primary"
+                      onConfirm={onGeneratePdf}
+                      pending={generatingPdf}
+                    />
                   ) : (
                     <Button size="sm" onClick={onGeneratePdf} disabled={generatingPdf}>
                       {generatingPdf ? t("pdf.generating") : t("pdf.generate")}

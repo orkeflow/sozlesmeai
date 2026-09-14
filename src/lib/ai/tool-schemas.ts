@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
+import { CONTRACT_TYPE_CODES } from "@/lib/contracts/interview";
 import { sectionToolInputSchema } from "@/lib/contracts/schema";
 
 /**
@@ -10,7 +11,7 @@ import { sectionToolInputSchema } from "@/lib/contracts/schema";
  * burada doğrulanır (savunma derinliği + tip güvenliği).
  */
 export const proposeContractTypeInputSchema = z.object({
-  code: z.enum(["service", "nda", "freelance"]),
+  code: z.enum(CONTRACT_TYPE_CODES),
   reason: z.string(),
 });
 

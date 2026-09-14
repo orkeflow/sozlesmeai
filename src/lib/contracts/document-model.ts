@@ -157,3 +157,28 @@ export function splitBodyParagraphs(body: string): string[] {
     .filter((p) => p.length > 0);
   return parts.length > 0 ? parts : [""];
 }
+
+/**
+ * Belge tarihinin tek biçimi.
+ *
+ * 2026-09-14'e kadar ön izleme ile PDF burada AYRIŞIYORDU: ekran
+ * `{ day, month: "long", year }` ile "14 Eylül 2026" yazarken PDF
+ * `toLocaleDateString("tr-TR")` ile "14.09.2026" basıyordu — üstelik PDF dili
+ * ne olursa olsun Türkçeydi. Modülün var oluş sebebi tam olarak bu ayrışmayı
+ * imkânsız kılmak, o yüzden biçim de buraya taşındı.
+ *
+ * `templates/render.ts` kendi `intlLocale`ini tutmaya devam ediyor: o, alan
+ * DEĞERLERİNİ biçimlendiriyor (para, tarih) ve saf kalması gereken ayrı bir
+ * boru hattı — oradan buraya bağımlılık kurmak iki modülü birbirine bağlardı.
+ */
+export function documentIntlLocale(locale: string): string {
+  return locale === "en" ? "en-GB" : "tr-TR";
+}
+
+export function formatDocumentDate(date: Date, locale: string): string {
+  return date.toLocaleDateString(documentIntlLocale(locale), {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}

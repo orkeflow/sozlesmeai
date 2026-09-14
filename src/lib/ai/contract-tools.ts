@@ -1,5 +1,6 @@
 import "server-only";
 
+import { CONTRACT_TYPE_CODES } from "@/lib/contracts/interview";
 import type { LlmToolDef } from "@/lib/ai/provider";
 
 /**
@@ -45,7 +46,19 @@ export const CONTRACT_TOOLS: LlmToolDef[] = [
     inputSchema: {
       type: "object",
       properties: {
-        code: { type: "string", enum: ["service", "nda", "freelance"] },
+        // Kodların TAMAMI — tek kaynak `interview/codes.ts` (H7 kapandı).
+        // Bu liste uzun süre üç koddaydı ve `contract_types` CHECK'i
+        // 2026-09-12'den beri altısına izin verdiği hâlde kira/iş/istifa
+        // sözleşmesini sohbette anlatan kullanıcının `contract_type`'ı null
+        // kalıyordu; sonuç olarak `/suggest` boş bir `section_keys` okuyup
+        // sessizce zayıflamış öneri üretiyordu.
+        //
+        // 2026-09-14'ten beri listede şekle bağlı türler de var (kefalet,
+        // taşınmaz/araç satışı, limited pay devri). Onların hazır şablonu
+        // YOK; burada bulunmalarının tek sebebi, model ihtiyacı doğru
+        // sınıflandırsın ki ekran "bu belge tek başına geçerli değildir"
+        // uyarısını gösterebilsin (`contract_types.form_requirement`).
+        code: { type: "string", enum: [...CONTRACT_TYPE_CODES] },
         reason: { type: "string", description: "Bu türün neden uygun olduğuna dair tek cümlelik gerekçe." },
       },
       required: ["code", "reason"],

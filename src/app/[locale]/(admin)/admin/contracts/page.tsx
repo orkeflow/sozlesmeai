@@ -4,13 +4,13 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getAdminContracts } from "@/lib/admin/dal";
+import { isContractTypeCode } from "@/lib/contracts/interview/codes";
 import { workspaceLabel } from "@/lib/admin/workspace-label";
 
-/** messages/*.json → dashboard.newContract.types ile birebir. `contract_type`
- *  artık null olabiliyor (sıfırdan oluşturma akışı tür yazmıyor) ve serbest
- *  metin değil `contract_types.code`'a FK — yine de tanınmayan bir kod ham
- *  basılmaz, "—" gösterilir. */
-const KNOWN_TYPES = ["service", "nda", "freelance", "rental", "employment", "resignation"] as const;
+/** `contract_type` artık null olabiliyor (sıfırdan oluşturma akışı tür
+ *  yazmıyor) ve serbest metin değil `contract_types.code`'a FK — yine de
+ *  tanınmayan bir kod ham basılmaz, "—" gösterilir. Liste ELLE KOPYALANMIYOR:
+ *  tek kaynak `interview/codes.ts` (bkz. contracts-table.tsx'teki aynı not). */
 
 /**
  * Platform geneli sözleşme listesi — design.md §9'un eksik kalan yüzeyi.
@@ -61,9 +61,8 @@ export default async function AdminContractsPage({ params }: PageProps<"/[locale
                 </TableCell>
                 <TableCell>{workspaceLabel(contract.workspace, tWorkspaces("personal"))}</TableCell>
                 <TableCell>
-                  {contract.contractType &&
-                  (KNOWN_TYPES as readonly string[]).includes(contract.contractType)
-                    ? tTypes(contract.contractType as (typeof KNOWN_TYPES)[number])
+                  {contract.contractType && isContractTypeCode(contract.contractType)
+                    ? tTypes(contract.contractType)
                     : "—"}
                 </TableCell>
                 <TableCell>

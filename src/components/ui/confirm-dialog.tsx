@@ -18,6 +18,12 @@ import {
  * ZORUNLUDUR." Bu bileşen `Button variant="danger"`e ulaşmanın TEK meşru
  * yoludur; danger butonu doğrudan bir forma veya tek tıklamalık bir aksiyona
  * bağlamayın.
+ *
+ * KURALIN TERSİ GEÇERLİ DEĞİL: "onay modalı ⇒ danger buton" demiyor.
+ * Yıkıcı olmayan ama geri dönüşü olan bir eylem de (PDF üretimi: kredi düşer
+ * ve şekle bağlı bir sözleşmede kullanıcı uyarıyı bir kez okumalı) onay
+ * isteyebilir. `confirmVariant` bunun için var ve varsayılanı `danger` —
+ * yukarıdaki kural bozulmadan kalsın diye.
  */
 function ConfirmDialog({
   trigger,
@@ -27,6 +33,7 @@ function ConfirmDialog({
   cancelLabel,
   onConfirm,
   pending = false,
+  confirmVariant = "danger",
 }: {
   trigger: React.ReactNode;
   title: string;
@@ -35,6 +42,7 @@ function ConfirmDialog({
   cancelLabel: string;
   onConfirm: () => void;
   pending?: boolean;
+  confirmVariant?: "danger" | "primary";
 }) {
   const [open, setOpen] = React.useState(false);
 
@@ -51,7 +59,7 @@ function ConfirmDialog({
             {cancelLabel}
           </Button>
           <Button
-            variant="danger"
+            variant={confirmVariant}
             disabled={pending}
             onClick={() => {
               onConfirm();

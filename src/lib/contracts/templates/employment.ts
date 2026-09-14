@@ -175,6 +175,27 @@ T.C. Kimlik No: {{employeeId}}`,
         omitWhenEmpty: "specialTerms",
         body: `{{specialTerms}}`,
       },
+      /**
+       * Kapanış maddesi (2026-09-14). Nüsha sayısı ve teslim, ispat gücü
+       * bakımından belgenin en pratik cümlesi: HMK m.200 anlamında senedin
+       * kimde olduğunu gösterir.
+       *
+       * YETKİLİ MAHKEME MADDESİ BİLEREK YOK. HMK m.17 yetki sözleşmesini
+       * yalnız tacirlere ve kamu tüzel kişilerine tanıyor; bu şablonların
+       * taraflarından en az biri normalde gerçek kişi. İş davalarında yetki
+       * İş Mahkemeleri K. m.6 ile KESİN, taşınmaza ilişkin ayni hak
+       * davalarında HMK m.12 ile kesin. Kalıp bir yetki maddesi bu üç halde
+       * ya geçersiz ya yanıltıcı olurdu — yalnızca uygulanacak hukuk yazılıyor.
+       *
+       * "İmzalayanlar temsile yetkilidir" beyanı da YOK: taraf gerçek kişi
+       * olabiliyor (bkz. parties maddesindeki "T.C. Kimlik / Vergi No"), ve
+       * imzalı bir belgenin içine yanlış olabilecek bir beyan konmaz.
+       */
+      {
+        key: "final_provisions",
+        titleKey: "items.employment.articles.final_provisions",
+        body: `İşbu sözleşme iki nüsha olarak düzenlenmiş, taraflarca okunarak imzalanmıştır. İmzalı bir nüshası işçiye teslim edilir. Sözleşmeden doğan uyuşmazlıklarda Türk hukuku ve yürürlükteki iş mevzuatı uygulanır.`,
+      },
     ],
     en: [
       {
@@ -235,6 +256,11 @@ Where the nature of the work requires it, the Employer may change the Employee's
         titleKey: "items.employment.articles.special_terms",
         omitWhenEmpty: "specialTerms",
         body: `{{specialTerms}}`,
+      },
+      {
+        key: "final_provisions",
+        titleKey: "items.employment.articles.final_provisions",
+        body: `This agreement has been drawn up in two counterparts and read and signed by the parties. A signed counterpart is delivered to the employee. Turkish law and the labour legislation in force apply to disputes arising from this agreement.`,
       },
     ],
   },
