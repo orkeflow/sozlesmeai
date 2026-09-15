@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "check:i18n": "node scripts/check-i18n.mjs",
+    "check:pdf": "node scripts/check-pdf.mjs",
     "create:admin": "node scripts/create-admin.mjs"
   },
   "dependencies": {

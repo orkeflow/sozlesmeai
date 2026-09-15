@@ -44,3 +44,6 @@ next-env.d.ts
 
 # yerel hata günlüğü (src/lib/dev/error-log.ts üretir, yalnızca dev)
 /hata.md
+
+# check:pdf çıktısı (scripts/check-pdf.mjs), commit edilmez
+/scratch/

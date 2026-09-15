@@ -9,11 +9,28 @@ import path from "node:path";
  * (bkz. Faz 3 commit mesajı) kaynağı olan özel glif alt kümeleme adımı
  * burada YOK. Fontlar yine base64 data URL olarak @font-face'e gömülür;
  * yalnızca TÜKETİCİSİ değişti (fontkit yerine tarayıcı CSS motoru).
+ *
+ * DAĞITIM NOTU: dosyalar ÇALIŞMA ANINDA `process.cwd()/node_modules`tan
+ * okunuyor, yani bu iki paketin sunucuda diskte DURMASI gerekiyor — derlenmiş
+ * pakete gömülmüyorlar. `npm prune --production` bunları silmez (ikisi de
+ * `dependencies`), ama `output: "standalone"` bir derlemede yalnızca izlenen
+ * dosyalar kopyalanır ve bu okuma dinamik olduğu için izleyici göremez;
+ * `next.config.ts`teki `outputFileTracingIncludes` tam olarak bu yüzden var.
  */
 function fontDataUrl(pkgRelativePath: string): string {
   const filePath = path.join(process.cwd(), "node_modules", pkgRelativePath);
-  const buffer = fs.readFileSync(filePath);
-  return `data:font/woff;base64,${buffer.toString("base64")}`;
+  try {
+    const buffer = fs.readFileSync(filePath);
+    return `data:font/woff;base64,${buffer.toString("base64")}`;
+  } catch (error) {
+    // Ham ENOENT burada işe yaramaz: "dosya yok" değil, "dağıtım eksik"
+    // demek ve hangi kurulumun bozuk olduğunu söylemesi gerekiyor.
+    throw new Error(
+      `PDF fontu okunamadı: ${filePath}. @fontsource paketleri sunucuda ` +
+        `node_modules içinde durmalı (standalone derlemede outputFileTracingIncludes).`,
+      { cause: error },
+    );
+  }
 }
 
 let cached: { body: string; bodyBold: string; bodyItalic: string; heading: string } | null = null;

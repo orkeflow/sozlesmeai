@@ -1,8 +1,7 @@
 import "server-only";
 
-import puppeteer from "puppeteer";
-
 import { buildContractFooterTemplate, buildContractHtml } from "@/lib/pdf/contract-html";
+import { getPdfProvider } from "@/lib/pdf/provider";
 import type { ContractSections } from "@/lib/contracts/schema";
 import type { AppLocale } from "@/i18n/routing";
 import type { FormRequirement } from "@/lib/contracts/form-requirement";
@@ -10,10 +9,22 @@ import type { FormRequirement } from "@/lib/contracts/form-requirement";
 /**
  * Chromium'un kendi Skia/HarfBuzz metin dizilim motoruyla üretir — bkz.
  * Faz 3 commit mesajındaki @react-pdf/renderer/fontkit'in doğrulanmış
- * Türkçe dotless-ı hatası. Her çağrı kendi headless örneğini açıp kapatır;
- * bu MVP hacminde kabul edilebilir (paylaşılan bir tarayıcı havuzu Faz 4
- * sonrası bir optimizasyon olarak bırakıldı).
+ * Türkçe dotless-ı hatası.
+ *
+ * Bu dosya artık Puppeteer'ı doğrudan ÇAĞIRMIYOR: render işi
+ * `src/lib/pdf/provider/`e taşındı (LLM tarafındaki `getLlmProvider` kalıbının
+ * aynısı). Buranın işi belgeyi ve SAYFA POLİTİKASINI tanımlamak — hangi motorun
+ * bastığı değil. Dosyanın eski "paylaşılan tarayıcı havuzu Faz 4 sonrasına
+ * bırakıldı" notu artık geçersiz: havuz `provider/local.ts` içinde.
  */
+
+/**
+ * Kenar boşlukları HTML padding'iyle DEĞİL `page.pdf`e verilerek uygulanır:
+ * gövde padding'i yalnızca ilk sayfaya işler, sonraki sayfalarda metin kağıdın
+ * kenarına yapışırdı. Alt boşluk altbilgi bandını da karşılıyor.
+ */
+const PDF_MARGIN = { top: "18mm", bottom: "20mm", left: "16mm", right: "16mm" } as const;
+
 export async function renderContractPdf(params: {
   title: string;
   versionNo: number;
@@ -27,23 +38,12 @@ export async function renderContractPdf(params: {
 }): Promise<Buffer> {
   const html = await buildContractHtml(params);
 
-  const browser = await puppeteer.launch({ headless: true });
-  try {
-    const page = await browser.newPage();
-    await page.setContent(html, { waitUntil: "load" });
-    const pdf = await page.pdf({
-      format: "a4",
-      printBackground: true,
-      // Kenar boşlukları HTML padding'iyle DEĞİL burada verilir: gövde
-      // padding'i yalnızca ilk sayfaya uygulanır, sonraki sayfalarda metin
-      // kağıdın kenarına yapışırdı. Alt boşluk footer bandını da karşılar.
-      margin: { top: "18mm", bottom: "20mm", left: "16mm", right: "16mm" },
-      displayHeaderFooter: true,
-      headerTemplate: "<div></div>",
-      footerTemplate: buildContractFooterTemplate(),
-    });
-    return Buffer.from(pdf);
-  } finally {
-    await browser.close();
-  }
+  const result = await getPdfProvider().render({
+    html,
+    footerTemplate: buildContractFooterTemplate(),
+    format: "a4",
+    margin: { ...PDF_MARGIN },
+  });
+
+  return result.bytes;
 }

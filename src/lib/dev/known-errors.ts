@@ -44,6 +44,63 @@ export const KNOWN_ERRORS: readonly KnownError[] = [
       "tamamlanmış demektir — HTML/çeviri tarafını aramaya gerek yok.",
   },
   {
+    id: "pdf-chromium-missing-libs",
+    test: /error while loading shared libraries|libnss3|libgbm|libatk|libasound/i,
+    solution:
+      "Chromium binary'si var ama **paylaşılan kütüphaneleri yok** — tipik olarak yeni kurulmuş " +
+      "bir Linux sunucusu. `npx puppeteer browsers install chrome --install-deps` ya da " +
+      "dağıtımın paketleri (libnss3, libatk-bridge2.0-0, libgbm1, libasound2, libpangocairo-1.0-0 " +
+      "ve fontlar). PDF ALTBİLGİSİ gömülü fontu almadığı için ayrıca Türkçe destekli bir sistem " +
+      "sans fontu gerekiyor, yoksa altbilgideki `SözleşmeAI` bozuk basılır.",
+  },
+  {
+    id: "pdf-chromium-not-found",
+    test: /Could not find Chrome|Browser was not found|Could not find browser revision/i,
+    solution:
+      "Puppeteer tarayıcıyı bulamıyor: `npm ci` `postinstall` indirmesini atlamış ya da " +
+      "`PUPPETEER_CACHE_DIR` uygulamayı çalıştıran kullanıcıdan farklı bir kullanıcıya bakıyor " +
+      "(root ile kurup servis kullanıcısıyla çalıştırmanın klasik sonucu). `npx puppeteer " +
+      "browsers install chrome` çalıştır ve `PUPPETEER_CACHE_DIR`i ikisinde de aynı yap; sistemde " +
+      "hazır bir Chrome varsa `PUPPETEER_EXECUTABLE_PATH` ile göster.",
+  },
+  {
+    id: "pdf-sandbox",
+    test: /No usable sandbox|running as root without --no-sandbox|SUID sandbox helper/i,
+    solution:
+      "Chromium sandbox'ı açamıyor, çünkü süreç **root olarak** çalışıyor. Doğru çözüm " +
+      "uygulamayı root olmayan bir kullanıcıyla çalıştırmak. Bunu yapamadığın ortamda kaçış " +
+      "kapağı `PDF_CHROMIUM_NO_SANDBOX=1` (`--no-sandbox` ekler) — güvenlik ödünüdür, " +
+      "kalıcı çözüm değil.",
+  },
+  {
+    id: "pdf-browser-crashed",
+    test: /Target closed|Protocol error|browser has disconnected|Session closed/i,
+    solution:
+      "Chromium render'ın ortasında ÖLDÜ; en olası sebep bellek. Sıra: `PDF_MAX_CONCURRENCY`i " +
+      "düşür (varsayılan 2), sunucuda swap/limit kontrol et, konteynerde `/dev/shm` boyutuna bak " +
+      "(`--disable-dev-shm-usage` zaten açık). Kalıcı arıza DEĞİL: havuz ölü tarayıcıyı " +
+      "önbellekten düşürüyor, bir sonraki istek yenisini açıyor.",
+  },
+  {
+    id: "pdf-render-timeout",
+    test: /Navigation timeout|TimeoutError|Timed out after|PDF kuyruğu/i,
+    solution:
+      "Render `PDF_RENDER_TIMEOUT_MS` (varsayılan 30000) içinde bitmedi. `PDF kuyruğu ... " +
+      "açılmadı` diyorsa render değil SIRA doldu: eşzamanlı istek sayısı `PDF_MAX_CONCURRENCY`i " +
+      "aşıyor ve rota 503 döndü — sunucu kapasitesi sorunu, kod hatası değil. Aksi halde tek bir " +
+      "belge gerçekten uzun sürüyor demektir; önce sunucu yüküne, sonra süreyi yükseltmeye bak.",
+  },
+  {
+    id: "pdf-font-missing",
+    test: /PDF fontu okunamadı|fontsource.*ENOENT|ENOENT.*fontsource/i,
+    solution:
+      "`@fontsource` .woff dosyaları sunucuda diskte yok. `src/lib/pdf/fonts.ts` bunları ÇALIŞMA " +
+      "ANINDA `process.cwd()/node_modules`tan okuyor; `output: \"standalone\"` bir derlemede " +
+      "yalnızca izlenen dosyalar kopyalandığı ve bu okuma dinamik olduğu için izleyici göremez. " +
+      "`next.config.ts`teki `outputFileTracingIncludes` girdisi bu yüzden var — silinmiş ya da " +
+      "rota globu değişmiş olabilir.",
+  },
+  {
     id: "provider-out-of-credit",
     test: /insufficient_quota|credit balance is too low|credit_balance_exhausted/i,
     solution:
