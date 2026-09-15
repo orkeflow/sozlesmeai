@@ -13,6 +13,16 @@ import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
+/**
+ * Vercel fonksiyon süresi. Varsayılan sınır bu iş için yetersiz: Chromium'un soğuk başlangıcı tek başına birkaç saniye, üstüne render
+ * (30 sn tavan), Storage yüklemesi ve 6-7 Supabase gidiş-gelişi biniyor.
+ * `maxDuration` ayarlanmazsa istek sağlayıcı cevap vermeden kesilir ve
+ * kullanıcı sebebi anlaşılmayan bir hata görür.
+ *
+ * Vercel dışı bir ortamda (VPS/Docker) bu satırın hiçbir etkisi yoktur.
+ */
+export const maxDuration = 60;
+
 
 const SIGNED_URL_TTL_SECONDS = 300;
 

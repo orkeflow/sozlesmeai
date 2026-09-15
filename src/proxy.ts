@@ -25,7 +25,18 @@ import { refreshSession } from "./lib/supabase/proxy";
  */
 const intlMiddleware = createMiddleware(routing);
 
-const PROTECTED = ["/dashboard", "/contracts", "/templates", "/archive", "/settings", "/admin"];
+/**
+ * `/style-guide` burada, ürün ekranlarının yanında — ama farklı bir gerekçeyle.
+ * Diğerleri kullanıcı verisi taşıdığı için korunuyor; style-guide DAHİLİ BİR
+ * GELİŞTİRİCİ REFERANSI (kendi başlığı da öyle diyor) ve tek koruması
+ * `robots: { index: false }` idi. O yalnızca arama motorunu engelliyor, linki
+ * bilen herkes açabiliyordu. Üretimde bileşen kitaplığını, renk jetonlarını ve
+ * iç isimlendirmeyi dışarıya sermenin bir kazancı yok.
+ *
+ * Silmek yerine kapı arkasına alındı: sayfa canlı ortamda da çalışıyor olmalı
+ * (tasarım denetimi orada yapılıyor), yalnızca oturum istiyor.
+ */
+const PROTECTED = ["/dashboard", "/contracts", "/templates", "/archive", "/settings", "/admin", "/style-guide"];
 const AUTH_ONLY = ["/login", "/signup", "/forgot-password", "/reset-password", "/verify-email"];
 
 export default async function proxy(request: NextRequest) {

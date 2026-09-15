@@ -22,17 +22,27 @@ const nextConfig: NextConfig = {
    * Anahtar bir ROTA glob'u ve köşeli parantezler kaçırılmak zorunda; değer
    * proje kökünden çözülür (Next docs, output.md).
    *
-   * `serverExternalPackages` BİLEREK yok: `puppeteer` ve `puppeteer-core`
-   * Next'in kendi otomatik dışlama listesinde (bkz.
-   * node_modules/next/dist/docs/.../serverExternalPackages.md), tekrar yazmak
-   * yalnızca iki kaynağın ayrışma riski olurdu.
+   * AYNI TUZAK CHROMIUM İÇİN DE GEÇERLİ (2026-09-15, Vercel'e çıkış):
+   * `@sparticuz/chromium` ikiliyi `bin/*.br` altında DATA olarak taşıyor ve
+   * çalışma anında `/tmp`'ye açıyor. İzleyici JS `require`larını takip ediyor,
+   * veri dosyalarını değil — bu satırlar olmadan fonksiyon paketinde Chromium
+   * olmaz ve her PDF `launch` hatasıyla 503 döner.
    */
   outputFileTracingIncludes: {
     "/api/contracts/\\[id\\]/pdf": [
       "./node_modules/@fontsource/source-serif-4/files/*-latin-ext-*.woff",
       "./node_modules/@fontsource/inter-tight/files/*-latin-ext-*.woff",
+      "./node_modules/@sparticuz/chromium/bin/**",
     ],
   },
+
+  /**
+   * `puppeteer-core` Next'in kendi otomatik dışlama listesinde, ama
+   * `@sparticuz/chromium` DEĞİL. Bundle'lanırsa `__dirname` tabanlı `bin/`
+   * çözümlemesi kırılır ve brotli dosyalarını bulamaz. Otomatik listede zaten
+   * olanlar burada TEKRAR EDİLMİYOR — iki kaynağın ayrışma riski olurdu.
+   */
+  serverExternalPackages: ["@sparticuz/chromium"],
 };
 
 export default withNextIntl(nextConfig);

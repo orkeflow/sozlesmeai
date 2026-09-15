@@ -19,6 +19,16 @@ import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
+/**
+ * Vercel fonksiyon süresi. Varsayılan sınır bu iş için yetersiz: sohbet turu araç döngüsüyle birlikte MAX_TOOL_ITERATIONS kadar
+ * sağlayıcı çağrısı yapabiliyor.
+ * `maxDuration` ayarlanmazsa istek sağlayıcı cevap vermeden kesilir ve
+ * kullanıcı sebebi anlaşılmayan bir hata görür.
+ *
+ * Vercel dışı bir ortamda (VPS/Docker) bu satırın hiçbir etkisi yoktur.
+ */
+export const maxDuration = 60;
+
 
 const MAX_MESSAGE_LENGTH = 4000;
 const MAX_TOOL_ITERATIONS = 4;

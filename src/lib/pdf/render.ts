@@ -38,7 +38,8 @@ export async function renderContractPdf(params: {
 }): Promise<Buffer> {
   const html = await buildContractHtml(params);
 
-  const result = await getPdfProvider().render({
+  const provider = await getPdfProvider();
+  const result = await provider.render({
     html,
     footerTemplate: buildContractFooterTemplate(),
     format: "a4",

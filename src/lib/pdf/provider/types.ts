@@ -13,7 +13,12 @@ import "server-only";
  * değil `page.pdf`'ten gelir" notu).
  */
 
-export type PdfProviderName = "local";
+/**
+ * `local`      — uygulamayla aynı süreçte Chromium, sıcak tarayıcı havuzu.
+ *                Uzun ömürlü bir Node süreci varsayar (VPS, `next dev`).
+ * `serverless` — `@sparticuz/chromium`, istek başına aç-kapat. Vercel/Lambda.
+ */
+export type PdfProviderName = "local" | "serverless";
 
 export interface PdfRenderRequest {
   /** Kendi kendine yeten belge: fontlar base64 `data:` URL, dış kaynak YOK. */

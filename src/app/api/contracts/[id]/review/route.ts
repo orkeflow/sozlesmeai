@@ -15,6 +15,15 @@ import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
+/**
+ * Vercel fonksiyon süresi. Varsayılan sınır bu iş için yetersiz: risk kontrolü tek ama uzun bir opus çağrısı (maxTokens 16000).
+ * `maxDuration` ayarlanmazsa istek sağlayıcı cevap vermeden kesilir ve
+ * kullanıcı sebebi anlaşılmayan bir hata görür.
+ *
+ * Vercel dışı bir ortamda (VPS/Docker) bu satırın hiçbir etkisi yoktur.
+ */
+export const maxDuration = 60;
+
 
 /**
  * POST /api/contracts/[id]/review — FR-07 risk/tutarlılık kontrolü.
