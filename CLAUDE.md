@@ -231,6 +231,36 @@ Added 2026-09-15, when the deployment target became "our own server". `render.ts
 
 **The "İndir" button used to preview, not download** (fixed 2026-09-14). The signed URL was minted without a `download` option, so the browser opened the PDF in its embedded viewer instead of saving it, and the suggested filename was the storage name (`v3.pdf`). `createSignedUrl(..., { download })` adds `Content-Disposition: attachment` and names the file after the contract. The name is folded to ASCII (`pdfFileName()` in `pdf/route.ts`) because plain `filename=` in that header cannot carry non-latin-1; "Kira Sözleşmesi" becomes `kira-sozlesmesi-v3.pdf`. The rest of the delivery chain is unchanged — render → Storage upload at a trigger-normalised `storage_path` → signed URL → `consume_credits` under the fixed `pdf:<contract_id>` key.
 
+## Deployment — Vercel (2026-09-15)
+
+Vercel project **`sozlesmeai`** (`prj_uqF1xPJ9fUtchY6BG3voc1xDr6q9`) on team **Orkestrix**
+(`team_fjzO1jNRiYt6HeDRPc5LJKUC`, **Hobby** plan), linked to `Orkestrix-ai/sozlesmeai`;
+every push to `main` deploys. Production alias `sozlesmeai-orkestrix.vercel.app`, region
+`iad1`. No custom domain — `sozlesmeai` is still unregistered.
+
+- **Vercel's default Deployment Protection (SSO) is ON**, so the site is not publicly
+  reachable: every request 302s to `vercel.com/sso-api`. That is the current, deliberate
+  state — the app is deployed and building, not launched.
+- **Env vars are NOT set, and the MCP server has no endpoint for them.** The Vercel MCP
+  tools cover projects, deployments and logs but not environment variables, and the CLI is
+  logged out here. They have to be entered by the operator (dashboard, or `vercel login`
+  then `vercel env add`). Until then every request 500s: `proxy.ts` runs on every page and
+  constructs a Supabase client with `!`-asserted env.
+- **Required:** the five from `.env` (`NEXT_PUBLIC_SUPABASE_URL`,
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `OPENAI_API_KEY`,
+  `ANTHROPIC_API_KEY`) plus `PDF_PROVIDER=serverless` and a **fixed**
+  `NEXT_PUBLIC_SITE_URL`. The last one is not optional in practice: `getBaseUrl()` falls
+  back to the `Host` header, every deployment then reports its own host, and GoTrue
+  **silently discards** an `emailRedirectTo` that is not in its allow-list.
+- **The seven `CREEM_*` vars are deliberately left unset** — no products exist in Creem
+  yet, and a 503 from checkout is more honest than an invented product id.
+- **No env is read at build time** (verified): every read sits inside a function body, so
+  a build succeeds with nothing configured. This is why the first deployment built green
+  while being non-functional at runtime — don't read a green build as a working app.
+- Vercel skips `puppeteer`'s postinstall under its allow-scripts policy, so the 1.6 GB
+  Chrome download never happens. That is luck aligning with intent, not a guarantee;
+  `puppeteer` is a devDependency precisely so it does not matter.
+
 ## Design guidelines (non-negotiable)
 
 Essence of design.md §1, §3, §5, and §12. These are priorities when writing a screen:
