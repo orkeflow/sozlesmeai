@@ -11,28 +11,35 @@
  */
 
 /**
- * 1 kredi = 1 sözleşme = 1 PDF (bkz. CLAUDE.md "Billing model").
+ * `credit_ledger.reason` → o işlemin LİSTE FİYATI (USD).
  *
- * DİKKAT — ELLE SENKRON: aynı rakam `messages/{tr,en}.json` →
- * `pricing.payg.price` içinde "₺149" olarak da duruyor. 2026-09-13'ten beri
- * İKİ locale de aynı dizeyi taşıyor (önceden `en` ayrı bir dolar fiyatıydı ve
- * kurla birlikte ayrışmıştı), yani senkronlanacak yüzey küçüldü — ama
- * kaybolmadı. Biri sayı (hesap), diğeri yerelleştirilmiş görüntü metni;
- * next-intl mesajları statik JSON olduğu için tek kaynağa indirilemiyor.
- * Fiyat değişirse ÜÇÜ birden güncellenmeli.
- */
-export const CREDIT_PRICE_TRY = 149;
-
-/**
- * API faturaları USD gelir, KPI ₺ gösterir. Canlı kur BİLEREK çekilmez —
- * yeni bir dış bağımlılık ve yeni bir hata yüzeyi olurdu; sabit kur, bir
- * yönetim raporu için yeterli ve öngörülebilir.
+ * BU, `operation_costs.credits`İN İKİZİ DEĞİL ve olmamalı. Orada "kaç kredi
+ * DÜŞER" var (bir migration'la değişen ürün politikası); burada "o hizmet kaç
+ * dolara SATILDI" var. İkisi farklı sorular: krediler paketler hâlinde
+ * iskontolu satılıyor (150'lik pakette kredi başına ~$0.67), yani
+ * "kredi × sabit birim fiyat" ne tahsilatı ne de liste fiyatını doğru verir.
  *
- * Bedeli: bu rakam ELLE eskir. 48.5 değeri 2026-09-11'de okundu (Trading
- * Economics). TL yılda ~%17 eridiği için kuru güncellememek maliyet raporunu
- * olduğundan ucuz gösterir — çeyrek başı gözden geçirilmeli.
+ * Buradan çıkan rakam TAHAKKUK, tahsilat değil — /admin kartının etiketi de
+ * bunu söylüyor ("tahakkuk eden hizmet bedeli"). Gerçek nakit Creem'de.
+ *
+ * Anahtarlar SİLİNMEZ: credit_ledger append-only, bir reason bir kez yazıldıysa
+ * sonsuza kadar okunabilir olmalı (`KNOWN_REASON_KEYS`teki aynı kural).
+ *
+ * ELLE SENKRON, iki yüzey: (a) Creem panelindeki ürün fiyatları,
+ * (b) `messages/{tr,en}.json` → `pricing.tiers.*.price`. Kod artık para birimi
+ * TAŞIMIYOR (fiyat Creem ürününde yaşıyor), bu tablo yalnızca rapor içindir.
  */
-export const USD_TRY_RATE = { value: 48.5, isPlaceholder: false };
+export const OPERATION_LIST_PRICE_USD: Record<string, number> = {
+  pdf_generate_ai: 9.99,
+  pdf_generate_template: 2.99,
+  /**
+   * Tek fiyat dönemi (2026-09-10 → 2026-09-15): ₺149, o tarihte geçerli 48.5
+   * kuruyla ≈ $3.07. Kur sabiti dosyadan KALKTI — tek kullanıldığı yer bu
+   * dönüşümdü ve sonucu burada donduruldu. Canlıda bu reason'la yazılmış satır
+   * yok (hiç PDF üretilmedi), ama anahtar yukarıdaki kural gereği duruyor.
+   */
+  pdf_generate: 3.07,
+};
 
 export type ModelRate = {
   /** USD / 1.000.000 token */
@@ -60,7 +67,7 @@ export type ModelRate = {
  * bir token kolonu demek (o dosyanın kendi yorumuna bkz.).
  *
  * Tarihte kullanılmış ama artık üretilmeyen bir model burada KALMALI:
- * `costTryOf()` bilinmeyen bir model gördüğünde `null` döner, yani anahtarı
+ * `costUsdOf()` bilinmeyen bir model gördüğünde `null` döner, yani anahtarı
  * silmek o modele ait satırları kapsayan her geçmiş pencereyi kalıcı olarak
  * "fiyat tanımlı değil"e düşürür. Groq dönemine ait `openai/gpt-oss-120b`
  * anahtarı 2026-09-13'te YALNIZCA `llm_usage` tablosu o tarihte tamamen boş
@@ -87,7 +94,7 @@ export type TokenTotals = {
   model: string;
   /**
    * `llm_usage.operation` — 20260914100000'den beri gruplamada. Fiyatlama
-   * MODELE göre yapılıyor, yani `costTryOf` bu alanı kullanmıyor; alan,
+   * MODELE göre yapılıyor, yani `costUsdOf` bu alanı kullanmıyor; alan,
    * "hangi yol ne kadar tutuyor" sorusunu cevaplayabilmek için var
    * (/review ile /draft aynı model üzerinde çalışıyor).
    */
@@ -99,7 +106,12 @@ export type TokenTotals = {
 };
 
 /**
- * Toplam API maliyeti (₺) — fiyatı BİLİNMEYEN tek bir model bile varsa `null`.
+ * Toplam API maliyeti (USD) — fiyatı BİLİNMEYEN tek bir model bile varsa `null`.
+ *
+ * 2026-09-15'e kadar ₺ dönerdi ve sonunda `USD_TRY_RATE` ile çarpardı. Gelir de
+ * dolara geçince o çarpan gereksizleşti ve SİLİNDİ: gider zaten USD'ydi, artık
+ * gelir de öyle. Bununla birlikte "kur elle eskiyor ve maliyeti olduğundan ucuz
+ * gösteriyor" açık maddesi de kapandı.
  *
  * Kısmi toplam döndürmek daha "yardımsever" görünürdü ama yanıltıcı olurdu:
  * eksik bir gider kalemi, raporu olduğundan kârlı gösterir. Ya hepsi ya hiçbiri.
@@ -108,9 +120,7 @@ export type TokenTotals = {
  * MODEL_RATES'te karşılığı olmayan bir modelin pencerede görünmesi — yani yeni
  * bir modele geçilip buraya fiyatı yazılmamış olması.
  */
-export function costTryOf(rows: TokenTotals[]): number | null {
-  if (USD_TRY_RATE.isPlaceholder) return null;
-
+export function costUsdOf(rows: TokenTotals[]): number | null {
   let usd = 0;
   for (const row of rows) {
     const rate = MODEL_RATES[row.model];
@@ -120,5 +130,5 @@ export function costTryOf(rows: TokenTotals[]): number | null {
       (row.outputTokens / 1_000_000) * rate.outputPerMTok +
       (row.cachedInputTokens / 1_000_000) * rate.cachedInputPerMTok;
   }
-  return usd * USD_TRY_RATE.value;
+  return usd;
 }

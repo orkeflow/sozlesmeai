@@ -190,16 +190,30 @@ flow because it is an entry path, not a feature.
 
 #### 6.7 Price
 
-There are no packages. The product is pay-as-you-go: a single unit price per contract,
-charged only when the user generates the PDF. One centred card, not a comparison grid —
-there is nothing to compare against.
+There are two prices, and the comparison between them *is* the section's message: a
+contract drafted with AI and a contract filled in from a template are different products
+at different prices. The earlier rule — "one centred card, there is nothing to compare
+against" — is retired (2026-09-15); it described a single-price product that no longer
+exists. This is **not** a return to the tiered packages dropped on 2026-09-10: nobody
+buys a tier, each contract pays for the path it was made on, and credits are spent
+freely across both.
 
-- Card: `paper-50` background, `ink-950` border, centred, max ~28rem wide
-- Price: large heading type, with the `/ contract` unit in auxiliary text next to it
-- The card carries the section's only red CTA (§3, §5)
-- Maximum 5–6 lines of what is included
-- Below the CTA, one plain line stating when the charge happens — this is the single most
-  important sentence on the section and must not read as marketing
+- Two cards side by side from `sm` up, stacked below; centred, ~48rem total
+- The AI card is the emphasised one: `paper-50` surface, `ink-950` border. The template
+  card is quieter: `paper-100` surface, `stone-200` border. Hierarchy comes from surface
+  and border weight — **never** from a second red
+- Each card shows: price in large heading type with `data-numeric`, the `/ contract`
+  unit in auxiliary text, the credit cost, a one-line tagline, and 4–5 lines of what is
+  included
+- The template card carries one extra plain line stating what it does **not** include
+  (risk check, AI clause suggestions, AI editing). This is a boundary, not a downsell —
+  it must read as information
+- **Neither card carries a button.** The section's single red CTA (§3, §5) sits below
+  both cards and is shared by them
+- Below the CTA, the credit packs: four rows of "N credits — $X" as a plain list, not
+  cards. Cards inside cards are forbidden here
+- One plain closing line stating when the charge happens — still the single most
+  important sentence in the section, and still must not read as marketing
 
 #### 6.8 Trust Section
 
@@ -282,6 +296,20 @@ not of a purchased tier.
 ## 8. Contract creation screen
 
 This screen is the heart of the product.
+
+### Template-origin variant
+
+A contract created from a ready template has **no AI surface** (pricing decision,
+2026-09-15): the left chat panel is not rendered at all and the screen becomes a single
+column showing only the document. The mobile tab bar disappears with it, since there is
+no second panel to switch to. The risk-check and AI-clause-suggestion buttons are **not
+rendered** — never rendered-and-disabled, which would advertise a capability this
+contract cannot have.
+
+One consequence has to be designed for rather than discovered: the `draft → review`
+transition is performed only by the risk check, so with the check gone "Approve" must be
+reachable directly from `draft` — otherwise the contract can never reach `ready` and its
+PDF button never appears.
 
 ### Left panel: AI chat / information gathering
 

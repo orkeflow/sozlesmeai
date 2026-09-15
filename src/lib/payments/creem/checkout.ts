@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { creemApiKey, creemBaseUrl, creemCreditProductId } from "./config";
+import { CREDIT_PACKS, creemApiKey, creemBaseUrl, creemProductIdFor, type CreditPackId } from "./config";
 
 /**
  * Creem checkout oturumu oluşturur ve kullanıcının yönlendirileceği barındırılan
@@ -25,6 +25,11 @@ const checkoutResponseSchema = z.object({
 export type CreemCheckout = { checkoutId: string; checkoutUrl: string };
 
 export async function createCreditCheckout(input: {
+  /** Satın alınan kredi paketi. İSTEMCİDEN gelebilir ve bu bir açık değil:
+   *  bu bir ÜRÜN SEÇİMİ, tutarı o ürün için Creem tahsil ediyor — kullanıcı
+   *  "150'lik seçip 3'lük ödeyemez". İstemciden gelemeyecek olan `workspaceId`
+   *  ve o aşağıda, sunucuda okunuyor. */
+  pack: CreditPackId;
   /** Webhook'ta geri gelecek — krediyi bu workspace'e yazacağız. */
   workspaceId: string;
   /** Yalnızca iz amaçlı; kredi kullanıcıya değil workspace'e yazılır. */
@@ -45,14 +50,20 @@ export async function createCreditCheckout(input: {
       "content-type": "application/json",
     },
     body: JSON.stringify({
-      product_id: creemCreditProductId(),
+      product_id: creemProductIdFor(input.pack),
       request_id: input.requestId,
+      // Adet hep 1: kaç kredi verileceğini ÜRÜN belirliyor, `units` değil.
       units: 1,
       success_url: input.successUrl,
       ...(input.email ? { customer: { email: input.email } } : {}),
       metadata: {
         workspace_id: input.workspaceId,
         user_id: input.userId,
+        /* Yalnızca ÇAPRAZ KONTROL ve iz için. Webhook kredi adedini buradan
+           DEĞİL, Creem'in bildirdiği product_id'den çözüyor — gerekçe
+           config.ts → creditsForProductId. */
+        pack: input.pack,
+        credits: String(CREDIT_PACKS[input.pack].credits),
       },
     }),
     // Ödeme oluşturma asla önbelleğe alınmaz.

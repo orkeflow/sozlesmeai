@@ -197,7 +197,7 @@ export const getContract = cache(async (contractId: string) => {
 
   const { data, error } = await supabase
     .from("contracts")
-    .select("id, title, contract_type, status, workspace_id, created_at, updated_at, archived_at")
+    .select("id, title, contract_type, status, workspace_id, origin, created_at, updated_at, archived_at")
     .eq("id", contractId)
     .maybeSingle();
 
@@ -248,6 +248,41 @@ export const getContractFormRequirement = cache(async (code: string | null) => {
   }
   if (!data) return null;
   return isFormRequirement(data.form_requirement) ? data.form_requirement : null;
+});
+
+/**
+ * PDF'in kredi maliyeti — `operation_costs.credits`.
+ *
+ * RAKAM İSTEMCİYE KOPYALANMIYOR, okunuyor. 10 ve 3 bir ürün politikası ve
+ * 20260907160000'den beri VERİ olarak yaşıyor: değiştirmek bir migration,
+ * bir deploy değil. Bunu TS'e sabit yazmak, onay diyaloğundaki "kaç kredi
+ * düşecek" cümlesinin bir migration'dan sonra sessizce yalan söylemesi
+ * demek olurdu — ve o cümle kullanıcının parasıyla ilgili.
+ *
+ * `operation_costs_select` politikası `using (true)`, yani bu okuma için ek
+ * bir yetki yüzeyi açılmıyor; tablo zaten `authenticated`a açık.
+ *
+ * FIRLATMIYOR ve `null` dönebiliyor — getContractFormRequirement /
+ * getContractInterview ile aynı gerekçe: bu da sözleşme ekranının
+ * `Promise.all`'ı içinde ve kaybedilen şey bir cümledeki rakam, kazanılan şey
+ * ekranın ayakta kalması. Çağıran `null` gelirse ücret cümlesini hiç
+ * göstermez; eksik bir uyarı, yanlış bir rakamdan iyidir.
+ */
+export const getOperationCredits = cache(async (operation: string) => {
+  await verifySession();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("operation_costs")
+    .select("credits")
+    .eq("operation", operation)
+    .maybeSingle();
+
+  if (error) {
+    logAppError("dal: getOperationCredits", error.code, error.message);
+    return null;
+  }
+  return data?.credits ?? null;
 });
 
 export const getArchivedContracts = cache(async (workspaceId: string, limit = 50) => {

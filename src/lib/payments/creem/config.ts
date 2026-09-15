@@ -54,15 +54,61 @@ export function creemWebhookSecret(): string {
   return required("CREEM_WEBHOOK_SECRET");
 }
 
-/** Tek kredilik ürün. Fiyat (₺149) Creem panelinde yaşar, burada DEĞİL:
- *  para birimi ve tutar sağlayıcı tarafında tanımlı olduğu için kodun
- *  para biriminden haberi olması gerekmiyor. */
-export function creemCreditProductId(): string {
-  return required("CREEM_PRODUCT_ID_CREDIT");
+/**
+ * SATILAN KREDİ PAKETLERİ (2026-09-15).
+ *
+ * Tek "1 kredi" ürününün yerini aldı. Sebep tek başına iskonto değil, Creem'in
+ * ÜCRET YAPISI: 3.9% + $0.40. Sabit $0.40, $2.99'luk tek bir satışta etiketin
+ * %13'ü, 150'lik pakette ise binde dördü. Yani paket satmak burada bir
+ * pazarlama tercihi değil, birim ekonomisinin gereği.
+ *
+ * FİYAT BURADA YOK ve olmamalı — her paketin tutarı ve para birimi Creem
+ * panelindeki ürününde yaşıyor. Bu dosyanın tuttuğu tek gerçek: "hangi ürün
+ * kimliği kaç kredi yazar".
+ *
+ * Kredi adedi KODDAN geliyor, sağlayıcıdan okunmuyor (eski CREDITS_PER_UNIT'in
+ * gerekçesi aynen geçerli): Creem tarafındaki bir `units`/`amount` değişikliği
+ * doğrudan bakiyeyi hareket ettirmemeli.
+ */
+export const CREDIT_PACKS = {
+  p3: { credits: 3, env: "CREEM_PRODUCT_ID_CREDITS_3" },
+  p10: { credits: 10, env: "CREEM_PRODUCT_ID_CREDITS_10" },
+  p50: { credits: 50, env: "CREEM_PRODUCT_ID_CREDITS_50" },
+  p150: { credits: 150, env: "CREEM_PRODUCT_ID_CREDITS_150" },
+} as const;
+
+export type CreditPackId = keyof typeof CREDIT_PACKS;
+
+export const CREDIT_PACK_IDS = Object.keys(CREDIT_PACKS) as CreditPackId[];
+
+export function isCreditPackId(value: unknown): value is CreditPackId {
+  return typeof value === "string" && value in CREDIT_PACKS;
 }
 
-/** Kredi başına satılan adet — ürün "1 kredi" olduğu için 1. Bu sabit,
- *  webhook'ta yazılacak `p_amount`'ın tek kaynağı: adet sağlayıcıdan
- *  OKUNMAZ, aksi hâlde sağlayıcı tarafındaki bir değişiklik sessizce
- *  bakiyeyi değiştirirdi. */
-export const CREDITS_PER_UNIT = 1;
+/** Checkout tarafı: seçilen paketin Creem ürün kimliği. Env eksikse
+ *  CreemConfigError → route 503. */
+export function creemProductIdFor(pack: CreditPackId): string {
+  return required(CREDIT_PACKS[pack].env);
+}
+
+/**
+ * Webhook tarafı: Creem'in bildirdiği ürün kimliğinden kredi adedi.
+ *
+ * TERS YÖNDE ÇALIŞIYOR ve bu bilinçli. Kredi adedini `metadata`dan okumak daha
+ * kolay olurdu — o alanı checkout'ta biz yazıyoruz — ama metadata BİZİM
+ * İDDİAMIZ, `product_id` ise Creem'in imzalı olayında taşıdığı, paranın
+ * fiilen hangi ürün için tahsil edildiğini söyleyen alan. Tutarı kendi
+ * iddiamızdan okumak, ödenen parayla verilen krediyi birbirinden koparırdı.
+ *
+ * Eşleşme yoksa `null` — çağıran bunu "kredi YAZMA" olarak işler. Env'i
+ * tanımlanmamış paketler sessizce atlanır: yapılandırılmış paketlerin
+ * webhook'u, yapılandırılmamış bir paket yüzünden düşmemeli.
+ */
+export function creditsForProductId(productId: string): number | null {
+  const needle = productId.trim();
+  if (!needle) return null;
+  for (const pack of Object.values(CREDIT_PACKS)) {
+    if (process.env[pack.env]?.trim() === needle) return pack.credits;
+  }
+  return null;
+}

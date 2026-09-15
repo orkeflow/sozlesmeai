@@ -5,8 +5,10 @@ import { routing, type AppLocale } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
 import { isFormRequirement, type FormRequirement } from "@/lib/contracts/form-requirement";
 import { renderContractPdf } from "@/lib/pdf/render";
+import { PdfRenderError } from "@/lib/pdf/provider";
 import { sectionsSchema } from "@/lib/contracts/schema";
 import { uuidSchema, consumeCreditsResultSchema } from "@/lib/db/schemas";
+import { pdfOperationFor, toContractOrigin } from "@/lib/credits/operations";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
 
@@ -97,7 +99,7 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
 
   const { data: contract } = await supabase
     .from("contracts")
-    .select("id, title, status, workspace_id, contract_type")
+    .select("id, title, status, workspace_id, contract_type, origin")
     .eq("id", contractId)
     .maybeSingle();
   if (!contract) {
@@ -130,9 +132,23 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
     return Response.json({ error: "no_draft" }, { status: 400 });
   }
 
+  /**
+   * PDF'in ücreti sözleşmenin DOĞUŞ YOLUNA bağlı (2026-09-15):
+   *   origin 'ai'       → pdf_generate_ai       (10 kredi)
+   *   origin 'template' → pdf_generate_template ( 3 kredi)
+   *
+   * Altı rotadan bu, işlem adını koşullu seçen TEK rota; diğer beşi şablon
+   * origin'i baştan reddettiği için sabit `pdf_generate_ai` soruyor.
+   *
+   * `contracts.origin` değişmez (contracts_immutable_origin), yani kullanıcı
+   * AI ile ürettiği sözleşmeyi PDF'ten hemen önce ucuz katmana kaydıramaz —
+   * bu satırın güvenilirliği tamamen o tetikleyiciye dayanıyor.
+   */
+  const pdfOperation = pdfOperationFor(toContractOrigin(contract.origin));
+
   const affordResult = await dbRpc(
     "contracts/pdf:can_afford",
-    () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: "pdf_generate" }),
+    () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: pdfOperation }),
     z.boolean(),
   );
   if (!affordResult.ok) return dbResultToResponse(affordResult);
@@ -167,6 +183,14 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
     });
   } catch (error) {
     logAppError("contracts/pdf: render", error);
+    // `busy` (havuz dolu) ve `launch` (Chromium açılmıyor) KAPASİTE ya da
+    // KURULUM boşluğudur, kod hatası değil — credits/checkout'taki
+    // CreemConfigError ile aynı gerekçeyle 503. Kredi bu noktada henüz
+    // düşülmedi, yani kullanıcı hiçbir şey kaybetmeden tekrar deneyebilir.
+    const kind = error instanceof PdfRenderError ? error.kind : null;
+    if (kind === "busy" || kind === "launch") {
+      return Response.json({ error: "unavailable" }, { status: 503 });
+    }
     return Response.json({ error: "generic" }, { status: 500 });
   }
 
@@ -199,6 +223,9 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
   // Sohbet, taslak, düzenleme ve risk kontrolü 0 kredi (operation_costs,
   // 20260910120000_pay_as_you_go.sql).
   //
+  // TUTAR sözleşmenin origin'ine göre değişiyor (yukarıdaki pdfOperation),
+  // ama "sözleşme başına BİR kez" kuralı değişmedi — ve değişmemeli.
+  //
   // Anahtar SÖZLEŞMEYE sabit, rastgele değil: aynı sözleşmenin ikinci PDF'i
   // consume_credits'in idempotency kısa devresine takılır ve ücretsiz geçer.
   // "Sözleşme başına bir kez" kuralı böylece uygulamada değil VERİTABANINDA
@@ -209,7 +236,7 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
     () =>
       supabase.rpc("consume_credits", {
         p_workspace_id: contract.workspace_id,
-        p_operation: "pdf_generate",
+        p_operation: pdfOperation,
         p_contract_id: contractId,
         p_idempotency_key: idempotencyKey,
       }),

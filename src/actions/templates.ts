@@ -120,6 +120,10 @@ export async function createFromTemplateAction(
       title,
       contract_type: template.contractTypeCode,
       created_by: userId,
+      // Şablon katmanı: PDF 3 kredi, AI özellikleri kapalı. Kolon değişmez
+      // (contracts_immutable_origin) — yani bu satır sözleşmenin fiyatını
+      // kalıcı olarak burada belirliyor.
+      origin: "template",
     })
     .select("id")
     .single();

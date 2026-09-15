@@ -56,6 +56,10 @@ export async function createContractAction(
       title: title.trim(),
       contract_type: null,
       created_by: userId,
+      // Fiyatı ve AI yetkisini belirleyen kolon; oluşturmada yazılır ve bir
+      // daha DEĞİŞMEZ (contracts_immutable_origin). Kolonun DB default'u da
+      // 'ai' ama açıkça yazılıyor: default bir emniyet ağı, sözleşme değil.
+      origin: "ai",
     })
     .select("id")
     .single();

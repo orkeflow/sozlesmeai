@@ -132,21 +132,46 @@
   },
   "pricing": {
     "title": "Pricing",
-    "description": "No subscription, no monthly fee. You pay only for the contracts whose PDF you take away.",
+    "description": "No subscription, no monthly fee. Load credit up front and spend it only on the contract whose PDF you take away.",
     "perContract": "/ contract",
-    "payg": {
-      "name": "Pay as you go",
-      "price": "₺149",
-      "tagline": "For freelancers through to legal teams — anyone drafting contracts, regularly or occasionally.",
-      "cta": "Try it free",
-      "note": "You are charged only when you generate a PDF. Further PDFs of the same contract are free.",
-      "features": {
-        "f1": "Draft a contract in plain language",
-        "f2": "Missing details asked for and clearly flagged",
-        "f3": "Editing and version history",
-        "f4": "Consistency and risk check",
-        "f5": "PDF, archive and link sharing"
+    "tiers": {
+      "ai": {
+        "name": "Contract with AI",
+        "price": "$9.99",
+        "credits": "10 credits",
+        "tagline": "Describe what you need; the gaps get asked about, the draft gets written and the risk check runs.",
+        "features": {
+          "f1": "Draft a contract in plain language",
+          "f2": "Missing details asked for and clearly flagged",
+          "f3": "AI editing and clause suggestions",
+          "f4": "Consistency and risk check",
+          "f5": "PDF, archive and link sharing"
+        }
+      },
+      "template": {
+        "name": "Contract from a template",
+        "price": "$2.99",
+        "credits": "3 credits",
+        "tagline": "Fill in a ready template's fields and your contract is done straight away.",
+        "features": {
+          "f1": "Rental, employment, NDA, service and resignation templates",
+          "f2": "Fill the fields, get the document instantly",
+          "f3": "Manual editing and version history",
+          "f4": "PDF, archive and link sharing"
+        },
+        "excludes": "This tier does not include the AI features: the risk check, AI clause suggestions and AI editing only run on the AI tier."
       }
+    },
+    "cta": "Try it free",
+    "ctaNote": "Sign up and get 10 credits — one AI contract, or three template contracts.",
+    "packs": {
+      "title": "Credit packs",
+      "description": "Credit is not tied to a tier; it is spent wherever you choose to work.",
+      "p3": { "credits": "3 credits", "price": "$2.99" },
+      "p10": { "credits": "10 credits", "price": "$9.99" },
+      "p50": { "credits": "50 credits", "price": "$39.99" },
+      "p150": { "credits": "150 credits", "price": "$99.99" },
+      "footnote": "You are charged only when you generate a PDF. Further PDFs of the same contract are free."
     }
   },
   "trust": {
@@ -186,11 +211,11 @@
       },
       "types": {
         "question": "Which contract types are supported?",
-        "answer": "There are ready-made templates for rental, employment, confidentiality (NDA), services and resignation — fill them in and the contract is created right away. If none of them fits, describe what you need instead: the system suggests a type, and you can accept or change that suggestion."
+        "answer": "There are ready-made templates for rental, employment, confidentiality (NDA), services and resignation — fill them in and the contract is created right away; that route is cheaper but does not include the AI features. If none of them fits, describe what you need instead: the system suggests a type, and you can accept or change that suggestion."
       },
       "credits": {
         "question": "When am I charged?",
-        "answer": "Chatting, generating a draft, editing and the risk check are all free. One credit leaves your balance only when you generate the contract's PDF, and further PDFs of the same contract are not charged again."
+        "answer": "Chatting, generating a draft, editing and the risk check are all free. Credit leaves your balance only when you generate the contract's PDF: 10 credits for an AI-drafted contract, 3 for one built from a ready template. Further PDFs of the same contract are not charged again."
       },
       "team": {
         "question": "Can I use this with my team?",
@@ -296,8 +321,8 @@
         },
         "plans": {
           "title": "Credits and fees",
-          "p1": "The Service is charged per use rather than by subscription. The applicable unit fee is published on the Service's pricing page, which forms an annex to these Terms.",
-          "p2": "Credits are loaded in advance. Creating, editing and risk-checking a contract draft consumes no credits; a deduction is made from the balance only when the contract's PDF document is generated. Further PDF generations of the same contract are not charged again. Where the balance is insufficient, the operation is not started.",
+          "p1": "The Service is charged per use rather than by subscription. The fee depends on how the contract was prepared: a contract drafted with artificial intelligence and a contract built from a ready template are subject to separate unit fees. The applicable unit fees are published on the Service's pricing page, which forms an annex to these Terms. Fees are denominated in US dollars.",
+          "p2": "Credits are loaded in advance and may be sold in packs. Creating, editing and risk-checking a contract draft consumes no credits; a deduction is made from the balance only when the contract's PDF document is generated, and only in the amount of the unit fee applicable to that contract. Further PDF generations of the same contract are not charged again. Where the balance is insufficient, the operation is not started.",
           "p3": "On account creation a one-off trial credit may be granted to the User's personal workspace. This credit does not constitute a commitment and its scope is determined by the Company.",
           "p4": "Credits are assigned to a Workspace; they are non-transferable and cannot be exchanged for money. Credits do not expire.",
           "p5": "The Company reserves the right to change the unit fee; such a change does not affect the validity of credits already loaded. For Users who qualify as consumers, the rights of withdrawal and refund arising under the Turkish Consumer Protection Act No. 6502 and related legislation are reserved.",
@@ -686,7 +711,7 @@
       "balance": "Balance",
       "balanceValue": "{count} credits",
       "spentLast30Days": "Last 30 days",
-      "perContractNote": "Each contract's PDF costs 1 credit.",
+      "perContractNote": "A PDF costs 10 credits for an AI-drafted contract and 3 credits for one built from a ready template.",
       "ledger": {
         "date": "Date",
         "description": "Transaction",
@@ -704,6 +729,8 @@
         "ai_edit": "Edited with AI",
         "risk_check": "Risk check run",
         "ai_suggest": "AI clause suggestion",
+        "pdf_generate_ai": "PDF generated (AI contract)",
+        "pdf_generate_template": "PDF generated (template contract)",
         "pdf_generate": "PDF generated",
         "manual_edit": "Edited manually",
         "admin_adjustment": "Admin",
@@ -714,6 +741,13 @@
         "other": "Other"
       },
       "topUp": {
+        "choosePack": "Choose a pack",
+        "packs": {
+          "p3": { "credits": "3 credits", "price": "$2.99", "hint": "1 template contract" },
+          "p10": { "credits": "10 credits", "price": "$9.99", "hint": "1 AI contract or 3 templates" },
+          "p50": { "credits": "50 credits", "price": "$39.99", "hint": "5 AI contracts · 20% off" },
+          "p150": { "credits": "150 credits", "price": "$99.99", "hint": "15 AI contracts · 33% off" }
+        },
         "cta": "Buy credits",
         "pending": "Redirecting you to the payment page…",
         "note": "Payment is handled by Creem; your card details never reach this application.",
@@ -860,8 +894,8 @@
         "tabForm": "Details",
         "tabPreview": "Preview",
         "submit": "Create contract",
-        "submitHelp": "This step is free. One credit is charged only when you generate the PDF.",
-        "nextSteps": "Once created you can edit the contract with AI, run the risk check and turn it into a PDF.",
+        "submitHelp": "This step is free. A contract built from a template costs 3 credits, and only when you generate the PDF.",
+        "nextSteps": "Once created you can edit the contract by hand, compare versions and turn it into a PDF. AI editing and the risk check require a contract started from scratch.",
         "missingTitle": "Missing details",
         "missingCount": "{count} more details are needed to complete the contract.",
         "complete": "All required details are filled in.",
@@ -1145,7 +1179,7 @@
         "empty": "Describe your need and the draft will take shape here.",
         "thinking": "Thinking…",
         "error": "Couldn't send the message. Please try again.",
-        "errorCredits": "Your balance is 0. Credit is only spent when you generate the PDF, but AI actions cannot start at zero balance.",
+        "errorCredits": "Your balance is too low. Credit is only spent when you generate the PDF, but an AI-drafted contract's PDF costs 10 credits and AI actions cannot start until that much is available.",
         "errorCreditsLink": "Add credit"
       },
       "draft": {
@@ -1206,7 +1240,7 @@
         },
         "confirm": {
           "title": "Generate the PDF?",
-          "charge": "This uses 1 credit; later PDFs of the same contract are free.",
+          "charge": "This uses {credits} credits; later PDFs of the same contract are free.",
           "action": "Generate anyway",
           "cancel": "Cancel"
         }
@@ -1250,6 +1284,7 @@
         }
       },
       "approve": "Approve",
+      "aiUnavailable": "This contract was built from a ready template; AI actions are not part of that tier. Start a new contract from scratch to draft one with AI.",
       "approved": "Contract approved.",
       "statusHelp": {
         "draft": "The draft is being worked on.",
@@ -1272,7 +1307,10 @@
         "generate": "Generate PDF",
         "generating": "Generating…",
         "download": "Download PDF",
-        "error": "Couldn't generate the PDF. Please try again."
+        "error": "Couldn't generate the PDF. Please try again.",
+        "errorCredits": "Your balance is too low. Generating a PDF spends this contract's credits; the contract text and your edits stay where they are.",
+        "errorCreditsLink": "Add credit",
+        "errorBusy": "The server is generating another PDF right now. Try again in a few seconds — no credit was spent."
       }
     },
     "interview": {
@@ -1422,7 +1460,7 @@
       "title": "Revenue and cost",
       "windowNote": "Last {days} days",
       "revenue": "Accrued service value",
-      "revenueNote": "Derived from consumed credits (1 credit = 1 contract). No payment provider yet; this is not collected revenue.",
+      "revenueNote": "Each PDF generated is counted at its tier's list price (AI $9.99, template $2.99). This is not collected revenue: pack discounts and refunds are not reflected here.",
       "cost": "API cost",
       "costNote": "{calls} LLM calls · {tokens} tokens",
       "net": "Net",

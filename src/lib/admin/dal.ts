@@ -8,7 +8,7 @@ import type { AppLocale } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
 import { verifySession } from "@/lib/dal";
 import { DbError } from "@/lib/db/errors";
-import { CREDIT_PRICE_TRY, costTryOf, type TokenTotals } from "@/lib/billing/rates";
+import { OPERATION_LIST_PRICE_USD, costUsdOf, type TokenTotals } from "@/lib/billing/rates";
 import type { Database } from "@/lib/supabase/types";
 
 type ContractStatus = Database["public"]["Enums"]["contract_status"];
@@ -406,17 +406,30 @@ export const getAdminAuditLog = cache(async (limit = 50) => {
  *
  * GELİR BURADA TAHSİLAT DEĞİL. Ödeme sağlayıcısı yok (bkz. CLAUDE.md "Açık
  * maddeler"); krediler `admin_add_credits` ile bedelsiz veriliyor. Bu rakam
- * TÜKETİLEN krediden türetilen *tahakkuk eden hizmet bedeli*: 1 kredi = 1 PDF
- * = 1 sözleşme. Arayüz bunu açıkça böyle etiketler — arkasında para olmayan
- * bir sayıyı "gelir" diye göstermek yanlış kesinlik olurdu.
+ * TÜKETİLEN hizmetten türetilen *tahakkuk eden hizmet bedeli*. Arayüz bunu
+ * açıkça böyle etiketler — arkasında para olmayan bir sayıyı "gelir" diye
+ * göstermek yanlış kesinlik olurdu.
  *
- * `costTry` null olabilir: pencerede `MODEL_RATES`'te
+ * 2026-09-15'ten beri "kredi × tek fiyat" DEĞİL, defter satırı başına LİSTE
+ * FİYATI (`OPERATION_LIST_PRICE_USD`). İki katmanlı fiyatta o çarpım geçersiz:
+ * bir AI sözleşmesi 10 kredi/$9.99, bir şablon sözleşmesi 3 kredi/$2.99 ve
+ * `creditsConsumed` hangi satırın hangisinden geldiğini kaybediyor.
+ *
+ * Para birimi TL'den USD'ye geçti; `USD_TRY_RATE` çarpanı tamamen kalktı
+ * (gider zaten USD'ydi).
+ *
+ * BİLİNEN SAPMA: iadeler düşülmüyor. Yalnızca `consume` satırları toplanıyor,
+ * yani iade edilmiş bir PDF hâlâ gelir sayılıyor. ₺149 döneminde küçük bir
+ * sapmaydı; $9.99'da oran aynı ama mutlak tutar 10 kat. Doğru düzeltme iade
+ * satırının `contract_id`'sinden özgün consume reason'ını bulmayı gerektiriyor
+ * (ikinci bir sorgu) — gerçek trafik oluşana kadar ertelendi ve karttaki not
+ * bunu söylüyor. CLAUDE.md "Açık maddeler"de kayıtlı.
+ *
+ * `costUsd` null olabilir: pencerede `MODEL_RATES`'te
  * (src/lib/billing/rates.ts) karşılığı olmayan bir model varsa maliyet
  * UYDURULMAZ — kısmi bir toplam raporu olduğundan kârlı gösterirdi (bkz.
- * costTryOf). Birim fiyatlar ve kur 2026-09-13'te girildi; o tarihe kadar
- * tetikleyici "fiyat hiç yazılmamış"tı, artık tek tetikleyici "yeni bir
- * modele geçilip fiyatı buraya yazılmamış". Token sayıları her durumda
- * gerçektir.
+ * costUsdOf). Tek tetikleyici "yeni bir modele geçilip fiyatı buraya
+ * yazılmamış". Token sayıları her durumda gerçektir.
  */
 export const getAdminFinancials = cache(async (windowDays = 30) => {
   await requirePlatformAdmin();
@@ -427,9 +440,12 @@ export const getAdminFinancials = cache(async (windowDays = 30) => {
   // Tüketilen kredi: getCreditsSpent (src/lib/dal.ts) ile aynı mantık, ama
   // workspace filtresi olmadan. Satır sayısı = üretilen PDF sayısı, yani
   // toplamayı JS'te yapmak burada güvenli.
+  //
+  // `reason` de seçiliyor: iki katmanlı fiyattan beri gelir satır satır, o
+  // satırın liste fiyatından hesaplanıyor (yukarıdaki nota bkz.).
   const consumedPromise = supabase
     .from("credit_ledger")
-    .select("amount")
+    .select("amount, reason")
     .eq("entry_type", "consume")
     .gte("created_at", since);
 
@@ -511,8 +527,24 @@ export const getAdminFinancials = cache(async (windowDays = 30) => {
     avgTurns: completedIds.length === 0 ? null : questionsOnCompleted / completedIds.length,
   };
 
-  const revenueTry = creditsConsumed * CREDIT_PRICE_TRY;
-  const costTry = costTryOf(totals);
+  /**
+   * Satır satır liste fiyatı. `OPERATION_LIST_PRICE_USD`te karşılığı olmayan
+   * reason ATLANIR — ücretsiz izler (amount = 0 olan draft_generate,
+   * interview_turn, risk_check…) buraya düşer ve gelire katılmamaları doğru.
+   *
+   * `revenueByReason` kaç AI / kaç şablon sözleşmesi olduğunu taşıyor; şu an
+   * yalnızca hata ayıklama ve ileride kart notuna kırılım koymak için.
+   */
+  let revenueUsd = 0;
+  const revenueByReason: Record<string, number> = {};
+  for (const row of consumed ?? []) {
+    const price = OPERATION_LIST_PRICE_USD[row.reason];
+    if (price === undefined) continue;
+    revenueUsd += price;
+    revenueByReason[row.reason] = (revenueByReason[row.reason] ?? 0) + 1;
+  }
+
+  const costUsd = costUsdOf(totals);
 
   const calls = totals.reduce((sum, t) => sum + t.calls, 0);
   const tokens = totals.reduce((sum, t) => sum + t.inputTokens + t.outputTokens + t.cachedInputTokens, 0);
@@ -520,17 +552,19 @@ export const getAdminFinancials = cache(async (windowDays = 30) => {
   return {
     windowDays,
     creditsConsumed,
-    revenueTry,
-    costTry,
-    netTry: costTry === null ? null : revenueTry - costTry,
+    revenueUsd,
+    /** İşlem kırılımı: kaç AI sözleşmesi, kaç şablon sözleşmesi. */
+    revenueByReason,
+    costUsd,
+    netUsd: costUsd === null ? null : revenueUsd - costUsd,
     calls,
     tokens,
     /** Sağlayıcı+model+işlem kırılımı — hangi yolun ne kadar tuttuğu. */
     totals,
     interviewFunnel,
-    /** Hiç ölçüm yoksa arayüz "₺0" değil, "ölçüm bu tarihten başlıyor" gösterir. */
+    /** Hiç ölçüm yoksa arayüz "$0" değil, "ölçüm bu tarihten başlıyor" gösterir. */
     hasData: creditsConsumed > 0 || calls > 0,
-    /** Fiyatlar placeholder — maliyet ve net hesaplanamıyor. */
-    ratesMissing: costTry === null,
+    /** Pencerede MODEL_RATES'te olmayan bir model var — maliyet ve net hesaplanamıyor. */
+    ratesMissing: costUsd === null,
   };
 });

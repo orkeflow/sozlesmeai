@@ -106,5 +106,45 @@ begin
     raise exception 'İDDİA BAŞARISIZ: authenticated rolünde politikasız % yazma ayrıcalığı var', v_count;
   end if;
 
+  -- 8) İKİ KATMANLI PDF FİYATI eksiksiz ve eski tek fiyat satırı geri gelmemiş
+  --    (20260915110000). Eski satırın geri gelmesi sessiz bir GELİR KAYBIDIR:
+  --    credits = 1 kalan bir `pdf_generate` satırı, güncellenmeyi unutulmuş bir
+  --    çağrıyı 10 yerine 1 krediye geçirirdi ve hiçbir yerde hata vermezdi.
+  select count(*) into v_count from public.operation_costs
+  where operation in ('pdf_generate_ai', 'pdf_generate_template');
+  if v_count <> 2 then
+    raise exception 'İDDİA BAŞARISIZ: pdf_generate_ai/pdf_generate_template eksik (bulunan: %)', v_count;
+  end if;
+
+  select count(*) into v_count from public.operation_costs where operation = 'pdf_generate';
+  if v_count <> 0 then
+    raise exception 'İDDİA BAŞARISIZ: eski tek-fiyat satırı pdf_generate geri gelmiş';
+  end if;
+
+  -- 9) can_afford BİLİNMEYEN İŞLEMDE KAPIYI AÇMIYOR.
+  --    Eski gövde maliyeti coalesce(...,0) ile okuyordu: var olmayan bir işlem
+  --    için eşik 0 çıkıyor, yani bakiyesi sıfır bir workspace bile geçiyordu.
+  --    8) adımı bu tuzağı canlı hale getirdiği için birlikte kapatıldı; bu
+  --    iddia `exists(...)` şartının geri alınmasına karşı duruyor.
+  if public.can_afford('00000000-0000-0000-0000-000000000000'::uuid, 'boyle_bir_islem_yok') then
+    raise exception 'İDDİA BAŞARISIZ: can_afford bilinmeyen işlemde true döndürdü';
+  end if;
+
+  -- 10) contracts.origin DEĞİŞMEZ (20260915100000).
+  --     Bu kolon bir FİYAT belirliyor ve contracts_update politikası her
+  --     admin/editor'e tüm kolonları açıyor. Tetikleyici olmazsa kullanıcı AI
+  --     ile ürettiği sözleşmeyi PDF'ten hemen önce 'template'e çevirip 10 kredi
+  --     yerine 3 kredi öderdi. Yani bu tetikleyici fiyat farkının TEK teminatı.
+  select count(*) into v_count
+  from pg_trigger t
+  join pg_class c on c.oid = t.tgrelid
+  where c.relnamespace = 'public'::regnamespace
+    and c.relname = 'contracts'
+    and t.tgname = 'contracts_immutable_origin'
+    and not t.tgisinternal;
+  if v_count <> 1 then
+    raise exception 'İDDİA BAŞARISIZ: contracts_immutable_origin tetikleyicisi yok';
+  end if;
+
   raise notice 'Tüm güvenlik iddiaları geçti.';
 end $$;

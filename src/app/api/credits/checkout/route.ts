@@ -5,7 +5,7 @@ import { getMembershipRole, getWorkspaceContext } from "@/lib/dal";
 import { withApiErrors } from "@/lib/db/safe";
 import { getBaseUrl } from "@/lib/site-url";
 import { routing } from "@/i18n/routing";
-import { CreemConfigError } from "@/lib/payments/creem/config";
+import { CreemConfigError, isCreditPackId, type CreditPackId } from "@/lib/payments/creem/config";
 import { createCreditCheckout } from "@/lib/payments/creem/checkout";
 import { logAppError } from "@/lib/dev/error-log";
 
@@ -38,14 +38,28 @@ export const POST = withApiErrors("credits/checkout", async function POST(reques
   // `hasLocale` doğrulaması, açık yönlendirme (open redirect) yüzeyini
   // kapatır — gövdeden gelen değer doğrudan URL'e yazılmaz.
   let locale: string = routing.defaultLocale;
+  let pack: CreditPackId | null = null;
   try {
     const body: unknown = await request.json();
     const requested = (body as { locale?: unknown } | null)?.locale;
     if (typeof requested === "string" && hasLocale(routing.locales, requested)) {
       locale = requested;
     }
+    const requestedPack = (body as { pack?: unknown } | null)?.pack;
+    if (isCreditPackId(requestedPack)) {
+      pack = requestedPack;
+    }
   } catch {
-    // Gövdesiz istek geçerli: varsayılan dile düşülür.
+    // Gövdesiz istek `locale` için geçerli (varsayılan dile düşülür) ama
+    // `pack` için DEĞİL — aşağıya bkz.
+  }
+
+  /* Paket ZORUNLU ve varsayılanı YOK (2026-09-15). `locale`in aksine burada
+     sessizce bir varsayılana düşmek, kullanıcının SEÇMEDİĞİ bir tutarı ödeme
+     sayfasına taşımak olurdu. Tanınmayan değer de aynı kapıdan döner:
+     `isCreditPackId` bir izin listesi, ürün kimliği istemciden gelmiyor. */
+  if (pack === null) {
+    return Response.json({ error: "invalid_input" }, { status: 400 });
   }
 
   const { workspace } = await getWorkspaceContext();
@@ -70,6 +84,7 @@ export const POST = withApiErrors("credits/checkout", async function POST(reques
 
   try {
     const checkout = await createCreditCheckout({
+      pack,
       workspaceId: workspace.id,
       userId,
       email: profile?.email ?? undefined,

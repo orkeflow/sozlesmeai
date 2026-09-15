@@ -21,6 +21,7 @@ import {
   consumeCreditsResultSchema,
   contractOperationQuotaResultSchema,
 } from "@/lib/db/schemas";
+import { aiEnabledFor, toContractOrigin } from "@/lib/credits/operations";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
 
@@ -94,7 +95,7 @@ export const POST = withApiErrors("contracts/interview", async function POST(
 
   const { data: contract } = await supabase
     .from("contracts")
-    .select("id, workspace_id, contract_type")
+    .select("id, workspace_id, contract_type, origin")
     .eq("id", contractId)
     .maybeSingle();
   if (!contract) {
@@ -109,6 +110,23 @@ export const POST = withApiErrors("contracts/interview", async function POST(
     .maybeSingle();
   if (!membership || !["admin", "editor"].includes(membership.role)) {
     return Response.json({ error: "unauthorized" }, { status: 403 });
+  }
+
+  /**
+   * ŞABLON KATMANI AI KAPSAMAZ (fiyat kararı 2026-09-15). Şablondan doğan
+   * sözleşmenin PDF'i 3 kredi, AI ile üretilenin 10 — aradaki farkın karşılığı
+   * tam olarak bu kapı.
+   *
+   * 403, 402 değil: para sorunu yok, kredi yüklemek bu kapıyı açmaz. 429 de
+   * değil: kota dolmadı, durum kalıcı (contracts.origin DEĞİŞMEZ), yani tekrar
+   * denemek hiçbir zaman işe yaramaz. İstemcide düğmeler zaten render
+   * edilmiyor; bu kapı eski bir sekme ya da doğrudan istek içindir.
+   *
+   * İkinci kat DB'de: create_contract_version şablon origin'de 'manual'
+   * dışındaki her kaynağı reddediyor (20260915110000).
+   */
+  if (!aiEnabledFor(toContractOrigin(contract.origin))) {
+    return Response.json({ error: "ai_not_available" }, { status: 403 });
   }
 
   const { data: row } = await supabase
@@ -154,12 +172,17 @@ export const POST = withApiErrors("contracts/interview", async function POST(
     );
   }
 
-  // Görüşme turu 0 kredi, o yüzden kapı `pdf_generate`i sorar: "kullanıcı
+  // Görüşme turu 0 kredi, o yüzden kapı PDF'in işlemini sorar: "kullanıcı
   // sonunda çıktının parasını ödeyebilir mi". turn/review/suggest ile aynı
   // gerekçe — sıfır bakiyeli bir hesap sınırsız sağlayıcı token'ı yakmasın.
+  //
+  // 2026-09-15'ten beri eşik 1 değil 10 KREDİ: görüşme yalnızca AI yolunda
+  // çalışıyor (yukarıdaki origin kapısı) ve o yolun PDF'i 10 kredi. Yani
+  // bakiyesi 4 olan bir kullanıcı görüşmeyi hiç başlatamaz — doğru davranış:
+  // sonunda PDF'i alamayacak bir görüşmede yanan token saf zarar.
   const affordResult = await dbRpc(
     "contracts/interview:can_afford",
-    () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: "pdf_generate" }),
+    () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: "pdf_generate_ai" }),
     z.boolean(),
   );
   if (!affordResult.ok) return dbResultToResponse(affordResult);

@@ -6,8 +6,8 @@
    çağrı yeri; birincisi s/[token] (paylaşım bağlantısının imzalı URL'i). */
 // eslint-disable-next-line no-restricted-imports -- gerekçe yukarıda
 import { createAdminClient } from "@/lib/supabase/admin";
-import { CREDITS_PER_UNIT, creemWebhookSecret, CreemConfigError } from "@/lib/payments/creem/config";
-import { parseWebhookEvent, verifyWebhookSignature } from "@/lib/payments/creem/webhook";
+import { creditsForProductId, creemWebhookSecret, CreemConfigError } from "@/lib/payments/creem/config";
+import { parseWebhookEvent, productIdOf, verifyWebhookSignature } from "@/lib/payments/creem/webhook";
 import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
@@ -70,11 +70,50 @@ export async function POST(request: Request) {
   }
 
   const { object } = parsed.event;
+
+  /**
+   * KAÇ KREDİ — Creem'in bildirdiği ÜRÜN KİMLİĞİNDEN çözülüyor, bizim
+   * yazdığımız metadata'dan değil (gerekçe: creem/config.ts
+   * → creditsForProductId).
+   *
+   * Eşleşmezse 500, 400 DEĞİL. Fark kritik: para tahsil edilmiş ve kredi
+   * yazılamamış durumdayız. 400, Creem'i yeniden denemekten vazgeçirir ve
+   * müşteri parasını ödeyip hiçbir şey almaz; 500 ise 5 denemeli / ~24 saatlik
+   * pencereyi açık tutar — o pencere içinde eksik bir ürün env'i eklenip
+   * dağıtım yapılırsa ödeme kendi kendini tamamlar.
+   */
+  const productId = productIdOf(parsed.event);
+  const credits = productId === null ? null : creditsForProductId(productId);
+  if (credits === null) {
+    logAppError("credits/webhook: ürün kredi paketine eşlenemedi", {
+      product_id: productId,
+      workspace_id: object.metadata.workspace_id,
+      order_id: object.order.id,
+    });
+    return Response.json({ error: "unknown_product" }, { status: 500 });
+  }
+
+  /* Çapraz kontrol: checkout'ta yazdığımız adet ile üründen çözülen adet
+     ayrışıyorsa Creem panelinde bir şey elle değiştirilmiş demektir. KÜÇÜK
+     olan yazılır (kullanıcının aleyhine değil, bizim aleyhimize hata yapma
+     yönü) ve durum loglanır — sessiz kalmak, ürün kimliğinin fiyatından
+     koptuğunu hiç fark etmemek olurdu. */
+  const claimed = Number(object.metadata.credits);
+  const amount = Number.isInteger(claimed) && claimed > 0 && claimed < credits ? claimed : credits;
+  if (amount !== credits) {
+    logAppError("credits/webhook: metadata ile ürün adedi ayrışıyor", {
+      product_id: productId,
+      from_product: credits,
+      from_metadata: claimed,
+      order_id: object.order.id,
+    });
+  }
+
   const supabase = createAdminClient();
 
   const { data, error } = await supabase.rpc("grant_purchased_credits", {
     p_workspace_id: object.metadata.workspace_id,
-    p_amount: CREDITS_PER_UNIT,
+    p_amount: amount,
     p_idempotency_key: object.order.id,
     p_order_ref: object.order.id,
   });

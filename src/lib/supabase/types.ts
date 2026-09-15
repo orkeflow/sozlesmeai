@@ -330,6 +330,10 @@ export type Database = {
           created_by: string | null
           current_version_id: string | null
           id: string
+          /** 'ai' | 'template' — DEĞİŞMEZ (contracts_immutable_origin,
+           *  20260915100000). Jeneratör `string` üretiyor: bir CHECK, enum değil.
+           *  Daraltılmış tip ve okuyucu: src/lib/credits/operations.ts. */
+          origin: string
           status: Database["public"]["Enums"]["contract_status"]
           title: string
           updated_at: string
@@ -342,6 +346,9 @@ export type Database = {
           created_by?: string | null
           current_version_id?: string | null
           id?: string
+          /** Opsiyonel çünkü kolonun default'u var ('ai'); yine de her
+           *  oluşturma yolu AÇIKÇA yazmalı (20260915100000'in notu). */
+          origin?: string
           status?: Database["public"]["Enums"]["contract_status"]
           title?: string
           updated_at?: string
@@ -354,6 +361,9 @@ export type Database = {
           created_by?: string | null
           current_version_id?: string | null
           id?: string
+          /** UPDATE tip düzeyinde mümkün ama DB reddeder: trigger
+           *  `immutable_column` (42501) atar. Fiyatı belirleyen kolon. */
+          origin?: string
           status?: Database["public"]["Enums"]["contract_status"]
           title?: string
           updated_at?: string

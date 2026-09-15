@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, Minus, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
+import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -15,6 +16,9 @@ import { SuggestionPanel, type SuggestState } from "@/components/contracts/sugge
 import { A4 } from "@/lib/contracts/document-model";
 import { requiresExternalForm, type FormRequirement } from "@/lib/contracts/form-requirement";
 import type { ContractSection } from "@/lib/contracts/schema";
+
+/** PDF üretiminin üç ayrı başarısızlık sebebi — bkz. aşağıdaki render. */
+export type PdfErrorKind = "credits" | "busy" | "generic" | null;
 
 export type VersionEntry = {
   id: string;
@@ -68,6 +72,8 @@ function DraftPanel({
   reviewing,
   reviewError,
   suggest,
+  aiEnabled,
+  pdfCredits,
   onApprove,
   approving,
   shareSlot,
@@ -91,20 +97,29 @@ function DraftPanel({
   findings: Finding[];
   onRunReview: () => void;
   reviewing: boolean;
-  reviewError: "limit" | "generic" | null;
+  reviewError: "limit" | "unavailable" | "generic" | null;
   /**
    * Öneri akışının yedi alanı TEK prop olarak geliyor. Bu imza zaten 20 düz
    * prop taşıyor; yedi tane daha eklemek okunmaz hale getirirdi (bkz.
    * suggestion-panel.tsx → SuggestState).
    */
   suggest: SuggestState;
+  /**
+   * `contracts.origin === "ai"`. false ise sözleşme şablondan doğmuş ve o
+   * katman AI kapsamıyor (fiyat kararı 2026-09-15): risk kontrolü ve madde
+   * önerisi düğmeleri RENDER EDİLMEZ — disabled değil, çünkü gri bir düğme
+   * satın alınmamış bir özelliği var gibi gösterir.
+   */
+  aiEnabled: boolean;
+  /** PDF'in kredi maliyeti; `null` ise ücret cümlesi gösterilmez. */
+  pdfCredits: number | null;
   onApprove: () => void;
   approving: boolean;
   shareSlot?: React.ReactNode;
   onGeneratePdf: () => void;
   generatingPdf: boolean;
   pdfUrl: string | null;
-  pdfError: boolean;
+  pdfError: PdfErrorKind;
   /** `contract_types.form_requirement` — null: tür yok ya da sözlükte değil. */
   formRequirement: FormRequirement | null;
 }) {
@@ -197,7 +212,22 @@ function DraftPanel({
   // "draft"ta risk kontrolü tek birincil aksiyondur; "review"da onay öne
   // geçer; "ready"de ikisi de ikincildir (onay zaten verildi, design.md §5:
   // ekran başına tek birincil aksiyon — burada hiç kalmaması da geçerlidir).
-  const reviewIsPrimary = status === "draft";
+  // Şablon katmanında risk kontrolü hiç yok, dolayısıyla birincil de olamaz;
+  // orada "draft"ın tek birincil aksiyonu doğrudan onaydır (aşağıya bkz.).
+  const reviewIsPrimary = aiEnabled && status === "draft";
+
+  /**
+   * ENGELLEYİCİ, 2026-09-15: `draft → review` geçişini yapan TEK kod
+   * /review rotası (`update contracts set status='review'`). Şablon katmanında
+   * risk kontrolü kapalı olduğu için o geçiş hiç olmaz — yani "Onayla" hiç
+   * görünmez, durum `ready` olmaz ve PDF düğmesi de hiç çıkmaz. Kısacası
+   * şablon katmanı satın alınamaz hale gelirdi.
+   *
+   * `approveContractAction` sunucuda zaten `.in("status", ["draft","review"])`
+   * kabul ediyor, yani bu yalnızca bir görünürlük koşulu; sunucu tarafında
+   * gevşetilen bir şey yok.
+   */
+  const canApprove = status === "review" || (!aiEnabled && status === "draft");
 
   return (
     // `w-full min-w-0`: tezgâh genişliği ResizeObserver ile ölçülüp belgenin
@@ -384,13 +414,19 @@ function DraftPanel({
             </ul>
           </div>
         )}
-        {reviewError && (
+        {aiEnabled && reviewError && (
           <p className="mt-3 text-helper text-state-error">
-            {t(reviewError === "limit" ? "review.limitReached" : "review.error")}
+            {t(
+              reviewError === "limit"
+                ? "review.limitReached"
+                : reviewError === "unavailable"
+                  ? "aiUnavailable"
+                  : "review.error",
+            )}
           </p>
         )}
 
-        {!isViewingHistory && <SuggestionPanel state={suggest} />}
+        {aiEnabled && !isViewingHistory && <SuggestionPanel state={suggest} />}
       </div>
 
       {!isViewingHistory && (
@@ -412,29 +448,34 @@ function DraftPanel({
 
           {!editMode && canEdit && sections.length > 0 && (
             <div className="flex items-center gap-2">
-              {/* Her zaman `secondary`: ekranın tek birincil aksiyonu risk
+              {/* İkisi de yalnızca AI katmanında var (2026-09-15). `secondary`
+                  olmaları ayrı bir kural: ekranın tek birincil aksiyonu risk
                   kontrolü (taslakta) ya da onay/PDF'tir (design.md §5/§12). */}
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={suggest.onRun}
-                disabled={suggest.running || suggest.applyingId !== null}
-              >
-                {suggest.running
-                  ? t("suggest.running")
-                  : suggest.items.length > 0
-                    ? t("suggest.rerun")
-                    : t("suggest.run")}
-              </Button>
-              <Button
-                variant={reviewIsPrimary ? "primary" : "secondary"}
-                size="sm"
-                onClick={onRunReview}
-                disabled={reviewing}
-              >
-                {reviewing ? t("review.running") : findings.length > 0 ? t("review.rerun") : t("review.run")}
-              </Button>
-              {status === "review" && (
+              {aiEnabled && (
+                <>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={suggest.onRun}
+                    disabled={suggest.running || suggest.applyingId !== null}
+                  >
+                    {suggest.running
+                      ? t("suggest.running")
+                      : suggest.items.length > 0
+                        ? t("suggest.rerun")
+                        : t("suggest.run")}
+                  </Button>
+                  <Button
+                    variant={reviewIsPrimary ? "primary" : "secondary"}
+                    size="sm"
+                    onClick={onRunReview}
+                    disabled={reviewing}
+                  >
+                    {reviewing ? t("review.running") : findings.length > 0 ? t("review.rerun") : t("review.run")}
+                  </Button>
+                </>
+              )}
+              {canApprove && (
                 <Button size="sm" onClick={onApprove} disabled={approving}>
                   {t("approve")}
                 </Button>
@@ -459,7 +500,11 @@ function DraftPanel({
                         </Button>
                       }
                       title={t("formRequirement.confirm.title")}
-                      description={`${t(`formRequirement.kinds.${formRequirement}`)} ${t("formRequirement.confirm.charge")}`}
+                      description={
+                        pdfCredits === null
+                          ? t(`formRequirement.kinds.${formRequirement}`)
+                          : `${t(`formRequirement.kinds.${formRequirement}`)} ${t("formRequirement.confirm.charge", { credits: pdfCredits })}`
+                      }
                       confirmLabel={t("formRequirement.confirm.action")}
                       cancelLabel={t("formRequirement.confirm.cancel")}
                       confirmVariant="primary"
@@ -476,7 +521,22 @@ function DraftPanel({
               )}
             </div>
           )}
-          {status === "ready" && pdfError && (
+          {/* Üç ayrı sebep, üç ayrı mesaj: "tekrar deneyin" sıfır bakiyede
+              ASLA işe yaramaz (sohbet tarafında aynı hata 2026-09-14'te
+              kapatılmıştı), 503 ise sunucunun o anki kapasitesi — kullanıcının
+              düzeltebileceği bir şey yok ama beklemesi işe yarar. */}
+          {status === "ready" && pdfError === "credits" && (
+            <p className="w-full text-helper text-state-error">
+              {t("pdf.errorCredits")}{" "}
+              <Link href="/settings" className="underline underline-offset-2">
+                {t("pdf.errorCreditsLink")}
+              </Link>
+            </p>
+          )}
+          {status === "ready" && pdfError === "busy" && (
+            <p className="w-full text-helper text-state-error">{t("pdf.errorBusy")}</p>
+          )}
+          {status === "ready" && pdfError === "generic" && (
             <p className="w-full text-helper text-state-error">{t("pdf.error")}</p>
           )}
         </div>

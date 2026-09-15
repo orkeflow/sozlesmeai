@@ -51,13 +51,16 @@ export default async function AdminOverviewPage({ params }: PageProps<"/[locale]
     getAdminFinancials(),
   ]);
 
-  /* Para birimi arayüz dilinden BAĞIMSIZ olarak ₺: kur TRY, yalnızca gösterim
-     biçimi yerelleştirilir. Maliyet kesirli çıkabildiği için 2 basamağa
-     yuvarlanır — ham toLocaleString uzun ondalık basardı. */
+  /* Para birimi arayüz dilinden BAĞIMSIZ olarak USD (2026-09-15'te ₺'den
+     geçildi): fiyatlar Creem ürünlerinde dolar cinsinden tanımlı ve sağlayıcı
+     faturaları da dolar — yani artık raporun iki tarafı da aynı para birimi ve
+     arada elle bakımlı bir kur yok. Yalnızca gösterim biçimi yerelleştirilir.
+     Maliyet kesirli çıkabildiği için 2 basamağa yuvarlanır — ham
+     toLocaleString uzun ondalık basardı. */
   const money = (value: number) =>
-    new Intl.NumberFormat("tr-TR", {
+    new Intl.NumberFormat("en-US", {
       style: "currency",
-      currency: "TRY",
+      currency: "USD",
       maximumFractionDigits: 2,
     }).format(value);
 
@@ -86,16 +89,16 @@ export default async function AdminOverviewPage({ params }: PageProps<"/[locale]
         ) : (
           <>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <MetricCard label={tFin("revenue")} value={money(financials.revenueTry)} />
+              <MetricCard label={tFin("revenue")} value={money(financials.revenueUsd)} />
               <MetricCard
                 label={tFin("cost")}
-                value={financials.costTry === null ? tFin("ratesMissing") : money(financials.costTry)}
+                value={financials.costUsd === null ? tFin("ratesMissing") : money(financials.costUsd)}
               />
               <MetricCard
                 label={tFin("net")}
-                value={financials.netTry === null ? tFin("ratesMissing") : money(financials.netTry)}
+                value={financials.netUsd === null ? tFin("ratesMissing") : money(financials.netUsd)}
                 valueClassName={
-                  financials.netTry !== null && financials.netTry < 0 ? "text-state-error" : undefined
+                  financials.netUsd !== null && financials.netUsd < 0 ? "text-state-error" : undefined
                 }
               />
             </div>

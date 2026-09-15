@@ -35,7 +35,16 @@ export function verifyWebhookSignature(rawBody: string, signature: string | null
  * kredi yazılmamalıdır. `order.id` de zorunlu — defterin idempotency anahtarı
  * o; onsuz Creem'in 5 denemeli yeniden gönderimi aynı ödemeyi 5 kez
  * kredilendirirdi.
+ *
+ * ÜRÜN ALANI (2026-09-15, paketlerle birlikte): kaç kredi yazılacağını bu
+ * belirliyor. `nullish` ve iki yerde birden aranıyor (`object.product` ve
+ * `order.product`), çünkü Creem'in gövdesinde alanın yeri sürüme/olaya göre
+ * değişebiliyor ve dizeyle nesne biçimlerinin ikisi de belgelenmiş. Yokluğu
+ * şemayı düşürmüyor: onun yerine `productIdOf` null döner ve route parayı
+ * alınmış/kredisi yazılmamış bir durum olarak 500'le işaretler — Creem
+ * yeniden dener, biz de eksik env'i o pencerede tamamlayabiliriz.
  */
+const productRefSchema = z.union([z.string().min(1), z.object({ id: z.string().min(1) })]);
 const checkoutCompletedSchema = z.object({
   id: z.string().min(1),
   eventType: z.literal("checkout.completed"),
@@ -43,13 +52,18 @@ const checkoutCompletedSchema = z.object({
     id: z.string().min(1),
     request_id: z.string().nullish(),
     status: z.string().nullish(),
+    product: productRefSchema.nullish(),
     order: z.object({
       id: z.string().min(1),
       status: z.string().nullish(),
+      product: productRefSchema.nullish(),
     }),
     metadata: z.object({
       workspace_id: z.string().uuid(),
       user_id: z.string().uuid().nullish(),
+      /* Çapraz kontrol için; kredi adedinin KAYNAĞI değil (config.ts). */
+      pack: z.string().nullish(),
+      credits: z.string().nullish(),
     }),
   }),
 });
@@ -85,4 +99,12 @@ export function parseWebhookEvent(rawBody: string): ParsedEvent {
   if (!parsed.success) return { kind: "invalid" };
 
   return { kind: "checkout_completed", event: parsed.data };
+}
+
+/** Olaydaki ürün kimliği — iki olası konum, iki olası biçim. Bulunamazsa
+ *  `null` ve çağıran kredi YAZMAZ. */
+export function productIdOf(event: CheckoutCompleted): string | null {
+  const ref = event.object.product ?? event.object.order.product ?? null;
+  if (ref === null) return null;
+  return typeof ref === "string" ? ref : ref.id;
 }

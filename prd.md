@@ -14,11 +14,11 @@ The product focuses on contract creation, editing, PDF generation, and archiving
 - To reduce the experience of blank templates and complex forms through natural language flow.
 - To present the AI ​​draft in a user-controlled, editable format.
 - To combine PDF generation and archiving into a single workflow.
-- To support a prepaid, pay-as-you-go credit model with no subscription and no monthly renewal. - To transparently display, at every step, that the charge is taken at PDF generation and what the remaining balance is.
+- To support a prepaid, pay-as-you-go credit model with no subscription and no monthly renewal, priced in two tiers: contracts drafted with AI and contracts built from ready templates. - To transparently display, at every step, that the charge is taken at PDF generation and what the remaining balance is.
 
 ### Definition of Success
 
-The user registers (starting with a trial credit), describes their needs, answers AI questions, reviews the draft, generates the PDF, sees the single credit that this deducted, and accesses the document.
+The user registers (starting with trial credits), describes their needs, answers AI questions, reviews the draft, generates the PDF, sees the credits that this deducted, and accesses the document.
 
 ## 3. MVP Scope
 
@@ -80,7 +80,7 @@ Freelancers and agencies. This segment has a recurring need for contracts and th
 9. The user reviews and approves the changes.
 10. The system shows what generating the PDF will cost and the remaining balance.
 11. The user initiates the PDF creation process.
-12. The PDF is created and one credit is deducted. Further PDFs of the same contract are not charged again.
+12. The PDF is created and the contract's credits are deducted — 10 for a contract drafted with AI, 3 for one built from a ready template (2026-09-15). Further PDFs of the same contract are not charged again.
 13. The document and its version are archived.
 14. The user downloads or shares the PDF.
 

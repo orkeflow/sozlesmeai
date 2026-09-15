@@ -15,8 +15,10 @@ import {
   getContractShares,
   getContractVersions,
   getMembershipRole,
+  getOperationCredits,
 } from "@/lib/dal";
 import { sectionsSchema } from "@/lib/contracts/schema";
+import { aiEnabledFor, pdfOperationFor, toContractOrigin } from "@/lib/credits/operations";
 import { interviewStateSchema } from "@/lib/contracts/interview";
 import type { AppLocale } from "@/i18n/routing";
 
@@ -49,6 +51,15 @@ export default async function ContractDetailPage({ params }: PageProps<"/[locale
   const canEdit = role !== null && role !== "viewer";
 
   /**
+   * Şablondan doğan sözleşmede AI YÜZEYİ YOK (fiyat kararı 2026-09-15): o
+   * katman 3 krediye doldur-ve-indir satılıyor, AI'lı katman 10 krediye.
+   * Düğmeler gizlenir (disabled DEĞİL — satın alınmamış bir şeyin gri düğmesi
+   * onu var gibi gösterir); sunucu tarafı ayrıca 403 döner.
+   */
+  const origin = toContractOrigin(contract.origin);
+  const aiEnabled = aiEnabledFor(origin);
+
+  /**
    * EKRAN SEÇİMİ SÜRÜM VARLIĞINDAN türetiliyor, `contracts.status`tan değil.
    *
    * `status` beş değerli bir enum ve işi gözden geçirme yaşam döngüsü; her
@@ -64,7 +75,7 @@ export default async function ContractDetailPage({ params }: PageProps<"/[locale
    * sözleşmeleri çalışır tutuyor.
    */
   const interviewState = rawInterview ? interviewStateSchema.safeParse(rawInterview.state) : null;
-  if (rawVersions.length === 0 && interviewState?.success) {
+  if (aiEnabled && rawVersions.length === 0 && interviewState?.success) {
     return (
       <div>
         <h1 className="mb-4 text-page-title font-heading text-ink-950">
@@ -80,6 +91,16 @@ export default async function ContractDetailPage({ params }: PageProps<"/[locale
       </div>
     );
   }
+
+  /**
+   * PDF'in kaç krediye mal olacağı — onay diyaloğundaki ücret cümlesi için.
+   * DB'den okunuyor, TS'e yazılmıyor: rakam `operation_costs`ta veri
+   * (bkz. getOperationCredits). `null` gelirse cümle hiç gösterilmez.
+   *
+   * Yukarıdaki Promise.all'a katılmıyor çünkü görüşme dalı bu noktaya hiç
+   * gelmiyor — orada PDF düğmesi yok, yani okuma da boşa giderdi.
+   */
+  const pdfCredits = await getOperationCredits(pdfOperationFor(origin));
 
   const messages: ChatMessage[] = rawMessages.map((m) => ({
     id: String(m.id),
@@ -120,6 +141,8 @@ export default async function ContractDetailPage({ params }: PageProps<"/[locale
         initialFindings={findings}
         initialShares={shares}
         initialFormRequirement={formRequirement}
+        aiEnabled={aiEnabled}
+        pdfCredits={pdfCredits}
       />
     </div>
   );

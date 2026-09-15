@@ -14,6 +14,7 @@ import {
 import { sectionsSchema, upsertSections, type ContractSections } from "@/lib/contracts/schema";
 import { routing } from "@/i18n/routing";
 import { uuidSchema, createContractVersionResultSchema } from "@/lib/db/schemas";
+import { aiEnabledFor, toContractOrigin } from "@/lib/credits/operations";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
 
@@ -75,7 +76,7 @@ export const POST = withApiErrors("contracts/turn", async function POST(
 
   const { data: contract, error: contractError } = await supabase
     .from("contracts")
-    .select("id, workspace_id, contract_type, status")
+    .select("id, workspace_id, contract_type, status, origin")
     .eq("id", contractId)
     .maybeSingle();
 
@@ -95,6 +96,23 @@ export const POST = withApiErrors("contracts/turn", async function POST(
 
   if (!membership || !["admin", "editor"].includes(membership.role)) {
     return Response.json({ error: "unauthorized" }, { status: 403 });
+  }
+
+  /**
+   * ŞABLON KATMANI AI KAPSAMAZ (fiyat kararı 2026-09-15). Şablondan doğan
+   * sözleşmenin PDF'i 3 kredi, AI ile üretilenin 10 — aradaki farkın karşılığı
+   * tam olarak bu kapı.
+   *
+   * 403, 402 değil: para sorunu yok, kredi yüklemek bu kapıyı açmaz. 429 de
+   * değil: kota dolmadı, durum kalıcı (contracts.origin DEĞİŞMEZ), yani tekrar
+   * denemek hiçbir zaman işe yaramaz. İstemcide düğmeler zaten render
+   * edilmiyor; bu kapı eski bir sekme ya da doğrudan istek içindir.
+   *
+   * İkinci kat DB'de: create_contract_version şablon origin'de 'manual'
+   * dışındaki her kaynağı reddediyor (20260915110000).
+   */
+  if (!aiEnabledFor(toContractOrigin(contract.origin))) {
+    return Response.json({ error: "ai_not_available" }, { status: 403 });
   }
 
   let rawBody: unknown;
@@ -138,9 +156,13 @@ export const POST = withApiErrors("contracts/turn", async function POST(
   // olurdu ve sıfır bakiyeli bir hesap sınırsız OpenAI token'ı
   // yakabilirdi. Kapı "bu tur kaça mal olur"u değil, "kullanıcı sonunda
   // çıktının parasını ödeyebilir mi"yi sorar.
+  //
+  // 2026-09-15: o çıktının fiyatı artık sözleşmenin doğuş yoluna bağlı. Bu
+  // rota yukarıdaki origin kapısından sonra yalnızca 'ai' sözleşmelerde
+  // çalıştığı için sorulan işlem sabit `pdf_generate_ai` — eşik 10 kredi.
   const affordResult = await dbRpc(
     "contracts/turn:can_afford",
-    () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: "pdf_generate" }),
+    () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: "pdf_generate_ai" }),
     z.boolean(),
   );
   if (!affordResult.ok) return dbResultToResponse(affordResult);
