@@ -47,3 +47,9 @@ next-env.d.ts
 
 # check:pdf çıktısı (scripts/check-pdf.mjs), commit edilmez
 /scratch/
+
+# DB şifresi düz metin duruyor; .env* kuralı bunu kapsamıyor
+/password
+
+# supabase CLI çalışma dosyaları (db push/query sırasında oluşur)
+/supabase/.temp/
