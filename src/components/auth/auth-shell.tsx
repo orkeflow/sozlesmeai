@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 
 import { Link } from "@/i18n/navigation";
 
@@ -18,8 +19,25 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
       <div className="bg-ink-950 px-6 py-8 lg:flex lg:w-2/5 lg:flex-col lg:justify-center lg:px-12 lg:py-10">
-        <Link href="/" className="text-card-title font-heading text-paper-50">
-          {tNav("brand")}
+        {/*
+         * Navbar'ın vektör `BrandLockup`'ı yerine kaynak kilidin kendisi:
+         * `brand/sozlesmeai-logo.png` içerik kutusuna kırpılıp siyah zemini
+         * alfaya çevrilerek `public/brand/`e türetildi (tarif CLAUDE.md'de).
+         * `w-fit` şart — `lg:flex-col` kapsayıcıda `<a>` aksi halde panelin
+         * tamamına gerilir ve tıklama alanı logodan bağımsız büyür.
+         */}
+        <Link href="/" className="inline-block w-fit">
+          <Image
+            src="/brand/sozlesmeai-logo.png"
+            alt={tNav("brand")}
+            width={1403}
+            height={287}
+            priority
+            // Kutu sabit genişlikte; `sizes` olmadan optimizer 3840px'lik
+            // varyantı indiriyor (srcSet 1x/2x deviceSizes'tan türüyor).
+            sizes="(min-width: 1024px) 300px, 220px"
+            className="h-auto w-[220px] lg:w-[300px]"
+          />
         </Link>
         <h1 className="mt-6 hidden font-heading text-section text-paper-50 lg:block">
           {tBrand("title")}
