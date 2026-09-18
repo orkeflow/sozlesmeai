@@ -8,7 +8,7 @@ import { BrandLockup } from "@/components/brand/brand-lockup";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/landing/container";
 import { LocaleSwitcher } from "@/components/landing/locale-switcher";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -19,12 +19,54 @@ const NAV_ITEMS = [
 ] as const;
 
 /**
+ * Menü maddeleri landing'in kendi bölümlerine işaret eder. Landing üzerinde
+ * bunlar gerçek sayfa içi çapadır ve düz `<a>` ile kaymalıdır. `/about`,
+ * `/contact`, `/terms` ve `/privacy` gibi bağımsız sayfalarda ise o bölümler
+ * sayfada YOKTUR: çapa kullanıcıyı hiçbir yere götürmez, yalnızca URL'e ölü
+ * bir fragment ekler. Orada aynı hedef, landing'e giden locale önekli bir
+ * route olmalı — bu yüzden `@/i18n/navigation`ın `Link`i devreye giriyor,
+ * `next/link` dil önekini düşürürdü.
+ *
+ * Aynı ayrım footer'da `isAnchor()` olarak zaten var; burada `NAV_ITEMS` iki
+ * kez (masaüstü ve mobil çekmece) dönüldüğü için ayrı bir bileşene çıkarıldı.
+ */
+function NavLink({
+  href,
+  onLanding,
+  className,
+  onClick,
+  children,
+}: {
+  href: string;
+  onLanding: boolean;
+  className: string;
+  onClick?: () => void;
+  children: React.ReactNode;
+}) {
+  if (onLanding) {
+    return (
+      <a href={href} onClick={onClick} className={className}>
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={`/${href}`} onClick={onClick} className={className}>
+      {children}
+    </Link>
+  );
+}
+
+/**
  * design.md §6.1 — ink-950 zemin, stone-400 navigasyon metni,
  * paper-50 hover, brand-red-600 ana buton. Menü sade tutulur.
  */
 export function SiteHeader() {
   const t = useTranslations("nav");
   const [open, setOpen] = useState(false);
+  // `usePathname` locale önekini soyar: landing'de "/", diğerlerinde "/about".
+  const onLanding = usePathname() === "/";
 
   return (
     <header className="sticky top-0 z-50 bg-ink-950">
@@ -36,25 +78,39 @@ export function SiteHeader() {
       </a>
 
       <Container className="flex h-16 items-center justify-between gap-6">
-        <a
-          href="#main"
-          className="text-card-title font-heading font-bold tracking-tight text-paper-50"
-        >
-          <BrandLockup />
-        </a>
+        {/*
+          Landing'de `#main` doğru davranış (içeriğin başına dön); bağımsız bir
+          sayfada marka kilidi eve götürmeli, yoksa hiçbir şey yapmaz.
+        */}
+        {onLanding ? (
+          <a
+            href="#main"
+            className="text-card-title font-heading font-bold tracking-tight text-paper-50"
+          >
+            <BrandLockup />
+          </a>
+        ) : (
+          <Link
+            href="/"
+            className="text-card-title font-heading font-bold tracking-tight text-paper-50"
+          >
+            <BrandLockup />
+          </Link>
+        )}
 
         <nav
           className="hidden items-center gap-7 lg:flex"
           aria-label={t("brand")}
         >
           {NAV_ITEMS.map((item) => (
-            <a
+            <NavLink
               key={item.key}
               href={item.href}
+              onLanding={onLanding}
               className="text-helper text-stone-400 transition-colors hover:text-paper-50"
             >
               {t(item.key)}
-            </a>
+            </NavLink>
           ))}
         </nav>
 
@@ -102,14 +158,15 @@ export function SiteHeader() {
       >
         <Container className="flex flex-col gap-1 py-4">
           {NAV_ITEMS.map((item) => (
-            <a
+            <NavLink
               key={item.key}
               href={item.href}
+              onLanding={onLanding}
               onClick={() => setOpen(false)}
               className="rounded-[var(--radius)] px-2 py-2.5 text-stone-400 transition-colors hover:bg-paper-50/5 hover:text-paper-50"
             >
               {t(item.key)}
-            </a>
+            </NavLink>
           ))}
           <div className="mt-2 flex items-center justify-between gap-3 border-t border-ink-800 pt-4">
             <LocaleSwitcher />
