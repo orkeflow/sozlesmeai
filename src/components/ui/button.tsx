@@ -30,7 +30,7 @@ const buttonVariants = cva(
         /** Koyu yüzey üzerinde ikincil aksiyon (design.md §6.2). */
         onDark:
           "border border-stone-200/40 bg-transparent text-paper-50 hover:bg-paper-50/10 focus-visible:ring-offset-ink-950 disabled:opacity-50",
-        /** Kırmızı/koyu zeminde ters birincil aksiyon (design.md §6.9). */
+        /** Kırmızı/koyu zeminde ters birincil aksiyon (design.md §6.10). */
         inverse:
           "bg-paper-50 text-ink-950 hover:bg-paper-100 focus-visible:ring-offset-transparent disabled:opacity-50",
       },

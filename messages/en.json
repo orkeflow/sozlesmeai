@@ -130,6 +130,75 @@
       }
     }
   },
+  "roadmap": {
+    "title": "What's next",
+    "description": "The product's next two steps. Neither is available yet.",
+    "items": {
+      "lawyer": {
+        "title": "Send to a lawyer",
+        "body": "You will be able to send a contract you have approved straight to a lawyer for review. For now, sharing works by copying a link."
+      },
+      "petitions": {
+        "title": "Petitions",
+        "body": "Alongside contracts, petition documents will be drafted too. The headings we plan to cover are listed below; pricing and timing are not decided yet."
+      }
+    },
+    "petitionList": {
+      "title": "Petitions we plan to cover",
+      "note": "None of these can be drafted yet. The list is a scope note; which petitions are added, and when, may still change.",
+      "groups": {
+        "work": {
+          "title": "Work and employment",
+          "items": {
+            "resignation": "Resignation letter",
+            "leave": "Leave request",
+            "excuse": "Absence excuse letter",
+            "severance": "Severance pay claim",
+            "reinstatement": "Reinstatement claim",
+            "workAccident": "Workplace accident report"
+          }
+        },
+        "legal": {
+          "title": "Legal and complaints",
+          "items": {
+            "complaint": "Complaint letter",
+            "criminalComplaint": "Criminal complaint",
+            "objection": "Objection letter",
+            "formalNotice": "Formal notice (ihtarname)",
+            "poaRevocation": "Power of attorney revocation",
+            "enforcementObjection": "Enforcement objection",
+            "alimony": "Alimony claim"
+          }
+        },
+        "consumer": {
+          "title": "Consumer",
+          "items": {
+            "consumerComplaint": "Consumer complaint",
+            "defectiveGoods": "Defective goods return"
+          }
+        },
+        "property": {
+          "title": "Rent and property",
+          "items": {
+            "leaseTermination": "Lease termination notice",
+            "eviction": "Eviction notice",
+            "titleTransfer": "Title deed transfer request"
+          }
+        },
+        "official": {
+          "title": "Official and education",
+          "items": {
+            "enrolmentFreeze": "Enrolment freeze request",
+            "scholarship": "Scholarship application",
+            "municipality": "Municipality application",
+            "nameChange": "Name change petition",
+            "medicalReport": "Medical report request",
+            "freedomOfInformation": "Freedom of information request"
+          }
+        }
+      }
+    }
+  },
   "pricing": {
     "title": "Pricing",
     "description": "No subscription, no monthly fee. Load credit up front and spend it only on the contract whose PDF you take away.",

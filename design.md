@@ -188,7 +188,42 @@ flow because it is an entry path, not a feature.
 - Icon: `ink-900`
 - Featured card: `ink-950` background, `paper-50` text and small red highlight
 
-#### 6.7 Price
+#### 6.7 What's next
+
+Two features the product does not have yet — sending a finished contract to a lawyer for
+review, and petitions — are named here rather than in the menu. §7.1's rule is not bent by
+this: a feature that is not active never appears in the main navigation, and a nav item with
+nothing behind it is deleted rather than stubbed. A line on the marketing page promises
+nothing the user can click into and find empty. This is allowed only for work that is
+deferred; the signature features are cancelled, not deferred, and must never be written as
+"coming soon" anywhere.
+
+- Background: `paper-50`, with a `stone-200` border above and below. The band above (§6.6) is
+  `paper-100` and the band below (§6.8) is `paper-50`, so those two borders are what keep this
+  section from merging into either of its neighbours
+- Shorter vertical rhythm and a smaller heading than the sections around it. This one
+  describes what the product does **not** have, so it must not carry the weight of §6.6's
+  feature grid
+- **No cards, no red, no CTA.** Not cards, because not all content belongs inside one (§5);
+  not red, because red marks action and importance (§3) and there is nothing here to act on;
+  no CTA, because the page's single primary action belongs to §6.8
+- Each item: a line icon, the title, a neutral "coming soon" chip (`paper-100` surface,
+  `stone-200` border, `stone-600` text) and one line of body text
+- The copy stays narrow enough not to promise what is not owned: sending a contract to a
+  lawyer is not an undertaking to provide legal advice, and the petition side's price and
+  timing are stated as undecided (§1: no legal guarantee claims)
+- Under those two items, separated by a `stone-200` rule, sits a grouped list of the
+  petition headings the product intends to cover: five groups, 24 names, at helper size in
+  `stone-800`, with the group labels reusing the form's own fieldset legend treatment. The
+  three rules above hold for the list too — the names are not cards, not links, and carry
+  no chip of their own, because the "coming soon" chip already hangs on the petition item
+- A note line under that list is **mandatory**. Naming 24 concrete headings is a stronger
+  claim than the rest of the section makes; the note is what stops it from binding, by
+  saying that none of them can be drafted yet and that the list may still change. The list
+  is copy and is derived from no registry — unlike §6.5's template grid, adding or removing
+  a heading is a hand edit in both message files
+
+#### 6.8 Price
 
 There are two prices, and the comparison between them *is* the section's message: a
 contract drafted with AI and a contract filled in from a template are different products
@@ -215,13 +250,13 @@ freely across both.
 - One plain closing line stating when the charge happens — still the single most
   important sentence in the section, and still must not read as marketing
 
-#### 6.8 Trust Section
+#### 6.9 Trust Section
 
 - Background: `paper-50`
 - Trust messages: data control, version history, document archive, user confirmation
 - Red should only be used for critical emphasis. - Avoid claims such as legal guarantees or “completely error-free contract”.
 
-#### 6.9 Final CTA
+#### 6.10 Final CTA
 
 - Background: `brand-red-700` or `ink-950`
 

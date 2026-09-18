@@ -6,7 +6,7 @@ import { Container } from "@/components/landing/container";
 import { SectionHeading } from "@/components/landing/section-heading";
 
 /**
- * design.md §6.7 — İKİ KART (2026-09-15).
+ * design.md §6.8 — İKİ KART (2026-09-15).
  *
  * Tarihçe iki dönüş yaptı ve ikisi de burada yazılı olmalı: eskiden üç paket
  * kartı vardı; paket/abonelik modeli terk edilince (20260910120000) tek bir
@@ -22,7 +22,7 @@ import { SectionHeading } from "@/components/landing/section-heading";
  * yerine yüzey ve çerçeveyle kuruluyor (AI kartı `ink-950` çerçeve, şablon
  * kartı `stone-200`).
  *
- * Paketler kart DEĞİL, düz liste: kart içinde kart, §6.7'nin açıkça
+ * Paketler kart DEĞİL, düz liste: kart içinde kart, §6.8'in açıkça
  * yasakladığı şey.
  *
  * `*_FEATURE_KEYS` kısa ("f1") değil TAM yol tutar ve iki katman için İKİ AYRI
@@ -93,7 +93,7 @@ export function PricingSection() {
           </div>
 
           {/* Şablon katmanı — sakin kart. Kapsam dışı olanı SÖYLÜYOR: bu bir
-              sınır bilgisi, aşağı satış değil (design.md §6.7). */}
+              sınır bilgisi, aşağı satış değil (design.md §6.8). */}
           <div className="flex flex-col rounded-2xl border border-stone-200 bg-paper-100 p-7">
             <h3 className="text-card-title font-semibold text-ink-950">
               {t("tiers.template.name")}

@@ -130,6 +130,75 @@
       }
     }
   },
+  "roadmap": {
+    "title": "Sırada ne var",
+    "description": "Ürünün bir sonraki iki adımı. İkisi de henüz kullanılamıyor.",
+    "items": {
+      "lawyer": {
+        "title": "Avukata gönderme",
+        "body": "Onayladığın sözleşmeyi, incelemesi için doğrudan bir avukata iletebileceksin. Şu anda paylaşım yalnızca bağlantı kopyalayarak yapılıyor."
+      },
+      "petitions": {
+        "title": "Dilekçeler",
+        "body": "Sözleşmelerin yanında dilekçe metinleri de hazırlanabilecek. Hangi başlıkların kapsanacağı aşağıda; fiyatlandırma ve takvim henüz belirlenmedi."
+      }
+    },
+    "petitionList": {
+      "title": "Hazırlanması planlanan dilekçeler",
+      "note": "Bu başlıkların hiçbiri şu anda hazırlanamıyor. Liste bir kapsam notudur; hangi dilekçelerin ekleneceği ve ne zaman ekleneceği değişebilir.",
+      "groups": {
+        "work": {
+          "title": "İş ve çalışma",
+          "items": {
+            "resignation": "İstifa dilekçesi",
+            "leave": "İzin dilekçesi",
+            "excuse": "Mazeret dilekçesi",
+            "severance": "Kıdem tazminatı dilekçesi",
+            "reinstatement": "İşe iade dilekçesi",
+            "workAccident": "İş kazası dilekçesi"
+          }
+        },
+        "legal": {
+          "title": "Hukuk ve şikayet",
+          "items": {
+            "complaint": "Şikayet dilekçesi",
+            "criminalComplaint": "Suç duyurusu dilekçesi",
+            "objection": "İtiraz dilekçesi",
+            "formalNotice": "İhtarname",
+            "poaRevocation": "Vekaletname iptali dilekçesi",
+            "enforcementObjection": "İcra itiraz dilekçesi",
+            "alimony": "Nafaka dilekçesi"
+          }
+        },
+        "consumer": {
+          "title": "Tüketici",
+          "items": {
+            "consumerComplaint": "Tüketici şikayet dilekçesi",
+            "defectiveGoods": "Ayıplı mal iade dilekçesi"
+          }
+        },
+        "property": {
+          "title": "Kira ve emlak",
+          "items": {
+            "leaseTermination": "Kira fesih dilekçesi",
+            "eviction": "Tahliye dilekçesi",
+            "titleTransfer": "Tapu devir dilekçesi"
+          }
+        },
+        "official": {
+          "title": "Resmî ve eğitim",
+          "items": {
+            "enrolmentFreeze": "Kayıt dondurma dilekçesi",
+            "scholarship": "Burs başvuru dilekçesi",
+            "municipality": "Belediye başvuru dilekçesi",
+            "nameChange": "İsim değişikliği dilekçesi",
+            "medicalReport": "Sağlık raporu dilekçesi",
+            "freedomOfInformation": "Bilgi edinme dilekçesi"
+          }
+        }
+      }
+    }
+  },
   "pricing": {
     "title": "Fiyatlandırma",
     "description": "Abonelik yok, aylık ücret yok. Krediyi önceden yükler, yalnızca PDF'ini aldığın sözleşme için harcarsın.",

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/landing/container";
 
 /**
- * design.md §6.9 — brand-red-700 zemin, paper-50 başlık,
+ * design.md §6.10 — brand-red-700 zemin, paper-50 başlık,
  * #F3D2D0 açıklama, paper-50 zeminli / ink-950 metinli CTA.
  */
 export function FinalCta() {
