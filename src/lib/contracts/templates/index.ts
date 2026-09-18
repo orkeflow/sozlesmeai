@@ -1,7 +1,6 @@
 import { employmentTemplate } from "./employment";
 import { ndaTemplate } from "./nda";
 import { rentalTemplate } from "./rental";
-import { resignationTemplate } from "./resignation";
 import { serviceTemplate } from "./service";
 import type { ContractTemplate } from "./types";
 
@@ -20,7 +19,6 @@ const ALL_TEMPLATES: readonly ContractTemplate[] = [
   employmentTemplate,
   ndaTemplate,
   serviceTemplate,
-  resignationTemplate,
 ];
 
 export const CONTRACT_TEMPLATES = ALL_TEMPLATES;

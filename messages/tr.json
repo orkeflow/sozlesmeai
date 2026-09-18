@@ -132,70 +132,11 @@
   },
   "roadmap": {
     "title": "Sırada ne var",
-    "description": "Ürünün bir sonraki iki adımı. İkisi de henüz kullanılamıyor.",
+    "description": "Ürünün bir sonraki adımı. Henüz kullanılamıyor.",
     "items": {
       "lawyer": {
         "title": "Avukata gönderme",
         "body": "Onayladığın sözleşmeyi, incelemesi için doğrudan bir avukata iletebileceksin. Şu anda paylaşım yalnızca bağlantı kopyalayarak yapılıyor."
-      },
-      "petitions": {
-        "title": "Dilekçeler",
-        "body": "Sözleşmelerin yanında dilekçe metinleri de hazırlanabilecek. Hangi başlıkların kapsanacağı aşağıda; fiyatlandırma ve takvim henüz belirlenmedi."
-      }
-    },
-    "petitionList": {
-      "title": "Hazırlanması planlanan dilekçeler",
-      "note": "Bu başlıkların hiçbiri şu anda hazırlanamıyor. Liste bir kapsam notudur; hangi dilekçelerin ekleneceği ve ne zaman ekleneceği değişebilir.",
-      "groups": {
-        "work": {
-          "title": "İş ve çalışma",
-          "items": {
-            "resignation": "İstifa dilekçesi",
-            "leave": "İzin dilekçesi",
-            "excuse": "Mazeret dilekçesi",
-            "severance": "Kıdem tazminatı dilekçesi",
-            "reinstatement": "İşe iade dilekçesi",
-            "workAccident": "İş kazası dilekçesi"
-          }
-        },
-        "legal": {
-          "title": "Hukuk ve şikayet",
-          "items": {
-            "complaint": "Şikayet dilekçesi",
-            "criminalComplaint": "Suç duyurusu dilekçesi",
-            "objection": "İtiraz dilekçesi",
-            "formalNotice": "İhtarname",
-            "poaRevocation": "Vekaletname iptali dilekçesi",
-            "enforcementObjection": "İcra itiraz dilekçesi",
-            "alimony": "Nafaka dilekçesi"
-          }
-        },
-        "consumer": {
-          "title": "Tüketici",
-          "items": {
-            "consumerComplaint": "Tüketici şikayet dilekçesi",
-            "defectiveGoods": "Ayıplı mal iade dilekçesi"
-          }
-        },
-        "property": {
-          "title": "Kira ve emlak",
-          "items": {
-            "leaseTermination": "Kira fesih dilekçesi",
-            "eviction": "Tahliye dilekçesi",
-            "titleTransfer": "Tapu devir dilekçesi"
-          }
-        },
-        "official": {
-          "title": "Resmî ve eğitim",
-          "items": {
-            "enrolmentFreeze": "Kayıt dondurma dilekçesi",
-            "scholarship": "Burs başvuru dilekçesi",
-            "municipality": "Belediye başvuru dilekçesi",
-            "nameChange": "İsim değişikliği dilekçesi",
-            "medicalReport": "Sağlık raporu dilekçesi",
-            "freedomOfInformation": "Bilgi edinme dilekçesi"
-          }
-        }
       }
     }
   },
@@ -223,7 +164,7 @@
         "credits": "3 kredi",
         "tagline": "Hazır bir şablonun alanlarını doldur, sözleşmen anında hazır olsun.",
         "features": {
-          "f1": "Kira, iş, gizlilik, hizmet ve istifa şablonları",
+          "f1": "Kira, iş, gizlilik ve hizmet şablonları",
           "f2": "Alanları doldur, belge anında oluşsun",
           "f3": "Elle düzenleme ve sürüm geçmişi",
           "f4": "PDF, arşiv ve bağlantıyla paylaşım"
@@ -234,12 +175,12 @@
     "cta": "Ücretsiz dene",
     "ctaNote": "Kayıt olduğunda 10 kredi hediye — bir AI sözleşmesi ya da üç şablon sözleşmesi.",
     "packs": {
-      "title": "Kredi paketleri",
-      "description": "Kredi bir katmana bağlı değil; hangi yolu seçersen orada harcanır.",
-      "p3": { "credits": "3 kredi", "price": "$2.99" },
-      "p10": { "credits": "10 kredi", "price": "$9.99" },
-      "p50": { "credits": "50 kredi", "price": "$39.99" },
-      "p150": { "credits": "150 kredi", "price": "$99.99" },
+      "title": "Sözleşme paketleri",
+      "description": "Paketler kredi olarak yüklenir; kredi bir katmana bağlı değil, hangi yolu seçersen orada harcanır.",
+      "p3": { "contracts": "1 şablon sözleşmesi", "credits": "3 kredi", "price": "$2.99" },
+      "p10": { "contracts": "1 AI sözleşmesi ya da 3 şablon", "credits": "10 kredi", "price": "$9.99" },
+      "p50": { "contracts": "5 AI sözleşmesi ya da 16 şablon", "credits": "50 kredi · %20 indirim", "price": "$39.99" },
+      "p150": { "contracts": "15 AI sözleşmesi ya da 50 şablon", "credits": "150 kredi · %33 indirim", "price": "$99.99" },
       "footnote": "Ücret yalnızca PDF oluşturduğunda düşer. Aynı sözleşmenin sonraki PDF'leri ücretsizdir."
     }
   },
@@ -280,7 +221,7 @@
       },
       "types": {
         "question": "Hangi sözleşme türleri destekleniyor?",
-        "answer": "Kira, iş, gizlilik (NDA), hizmet ve istifa için hazır şablonlar var; alanları doldurup sözleşmeyi anında oluşturabilirsin — bu yol daha ucuzdur ama AI özelliklerini kapsamaz. Uygun bir şablon yoksa ihtiyacını anlatarak başla: sistem uygun türü önerir, önerdiği türü kabul edebilir ya da değiştirebilirsin."
+        "answer": "Kira, iş, gizlilik (NDA) ve hizmet için hazır şablonlar var; alanları doldurup sözleşmeyi anında oluşturabilirsin — bu yol daha ucuzdur ama AI özelliklerini kapsamaz. Uygun bir şablon yoksa ihtiyacını anlatarak başla: sistem uygun türü önerir, önerdiği türü kabul edebilir ya da değiştirebilirsin."
       },
       "credits": {
         "question": "Ücret ne zaman alınır?",
@@ -745,7 +686,8 @@
       "ready": "Hazır",
       "createdThisMonth": "Bu ay oluşturulan",
       "activeMembers": "Aktif üye",
-      "remainingCredits": "Kalan kredi"
+      "remainingCredits": "Kalan kredi",
+      "remainingAiContracts": "Kalan AI sözleşmesi"
     },
     "empty": {
       "contracts": {
@@ -780,7 +722,12 @@
       "balance": "Bakiye",
       "balanceValue": "{count} kredi",
       "spentLast30Days": "Son 30 günde",
-      "perContractNote": "AI ile hazırlanan sözleşmenin PDF'i 10 kredi, hazır şablondan oluşturulanınki 3 kredi.",
+      "equivalent": {
+        "both": "{ai} AI sözleşmesine ya da {template} şablon sözleşmesine yetiyor",
+        "templateOnly": "{template} şablon sözleşmesine yetiyor; AI sözleşmesi için yeterli değil",
+        "none": "Bir sözleşmenin PDF'ine yetmiyor"
+      },
+      "chargeNote": "Ücret yalnızca PDF oluşturduğunda düşer; aynı sözleşmenin sonraki PDF'leri ücretsizdir.",
       "ledger": {
         "date": "Tarih",
         "description": "İşlem",
@@ -812,10 +759,10 @@
       "topUp": {
         "choosePack": "Paket seç",
         "packs": {
-          "p3": { "credits": "3 kredi", "price": "$2.99", "hint": "1 şablon sözleşmesi" },
-          "p10": { "credits": "10 kredi", "price": "$9.99", "hint": "1 AI sözleşmesi ya da 3 şablon" },
-          "p50": { "credits": "50 kredi", "price": "$39.99", "hint": "5 AI sözleşmesi · %20 indirim" },
-          "p150": { "credits": "150 kredi", "price": "$99.99", "hint": "15 AI sözleşmesi · %33 indirim" }
+          "p3": { "contracts": "1 şablon sözleşmesi", "credits": "3 kredi", "price": "$2.99" },
+          "p10": { "contracts": "1 AI sözleşmesi ya da 3 şablon", "credits": "10 kredi", "price": "$9.99" },
+          "p50": { "contracts": "5 AI sözleşmesi ya da 16 şablon", "credits": "50 kredi · %20 indirim", "price": "$39.99" },
+          "p150": { "contracts": "15 AI sözleşmesi ya da 50 şablon", "credits": "150 kredi · %33 indirim", "price": "$99.99" }
         },
         "cta": "Kredi satın al",
         "pending": "Ödeme sayfasına yönlendiriliyorsun…",
@@ -928,7 +875,6 @@
         "freelance": "Serbest çalışma sözleşmesi",
         "rental": "Kira sözleşmesi",
         "employment": "İş sözleşmesi",
-        "resignation": "İstifa dilekçesi",
         "real_estate_sale": "Taşınmaz satış sözleşmesi",
         "vehicle_sale": "Araç satış sözleşmesi",
         "surety": "Kefalet sözleşmesi",
@@ -947,8 +893,7 @@
         "lease": "Kira",
         "employment": "İstihdam",
         "confidentiality": "Gizlilik",
-        "services": "Hizmet",
-        "hr": "İnsan kaynakları"
+        "services": "Hizmet"
       },
       "groups": {
         "parties": "Taraflar",
@@ -1196,47 +1141,6 @@
             "liability": "Sorumluluk",
             "final_provisions": "Son Hükümler"
           }
-        },
-        "resignation": {
-          "name": "İstifa dilekçesi",
-          "description": "İş ilişkisinin çalışan tarafından sonlandırılmasını, son çalışma gününü ve devir teslimi kayda geçirir.",
-          "fields": {
-            "employeeName": {
-              "label": "Ad soyad"
-            },
-            "employeeId": {
-              "label": "T.C. kimlik no"
-            },
-            "employerName": {
-              "label": "İşveren unvanı"
-            },
-            "position": {
-              "label": "Görev / pozisyon"
-            },
-            "resignationDate": {
-              "label": "Bildirim tarihi"
-            },
-            "lastWorkingDay": {
-              "label": "Son çalışma günü"
-            },
-            "handoverNotes": {
-              "label": "Devir teslim notları",
-              "placeholder": "Devredilecek işler, dosyalar, zimmetli eşyalar"
-            },
-            "specialTerms": {
-              "label": "Ek açıklamalar"
-            }
-          },
-          "articles": {
-            "parties": "Taraflar",
-            "declaration": "İstifa Beyanı",
-            "last_working_day": "Son Çalışma Günü",
-            "handover": "Devir Teslim",
-            "receivables": "Hak ve Alacaklar",
-            "confidentiality": "Gizlilik",
-            "special_terms": "Ek Açıklamalar",
-            "delivery_receipt": "Nüsha ve Teslim"
-          }
         }
       }
     },
@@ -1459,10 +1363,6 @@
         "workplaceAddress": "İş yeri adresi",
         "probationPeriod": "Deneme süresi",
         "annualLeave": "Yıllık izin",
-        "lastWorkingDay": "Son çalışma günü",
-        "noticePeriod": "İhbar süresi",
-        "handoverDetails": "Devir teslim",
-        "outstandingReceivables": "Kalan alacaklar",
         "contractPurpose": "Sözleşmenin amacı",
         "partyA": "Birinci taraf",
         "partyB": "İkinci taraf",
@@ -1493,7 +1393,6 @@
       }
     },
     "lowBalance": {
-      "message": "Bakiyen azalıyor.",
       "link": "Kredi yükleme"
     }
   },

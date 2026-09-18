@@ -6,8 +6,9 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BuyCreditsButton } from "@/components/billing/buy-credits-button";
-import { getCurrentUser, getMembershipRole, getWorkspaceContext } from "@/lib/dal";
+import { getCurrentUser, getMembershipRole, getOperationCredits, getWorkspaceContext } from "@/lib/dal";
 import { isPlatformAdmin } from "@/lib/admin/dal";
+import { contractEquivalents, equivalentMessageKind } from "@/lib/credits/contract-equivalents";
 
 export default async function SettingsPage({ params, searchParams }: PageProps<"/[locale]/settings">) {
   const { locale } = await params;
@@ -25,11 +26,19 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
   const tUserMenu = await getTranslations("dashboard.userMenu");
   const tAdmin = await getTranslations("admin");
 
-  const [currentUser, { workspace, credits }, isAdmin] = await Promise.all([
-    getCurrentUser(),
-    getWorkspaceContext(),
-    isPlatformAdmin(),
-  ]);
+  const [currentUser, { workspace, credits }, isAdmin, aiPdfCredits, templatePdfCredits] =
+    await Promise.all([
+      getCurrentUser(),
+      getWorkspaceContext(),
+      isPlatformAdmin(),
+      getOperationCredits("pdf_generate_ai"),
+      getOperationCredits("pdf_generate_template"),
+    ]);
+
+  /* Bakiye önce SÖZLEŞME cinsinden okunuyor, kredi altına iniyor. Maliyetler
+     okunamazsa (null) karşılık satırı hiç çıkmaz ve sayfa bugünkü davranışına
+     düşer — eksik bir cümle, yanlış bir rakamdan iyidir. */
+  const equivalents = contractEquivalents(credits.balance, aiPdfCredits, templatePdfCredits);
 
   /* Satın alma cüzdanı değiştirdiği için yalnızca workspace admini görür —
      route de aynı kontrolü yapıyor (403), buradaki gizleme yalnızca
@@ -54,7 +63,15 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
             <CardTitle>{workspace.name}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-body text-stone-600">
+            {equivalents && (
+              <p className="text-body text-stone-600">
+                {tCredits(`equivalent.${equivalentMessageKind(equivalents)}`, equivalents)}
+              </p>
+            )}
+            <p
+              className={equivalents ? "text-helper text-stone-600" : "text-body text-stone-600"}
+              data-numeric
+            >
               {tCredits("balanceValue", { count: credits.balance })}
             </p>
             {returnedFromCheckout && (

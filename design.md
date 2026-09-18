@@ -190,13 +190,15 @@ flow because it is an entry path, not a feature.
 
 #### 6.7 What's next
 
-Two features the product does not have yet — sending a finished contract to a lawyer for
-review, and petitions — are named here rather than in the menu. §7.1's rule is not bent by
-this: a feature that is not active never appears in the main navigation, and a nav item with
-nothing behind it is deleted rather than stubbed. A line on the marketing page promises
-nothing the user can click into and find empty. This is allowed only for work that is
-deferred; the signature features are cancelled, not deferred, and must never be written as
-"coming soon" anywhere.
+One feature the product does not have yet — sending a finished contract to a lawyer for
+review — is named here rather than in the menu. §7.1's rule is not bent by this: a feature
+that is not active never appears in the main navigation, and a nav item with nothing behind
+it is deleted rather than stubbed. A line on the marketing page promises nothing the user
+can click into and find empty. This is allowed only for work that is deferred; the
+signature features are cancelled, not deferred, and must never be written as "coming soon"
+anywhere. Petitions were named here until 2026-09-18 and are now cancelled in the same
+sense, so they are gone from this section rather than moved: a cancelled feature gets no
+"coming soon" line either.
 
 - Background: `paper-50`, with a `stone-200` border above and below. The band above (§6.6) is
   `paper-100` and the band below (§6.8) is `paper-50`, so those two borders are what keep this
@@ -210,18 +212,9 @@ deferred; the signature features are cancelled, not deferred, and must never be 
 - Each item: a line icon, the title, a neutral "coming soon" chip (`paper-100` surface,
   `stone-200` border, `stone-600` text) and one line of body text
 - The copy stays narrow enough not to promise what is not owned: sending a contract to a
-  lawyer is not an undertaking to provide legal advice, and the petition side's price and
-  timing are stated as undecided (§1: no legal guarantee claims)
-- Under those two items, separated by a `stone-200` rule, sits a grouped list of the
-  petition headings the product intends to cover: five groups, 24 names, at helper size in
-  `stone-800`, with the group labels reusing the form's own fieldset legend treatment. The
-  three rules above hold for the list too — the names are not cards, not links, and carry
-  no chip of their own, because the "coming soon" chip already hangs on the petition item
-- A note line under that list is **mandatory**. Naming 24 concrete headings is a stronger
-  claim than the rest of the section makes; the note is what stops it from binding, by
-  saying that none of them can be drafted yet and that the list may still change. The list
-  is copy and is derived from no registry — unlike §6.5's template grid, adding or removing
-  a heading is a hand edit in both message files
+  lawyer is not an undertaking to provide legal advice (§1: no legal guarantee claims)
+- The list is a single column, not a two-column grid: one item in a two-column grid reads
+  as a half-width card, which is exactly what the rule above forbids
 
 #### 6.8 Price
 
@@ -245,8 +238,12 @@ freely across both.
   it must read as information
 - **Neither card carries a button.** The section's single red CTA (§3, §5) sits below
   both cards and is shared by them
-- Below the CTA, the credit packs: four rows of "N credits — $X" as a plain list, not
-  cards. Cards inside cards are forbidden here
+- Below the CTA, the packs: four rows as a plain list, not cards. Cards inside cards are
+  forbidden here. Each row leads with what the pack buys in **contracts** and carries the
+  credit amount underneath as auxiliary text — "1 AI contract or 3 templates" over
+  "10 credits", price on the right. A row never names a single contract count: credit is
+  spent freely across both tiers, so both conversions are stated. Any quantity discount
+  belongs on the credit line, not the contract line
 - One plain closing line stating when the charge happens — still the single most
   important sentence in the section, and still must not read as marketing
 
@@ -304,8 +301,13 @@ Purpose: to make the balance and where it went legible, and to keep the path to 
 contract one click away.
 
 - Tone: calm, low-density; no upsell surface anywhere, because there is nothing to upsell to
-- Metric row: 3–4 key numbers only (total contracts, drafts, ready, remaining credits)
-- Credit summary: `ink-950` card — balance and spend over the last 30 days side by side
+- Metric row: 3–4 key numbers only (total contracts, drafts, ready, and AI contracts left —
+  the fourth card is denominated in contracts like the other three, falling back to credits
+  only when the per-PDF cost cannot be read)
+- Credit summary: `ink-950` card — balance and spend over the last 30 days side by side, the
+  two large figures unchanged. Under the balance figure, one auxiliary line converting it to
+  contracts ("enough for 1 AI or 3 template contracts"). That line also carries the
+  out-of-credit state, so there is no separate low-balance branch
 - Under the balance, one auxiliary line: normally what a contract costs; when the balance
   runs low, a **calm inline message**, never an aggressive banner
 - Spending graph: `brand-red-600` single emphasis series, other series gray

@@ -1,90 +1,26 @@
 import { useTranslations } from "next-intl";
-import { FilePen, Scale } from "lucide-react";
+import { Scale } from "lucide-react";
 
 import { Container } from "@/components/landing/container";
 
-const ITEMS = [
-  { key: "lawyer", Icon: Scale },
-  { key: "petitions", Icon: FilePen },
-] as const;
+const ITEMS = [{ key: "lawyer", Icon: Scale }] as const;
 
 /**
- * Dilekçe başlıkları — `roadmap.petitionList` altındaki TAM yollar.
- *
- * Yaprak anahtar DEĞİL tam yol saklanıyor; gerekçe `pricing-section.tsx`'teki
- * `PLANS` yorumunun aynısı: `.map` içindeki destructuring anahtarı sahibinden
- * kopartır, `` t(`groups.${g}.items.${i}`) `` çapraz-çarpım olarak denetlenir
- * ve var olmayan yollar uydurur.
- *
- * `t.raw()` ile grup başına tek dizi okumak da mümkündü; REDDEDİLDİ, çünkü
- * `t.raw()` içeriği `any` yapar ve `tsc` 24 metnin varlığını bir daha göremez.
- *
- * Liste ayrı bir `src/lib/petitions/` registry'sine çıkarılmadı: şablon
- * registry'si ÜRÜN VERİSİ olduğu için var (DB'ye yazılıyor, form üretiyor),
- * buradakiler ise yalnızca pazarlama metni ve tek tüketicisi bu bileşen.
- */
-const PETITION_GROUPS = [
-  {
-    titleKey: "petitionList.groups.work.title",
-    itemKeys: [
-      "petitionList.groups.work.items.resignation",
-      "petitionList.groups.work.items.leave",
-      "petitionList.groups.work.items.excuse",
-      "petitionList.groups.work.items.severance",
-      "petitionList.groups.work.items.reinstatement",
-      "petitionList.groups.work.items.workAccident",
-    ],
-  },
-  {
-    titleKey: "petitionList.groups.legal.title",
-    itemKeys: [
-      "petitionList.groups.legal.items.complaint",
-      "petitionList.groups.legal.items.criminalComplaint",
-      "petitionList.groups.legal.items.objection",
-      "petitionList.groups.legal.items.formalNotice",
-      "petitionList.groups.legal.items.poaRevocation",
-      "petitionList.groups.legal.items.enforcementObjection",
-      "petitionList.groups.legal.items.alimony",
-    ],
-  },
-  {
-    titleKey: "petitionList.groups.consumer.title",
-    itemKeys: [
-      "petitionList.groups.consumer.items.consumerComplaint",
-      "petitionList.groups.consumer.items.defectiveGoods",
-    ],
-  },
-  {
-    titleKey: "petitionList.groups.property.title",
-    itemKeys: [
-      "petitionList.groups.property.items.leaseTermination",
-      "petitionList.groups.property.items.eviction",
-      "petitionList.groups.property.items.titleTransfer",
-    ],
-  },
-  {
-    titleKey: "petitionList.groups.official.title",
-    itemKeys: [
-      "petitionList.groups.official.items.enrolmentFreeze",
-      "petitionList.groups.official.items.scholarship",
-      "petitionList.groups.official.items.municipality",
-      "petitionList.groups.official.items.nameChange",
-      "petitionList.groups.official.items.medicalReport",
-      "petitionList.groups.official.items.freedomOfInformation",
-    ],
-  },
-] as const;
-
-/**
- * design.md §6.7 — henüz var olmayan iki özelliğin dürüst kaydı: sözleşmeyi
- * avukata gönderme ve dilekçeler.
+ * design.md §6.7 — henüz var olmayan tek özelliğin dürüst kaydı: sözleşmeyi
+ * incelemesi için avukata gönderme.
  *
  * NEDEN LANDING'DE, NAVİGASYONDA DEĞİL: design.md §7.1 ve CLAUDE.md'deki
  * "arkasında hiçbir şey olmayan nav item stub'lanmaz, silinir" kuralı
  * (Hatırlatmalar 2026-09-12'de bu yüzden kaldırıldı). Bir yol haritası notu
  * kullanıcıyı boş bir ekrana götürmez; menüdeki ölü bir bağlantı götürür.
  * Burada "yakında" demek de serbest — imza özelliklerinden farklı olarak bu
- * ikisi İPTAL değil, ERTELENMİŞ durumda (CLAUDE.md "Product principles").
+ * madde İPTAL değil, ERTELENMİŞ durumda (CLAUDE.md "Product principles").
+ *
+ * DİLEKÇELER 2026-09-18'DE BURADAN ÇIKTI ve bu bir erteleme değil İPTALDİR:
+ * ürün dilekçe üretmeyecek, dolayısıyla hiçbir yüzeyde "yakında" denmeyecek —
+ * imza özellikleri için yazılmış kuralın aynısı. Maddeyle birlikte 24
+ * başlıklık kapsam listesi ve `roadmap.petitionList.*` anahtarları da silindi;
+ * geri gelirse yeniden yazılır, yorum olarak bekletilmez.
  *
  * KART YOK, KIRMIZI YOK, CTA YOK. Üçü de aynı sebepten: bu bölüm ürünün
  * sahip OLMADIĞI şeyi anlatıyor, bu yüzden üstündeki Özellikler ızgarasıyla
@@ -97,21 +33,11 @@ const PETITION_GROUPS = [
  * bölüm. Aynı etiketin ikinci bir kopyası, iki metnin ayrışması demek olurdu.
  *
  * Metin, sahip olunmayanı vadetmeyecek kadar dar yazıldı: "avukata iletme"
- * bir hukuki danışmanlık taahhüdü değil, dilekçe tarafının fiyatı ve takvimi
- * ise açıkça belirsiz bırakıldı (design.md §1: hukuki garanti iddiası yasak).
+ * bir hukuki danışmanlık taahhüdü değildir (design.md §1: hukuki garanti
+ * iddiası yasak).
  *
- * DİLEKÇE AD LİSTESİ (2026-09-18): iki maddenin altında, `stone-200` bir üst
- * çizgiyle ayrılmış gruplu bir ad listesi durur. Adlar LİNK DEĞİL, ÇİP DEĞİL,
- * KART DEĞİL — §6.7'nin yukarıdaki üç kuralı liste için de geçerli; ayrıca
- * "Yakında" rozeti zaten `items.petitions` maddesinde asılı, ikincisi aynı
- * etiketi iki kez söylerdi. Grup başlıkları ürünün kendi fieldset başlığını
- * yeniden kullanır (`template-form.tsx`'teki `<legend>`).
- *
- * `petitionList.note` ZORUNLU: 24 somut başlık saymak, bölümün geri kalanından
- * daha güçlü bir iddiadır. Not satırı hiçbirinin hazır olmadığını ve listenin
- * değişebileceğini söyleyerek o iddiayı bağlayıcı olmaktan çıkarır. Liste
- * hiçbir registry'den TÜREMEZ (şablon bölümünün tersi) — başlık eklemek ya da
- * çıkarmak iki mesaj dosyasında yapılan bir metin düzenlemesidir.
+ * Liste tek maddeye indiği için ızgara da tek sütun: `sm:grid-cols-2` ile tek
+ * bir madde, sayfanın yarısında duran bir karta benzerdi.
  */
 export function RoadmapSection() {
   const t = useTranslations("roadmap");
@@ -134,7 +60,7 @@ export function RoadmapSection() {
           </div>
 
           <div className="flex-1">
-            <ul className="grid gap-8 sm:grid-cols-2">
+            <ul className="grid gap-8">
               {ITEMS.map(({ key, Icon }) => (
                 <li key={key} className="flex gap-4">
                   <Icon
@@ -157,36 +83,6 @@ export function RoadmapSection() {
                 </li>
               ))}
             </ul>
-
-            <div className="mt-10 border-t border-stone-200 pt-8">
-              <h3 className="text-card-title font-semibold text-ink-950">
-                {t("petitionList.title")}
-              </h3>
-
-              <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-                {PETITION_GROUPS.map((group) => (
-                  <div key={group.titleKey}>
-                    <h4 className="text-helper font-semibold uppercase tracking-wider text-stone-600">
-                      {t(group.titleKey)}
-                    </h4>
-                    <ul className="mt-2 space-y-1">
-                      {group.itemKeys.map((itemKey) => (
-                        <li
-                          key={itemKey}
-                          className="text-helper leading-relaxed text-stone-800"
-                        >
-                          {t(itemKey)}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-
-              <p className="mt-6 max-w-2xl text-helper leading-relaxed text-stone-600">
-                {t("petitionList.note")}
-              </p>
-            </div>
           </div>
         </div>
       </Container>

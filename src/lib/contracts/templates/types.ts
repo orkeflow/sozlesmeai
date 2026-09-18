@@ -65,7 +65,6 @@ export const TEMPLATE_CATEGORIES = [
   "employment",
   "confidentiality",
   "services",
-  "hr",
 ] as const;
 export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number];
 

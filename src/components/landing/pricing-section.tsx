@@ -25,6 +25,16 @@ import { SectionHeading } from "@/components/landing/section-heading";
  * Paketler kart DEĞİL, düz liste: kart içinde kart, §6.8'in açıkça
  * yasakladığı şey.
  *
+ * PAKET SATIRI ÖNCE SÖZLEŞME YAZAR, sonra krediyi (2026-09-18). Satın alınan
+ * şey sözleşme; kredi onu ölçen soyut birim ve "10 kredi" tek başına alıcının
+ * sorusunu ("bu para bana kaç sözleşme veriyor?") cevaplamıyordu. Başlık tek
+ * bir sayı İDDİA ETMİYOR, iki karşılığı birden yazıyor ("1 AI sözleşmesi ya da
+ * 3 şablon") — kredi katmanlar arası serbest harcandığı için tek sayı yalan
+ * olurdu; kredi satırının durmaya devam etmesinin sebebi de bu.
+ *
+ * İNDİRİM KREDİ SATIRINDA, sözleşme başlığında değil: iskonto kredi başına
+ * geliyor, sözleşme başına değil.
+ *
  * `*_FEATURE_KEYS` kısa ("f1") değil TAM yol tutar ve iki katman için İKİ AYRI
  * dizi: `.map` içinde şablon literaliyle kurulan yollar tip düzeyinde çapraz
  * çarpıma dönüşüp var olmayan anahtarlar üretiyordu. Aynı tuzak paket
@@ -46,10 +56,10 @@ const TEMPLATE_FEATURE_KEYS = [
 ] as const;
 
 const PACK_KEYS = [
-  { credits: "packs.p3.credits", price: "packs.p3.price" },
-  { credits: "packs.p10.credits", price: "packs.p10.price" },
-  { credits: "packs.p50.credits", price: "packs.p50.price" },
-  { credits: "packs.p150.credits", price: "packs.p150.price" },
+  { contracts: "packs.p3.contracts", credits: "packs.p3.credits", price: "packs.p3.price" },
+  { contracts: "packs.p10.contracts", credits: "packs.p10.credits", price: "packs.p10.price" },
+  { contracts: "packs.p50.contracts", credits: "packs.p50.credits", price: "packs.p50.price" },
+  { contracts: "packs.p150.contracts", credits: "packs.p150.credits", price: "packs.p150.price" },
 ] as const;
 
 export function PricingSection() {
@@ -151,7 +161,8 @@ export function PricingSection() {
             {PACK_KEYS.map((pack) => (
               <div key={pack.credits} className="flex items-baseline justify-between gap-4 py-2.5">
                 <dt className="text-helper text-stone-800" data-numeric>
-                  {t(pack.credits)}
+                  {t(pack.contracts)}
+                  <span className="block text-stone-600">{t(pack.credits)}</span>
                 </dt>
                 <dd className="text-helper font-medium text-ink-950" data-numeric>
                   {t(pack.price)}

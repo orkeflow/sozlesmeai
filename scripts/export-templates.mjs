@@ -29,23 +29,21 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TEMPLATE_DIR = join(root, "src", "lib", "contracts", "templates");
 const OUT_ROOT = join(root, "Hazır Şablonlar");
-const CONTRACTS_DIR = join(OUT_ROOT, "Hazır Sözleşmeler");
-const PETITIONS_DIR = join(OUT_ROOT, "Hazır Dilekçeler");
+/**
+ * TEK ÇIKTI KLASÖRÜ. 2026-09-18'e kadar ikinci bir "Hazır Dilekçeler" klasörü
+ * ve kapanış maddesinden (`final_provisions` / `delivery_receipt`) türetilen
+ * bir sözleşme/dilekçe ayrımı vardı. Ürün dilekçe üretmeyi bıraktığı için
+ * ikisi de kaldırıldı — bkz. CLAUDE.md "Product principles" ve
+ * 20260918120000_remove_resignation_contract_type.sql.
+ */
+const FOLDER = "Hazır Sözleşmeler";
+const CONTRACTS_DIR = join(OUT_ROOT, FOLDER);
 const PROPOSALS_DIR = join(OUT_ROOT, "_oneriler");
 
 const LOCALES = ["tr", "en"];
 
 /** Şablon dosyası OLMAYAN modüller — registry, tipler, render yardımcıları. */
 const NOT_A_TEMPLATE = new Set(["index.ts", "types.ts", "render.ts", "labels.ts"]);
-
-/**
- * Sözleşme / dilekçe ayrımı VERİDEN türetilir, elle liste tutulmaz.
- * Kapanış maddesi `final_provisions` ise karşılıklı bir sözleşme;
- * `delivery_receipt` ise tek taraflı bir beyan (istifa dilekçesi).
- * Gerekçe CLAUDE.md'de yazılı: "resignation gets a different article,
- * delivery_receipt: it is a unilateral first-person declaration".
- */
-const CONTRACT_CLOSING_KEY = "final_provisions";
 
 /** `render.ts`teki TOKEN ile birebir aynı olmalı — aynı gövdeyi ayrıştırıyoruz. */
 const TOKEN = /\{\{(\w+)\}\}/g;
@@ -193,7 +191,6 @@ const T = {
     yes: "evet",
     no: "hayır",
     contractText: "Sözleşme metni",
-    petitionText: "Dilekçe metni",
     omit: (field) => `_${field} boş bırakılırsa bu madde belgeye hiç girmez._`,
     proposal: "Önerilen değişiklik",
     rationale: "Gerekçe",
@@ -218,7 +215,6 @@ const T = {
     yes: "yes",
     no: "no",
     contractText: "Agreement text",
-    petitionText: "Letter text",
     omit: (field) => `_If ${field} is left empty, this article does not appear in the document._`,
     proposal: "Proposed change",
     rationale: "Rationale",
@@ -277,7 +273,7 @@ function proposalBlock(entry, locale) {
   return lines;
 }
 
-function buildMarkdown({ template, file, locale, isContract, proposals }) {
+function buildMarkdown({ template, file, locale, proposals }) {
   const t = T[locale];
   const articles = template.content[locale] ?? template.content.tr;
   const used = new Set();
@@ -294,7 +290,7 @@ function buildMarkdown({ template, file, locale, isContract, proposals }) {
   lines.push("");
   lines.push(`## ${t.fields}`, "");
   lines.push(fieldTable(template, locale), "");
-  lines.push(`## ${isContract ? t.contractText : t.petitionText}`, "");
+  lines.push(`## ${t.contractText}`, "");
 
   articles.forEach((article, index) => {
     lines.push(`### ${index + 1}. ${label(locale, article.titleKey)}`, "");
@@ -330,18 +326,13 @@ function buildMarkdown({ template, file, locale, isContract, proposals }) {
 
 // ── README (dizin tablosu) ──────────────────────────────────────────────────
 
-/** Çıktı klasörlerinde duran, bu script'in ÜRETMEDİĞİ dosyalar (elle yazılmış taslaklar). */
+/** Çıktı klasöründe duran, bu script'in ÜRETMEDİĞİ dosyalar (elle yazılmış taslaklar). */
 function handWrittenFiles(generated) {
   const found = [];
-  for (const [folder, dir] of [
-    ["Hazır Sözleşmeler", CONTRACTS_DIR],
-    ["Hazır Dilekçeler", PETITIONS_DIR],
-  ]) {
-    for (const file of readdirSync(dir).sort()) {
-      if (!file.endsWith(".md")) continue;
-      if (generated.has(`${folder}/${file}`)) continue;
-      found.push({ folder, file });
-    }
+  for (const file of readdirSync(CONTRACTS_DIR).sort()) {
+    if (!file.endsWith(".md")) continue;
+    if (generated.has(`${FOLDER}/${file}`)) continue;
+    found.push(file);
   }
   return found;
 }
@@ -359,13 +350,10 @@ function buildReadme(entries, handWritten) {
   );
   lines.push("> Üretilmiş dosyaları elle düzenlemeyin. Yenilemek için: `npm run export:templates`", "");
   lines.push("## Üretilen dosyalar", "");
-  lines.push("| Dosya | Şablon | Tür | Kaynak |");
-  lines.push("| --- | --- | --- | --- |");
+  lines.push("| Dosya | Şablon | Kaynak |");
+  lines.push("| --- | --- | --- |");
   for (const entry of entries) {
-    lines.push(
-      `| \`${entry.folder}/${entry.fileName}\` | ${entry.name} | ` +
-        `${entry.isContract ? "sözleşme" : "dilekçe"} | \`${entry.source}\` |`,
-    );
+    lines.push(`| \`${FOLDER}/${entry.fileName}\` | ${entry.name} | \`${entry.source}\` |`);
   }
   lines.push("");
 
@@ -376,10 +364,10 @@ function buildReadme(entries, handWritten) {
       "taslaklardır. Üretilmezler; script bunlara dokunmaz.",
       "",
     );
-    lines.push("| Dosya | Klasör |");
-    lines.push("| --- | --- |");
-    for (const entry of handWritten) {
-      lines.push(`| \`${entry.file}\` | ${entry.folder} |`);
+    lines.push("| Dosya |");
+    lines.push("| --- |");
+    for (const file of handWritten) {
+      lines.push(`| \`${file}\` |`);
     }
     lines.push("");
   }
@@ -401,17 +389,12 @@ const templates = await loadTemplates();
 const active = templates.filter(({ template }) => template.status === "active");
 
 mkdirSync(CONTRACTS_DIR, { recursive: true });
-mkdirSync(PETITIONS_DIR, { recursive: true });
 mkdirSync(PROPOSALS_DIR, { recursive: true });
 
 const written = [];
 const index = [];
 
 for (const { file, template } of active) {
-  const keys = template.content.tr.map((article) => article.key);
-  const isContract = keys.includes(CONTRACT_CLOSING_KEY);
-  const folder = isContract ? "Hazır Sözleşmeler" : "Hazır Dilekçeler";
-  const targetDir = isContract ? CONTRACTS_DIR : PETITIONS_DIR;
   const base = slug(label("tr", template.nameKey));
 
   for (const locale of LOCALES) {
@@ -429,16 +412,14 @@ for (const { file, template } of active) {
 
     const fileName = `${base}.${locale}.md`;
     writeFileSync(
-      join(targetDir, fileName),
-      buildMarkdown({ template, file, locale, isContract, proposals }),
+      join(CONTRACTS_DIR, fileName),
+      buildMarkdown({ template, file, locale, proposals }),
       "utf8",
     );
-    written.push(`${folder}/${fileName}`);
+    written.push(`${FOLDER}/${fileName}`);
     index.push({
-      folder,
       fileName,
       name: label(locale, template.nameKey),
-      isContract,
       source: file,
     });
   }

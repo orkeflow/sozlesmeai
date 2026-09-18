@@ -132,70 +132,11 @@
   },
   "roadmap": {
     "title": "What's next",
-    "description": "The product's next two steps. Neither is available yet.",
+    "description": "The product's next step. It is not available yet.",
     "items": {
       "lawyer": {
         "title": "Send to a lawyer",
         "body": "You will be able to send a contract you have approved straight to a lawyer for review. For now, sharing works by copying a link."
-      },
-      "petitions": {
-        "title": "Petitions",
-        "body": "Alongside contracts, petition documents will be drafted too. The headings we plan to cover are listed below; pricing and timing are not decided yet."
-      }
-    },
-    "petitionList": {
-      "title": "Petitions we plan to cover",
-      "note": "None of these can be drafted yet. The list is a scope note; which petitions are added, and when, may still change.",
-      "groups": {
-        "work": {
-          "title": "Work and employment",
-          "items": {
-            "resignation": "Resignation letter",
-            "leave": "Leave request",
-            "excuse": "Absence excuse letter",
-            "severance": "Severance pay claim",
-            "reinstatement": "Reinstatement claim",
-            "workAccident": "Workplace accident report"
-          }
-        },
-        "legal": {
-          "title": "Legal and complaints",
-          "items": {
-            "complaint": "Complaint letter",
-            "criminalComplaint": "Criminal complaint",
-            "objection": "Objection letter",
-            "formalNotice": "Formal notice (ihtarname)",
-            "poaRevocation": "Power of attorney revocation",
-            "enforcementObjection": "Enforcement objection",
-            "alimony": "Alimony claim"
-          }
-        },
-        "consumer": {
-          "title": "Consumer",
-          "items": {
-            "consumerComplaint": "Consumer complaint",
-            "defectiveGoods": "Defective goods return"
-          }
-        },
-        "property": {
-          "title": "Rent and property",
-          "items": {
-            "leaseTermination": "Lease termination notice",
-            "eviction": "Eviction notice",
-            "titleTransfer": "Title deed transfer request"
-          }
-        },
-        "official": {
-          "title": "Official and education",
-          "items": {
-            "enrolmentFreeze": "Enrolment freeze request",
-            "scholarship": "Scholarship application",
-            "municipality": "Municipality application",
-            "nameChange": "Name change petition",
-            "medicalReport": "Medical report request",
-            "freedomOfInformation": "Freedom of information request"
-          }
-        }
       }
     }
   },
@@ -223,7 +164,7 @@
         "credits": "3 credits",
         "tagline": "Fill in a ready template's fields and your contract is done straight away.",
         "features": {
-          "f1": "Rental, employment, NDA, service and resignation templates",
+          "f1": "Rental, employment, NDA and service templates",
           "f2": "Fill the fields, get the document instantly",
           "f3": "Manual editing and version history",
           "f4": "PDF, archive and link sharing"
@@ -234,12 +175,12 @@
     "cta": "Try it free",
     "ctaNote": "Sign up and get 10 credits — one AI contract, or three template contracts.",
     "packs": {
-      "title": "Credit packs",
-      "description": "Credit is not tied to a tier; it is spent wherever you choose to work.",
-      "p3": { "credits": "3 credits", "price": "$2.99" },
-      "p10": { "credits": "10 credits", "price": "$9.99" },
-      "p50": { "credits": "50 credits", "price": "$39.99" },
-      "p150": { "credits": "150 credits", "price": "$99.99" },
+      "title": "Contract packs",
+      "description": "Packs load as credit; credit is not tied to a tier — it is spent wherever you choose to work.",
+      "p3": { "contracts": "1 template contract", "credits": "3 credits", "price": "$2.99" },
+      "p10": { "contracts": "1 AI contract or 3 templates", "credits": "10 credits", "price": "$9.99" },
+      "p50": { "contracts": "5 AI contracts or 16 templates", "credits": "50 credits · 20% off", "price": "$39.99" },
+      "p150": { "contracts": "15 AI contracts or 50 templates", "credits": "150 credits · 33% off", "price": "$99.99" },
       "footnote": "You are charged only when you generate a PDF. Further PDFs of the same contract are free."
     }
   },
@@ -280,7 +221,7 @@
       },
       "types": {
         "question": "Which contract types are supported?",
-        "answer": "There are ready-made templates for rental, employment, confidentiality (NDA), services and resignation — fill them in and the contract is created right away; that route is cheaper but does not include the AI features. If none of them fits, describe what you need instead: the system suggests a type, and you can accept or change that suggestion."
+        "answer": "There are ready-made templates for rental, employment, confidentiality (NDA) and services — fill them in and the contract is created right away; that route is cheaper but does not include the AI features. If none of them fits, describe what you need instead: the system suggests a type, and you can accept or change that suggestion."
       },
       "credits": {
         "question": "When am I charged?",
@@ -745,7 +686,8 @@
       "ready": "Ready",
       "createdThisMonth": "Created this month",
       "activeMembers": "Active members",
-      "remainingCredits": "Remaining credits"
+      "remainingCredits": "Remaining credits",
+      "remainingAiContracts": "AI contracts left"
     },
     "empty": {
       "contracts": {
@@ -780,7 +722,12 @@
       "balance": "Balance",
       "balanceValue": "{count} credits",
       "spentLast30Days": "Last 30 days",
-      "perContractNote": "A PDF costs 10 credits for an AI-drafted contract and 3 credits for one built from a ready template.",
+      "equivalent": {
+        "both": "Enough for {ai} AI or {template} template contracts",
+        "templateOnly": "Enough for {template} template contracts; not enough for an AI one",
+        "none": "Not enough for any contract's PDF"
+      },
+      "chargeNote": "You are charged only when you generate a PDF; later PDFs of the same contract are free.",
       "ledger": {
         "date": "Date",
         "description": "Transaction",
@@ -812,10 +759,10 @@
       "topUp": {
         "choosePack": "Choose a pack",
         "packs": {
-          "p3": { "credits": "3 credits", "price": "$2.99", "hint": "1 template contract" },
-          "p10": { "credits": "10 credits", "price": "$9.99", "hint": "1 AI contract or 3 templates" },
-          "p50": { "credits": "50 credits", "price": "$39.99", "hint": "5 AI contracts · 20% off" },
-          "p150": { "credits": "150 credits", "price": "$99.99", "hint": "15 AI contracts · 33% off" }
+          "p3": { "contracts": "1 template contract", "credits": "3 credits", "price": "$2.99" },
+          "p10": { "contracts": "1 AI contract or 3 templates", "credits": "10 credits", "price": "$9.99" },
+          "p50": { "contracts": "5 AI contracts or 16 templates", "credits": "50 credits · 20% off", "price": "$39.99" },
+          "p150": { "contracts": "15 AI contracts or 50 templates", "credits": "150 credits · 33% off", "price": "$99.99" }
         },
         "cta": "Buy credits",
         "pending": "Redirecting you to the payment page…",
@@ -928,7 +875,6 @@
         "freelance": "Freelance services agreement",
         "rental": "Lease agreement",
         "employment": "Employment agreement",
-        "resignation": "Resignation letter",
         "real_estate_sale": "Real estate sale agreement",
         "vehicle_sale": "Vehicle sale agreement",
         "surety": "Surety agreement",
@@ -947,8 +893,7 @@
         "lease": "Lease",
         "employment": "Employment",
         "confidentiality": "Confidentiality",
-        "services": "Services",
-        "hr": "Human resources"
+        "services": "Services"
       },
       "groups": {
         "parties": "Parties",
@@ -1196,47 +1141,6 @@
             "liability": "Liability",
             "final_provisions": "Final Provisions"
           }
-        },
-        "resignation": {
-          "name": "Resignation letter",
-          "description": "Records the employee's resignation, the last working day and the handover.",
-          "fields": {
-            "employeeName": {
-              "label": "Full name"
-            },
-            "employeeId": {
-              "label": "ID number"
-            },
-            "employerName": {
-              "label": "Employer legal name"
-            },
-            "position": {
-              "label": "Role or position"
-            },
-            "resignationDate": {
-              "label": "Notice date"
-            },
-            "lastWorkingDay": {
-              "label": "Last working day"
-            },
-            "handoverNotes": {
-              "label": "Handover notes",
-              "placeholder": "Work, files and company property to hand over"
-            },
-            "specialTerms": {
-              "label": "Additional notes"
-            }
-          },
-          "articles": {
-            "parties": "Parties",
-            "declaration": "Resignation Statement",
-            "last_working_day": "Last Working Day",
-            "handover": "Handover",
-            "receivables": "Entitlements",
-            "confidentiality": "Confidentiality",
-            "special_terms": "Additional Notes",
-            "delivery_receipt": "Counterparts and Delivery"
-          }
         }
       }
     },
@@ -1459,10 +1363,6 @@
         "workplaceAddress": "Workplace address",
         "probationPeriod": "Probation period",
         "annualLeave": "Annual leave",
-        "lastWorkingDay": "Last working day",
-        "noticePeriod": "Notice period",
-        "handoverDetails": "Handover",
-        "outstandingReceivables": "Outstanding receivables",
         "contractPurpose": "Purpose of the contract",
         "partyA": "First party",
         "partyB": "Second party",
@@ -1493,7 +1393,6 @@
       }
     },
     "lowBalance": {
-      "message": "Your balance is running low.",
       "link": "Adding credits"
     }
   },

@@ -10,6 +10,7 @@ import { MetricCard } from "@/components/dashboard/metric-card";
 import { ReadyTemplatesStrip } from "@/components/dashboard/ready-templates-strip";
 import { RoleBadge } from "@/components/dashboard/role-badge";
 import { isKnownReason } from "@/lib/credits/reasons";
+import { equivalentMessageKind, type ContractEquivalents } from "@/lib/credits/contract-equivalents";
 import type { Database } from "@/lib/supabase/types";
 
 type WorkspaceRole = Database["public"]["Enums"]["workspace_role"];
@@ -47,6 +48,7 @@ type Activity = { id: number; kind: ActivityKind; isImportant: boolean; createdA
 function WorkspaceOverview({
   stats,
   credits,
+  equivalents,
   spentLast30Days,
   series,
   contracts,
@@ -56,6 +58,9 @@ function WorkspaceOverview({
 }: {
   stats: { total: number; drafts: number; ready: number };
   credits: { balance: number };
+  /** Bakiyenin sözleşme karşılığı; PDF kredi maliyetleri okunamadıysa null ve
+   *  o zaman her yerde kredi cinsine düşülür. */
+  equivalents: ContractEquivalents | null;
   spentLast30Days: number;
   series: { weekStart: string; consumed: number }[];
   contracts: Contract[];
@@ -79,17 +84,19 @@ function WorkspaceOverview({
   const tEmptyActivity = useTranslations("dashboard.empty.activity");
   const tEmptyMembers = useTranslations("dashboard.empty.members");
 
-  // Ödeme sağlayıcısı yok; eşik geçildiğinde satın alma değil, bilgilendirme
-  // gösterilir (design.md §7.2 "agresif banner değil sakin satır").
-  const lowBalance = credits.balance <= 1;
-
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <MetricCard label={tMetrics("total")} value={stats.total} />
         <MetricCard label={tMetrics("drafts")} value={stats.drafts} />
         <MetricCard label={tMetrics("ready")} value={stats.ready} />
-        <MetricCard label={tMetrics("remainingCredits")} value={credits.balance} />
+        {/* Dördüncü kart bakiyeyi ÜRÜN cinsinden okur; maliyet okunamadıysa
+            kredi cinsine düşer. Şeridin geri kalanı sözleşme sayıyor. */}
+        {equivalents ? (
+          <MetricCard label={tMetrics("remainingAiContracts")} value={equivalents.ai} />
+        ) : (
+          <MetricCard label={tMetrics("remainingCredits")} value={credits.balance} />
+        )}
       </div>
 
       <ReadyTemplatesStrip />
@@ -106,6 +113,13 @@ function WorkspaceOverview({
                 <p className="mt-1 text-page-title font-heading text-paper-50" data-numeric>
                   {credits.balance}
                 </p>
+                {/* design.md §7.2'nin iki büyük sayısı duruyor; sözleşme
+                    karşılığı rakamın ALTINDA yardımcı satır. */}
+                {equivalents && (
+                  <p className="mt-1 text-helper leading-relaxed text-stone-400">
+                    {tCredits(`equivalent.${equivalentMessageKind(equivalents)}`, equivalents)}
+                  </p>
+                )}
               </div>
               <div>
                 <p className="text-helper text-stone-400">{tCredits("spentLast30Days")}</p>
@@ -114,8 +128,14 @@ function WorkspaceOverview({
                 </p>
               </div>
             </div>
+            {/* Buradaki cümle ARTIK DALLANMIYOR. Eskiden `balance <= 1` olunca
+                "bakiyen azalıyor" yazıyordu; o eşik yanlıştı (2 kredi de hiçbir
+                şeye yetmiyor ama uyarı vermiyordu) ve durumu zaten yukarıdaki
+                equivalent.none satırı daha kesin söylüyor. Kalan cümle rakam
+                taşımıyor — 10/3 metne sabit yazılmış son kopya olan
+                perContractNote bu yüzden silindi. */}
             <p className="mt-4 text-helper leading-relaxed text-stone-400">
-              {lowBalance ? t("lowBalance.message") : tCredits("perContractNote")}{" "}
+              {tCredits("chargeNote")}{" "}
               <Link href="/settings" className="text-paper-50 underline underline-offset-2">
                 {t("lowBalance.link")}
               </Link>

@@ -121,18 +121,6 @@ const EMPLOYMENT: readonly InterviewField[] = [
   { id: "contact_details", requirement: "optional", rank: 10, inputType: "text", labelKey: "fields.contactDetails" },
 ];
 
-const RESIGNATION: readonly InterviewField[] = [
-  { id: "employee", requirement: "required", rank: 10, inputType: "text", labelKey: "fields.employee" },
-  { id: "employer", requirement: "required", rank: 20, inputType: "text", labelKey: "fields.employer" },
-  { id: "position_title", requirement: "required", rank: 30, inputType: "text", labelKey: "fields.positionTitle" },
-  { id: "last_working_day", requirement: "required", rank: 40, inputType: "date", labelKey: "fields.lastWorkingDay" },
-  { id: "notice_period", requirement: "recommended", rank: 10, inputType: "text", labelKey: "fields.noticePeriod" },
-  { id: "handover_details", requirement: "recommended", rank: 20, inputType: "text", labelKey: "fields.handoverDetails" },
-  { id: "outstanding_receivables", requirement: "recommended", rank: 30, inputType: "text", labelKey: "fields.outstandingReceivables" },
-  { id: "confidentiality", requirement: "recommended", rank: 40, inputType: "boolean", labelKey: "fields.confidentiality" },
-  { id: "contact_details", requirement: "optional", rank: 10, inputType: "text", labelKey: "fields.contactDetails" },
-];
-
 /**
  * ── Şekle bağlı türler ────────────────────────────────────────────────────
  *
@@ -225,7 +213,6 @@ const REGISTRY: Record<ContractTypeCode, readonly InterviewField[]> = {
   freelance: FREELANCE,
   rental: RENTAL,
   employment: EMPLOYMENT,
-  resignation: RESIGNATION,
   real_estate_sale: REAL_ESTATE_SALE,
   vehicle_sale: VEHICLE_SALE,
   surety: SURETY,

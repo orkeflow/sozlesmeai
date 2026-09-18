@@ -1,4 +1,4 @@
-import { Briefcase, Handshake, House, ShieldCheck, UserMinus } from "lucide-react";
+import { Briefcase, Handshake, House, ShieldCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import type { TemplateCategory } from "@/lib/contracts/templates";
@@ -16,5 +16,4 @@ export const CATEGORY_ICONS: Record<TemplateCategory, LucideIcon> = {
   employment: Briefcase,
   confidentiality: ShieldCheck,
   services: Handshake,
-  hr: UserMinus,
 };

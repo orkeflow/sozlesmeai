@@ -15,6 +15,12 @@
  * (tapu / noter / el yazısı) bir PDF ile geçerli hale gelemez. Sözlükte
  * durmalarının tek sebebi, modelin ihtiyacı sınıflandırıp ekrandaki şekil
  * uyarısını tetikleyebilmesi — `contract_types.form_requirement`.
+ *
+ * `resignation` 2026-09-18'DE ÇIKARILDI: ürün artık dilekçe üretmiyor.
+ * İstifa belgesi tek taraflı bir dilekçeydi; hazır şablonu ve
+ * `contract_types` satırı da aynı gün silindi (20260918120000). Kod burada
+ * kalsaydı model ihtiyacı yine `resignation` diye sınıflandırır, DB'deki FK
+ * reddeder ve kullanıcı sebebini göremediği bir hatayla karşılaşırdı.
  */
 export const CONTRACT_TYPE_CODES = [
   "service",
@@ -22,7 +28,6 @@ export const CONTRACT_TYPE_CODES = [
   "freelance",
   "rental",
   "employment",
-  "resignation",
   "real_estate_sale",
   "vehicle_sale",
   "surety",

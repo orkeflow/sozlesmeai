@@ -15,12 +15,18 @@ import { Button } from "@/components/ui/button";
  *
  * FİYAT DİZELERİ mesaj dosyasında ve Creem panelindeki ürün fiyatlarıyla ELLE
  * senkron — kod para birimi ya da tutar hesaplamıyor (bkz. creem/config.ts).
+ *
+ * KARTIN BAŞLIĞI SÖZLEŞME, yardımcı satırı kredi (2026-09-18) — landing'deki
+ * paket listesiyle aynı şekil ve aynı gerekçe (pricing-section.tsx). Eski
+ * `hint` anahtarı bu yüzden `contracts` oldu: taşıdığı metin artık bir ipucu
+ * değil, satırın kendisi. İndirim ise kredi satırında kalıyor — iskonto kredi
+ * başına geliyor, sözleşme başına değil.
  */
 const PACKS = [
-  { id: "p3", credits: "packs.p3.credits", price: "packs.p3.price", hint: "packs.p3.hint" },
-  { id: "p10", credits: "packs.p10.credits", price: "packs.p10.price", hint: "packs.p10.hint" },
-  { id: "p50", credits: "packs.p50.credits", price: "packs.p50.price", hint: "packs.p50.hint" },
-  { id: "p150", credits: "packs.p150.credits", price: "packs.p150.price", hint: "packs.p150.hint" },
+  { id: "p3", contracts: "packs.p3.contracts", credits: "packs.p3.credits", price: "packs.p3.price" },
+  { id: "p10", contracts: "packs.p10.contracts", credits: "packs.p10.credits", price: "packs.p10.price" },
+  { id: "p50", contracts: "packs.p50.contracts", credits: "packs.p50.credits", price: "packs.p50.price" },
+  { id: "p150", contracts: "packs.p150.contracts", credits: "packs.p150.credits", price: "packs.p150.price" },
 ] as const;
 
 type PackId = (typeof PACKS)[number]["id"];
@@ -102,10 +108,10 @@ export function BuyCreditsButton() {
                 }`}
               >
                 <span className="flex w-full items-baseline justify-between gap-2">
-                  <span className="text-body font-medium text-ink-950">{t(option.credits)}</span>
+                  <span className="text-body font-medium text-ink-950">{t(option.contracts)}</span>
                   <span className="text-body text-ink-950">{t(option.price)}</span>
                 </span>
-                <span className="text-helper text-stone-600">{t(option.hint)}</span>
+                <span className="text-helper text-stone-600">{t(option.credits)}</span>
               </button>
             );
           })}
