@@ -143,20 +143,15 @@ export const POST = withApiErrors("contracts/review", async function POST(
 
   let findings: { code: string; severity: string; sectionKey: string | null; detail: string }[] = [];
   try {
-    // Bu yol Anthropic'te çalışır (provider/index.ts → TASK_DEFAULTS.review).
+    // Bu yol opus'ta çalışır (provider/index.ts → TASK_MODELS.review): çıktısı
+    // kullanıcıya "risk" diye sunulduğu için yanılma maliyeti yüksek.
     //
-    // NOT: Anthropic tarafında thinking etkinken tool_choice yalnızca
-    // "auto"/"none" olabilir — "tool"/"any" zorlaması 400 döner (bkz.
-    // provider/anthropic.ts). forceTool bu yüzden burada YOK SAYILIR; aracın
-    // her koşulda çağrılmasını sistem promptu ("HER ZAMAN report_findings
-    // çağır", bkz. buildReviewSystemPrompt) garanti eder ve aşağıdaki toolCalls
-    // kontrolü eksik çağrıyı zaten generic hataya çevirir. Alan yine de
-    // gönderiliyor: bu görev env ile OpenAI'a alınırsa orada gerçekten
-    // uygulanır (tool_choice: {type:"function"}).
+    // `report_findings`in her koşulda çağrılmasını sistem promptu ("HER ZAMAN
+    // report_findings çağır", bkz. buildReviewSystemPrompt) garanti eder;
+    // aşağıdaki toolCalls kontrolü eksik çağrıyı zaten generic hataya çevirir.
     const result = await getLlmProvider("review").createMessage({
       system: [{ text: buildReviewSystemPrompt() }],
       tools: [REVIEW_TOOL],
-      forceTool: REVIEW_TOOL.name,
       maxTokens: 16000,
       messages: [
         { role: "user", content: `Sözleşme bölümleri (JSON):\n${JSON.stringify(sections, null, 2)}` },

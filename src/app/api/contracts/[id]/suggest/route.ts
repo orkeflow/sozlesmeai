@@ -23,7 +23,7 @@ import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
 /**
- * Vercel fonksiyon süresi. Varsayılan sınır bu iş için yetersiz: madde önerisi tek bir gpt-5.1 çağrısı, maxTokens 16000.
+ * Vercel fonksiyon süresi. Varsayılan sınır bu iş için yetersiz: madde önerisi tek bir sonnet çağrısı, maxTokens 16000.
  * `maxDuration` ayarlanmazsa istek sağlayıcı cevap vermeden kesilir ve
  * kullanıcı sebebi anlaşılmayan bir hata görür.
  *
@@ -186,7 +186,9 @@ export const POST = withApiErrors("contracts/suggest", async function POST(
     const result = await getLlmProvider("suggest").createMessage({
       system: [{ text: buildSuggestSystemPrompt(locale, contract.contract_type, standardSectionKeys) }],
       tools: [SUGGEST_TOOL],
-      forceTool: SUGGEST_TOOL.name,
+      // Aracın çağrılma garantisi sistem promptundan geliyor ("HER ZAMAN
+      // propose_suggestions çağır", bkz. buildSuggestSystemPrompt) + aşağıdaki
+      // toolCalls[0] kontrolünden.
       maxTokens: 16000,
       messages: [
         { role: "user", content: `Sözleşme bölümleri (JSON):\n${JSON.stringify(sections, null, 2)}` },

@@ -12,13 +12,12 @@ import type { ContractTypeCode, InterviewState } from "@/lib/contracts/interview
  *
  * Spec §18'in ayrımı: görüşme motoru "hangi bilgiler eksik?" sorusunu, bu
  * motor "bu bilgilerle sözleşme nasıl yazılmalı?" sorusunu yanıtlıyor. İkisi
- * ayrı rota, ayrı sağlayıcı, ayrı `maxTokens`, ayrı kota.
+ * ayrı rota, ayrı model, ayrı `maxTokens`, ayrı kota.
  *
- * ANTHROPIC (claude-opus-5) üzerinde çalışır. Sözleşme başına TEK çağrı
- * olduğu için 4× fiyat amortize oluyor ve bu, ürünün ₺149'unun dayandığı asıl
- * metin. `forceTool` gönderiliyor ama Anthropic thinking açıkken onu yok
- * sayıyor; garanti `/review`daki gibi prompt'un "HER ZAMAN aracı çağır"
- * kuralı + `toolCalls[0]` kontrolü.
+ * `claude-opus-5` üzerinde çalışır (bkz. TASK_MODELS). Sözleşme başına TEK
+ * çağrı olduğu için sonnet'e göre fiyat farkı amortize oluyor ve bu, ürünün
+ * $9.99'unun dayandığı asıl metin. Aracın çağrılma garantisi `/review`daki
+ * gibi prompt'un "HER ZAMAN aracı çağır" kuralı + `toolCalls[0]` kontrolü.
  */
 
 /** Sunucu tarafı sınır — şemaya `maxItems` yazılamıyor (strict alt küme). */

@@ -12,11 +12,13 @@ import type { LlmToolDef } from "@/lib/ai/provider";
  * kendisi artık sağlayıcı adaptörlerinin işi (bkz. src/lib/ai/provider/).
  *
  * DİKKAT — `minItems`/`maxItems` GİBİ SAYISAL SINIRLAR BURAYA YAZILAMAZ.
- * OpenAI'ın strict (structured outputs) alt kümesi bu anahtarları kabul etmez
- * ve 400 döner; `/turn` OpenAI'da çalıştığı için bu şema doğrudan o kapıdan
- * geçiyor. Sınır iki yerde yaşar: modele `description` metniyle söylenir,
- * sunucuda zod ile zorlanır. Yeni bir doğrulama anahtarı eklemeden önce her iki
- * sağlayıcının strict alt kümesinde desteklendiğini doğrulayın.
+ * Strict alt küme bu anahtarları kabul etmez ve 400 döner. Kural 2026-09-13'te
+ * OpenAI'ın strict (structured outputs) alt kümesi yüzünden yazıldı ama
+ * SAĞLAYICIYA ÖZGÜ DEĞİL: Anthropic'in `strict: true`su da aynı üç şeyi
+ * istiyor — her alan `required` içinde, her düzeyde `additionalProperties:
+ * false`, sayısal sınır yok. OpenAI sökülünce kural yerinde kaldı, yalnızca
+ * sahibi değişti. Sınır iki yerde yaşar: modele `description` metniyle
+ * söylenir, sunucuda zod ile zorlanır.
  */
 const sectionInputSchema = {
   type: "object",

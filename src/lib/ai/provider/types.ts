@@ -1,10 +1,14 @@
 import "server-only";
 
 /**
- * Sağlayıcı-nötr tipler — turn/review rotaları bu tiplere karşı yazılır,
- * `@anthropic-ai/sdk` veya `openai` tiplerine doğrudan bağımlı değildir. Bu
- * sayede hangi görevin hangi sağlayıcıda çalıştığı (bkz. provider/index.ts →
- * TASK_DEFAULTS: turn → OpenAI, review → Anthropic) rota kodunu etkilemez.
+ * Sağlayıcı-nötr tipler — beş LLM rotası bu tiplere karşı yazılır,
+ * `@anthropic-ai/sdk` tiplerine doğrudan bağımlı değildir. Bu sayede hangi
+ * görevin hangi MODELDE çalıştığı (bkz. provider/index.ts → TASK_MODELS) rota
+ * kodunu etkilemez; model ve `effort` seçimi tek bir tabloda kalır.
+ *
+ * Katman tek sağlayıcıyla da duruyor: değeri artık "iki SDK'yı soyutlamak"
+ * değil, rotaları model/effort/telemetri politikasından ayırmak.
+ *
  * Şekiller `src/lib/ai/contract-tools.ts` ve `review-tool.ts`'teki mevcut
  * JSON şemalarını (strict, additionalProperties:false) taşıyacak kadar geniş.
  */
@@ -39,36 +43,47 @@ export type LlmRequest = {
   tools: LlmToolDef[];
   messages: LlmMessage[];
   maxTokens: number;
-  /**
-   * Yalnızca destekleyen sağlayıcı uygular. OpenAI adaptörü bunu gerçekten
-   * `tool_choice`'a çevirir; Anthropic adaptörü YOK SAYAR, çünkü orada thinking
-   * açıkken tool_choice "auto"/"none" dışında bir şey kabul edilmiyor (400)
-   * — bkz. review/route.ts'teki yorum.
-   */
-  forceTool?: string;
 };
+
+/**
+ * BURADA `forceTool` YOK ve olmaması bilinçli. Alan, hiçbir zaman yalnızca
+ * OpenAI adaptörünün uyguladığı bir `tool_choice` zorlamasıydı; o adaptör
+ * 2026-09-18'de silindi. Hiçbir sağlayıcının uygulamadığı bir alanı tutmak,
+ * bu deponun "arkasında bir şey olmayan şey stub bırakılmaz" kuralına aykırı.
+ *
+ * Aracın çağrılma garantisi dört tek-çağrılık rotanın dördünde de yerinde:
+ * sistem promptundaki "HER ZAMAN <araç> çağır" kuralı (review-tool.ts,
+ * suggest-tool.ts, draft-tool.ts, interview-prompts.ts), `strict: true` ve
+ * rotaların `toolCalls[0]` kontrolü.
+ *
+ * Geri eklenebilir: güncel Anthropic dokümanına göre `tool_choice` `"tool"`/
+ * `"any"` zorlaması Opus 5 ve Sonnet 5'te KABUL EDİLİYOR (yalnızca Fable/
+ * Mythos 5.1 reddediyor), yani bu dosyanın eski "thinking açıkken 400 döner"
+ * notu eskimiş olabilir. Doğrulanmadan eklenmedi — hiçbir LLM yolu bu ortamda
+ * henüz canlı çalışmadığı için beş rotaya aynı anda sınanmamış bir 400 riski
+ * sokmanın karşılığı yok. İlk başarılı çağrıdan sonra ölçülebilir bir adım.
+ */
 
 /**
  * Bir LLM ÇAĞRISININ token tüketimi. Yönetim panelindeki API gideri KPI'ı
  * bunu `llm_usage` tablosuna yazar (bkz. src/lib/ai/usage.ts).
  *
- * `provider`/`model` burada taşınır çünkü her görev farklı bir sağlayıcıda
- * çalışıyor (ve env ile değiştirilebiliyor), her modelin birim fiyatı da
- * farklı: hangi fiyatın uygulanacağını çağrının KENDİSİ söylemeli, sonradan
- * env'e bakılarak tahmin edilmemeli.
+ * `model` burada taşınır çünkü her görev farklı bir modelde çalışıyor (ve env
+ * ile değiştirilebiliyor), her modelin birim fiyatı da farklı: hangi fiyatın
+ * uygulanacağını çağrının KENDİSİ söylemeli, sonradan env'e bakılarak tahmin
+ * edilmemeli. `provider` tek değerli kalsa da kolon olarak duruyor: `llm_usage`
+ * satırları kalıcı ve ileride ikinci bir sağlayıcı eklenirse geçmiş satırların
+ * hangi sağlayıcıya ait olduğu okunabilir kalmalı.
  */
 export type LlmUsage = {
-  provider: "anthropic" | "openai";
+  provider: "anthropic";
   model: string;
   inputTokens: number;
   outputTokens: number;
   /**
-   * Cache'ten okunan girdi — normal girdiden çok daha ucuz fiyatlandığı için
-   * ayrı tutulur. HER İKİ sağlayıcıda da dolabilir, ama ham sayılar ters
-   * semantikte gelir: Anthropic'te `input_tokens` cache okumasını İÇERMEZ,
-   * OpenAI'da `prompt_tokens` İÇERİR (orada adaptör payı çıkarır). Bu kolona
-   * yazılan değer her iki durumda da yalnızca cache payıdır ve `inputTokens`
-   * ile ÖRTÜŞMEZ.
+   * Cache'ten okunan girdi — normal girdinin ~%10'u fiyatına geldiği için ayrı
+   * tutulur. Anthropic'te `input_tokens` cache okumasını zaten İÇERMEZ, yani
+   * bu kolon `inputTokens` ile ÖRTÜŞMEZ; ikisi toplanabilir.
    */
   cachedInputTokens: number;
 };

@@ -210,7 +210,7 @@ export const POST = withApiErrors("contracts/turn", async function POST(
   // gerektirir — bkz. plan notu).
   const idemBase = request.headers.get("x-idempotency-key")?.slice(0, 128) || crypto.randomUUID();
 
-  // Bu yol OpenAI'da çalışır (provider/index.ts → TASK_DEFAULTS.turn). Seçim
+  // Bu yol sonnet'te çalışır (provider/index.ts → TASK_MODELS.turn). Seçim
   // akış BAŞLAMADAN yapılır: yanlış yapılandırılmış bir env, ReadableStream
   // kurulmadan önce patlasın ve withApiErrors'a düşsün.
   const provider = getLlmProvider("turn");

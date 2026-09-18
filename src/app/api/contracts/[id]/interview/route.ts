@@ -208,10 +208,14 @@ export const POST = withApiErrors("contracts/interview", async function POST(
     const result = await getLlmProvider("interview").createMessage({
       system: buildInterviewSystemBlocks({ locale, code, state, readiness, decision }),
       tools: [INTERVIEW_TOOL],
-      forceTool: INTERVIEW_TOOL.name,
-      // Çıktı tek bir yapılandırılmış çağrı; 4k fazlasıyla yeter ve
-      // `reasoning_effort: medium`un kaçmasına karşı bir tavan.
-      maxTokens: 4000,
+      // Çıktı tek bir yapılandırılmış çağrı — ama bu tavan onu TEK BAŞINA
+      // ölçmüyor: Anthropic'te düşünme token'ları da `max_tokens`a sayılıyor.
+      // Buradaki eski 4000, OpenAI'ın `max_completion_tokens`i içindi; adaptif
+      // düşünmeyle birlikte araç yayınlanmadan tavana çarpma riski taşıyor
+      // (stop_reason "max_tokens" → toolCalls boş → aşağıda 500 generic).
+      // Harcamayı asıl sınırlayan şey artık `effort: "low"` (TASK_MODELS);
+      // 8000 buna rağmen duran bir tavan.
+      maxTokens: 8000,
       messages: [
         ...state.transcript.map((t) =>
           t.role === "user"

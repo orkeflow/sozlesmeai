@@ -40,8 +40,8 @@ const draftRequestSchema = z.object({
  * POST /api/contracts/[id]/draft — görüşme bittiğinde taslağı üretir.
  *
  * Spec §18: görüşme motoru "ne eksik", bu motor "nasıl yazılmalı". Ayrı rota
- * olmasının somut sebepleri: farklı sağlayıcı (Anthropic), bir mertebe farklı
- * maliyet, farklı `maxTokens` ve farklı kota.
+ * olmasının somut sebepleri: farklı model (opus, bkz. TASK_MODELS), bir
+ * mertebe farklı maliyet, farklı `maxTokens` ve farklı kota.
  *
  * ÜÇ KAPI ÖNEMLİ:
  *
@@ -203,9 +203,8 @@ export const POST = withApiErrors("contracts/draft", async function POST(
     const result = await getLlmProvider("draft").createMessage({
       system: buildDraftSystemBlocks({ locale, code, sectionKeys, state }),
       tools: [DRAFT_TOOL],
-      // Anthropic thinking açıkken bunu yok sayıyor; garanti prompt'un
-      // "HER ZAMAN aracı çağır" kuralı + aşağıdaki toolCalls[0] kontrolü.
-      forceTool: DRAFT_TOOL.name,
+      // Garanti prompt'un "HER ZAMAN aracı çağır" kuralı + aşağıdaki
+      // toolCalls[0] kontrolü.
       maxTokens: 16000,
       messages: [
         {

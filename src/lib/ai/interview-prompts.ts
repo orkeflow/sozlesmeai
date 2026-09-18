@@ -16,15 +16,18 @@ import {
  *
  * ─── BLOK SIRASI BİR MALİYET KALEMİ, SÜS DEĞİL ───
  *
- * `provider/openai.ts` blokları `\n\n` ile TEK sistem mesajına birleştiriyor,
- * yani `cacheable` bayrağı OpenAI'da ölü. Ama OpenAI ≥1024 token'lık TAM ÖNEK
- * eşleşmesinde otomatik önbellekliyor ve adapter `cached_tokens`i zaten
- * düşüyor. Dolayısıyla değişken state bloğunu EN SONA koymak, tur başına
- * ~2.800 statik token'ın 10× indirimli gelmesi ile tam ıska arasındaki fark.
- * Blokların sırası değiştirilmemeli.
+ * 1-4 numaralı bloklar `cacheable: true`, değişken state bloğu DEĞİL ve EN
+ * SONDA. Bu sıra tur başına ~2.800 statik token'ın ~%10 fiyatına gelmesi ile
+ * tam ıska arasındaki fark, çünkü önbellek bir ÖNEK eşleşmesi: bayrağın
+ * konduğu bloktan öncesi bayt bayt aynı kalmazsa cache okunmaz. Her turda
+ * yeniden kurulan state bloğu araya girerse kendisinden sonraki her şeyi
+ * geçersiz kılar. Blokların sırası değiştirilmemeli.
  *
- * Bayrak yine de 1-4'te duruyor: OpenAI'da bedava, Anthropic'te doğru, ve
- * `LLM_PROVIDER_INTERVIEW=anthropic` desteklenen bir ezme.
+ * (2026-09-18'e kadar bu yol OpenAI'daydı ve bayrak orada ÖLÜYDÜ — sıra,
+ * OpenAI'ın otomatik önek eşleşmesine oynandığı için aynen böyle yazılmıştı.
+ * Sağlayıcı tek modele indi, bayrak artık `cache_control` olarak gerçekten
+ * gönderiliyor; sonuç değişmedi, sebebi netleşti. Bunun ilk kanıtı canlıda
+ * ikinci görüşme turunda `llm_usage.cached_input_tokens > 0` olacak.)
  *
  * Bir pürüz: tür bloğu 1. turda yok, 2. turdan itibaren var — yani önek tam
  * bir kez geçersizleşiyor. Kabul: alternatifi tür bloğunu state'ten SONRA

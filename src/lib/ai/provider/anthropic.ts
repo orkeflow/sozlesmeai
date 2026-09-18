@@ -4,14 +4,36 @@ import Anthropic from "@anthropic-ai/sdk";
 
 import type { LlmMessage, LlmProvider, LlmRequest, LlmResult, LlmToolCall, LlmUsage } from "./types";
 
-export const ANTHROPIC_MODEL = "claude-opus-5";
+/**
+ * Bu uygulamanın kullandığı modeller. Liste bir allowlist: `provider/index.ts`
+ * env'den gelen bir model adını buna karşı doğrular ve tanımadığını sessizce
+ * varsayılana düşürmek yerine FIRLATIR.
+ *
+ * Liste `src/lib/billing/rates.ts`'teki `MODEL_RATES` anahtarlarıyla elle
+ * senkron tutulur. Senkronu koruyan şey de bu doğrulama: fiyatı olmayan bir
+ * model env'den geçemediği için `costUsdOf()` "bilinmeyen model" yüzünden tüm
+ * raporlama penceresini `null`a düşüremez.
+ */
+export const ANTHROPIC_MODELS = ["claude-opus-5", "claude-sonnet-5"] as const;
+export type AnthropicModel = (typeof ANTHROPIC_MODELS)[number];
+
+export function isAnthropicModel(value: string): value is AnthropicModel {
+  return (ANTHROPIC_MODELS as readonly string[]).includes(value);
+}
+
+/**
+ * `output_config.effort` — düşünme derinliği ve toplam token harcamasının ana
+ * kolu. GA, beta header gerektirmiyor; varsayılanı `high`, yani `high` yazmak
+ * hiçbir şey yazmamakla aynı davranıştır.
+ */
+export type AnthropicEffort = "low" | "medium" | "high" | "xhigh" | "max";
 
 /**
  * İstemci TEMBEL kurulur — modül import edildiği anda değil, ilk istek
- * atıldığında. `/turn` OpenAI'a gittiği için `ANTHROPIC_API_KEY` boş/yer tutucu
- * olan bir ortamda da uygulamanın boot olması ve sohbet yolunun çalışması
- * gerekir; modül seviyesinde `new Anthropic()` bunu import anında patlatırdı
- * (bkz. eski src/lib/ai/client.ts).
+ * atıldığında. `next build` ve uygulamanın boot'u `ANTHROPIC_API_KEY`
+ * olmadan da tamamlanabilmeli (Vercel'de env girilmeden alınan ilk derleme
+ * tam olarak bu yüzden yeşil geçiyor); modül seviyesinde `new Anthropic()`
+ * bunu import anında patlatırdı (bkz. eski src/lib/ai/client.ts).
  */
 let client: Anthropic | undefined;
 function getClient(): Anthropic {
@@ -60,7 +82,7 @@ function toAnthropicSystem(system: LlmRequest["system"]): Anthropic.TextBlockPar
   }));
 }
 
-function extractResult(response: Anthropic.Message): LlmResult {
+function extractResult(response: Anthropic.Message, model: AnthropicModel): LlmResult {
   const textBlocks = response.content.filter(
     (b): b is Anthropic.TextBlock => b.type === "text",
   );
@@ -75,63 +97,82 @@ function extractResult(response: Anthropic.Message): LlmResult {
   return {
     text: textBlocks.map((b) => b.text).join("\n"),
     toolCalls,
-    usage: toUsage(response.usage),
+    usage: toUsage(response.usage, model),
   };
 }
 
 /**
- * Anthropic'te `input_tokens` cache'li token'ları İÇERMEZ — cache okuma ve
- * cache yazma ayrı sayaçlardır ve ayrı fiyatlanır.
+ * `input_tokens` cache'li token'ları İÇERMEZ — cache okuma ve cache yazma ayrı
+ * sayaçlardır ve ayrı fiyatlanır.
  *
  * `cache_read_input_tokens` ayrı tutulur: normal girdinin ~%10'u fiyatına
  * gelir; normal girdi sayılsaydı maliyet kat kat şişerdi.
  *
  * `cache_creation_input_tokens` ise bilerek `inputTokens`'a KATILIR. Gerçek
- * fiyatı normal girdinin ~1.25 katı, yani bu birleştirme o kısmı eksik sayar —
- * sınırlı ve bilinen bir sapma. Alternatif dördüncü bir kolondu; Anthropic
- * yolu bu ortamda hiç çalıştırılmadığından (ANTHROPIC_API_KEY hâlâ placeholder)
- * o maliyete değmedi. Anthropic'e gerçekten geçilirse önce burası ayrıştırılmalı.
+ * fiyatı normal girdinin ~1.25 katı, yani bu birleştirme o kısmı eksik sayar.
+ * 2026-09-18'e kadar sınırlı ve teorik bir sapmaydı (yalnızca `/review` ve
+ * `/draft` Anthropic'teydi ve ikisi de `cacheable` göndermiyor); OpenAI'ın
+ * sökülmesiyle SİSTEMATİK hale geldi — `/turn` ve `/interview` artık aktif
+ * olarak cache YAZIYOR. Kapatmak `llm_usage`'a dördüncü bir token kolonu
+ * eklemek demek; ayrı bir iş olarak CLAUDE.md "Open items"ta duruyor.
  */
-function toUsage(usage: Anthropic.Message["usage"] | undefined | null): LlmUsage | null {
+function toUsage(
+  usage: Anthropic.Message["usage"] | undefined | null,
+  model: AnthropicModel,
+): LlmUsage | null {
   if (!usage) return null;
   return {
     provider: "anthropic",
-    model: ANTHROPIC_MODEL,
+    model,
     inputTokens: (usage.input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0),
     outputTokens: usage.output_tokens ?? 0,
     cachedInputTokens: usage.cache_read_input_tokens ?? 0,
   };
 }
 
-export const anthropicProvider: LlmProvider = {
-  async streamTurn(req, onText) {
-    // NOT: forceTool burada bilerek yok sayılır — thinking açıkken tool_choice
-    // yalnızca "auto"/"none" olabilir, "tool"/"any" zorlaması 400 döner.
-    const stream = getClient().messages.stream({
-      model: ANTHROPIC_MODEL,
-      max_tokens: req.maxTokens,
-      thinking: { type: "adaptive" },
-      system: toAnthropicSystem(req.system),
-      tools: toAnthropicTools(req.tools),
-      messages: toAnthropicMessages(req.messages),
-    });
-    stream.on("text", (delta) => onText(delta));
-    const response = await stream.finalMessage();
-    return extractResult(response);
-  },
+/**
+ * Model ve effort ÇAĞRI BAŞINA değil GÖREV BAŞINA sabitlenir: `provider/index.ts`
+ * her görev için bir kez bu fabrikayı çağırır. Sebep önbellek — `thinking`/`effort`
+ * değişimi mesaj cache'ini geçersiz kılar, dolayısıyla bu ayarlar istek başına
+ * değil rota başına sabit olmalı.
+ */
+export function createAnthropicProvider(
+  model: AnthropicModel,
+  effort: AnthropicEffort,
+): LlmProvider {
+  return {
+    async streamTurn(req, onText) {
+      const stream = getClient().messages.stream({
+        model,
+        max_tokens: req.maxTokens,
+        thinking: { type: "adaptive" },
+        output_config: { effort },
+        system: toAnthropicSystem(req.system),
+        tools: toAnthropicTools(req.tools),
+        messages: toAnthropicMessages(req.messages),
+      });
+      stream.on("text", (delta) => onText(delta));
+      const response = await stream.finalMessage();
+      return extractResult(response, model);
+    },
 
-  async createMessage(req) {
-    const response = await getClient().messages.create({
-      model: ANTHROPIC_MODEL,
-      max_tokens: req.maxTokens,
-      thinking: { type: "adaptive" },
-      system: toAnthropicSystem(req.system),
-      tools: toAnthropicTools(req.tools),
-      // thinking etkinken tool_choice yalnızca "auto"/"none" olabilir; forceTool
-      // burada da yok sayılır (bkz. review/route.ts'teki mevcut yorum).
-      tool_choice: { type: "auto" },
-      messages: toAnthropicMessages(req.messages),
-    });
-    return extractResult(response);
-  },
-};
+    async createMessage(req) {
+      const response = await getClient().messages.create({
+        model,
+        max_tokens: req.maxTokens,
+        thinking: { type: "adaptive" },
+        output_config: { effort },
+        system: toAnthropicSystem(req.system),
+        tools: toAnthropicTools(req.tools),
+        // `disable_parallel_tool_use` burada var ama streamTurn'de YOK ve bu
+        // kasıtlı: `createMessage`ı kullanan dört rotanın dördü de
+        // `result.toolCalls[0]`ı okuyup gerisini atıyor, yani ikinci bir çağrı
+        // sessizce düşerdi. `/turn`ün araç döngüsü ise paralel çağrıları
+        // gerçekten işliyor (turn/route.ts'teki `for (const toolCall of ...)`).
+        tool_choice: { type: "auto", disable_parallel_tool_use: true },
+        messages: toAnthropicMessages(req.messages),
+      });
+      return extractResult(response, model);
+    },
+  };
+}

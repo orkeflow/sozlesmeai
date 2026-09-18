@@ -8,7 +8,7 @@ import type { AppLocale } from "@/i18n/routing";
 /**
  * AI madde önerisi — `/api/contracts/[id]/suggest`.
  *
- * `review-tool.ts`in kardeşi (tek çağrı, tek zorlanmış araç), ama işi farklı:
+ * `review-tool.ts`in kardeşi (tek çağrı, tek araç), ama işi farklı:
  * risk kontrolü VAR OLAN metindeki tutarsızlığı işaretler, bu araç EKSİK
  * maddeyi bulup METNİNİ yazar. Çıktısı doğrudan belgeye girebildiği için iki
  * şey buradan ayrılıyor:
@@ -24,10 +24,10 @@ import type { AppLocale } from "@/i18n/routing";
 export const SUGGESTION_KINDS = ["add_clause", "revise_clause"] as const;
 
 /**
- * Sunucu tarafı sınır. Şemaya `maxItems` YAZILAMAZ: OpenAI'ın strict
- * (structured outputs) alt kümesi `minItems`/`maxItems`i 400 ile reddediyor
- * ve bu araç oradan geçiyor (bkz. CLAUDE.md — aynı sebeple CONTRACT_TOOLS'tan
- * da sökülmüştü). Sınır açıklama metninde + aşağıdaki slice'ta.
+ * Sunucu tarafı sınır. Şemaya `maxItems` YAZILAMAZ: strict (structured
+ * outputs) alt kümesi `minItems`/`maxItems`i 400 ile reddediyor (bkz.
+ * contract-tools.ts başlığı — aynı sebeple CONTRACT_TOOLS'tan da sökülmüştü).
+ * Sınır açıklama metninde + aşağıdaki slice'ta.
  */
 export const MAX_SUGGESTIONS = 5;
 

@@ -9,7 +9,10 @@ import type { LlmToolDef } from "@/lib/ai/provider";
  * Görüşme motorunun TEK aracı (spec §17). Model her turda bunu çağırır;
  * düz metin yanıtı kabul edilmez.
  *
- * ─── OpenAI strict (structured outputs) alt kümesi: İKİ TUZAK ───
+ * ─── Strict (structured outputs) alt kümesi: İKİ TUZAK ───
+ *
+ * (Kural OpenAI için yazıldı ama ona özgü değil — Anthropic'in `strict: true`su
+ * da aynısını istiyor; bkz. contract-tools.ts başlığı.)
  *
  * 1. `minItems`/`maxItems` YAZILAMAZ — 400 döner. Bu kural zaten
  *    `contract-tools.ts`te kayıtlı; sayısal sınırlar aşağıdaki zod

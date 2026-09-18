@@ -51,39 +51,47 @@ export type ModelRate = {
 };
 
 /**
- * Anahtarlar `llm_usage.model` ile birebir eşleşmeli (OPENAI_MODEL / ANTHROPIC_MODEL).
+ * Anahtarlar `llm_usage.model` ile birebir eşleşmeli, yani
+ * `provider/anthropic.ts` → `ANTHROPIC_MODELS` ile. Senkronu koruyan şey
+ * `getLlmProvider`ın env'den gelen model adını o allowlist'e karşı
+ * doğrulaması: fiyatı olmayan bir model çalışma zamanına hiç ulaşamaz.
  *
- * Fiyatlar 2026-09-13'te sağlayıcıların kendi fiyat sayfalarından okundu:
- *   gpt-5.1       — $1.25 girdi / $0.125 cache / $10 çıktı  (developers.openai.com/api/docs/pricing)
- *   claude-opus-5 — $5.00 girdi / $0.50 cache / $25 çıktı   (cache okuma = girdinin 0.1 katı)
+ * Fiyatlar sağlayıcının kendi fiyat sayfasından okundu (cache okuma her
+ * ikisinde de girdinin 0.1 katı):
+ *   claude-opus-5   — $5.00 girdi / $0.50 cache / $25 çıktı  (2026-09-13)
+ *   claude-sonnet-5 — $2.00 girdi / $0.20 cache / $10 çıktı  (2026-09-18)
  * Sağlayıcı fiyat değiştirdiğinde burası elle güncellenir; geçmiş pencereler
  * yeni fiyatla yeniden hesaplanır (dosya başlığındaki karar).
  *
- * BİLİNEN SAPMA (Anthropic yolu): `provider/anthropic.ts:toUsage()`
+ * BİLİNEN SAPMA: `provider/anthropic.ts:toUsage()`
  * `cache_creation_input_tokens`'ı `inputTokens`'a katıyor, oysa cache YAZMA
- * normal girdinin ~1.25 katına fiyatlanır. Yani `/review` maliyeti bir miktar
- * EKSİK hesaplanır. Placeholder'ken görünmeyen, gerçek fiyat girilince
- * görünür hale gelen sınırlı ve kabul edilmiş bir sapma; kapatmak dördüncü
- * bir token kolonu demek (o dosyanın kendi yorumuna bkz.).
+ * normal girdinin ~1.25 katına fiyatlanır — yani maliyet bir miktar EKSİK
+ * hesaplanır. 2026-09-18'e kadar teorikti (Anthropic'te çalışan iki yol da
+ * `cacheable` göndermiyordu); OpenAI sökülüp `/turn` ile `/interview` de bu
+ * tarafa geçince SİSTEMATİK hale geldi. Kapatmak `llm_usage`'a dördüncü bir
+ * token kolonu demek (o dosyanın kendi yorumuna ve CLAUDE.md "Open items"a
+ * bkz.).
  *
  * Tarihte kullanılmış ama artık üretilmeyen bir model burada KALMALI:
  * `costUsdOf()` bilinmeyen bir model gördüğünde `null` döner, yani anahtarı
  * silmek o modele ait satırları kapsayan her geçmiş pencereyi kalıcı olarak
- * "fiyat tanımlı değil"e düşürür. Groq dönemine ait `openai/gpt-oss-120b`
- * anahtarı 2026-09-13'te YALNIZCA `llm_usage` tablosu o tarihte tamamen boş
- * olduğu (hiç satır yazılmamıştı) doğrulandıktan sonra kaldırıldı.
+ * "fiyat tanımlı değil"e düşürür. İki anahtar bu kuralın istisnası oldu ve
+ * ikisi de YALNIZCA `llm_usage` tablosunun o an tamamen boş olduğu (hiç satır
+ * yazılmamıştı) doğrulandıktan sonra kaldırıldı: Groq dönemine ait
+ * `openai/gpt-oss-120b` 2026-09-13'te, OpenAI dönemine ait `gpt-5.1`
+ * 2026-09-18'de.
  */
 export const MODEL_RATES: Record<string, ModelRate> = {
-  "gpt-5.1": {
-    inputPerMTok: 1.25,
-    outputPerMTok: 10,
-    cachedInputPerMTok: 0.125,
-    isPlaceholder: false,
-  },
   "claude-opus-5": {
     inputPerMTok: 5,
     outputPerMTok: 25,
     cachedInputPerMTok: 0.5,
+    isPlaceholder: false,
+  },
+  "claude-sonnet-5": {
+    inputPerMTok: 2,
+    outputPerMTok: 10,
+    cachedInputPerMTok: 0.2,
     isPlaceholder: false,
   },
 };

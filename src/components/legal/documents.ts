@@ -305,7 +305,6 @@ export const PRIVACY_ARTICLES: readonly LegalArticle[] = [
         kind: "ul",
         items: [
           "legal.privacy.articles.aiProviders.i1",
-          "legal.privacy.articles.aiProviders.i2",
         ],
       },
       { kind: "p", key: "legal.privacy.articles.aiProviders.p4" },
@@ -420,10 +419,6 @@ export const PRIVACY_ARTICLES: readonly LegalArticle[] = [
           {
             label: "legal.privacy.articles.processors.r2Label",
             value: "legal.privacy.articles.processors.r2Value",
-          },
-          {
-            label: "legal.privacy.articles.processors.r3Label",
-            value: "legal.privacy.articles.processors.r3Value",
           },
           {
             label: "legal.privacy.articles.processors.r4Label",

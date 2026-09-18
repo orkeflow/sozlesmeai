@@ -102,13 +102,13 @@ export const KNOWN_ERRORS: readonly KnownError[] = [
   },
   {
     id: "provider-out-of-credit",
-    test: /insufficient_quota|credit balance is too low|credit_balance_exhausted/i,
+    test: /credit balance is too low|credit_balance/i,
     solution:
-      "LLM sağlayıcı hesabında **bakiye yok**. Kod, tool şeması ya da prompt hatası değil: istek " +
-      "şema değerlendirilmeden önce reddediliyor, dolayısıyla bu hata adaptör hakkında hiçbir şey " +
-      "kanıtlamaz. OpenAI `429 insufficient_quota`, Anthropic `400 credit balance is too low` " +
-      "döner. Çözüm ilgili hesabı fonlamak; tek anahtarın varsa `LLM_PROVIDER` ile tüm görevleri " +
-      "o sağlayıcıya sabitleyebilirsin (bu, o görev için cross-provider fallback'i kapatır).",
+      "Anthropic hesabında **bakiye yok** (`400 credit balance is too low`). Kod, tool şeması ya " +
+      "da prompt hatası değil: istek şema değerlendirilmeden önce reddediliyor, dolayısıyla bu " +
+      "hata adaptör hakkında hiçbir şey kanıtlamaz. Çözüm hesabı fonlamak. NOT: 2026-09-18'den " +
+      "beri BEŞ LLM yolu da bu tek hesaba bağlı (cross-provider yedekleme kaldırıldı), yani " +
+      "bakiye bitince sohbet, görüşme, taslak, risk kontrolü ve madde önerisi aynı anda durur.",
   },
   {
     id: "pg-42702-ambiguous-column",
