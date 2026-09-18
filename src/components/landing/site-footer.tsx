@@ -13,8 +13,8 @@ const HREFS: Record<string, string> = {
   how: "#how-it-works",
   pricing: "#pricing",
   faq: "#faq",
-  about: "#product",
-  contact: "#final-cta",
+  about: "/about",
+  contact: "/contact",
   privacy: "/privacy",
   terms: "/terms",
 };
@@ -28,9 +28,10 @@ function isAnchor(href: string) {
  * Footer design.md'de ayrıca tanımlanmadı; landing'i ink-950 ile açıp
  * ink-950 ile kapatmak için aynı koyu marka yüzeyi kullanıldı.
  *
- * Not: yasal bağlantılar (`privacy`, `terms`) artık gerçek sayfalara gidiyor;
- * kurumsal bağlantılar (`about`, `contact`) hâlâ sayfa içi bölümlere işaret
- * ediyor. O sayfalar açıldığında `HREFS` güncellenmeli.
+ * Kurumsal ve yasal bağlantıların tamamı artık gerçek sayfalara gidiyor
+ * (`/about`, `/contact`, `/privacy`, `/terms`); sayfa içi çapa olarak kalanlar
+ * yalnızca landing'in kendi bölümleri. Yeni bir bağlantı eklerken kural şu:
+ * arkasında sayfa yoksa `HREFS`e çapa yazılmaz, bağlantı hiç eklenmez.
  */
 export function SiteFooter() {
   const t = useTranslations("footer");

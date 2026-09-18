@@ -256,6 +256,91 @@
     "rights": "All rights reserved.",
     "disclaimer": "This product does not provide legal advice."
   },
+  "about": {
+    "title": "About",
+    "metaDescription": "What SözleşmeAI is built for, the approach it takes, and what it deliberately does not do.",
+    "lead": "SözleşmeAI exists to make drafting a contract something other than starting from a blank page. Describe what you need in your own words, or fill in a ready-made template; the missing details are asked for one at a time, and you end up with a draft you can edit. The final word is always yours.",
+    "why": {
+      "title": "Why it exists",
+      "p1": "Most people get stuck in the same three places: not knowing where to start, not noticing which clause is missing, and losing track of which version is current. None of these is a writing problem — each one is about knowing which questions to ask.",
+      "p2": "A generic template downloaded from the web asks none of those questions; a blank page asks all of them at once. SözleşmeAI tries to sit in between: in a ready-made template it is already settled which fields have to be filled, and when you start in your own words the gaps are put to you in order. Either way what comes out is not a text ready to sign, but a draft you can work on."
+    },
+    "approach": {
+      "title": "The approach",
+      "description": "Five decisions that shape how the product behaves. Each was made to keep it predictable rather than impressive.",
+      "items": {
+        "ask": {
+          "title": "Asks one thing at a time",
+          "body": "Missing details are put to you in order rather than as one long form. Anything you have already answered is not asked again, and if you write something that contradicts an earlier answer, that is noticed and raised with you."
+        },
+        "neverInvent": {
+          "title": "Never invents what it does not know",
+          "body": "An unknown party name, amount or date is not filled in with a guess. A visible placeholder goes into the document and the field is stated as missing — so a gap never quietly turns into an error you find later."
+        },
+        "draft": {
+          "title": "Every output is a draft",
+          "body": "No text counts as final on its own. Draft, review and approval are separate states, and the sections the AI touched are marked on screen. The decision to approve is yours."
+        },
+        "sameDocument": {
+          "title": "What is on screen is the PDF",
+          "body": "The preview and the PDF are produced from the same document model. The file you download is therefore not a different thing from the page you worked on — article numbering, signature block and date format included."
+        },
+        "payAtPdf": {
+          "title": "You are charged only at the PDF",
+          "body": "Chatting, the questions about missing details, generating the draft, editing and the checks do not touch your balance. Credit is deducted only when a contract's PDF is produced, and once per contract; later PDFs of the same contract cost nothing."
+        }
+      },
+      "pricingNote": "The figures are not repeated on this page; pricing is their single source.",
+      "pricingLink": "See pricing"
+    },
+    "boundaries": {
+      "title": "What this product does not do",
+      "description": "Stating the limits up front beats letting you discover them later.",
+      "items": {
+        "signature": {
+          "title": "It does not sign",
+          "body": "SözleşmeAI prepares the document, lets you edit it, produces its PDF and archives it. Signing is outside the product's scope: there is no electronic signature and none is planned. Signing the document, by hand or with your own e-signature tool, is up to you."
+        },
+        "legalAdvice": {
+          "title": "It does not give legal advice",
+          "body": "The consistency and risk check points at gaps and contradictions in the text; it is not legal advice and it does not guarantee that a contract is valid. For anything critical the document should be shown to a legal professional."
+        },
+        "compliance": {
+          "title": "It promises no compliance with any legislation",
+          "body": "The text produced follows common contract structure, but carries no claim of automatic conformity with any particular country's legislation. Which rule applies in your situation follows from the governing law, not from the document itself."
+        }
+      }
+    },
+    "data": {
+      "title": "Data and rules",
+      "body": "Where contract text is stored, which service providers are involved, how share links behave, and the rules covering your account and charges are all written down in two documents. This page is not a summary of them; for the detail, read those texts directly.",
+      "privacyLink": "Privacy Policy",
+      "termsLink": "Terms of Use"
+    },
+    "cta": {
+      "title": "Try it yourself",
+      "body": "The shortest way to explain what the product does is to produce a draft. Describe what you need in a few sentences, or fill in a ready-made template.",
+      "action": "Create an account"
+    }
+  },
+  "contact": {
+    "title": "Contact",
+    "metaDescription": "SözleşmeAI support and data request channel.",
+    "description": "Questions, support requests and requests about your personal data all go to a single address.",
+    "channels": {
+      "support": {
+        "title": "Support",
+        "body": "Write to this address about product questions, bugs you run into and anything concerning your account."
+      },
+      "privacy": {
+        "title": "Personal data requests",
+        "body": "You can send data protection requests to the same address. Including information that verifies your identity helps us resolve the request more quickly.",
+        "link": "Go to the related article in the Privacy Policy"
+      }
+    },
+    "noticeTitle": "Do not email your contract text",
+    "notice": "Email is not a secure channel. You do not need to send the whole contract to describe a problem — the reference code from an error page or a link to the contract is enough."
+  },
   "legal": {
     "backHome": "Back to home",
     "tocTitle": "Contents",
@@ -273,7 +358,7 @@
       "taxOfficeLabel": "Tax office and number",
       "taxOffice": "",
       "emailLabel": "Email",
-      "email": "",
+      "email": "destek@sozlesmeai.com",
       "kepLabel": "Registered electronic mail (KEP)",
       "kep": "",
       "websiteLabel": "Website",

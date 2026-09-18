@@ -256,6 +256,91 @@
     "rights": "Tüm hakları saklıdır.",
     "disclaimer": "Bu ürün hukuki danışmanlık hizmeti değildir."
   },
+  "about": {
+    "title": "Hakkımızda",
+    "metaDescription": "SözleşmeAI'ın ne için yapıldığı, hangi yaklaşımı seçtiği ve neyi bilerek yapmadığı.",
+    "lead": "SözleşmeAI, sözleşme hazırlamayı boş bir sayfayla başlayan bir iş olmaktan çıkarmak için yapıldı. İhtiyacını kendi cümlelerinle anlatırsın ya da hazır bir şablonu doldurursun; eksik bilgiler tek tek sorulur, düzenleyebileceğin bir taslak çıkar. Son sözü her zaman sen söylersin.",
+    "why": {
+      "title": "Neden var",
+      "p1": "Sözleşme hazırlarken çoğu kişi aynı üç yerde takılıyor: nereden başlayacağını bilememek, hangi maddenin eksik kaldığını fark edememek ve hangi sürümün geçerli olduğunu kaybetmek. Üçü de bir metin yazma sorunu değil; hangi soruların sorulması gerektiğini bilme sorunu.",
+      "p2": "İnternetten indirilen genel bir şablon bu soruları hiç sormaz, boş bir sayfa ise hepsini aynı anda sorar. SözleşmeAI arada durmayı deniyor: hazır şablonlarda hangi alanların doldurulacağı zaten bellidir, kendi cümlelerinle başladığında ise eksikler sana sırayla sorulur. Her iki yolda da ortaya çıkan şey imzaya hazır bir metin değil, üzerinde çalışabileceğin bir taslaktır."
+    },
+    "approach": {
+      "title": "Nasıl bir yaklaşım seçildi",
+      "description": "Ürünün davranışını belirleyen beş karar. Hepsi ürünü daha etkileyici değil, daha öngörülebilir kılmak için alındı.",
+      "items": {
+        "ask": {
+          "title": "Tek tek sorar",
+          "body": "Eksik bilgiler uzun bir formda bir kerede değil, sırayla ve teker teker sorulur. Bir kez verdiğin bilgi tekrar sorulmaz; daha önce söylediğinle çelişen bir şey yazarsan bu fark edilir ve sana sorulur."
+        },
+        "neverInvent": {
+          "title": "Bilmediğini uydurmaz",
+          "body": "Taraf adı, bedel ya da tarih gibi bilinmeyen bir alan tahminle doldurulmaz. Belgeye görünür bir yer tutucu konur ve alanın eksik olduğu açıkça yazılır — böylece gözden kaçan bir boşluk, sonradan fark edilen bir hataya dönüşmez."
+        },
+        "draft": {
+          "title": "Her çıktı taslaktır",
+          "body": "Hiçbir metin kendiliğinden nihai sayılmaz. Taslak, inceleme ve onay birbirinden ayrı durumlardır; yapay zekânın dokunduğu bölümler ekranda ayrıca işaretlenir. Onaylama kararı senindir."
+        },
+        "sameDocument": {
+          "title": "Ekrandaki belge, PDF'in kendisi",
+          "body": "Önizleme ile PDF aynı belge modelinden üretilir. Bu yüzden indirdiğin dosya, üzerinde çalıştığın sayfadan başka bir şey çıkmaz — madde numaraları, imza bloğu ve tarih biçimi dâhil."
+        },
+        "payAtPdf": {
+          "title": "Ücret yalnızca PDF'te",
+          "body": "Sohbet, eksik bilgi soruları, taslak üretimi, düzenleme ve kontroller bakiyeni etkilemez. Kredi yalnızca sözleşmenin PDF'i üretildiğinde ve her sözleşme için bir kez düşer; aynı sözleşmenin sonraki PDF'leri ücretsizdir."
+        }
+      },
+      "pricingNote": "Rakamlar bu sayfada tekrarlanmıyor; tek kaynağı fiyatlandırma bölümü.",
+      "pricingLink": "Fiyatlandırmayı gör"
+    },
+    "boundaries": {
+      "title": "Bu ürünün yapmadıkları",
+      "description": "Sınırları baştan söylemek, sonradan fark ettirmekten iyidir.",
+      "items": {
+        "signature": {
+          "title": "İmzalamaz",
+          "body": "SözleşmeAI belgeyi hazırlar, düzenlemene izin verir, PDF'ini üretir ve arşivler. İmza adımı ürünün kapsamı dışında: elektronik imza yok ve planlanmıyor. Belgeyi ıslak imzayla ya da kendi e-imza aracınla imzalamak sana kalır."
+        },
+        "legalAdvice": {
+          "title": "Hukuki görüş vermez",
+          "body": "Tutarlılık ve risk kontrolü, metindeki boşlukları ve çelişkileri işaret eder; hukuki danışmanlık değildir ve sözleşmenin geçerliliğini garanti etmez. Kritik işlerde belgeyi bir hukuk profesyoneline göstermek gerekir."
+        },
+        "compliance": {
+          "title": "Mevzuata uygunluk taahhüt etmez",
+          "body": "Üretilen metin yaygın sözleşme yapısını izler, ancak belirli bir ülkenin mevzuatına otomatik uygunluk iddiası taşımaz. Hangi kuralın senin durumunda geçerli olduğu, belgenin kendisinden değil uygulanacak hukuktan çıkar."
+        }
+      }
+    },
+    "data": {
+      "title": "Veriler ve kurallar",
+      "body": "Sözleşme metinlerinin nerede saklandığı, hangi hizmet sağlayıcıların devrede olduğu, paylaşım bağlantılarının nasıl çalıştığı ve hesabınla ücretlendirmeye dair kurallar iki belgede yazılı. Bu sayfa onların özeti değil; ayrıntı için doğrudan o metinlere bak.",
+      "privacyLink": "Gizlilik Politikası",
+      "termsLink": "Kullanım Koşulları"
+    },
+    "cta": {
+      "title": "Kendin dene",
+      "body": "Ürünün ne yaptığını anlatmanın en kısa yolu bir taslak çıkarmak. İhtiyacını birkaç cümleyle anlat ya da hazır bir şablonu doldur.",
+      "action": "Hesap oluştur"
+    }
+  },
+  "contact": {
+    "title": "İletişim",
+    "metaDescription": "SözleşmeAI destek ve kişisel veri başvuru kanalı.",
+    "description": "Sorularınız, destek talepleriniz ve kişisel verilerinize ilişkin başvurularınız tek bir adrese gidiyor.",
+    "channels": {
+      "support": {
+        "title": "Destek",
+        "body": "Ürünle ilgili sorular, karşılaştığınız hatalar ve hesabınıza dair talepler için bu adrese yazın."
+      },
+      "privacy": {
+        "title": "Kişisel veri başvuruları",
+        "body": "KVKK kapsamındaki taleplerinizi de aynı adrese iletebilirsiniz. Başvurunuzu kimliğinizi doğrulayan bilgilerle göndermeniz, talebin daha hızlı sonuçlandırılmasını sağlar.",
+        "link": "Gizlilik Politikası'ndaki ilgili maddeye git"
+      }
+    },
+    "noticeTitle": "Sözleşme metnini e-postayla göndermeyin",
+    "notice": "E-posta güvenli bir kanal değildir. Bir sorunu tarif etmek için sözleşmenin tamamını iletmeniz gerekmez; hata sayfasındaki referans kodu ya da sözleşmenin bağlantısı yeterlidir."
+  },
   "legal": {
     "backHome": "Ana sayfaya dön",
     "tocTitle": "İçindekiler",
@@ -273,7 +358,7 @@
       "taxOfficeLabel": "Vergi dairesi ve numarası",
       "taxOffice": "",
       "emailLabel": "E-posta",
-      "email": "",
+      "email": "destek@sozlesmeai.com",
       "kepLabel": "KEP adresi",
       "kep": "",
       "websiteLabel": "Web sitesi",
