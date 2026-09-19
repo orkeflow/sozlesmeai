@@ -247,35 +247,63 @@ Added 2026-09-15, when the deployment target became "our own server". `render.ts
 
 **One button, not two** (2026-09-19). The screen used to make the user click twice: "PDF oluştur" fired the route and stored the signed URL in `pdfUrl` state, and only then did a second "İndir" button appear carrying that URL. The middle stop was a server concern leaking into the UI — what the user wants is the file, not the render. `handleDownloadPdf` (`contract-workspace.tsx`) now clicks a hidden `<a href={url}>` as soon as the response lands, and `draft-panel.tsx` lost its `pdfUrl` prop along with the `Button asChild` branch. **That makes `createSignedUrl(..., { download })` load-bearing twice over**: without the `attachment` header the same-tab anchor would navigate away into Chromium's embedded viewer, so dropping that option no longer merely degrades the filename — it silently turns the download button back into a preview button. `window.open` is deliberately not used (called after an `await`, it meets the pop-up blocker), and no `download` attribute is set (the URL is cross-origin to Supabase, so the browser ignores it; the filename rides in the header). **The URL is deliberately not cached in state.** A second click re-renders, which is free in credits — the `pdf:<contract_id>` key short-circuits `consume_credits` — whereas keeping the URL would buy one saved render at the price of a silent failure, since the signed URL dies after 300s and an expired one downloads Supabase's error body instead of a PDF.
 
-## Deployment — Vercel (2026-09-15)
+## Deployment — Vercel (live since 2026-09-19)
 
-Vercel project **`sozlesmeai`** (`prj_uqF1xPJ9fUtchY6BG3voc1xDr6q9`) on team **Orkestrix**
-(`team_fjzO1jNRiYt6HeDRPc5LJKUC`, **Hobby** plan), linked to `orkeflow/sozlesmeai`;
-every push to `main` deploys. Production alias `sozlesmeai-orkestrix.vercel.app`, region
-`iad1`. No custom domain — `sozlesmeai` is still unregistered.
+Vercel project **`sozlesmeai`** (`prj_TFzY1hFkkvsfVU5HAO8jnvnVVrWD`) on team **OrkeFlow**
+(`orke-flow`), account `aygunai`. **Production URL: `https://sozlesmeai.vercel.app`** —
+public, no Deployment Protection. No custom domain; `sozlesmeai` is still unregistered.
 
-- **Vercel's default Deployment Protection (SSO) is ON**, so the site is not publicly
-  reachable: every request 302s to `vercel.com/sso-api`. That is the current, deliberate
-  state — the app is deployed and building, not launched.
-- **Env vars are NOT set, and the MCP server has no endpoint for them.** The Vercel MCP
-  tools cover projects, deployments and logs but not environment variables, and the CLI is
-  logged out here. They have to be entered by the operator (dashboard, or `vercel login`
-  then `vercel env add`). Until then every request 500s: `proxy.ts` runs on every page and
-  constructs a Supabase client with `!`-asserted env.
-- **Required:** the five from `.env` (`NEXT_PUBLIC_SUPABASE_URL`,
-  `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
-  `ANTHROPIC_API_KEY`) plus `PDF_PROVIDER=serverless` and a **fixed**
-  `NEXT_PUBLIC_SITE_URL`. The last one is not optional in practice: `getBaseUrl()` falls
-  back to the `Host` header, every deployment then reports its own host, and GoTrue
-  **silently discards** an `emailRedirectTo` that is not in its allow-list.
+**The 2026-09-15 section this replaces was describing a project that no longer exists.**
+The **Orkestrix** team was deleted at some point, taking `prj_uqF1xPJ9…` and the
+`sozlesmeai-orkestrix.vercel.app` alias with it — every candidate alias answered
+`404 DEPLOYMENT_NOT_FOUND`, which reads like a dropped deployment but was a missing
+project. Everything was rebuilt from scratch on 2026-09-19. Treat alias 404s as a
+question about whether the *project* still exists, not just the deployment.
+
+- **There is no Git integration.** The project was created with `vercel project add` and
+  ships via `vercel deploy --prod`; a push to `main` deploys **nothing**. Connecting
+  `orkeflow/sozlesmeai` is a separate decision — until then, deploying is a manual step.
+- **`vercel login` cannot run on this machine.** The computer is named `SeccatBuğra`; the
+  CLI puts the hostname in an HTTP header and undici cannot encode `ğ` as latin-1 →
+  `Cannot convert argument to a ByteString … index 8 … value of 287`, before any network
+  call that matters. The workaround is a shim that patches `os.hostname()` to an ASCII
+  string and then imports the CLI's own entry point
+  (`node_modules/vercel/dist/vc.js`) — the installed package is not modified, and the
+  patch reaches the bundle's `import { hostname } from "os"` because Node builds a
+  builtin's ESM facade from its CJS exports at first import. After that, the ordinary
+  device-authorization login works and the session persists; the shim is only needed to
+  *get* a session, but is harmless to keep using.
+- **Git Bash mangles API paths.** `vercel api /v9/projects/…` fails with "Use an API path
+  starting with /" because MSYS rewrites the leading `/` into a Windows path. Prefix the
+  command with `MSYS_NO_PATHCONV=1`.
+- **`vercel project add` creates the project with Framework Preset "Other"**, which would
+  build the app as a static site and serve `public/`. It must be set explicitly
+  (`vercel api /v9/projects/<id> -X PATCH -f framework=nextjs`). Framework auto-detection
+  only happens on dashboard imports, not on CLI-created projects.
+- **`vercel link` appends `.vercel` and `.env*` to `.gitignore`** even when both rules are
+  already there. Here that was actively harmful: the repo's `.env*` is followed by
+  `!.env.example`, and the appended `.env*` lands *after* that exception and cancels it.
+  Revert the file after linking.
+- **Six env vars are set on `production`** and nothing else:
+  `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+  `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY` (all from `.env`),
+  `PDF_PROVIDER=serverless`, and `NEXT_PUBLIC_SITE_URL=https://sozlesmeai.vercel.app`.
+  The last one must be written **before** the production build — it is a `NEXT_PUBLIC_*`
+  value and is inlined at build time, so adding it afterwards needs a redeploy.
+  `getBaseUrl()` otherwise falls back to the `Host` header, every deployment reports its
+  own host, and GoTrue **silently discards** an `emailRedirectTo` outside its allow-list.
 - **The seven `CREEM_*` vars are deliberately left unset** — no products exist in Creem
   yet, and a 503 from checkout is more honest than an invented product id.
 - **No env is read at build time** (verified): every read sits inside a function body, so
-  a build succeeds with nothing configured. This is why the first deployment built green
-  while being non-functional at runtime — don't read a green build as a working app.
+  a build succeeds with nothing configured. Don't read a green build as a working app.
 - Vercel skips `puppeteer`'s postinstall under its allow-scripts policy, so the 1.6 GB
   Chrome download never happens. That is luck aligning with intent, not a guarantee;
   `puppeteer` is a devDependency precisely so it does not matter.
+- **Verified live on 2026-09-19:** `/` → 307 → `/tr`; `/tr`, `/en`, `/tr/login` and all
+  four `(site)` pages in both locales → 200; `/tr/xxx/yyy` → global-not-found; runtime
+  logs clean; no `x-vercel-error` header anywhere. **Not verified:** any LLM path (the
+  Anthropic account has no balance), the PDF on serverless Chromium, and any auth flow
+  that sends mail.
 
 ## Design guidelines (non-negotiable)
 
