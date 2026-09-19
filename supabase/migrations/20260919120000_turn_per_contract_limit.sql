@@ -1,0 +1,39 @@
+-- Sohbet turu (/turn) sözleşme başına sınırlanıyor (2026-09-19 fiyat denetimi).
+--
+-- SORUN: /turn, beş AI rotasının kapaksız TEK'iydi. /interview (14), /draft (1),
+-- /review (5) ve /suggest (5) contract_operation_quota'dan geçiyor; /turn geçmiyordu.
+-- Üstelik en pahalı şekle sahip olan o: maxTokens 64000 (aynı commit'te 16000'e
+-- çekildi) ve MAX_TOOL_ITERATIONS = 4 ile mesaj başına dört sağlayıcı çağrısı.
+--
+-- Tek kapısı can_afford'du ve o BAKİYEYE bakıyor. Bakiye ise PDF'e kadar hiç
+-- düşmüyor (sohbet/görüşme/taslak/düzenleme hepsi 0 kredi), dolayısıyla 10 kredi
+-- tutan bir hesap PDF almadığı sürece o kapıdan sonsuz kere geçiyordu.
+--
+-- SAYAÇ credit_ledger, llm_usage DEĞİL (20260913170000'in gerekçesi aynen geçerli:
+-- recordLlmUsage sağlayıcı usage döndürmediğinde HİÇ satır yazmaz, eksik sayan bir
+-- sınır sınır değildir). /turn saf sohbette bugüne kadar deftere hiç satır yazmıyordu
+-- — yalnızca araç sözleşmeyi düzenlediğinde create_contract_version üzerinden
+-- 'ai_edit' yazılıyordu. Bu yüzden sınırın kendi işlem kodu gerekiyor ve rota her
+-- turda 0 kredilik bir satır yazacak; emsal /interview'in 'interview_turn'ü.
+--
+-- 'ai_turn' ile 'ai_edit' AYNI ŞEY DEĞİL ve ikisi de kalıyor: biri TURU sayıyor,
+-- diğeri SÜRÜM YAZIMINI. Araç çağıran bir tur ikisini birden yazar — doğru olan bu,
+-- çünkü ölçtükleri şeyler farklı (görüşmedeki 14-tur / 12-soru ayrımıyla aynı mantık).
+--
+-- 30 bir KAÇAK KORUMASI, ürün sınırı değil. Oluşturma fazı zaten bağlı (görüşme 14 +
+-- taslak 1 + review 5 + suggest 5); 30 düzenleme turu gerçek hiçbir oturumun üstünde.
+-- per_contract_limit veri olduğu için ayarlamak bir migration, bir deploy değil.
+--
+-- KAPANMAYAN KISIM: sınır SÖZLEŞME başına. Bakiyesi 10 olan bir kullanıcı hâlâ
+-- sınırsız sayıda sözleşme açıp her birinde 30 tur harcayabilir; can_afford bakiyeye
+-- baktığı ve bakiye PDF'e kadar düşmediği için o eksen açık. Kapatması istek-hızı
+-- sınırlaması, yani CLAUDE.md "Open items"taki altyapı kararı.
+--
+-- SIRA ÖNEMLİ — MIGRATION KODDAN ÖNCE UYGULANIR. contract_operation_quota bilinmeyen
+-- işlemde SIFIR SATIR döndürüyor ve rota bunu reddetme olarak işliyor (fail closed,
+-- 20260913170000'in kararı). Yani bu satır yazılmadan yeni rota kodu canlıya çıkarsa
+-- HER sohbet turu 429 döner — sohbet tamamen ölür. (Defter tarafı daha yumuşak:
+-- consume_credits 22023 atar ama rota bunu turu düşürmeden loglar.)
+insert into public.operation_costs (operation, credits, is_placeholder, per_contract_limit)
+values ('ai_turn', 0, false, 30)
+on conflict (operation) do nothing;

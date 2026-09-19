@@ -31,6 +31,9 @@ export const KNOWN_REASON_KEYS = [
   "findings_insert_failed",
   "draft_generate",
   "interview_turn",
+  // Sohbet turu (20260919120000). 'ai_edit' ile aynı şey DEĞİL: bu turu sayıyor,
+  // o sürüm yazımını — araç çağıran bir tur ikisini birden yazar.
+  "ai_turn",
   "ai_edit",
   "risk_check",
   "ai_suggest",

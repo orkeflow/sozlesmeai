@@ -221,7 +221,7 @@
       }
     },
     "cta": "Ücretsiz dene",
-    "ctaNote": "Kayıt olduğunda 10 kredi hediye: bir AI sözleşmesi ya da üç şablon sözleşmesi.",
+    "ctaNote": "Kayıt olduğunda 3 kredi hediye: bir şablon sözleşmesini PDF'ine kadar ücretsiz dene. AI yolunu hesap açmadan yukarıdaki demoda görebilirsin.",
     "packs": {
       "title": "Sözleşme paketleri",
       "description": "Paketler kredi olarak yüklenir; kredi bir katmana bağlı değil, hangi yolu seçersen orada harcanır.",
@@ -891,6 +891,7 @@
         "refund": "İade",
         "draft_generate": "AI taslağı oluşturuldu",
         "interview_turn": "Görüşme turu",
+        "ai_turn": "Sohbet turu",
         "ai_edit": "AI ile düzenlendi",
         "risk_check": "Risk kontrolü çalıştırıldı",
         "ai_suggest": "AI madde önerisi",
@@ -1312,6 +1313,7 @@
         "empty": "İhtiyacını anlat, taslağın burada şekillensin.",
         "thinking": "Düşünüyor…",
         "error": "Mesaj gönderilemedi. Lütfen tekrar dene.",
+        "errorLimit": "Bu sözleşme için sohbet turu sınırına ulaşıldı. Belgeyi elle düzenlemeye devam edebilir, onaylayıp PDF'ini alabilirsin.",
         "errorCredits": "Bakiyen yetersiz. Ücret yalnızca PDF oluştururken düşüyor, ama AI ile hazırlanan bir sözleşmenin PDF'i 10 kredi ve bu kadarı ayrılamadan AI işlemleri başlatılamıyor.",
         "errorCreditsLink": "Kredi yükle"
       },

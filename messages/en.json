@@ -221,7 +221,7 @@
       }
     },
     "cta": "Try it free",
-    "ctaNote": "Sign up and get 10 credits: one AI contract, or three template contracts.",
+    "ctaNote": "Sign up and get 3 credits: enough to take one template contract all the way to its PDF, free. You can try the AI path in the demo above, without an account.",
     "packs": {
       "title": "Contract packs",
       "description": "Packs are loaded as credit. Credit is not tied to a tier; you spend it on whichever route you take.",
@@ -891,6 +891,7 @@
         "refund": "Refund",
         "draft_generate": "AI draft generated",
         "interview_turn": "Interview turn",
+        "ai_turn": "Chat turn",
         "ai_edit": "Edited with AI",
         "risk_check": "Risk check run",
         "ai_suggest": "AI clause suggestion",
@@ -1312,6 +1313,7 @@
         "empty": "Describe your need and the draft will take shape here.",
         "thinking": "Thinking…",
         "error": "Couldn't send the message. Please try again.",
+        "errorLimit": "You have reached the chat turn limit for this contract. You can keep editing the document by hand, then approve it and download the PDF.",
         "errorCredits": "Your balance is too low. Credit is only spent when you generate the PDF, but an AI-drafted contract's PDF costs 10 credits and AI actions cannot start until that much is available.",
         "errorCreditsLink": "Add credit"
       },

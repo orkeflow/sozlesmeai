@@ -13,7 +13,12 @@ import {
 } from "@/lib/ai/tool-schemas";
 import { sectionsSchema, upsertSections, type ContractSections } from "@/lib/contracts/schema";
 import { routing } from "@/i18n/routing";
-import { uuidSchema, createContractVersionResultSchema } from "@/lib/db/schemas";
+import {
+  uuidSchema,
+  createContractVersionResultSchema,
+  consumeCreditsResultSchema,
+  contractOperationQuotaResultSchema,
+} from "@/lib/db/schemas";
 import { aiEnabledFor, toContractOrigin } from "@/lib/credits/operations";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { isBillingExempt } from "@/lib/credits/billing-exempt";
@@ -159,6 +164,30 @@ export const POST = withApiErrors("contracts/turn", async function POST(
   let currentContractType = contract.contract_type;
   let latestVersionNo = latestVersion?.version_no ?? 0;
 
+  /* Sözleşme başına tur sınırı (20260919120000). /interview, /draft, /review ve
+     /suggest bu kapıdan geçiyordu; /turn geçmiyordu ve beş rotanın en pahalı
+     şekline sahip olan oydu. Kapı can_afford'dan ÖNCE, çünkü ikisi farklı soru
+     soruyor: bu "bu sözleşmede daha kaç tur kaldı", aşağıdaki "kullanıcı sonunda
+     çıktının parasını ödeyebilir mi". Sayaç credit_ledger — aşağıdaki 0 kredilik
+     'ai_turn' satırı o sayacın kendisi. */
+  const quotaResult = await dbRpc(
+    "contracts/turn:quota",
+    () =>
+      supabase.rpc("contract_operation_quota", {
+        p_contract_id: contractId,
+        p_operation: "ai_turn",
+      }),
+    contractOperationQuotaResultSchema,
+  );
+  if (!quotaResult.ok) return dbResultToResponse(quotaResult);
+  const quota = quotaResult.data[0];
+  if (!quota?.allowed) {
+    return Response.json(
+      { error: "operation_limit_reached", used: quota?.used ?? 0, quota: quota?.quota ?? 0 },
+      { status: 429 },
+    );
+  }
+
   // Ön uçuş kredi kapısı — LLM çağrılmadan ÖNCE.
   //
   // DİKKAT, kontrol edilen işlem bu turun işlemi DEĞİL: taslak üretimi ve
@@ -241,7 +270,13 @@ export const POST = withApiErrors("contracts/turn", async function POST(
           ];
 
           const { text, toolCalls, usage } = await provider.streamTurn(
-            { system, tools: CONTRACT_TOOLS, messages, maxTokens: 64000 },
+            /* 16000 — 64000 DEĞİL (2026-09-19). Eski değerin gerekçesi gecikmeydi
+               (akış var, HTTP zaman aşımı sorun değil), maliyet değil; ama bu rota
+               diğer dördünün 4 katı bir tavanla tek başına duruyordu ve mesaj başına
+               MAX_TOOL_ITERATIONS kadar çağrı yaptığı için maliyet tavanını da 4×
+               şişiriyordu. Bir sohbet cevabı + upsert_sections çıktısı (en uzun
+               sözleşme bile ~6k token) 16000'in çok altında. */
+            { system, tools: CONTRACT_TOOLS, messages, maxTokens: 16000 },
             (delta) => emit({ type: "text", text: delta }),
           );
 
@@ -307,6 +342,32 @@ export const POST = withApiErrors("contracts/turn", async function POST(
         await supabase
           .from("contract_messages")
           .insert({ contract_id: contractId, role: "assistant", content: persistedText });
+
+        /* Kota sayacının defter satırı — LLM BAŞARILI olduktan sonra, /interview
+           ile aynı sıra. 0 kredi: bakiyeyi hareket ettirmiyor, yalnızca
+           contract_operation_quota'nın saydığı satırı yazıyor.
+           MUAFİYET UYGULANMAZ (lib/credits/billing-exempt.ts başlığındaki kural):
+           muaf hesabı buradan geçirmek sayacı körleştirir ve sınırı kaldırırdı. */
+        const consumeResult = await dbRpc(
+          "contracts/turn:consume_credits",
+          () =>
+            supabase.rpc("consume_credits", {
+              p_workspace_id: contract.workspace_id,
+              p_operation: "ai_turn",
+              p_contract_id: contractId,
+              p_idempotency_key: `${idemBase}:ai_turn`,
+            }),
+          consumeCreditsResultSchema,
+        );
+        /* Defter satırı yazılamazsa tur DÜŞÜRÜLMEZ: metin zaten üretildi ve
+           kullanıcıya akıtıldı, kaydedildi. recordLlmUsage ile aynı disiplin —
+           sayaç, ürettiği çıktıyı geri alamaz. Kaydı hata günlüğüne düşer. */
+        if (!consumeResult.ok) {
+          logAppError(
+            "contracts/turn: ai_turn ledger",
+            `${consumeResult.code} (${consumeResult.reference})`,
+          );
+        }
 
         emit({ type: "done" });
       } catch (error) {

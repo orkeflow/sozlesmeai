@@ -196,7 +196,12 @@ function ContractWorkspace({
          bakılmazsa o kod tamamen kayboluyordu. */
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(body?.error === "insufficient_credits" ? "insufficient_credits" : "no_stream");
+        /* 429 operation_limit_reached ayrı tutulur: /review ve /suggest'te
+           olduğu gibi burada da tekrar denemek işe yaramaz (20260919120000). */
+        const code = body?.error;
+        throw new Error(
+          code === "insufficient_credits" || code === "operation_limit_reached" ? code : "no_stream",
+        );
       }
       if (!res.body) throw new Error("no_stream");
       const reader = res.body.getReader();
@@ -241,7 +246,11 @@ function ContractWorkspace({
         }
       }
     } catch (error) {
-      failure = error instanceof Error && error.message === "insufficient_credits" ? "credits" : "generic";
+      const code = error instanceof Error ? error.message : "";
+      failure =
+        code === "insufficient_credits" ? "credits"
+        : code === "operation_limit_reached" ? "limit"
+        : "generic";
     }
 
     setChatError(failure);
