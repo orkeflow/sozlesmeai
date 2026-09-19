@@ -93,6 +93,57 @@
       }
     }
   },
+  "demo": {
+    "title": "Ürünü burada dene",
+    "description": "İki yol da açık: hazır bir şablonu doldur ya da ihtiyacını kendi cümlelerinle anlat, birkaç soruyu cevapla. Belge sağ tarafta gerçek A4 ölçüsünde şekillenir; kaydolman gerekmez.",
+    "note": "Bu bölüm temsilî bir örnektir: taslak metni önceden yazılmıştır, canlı bir yapay zekâ çağrısı yapılmaz. Gerçek üründe her sözleşme, verdiğin bilgilerden baştan yazılır. Örnek çıktıların arkasındaki logo da bunu işaret eder.",
+    "modes": {
+      "template": "Hazır şablonla",
+      "ai": "Anlatarak"
+    },
+    "template": {
+      "pick": "Şablon seç",
+      "editHint": "Alanları değiştir; belge anında yeniden yazılır. Zorunlu bir alanı boşaltırsan uydurulmuş bir bilgi değil, eksik işareti görürsün."
+    },
+    "ai": {
+      "intro": "İhtiyacını birkaç cümleyle anlat ya da aşağıdaki örneklerden birini seç.",
+      "promptLabel": "İhtiyacını anlat",
+      "promptPlaceholder": "Örneğin: Bir yazılımcıyla aylık bakım anlaşması yapacağım…",
+      "start": "Başla",
+      "restart": "Baştan dene",
+      "previewEmpty": "Sorular tamamlanınca taslak burada belirecek.",
+      "extractedTitle": "İlk mesajından çıkarıldı",
+      "defaultsTitle": "Varsayılan olarak eklendi",
+      "questionFallback": "{label} nedir?",
+      "capped": "Soru sınırına ulaşıldı. Taslağı yine de oluşturabilirsin; eksik kalan bilgiler belgede açıkça işaretlenir.",
+      "examples": {
+        "service": {
+          "label": "Hizmet anlaşması",
+          "text": "Meridyen Mimarlık Ltd. Şti. için kurumsal web sitesinin bakımını üstleneceğim. Güvenlik güncellemelerini uygulayacağım, içerikleri güncelleyeceğim ve her ay performans raporu hazırlayacağım."
+        },
+        "rental": {
+          "label": "Kira sözleşmesi",
+          "text": "Çankaya'daki daireyi Mert Şahin'e kiraya veriyorum. Taşınmaz konut olarak kullanılacak."
+        }
+      },
+      "questions": {
+        "service": {
+          "price": "Hizmet bedeli ne kadar olacak? Para birimiyle birlikte yaz.",
+          "paymentTerms": "Ödeme nasıl yapılacak? Örneğin aylık, fatura tarihinden itibaren on beş gün içinde.",
+          "termDuration": "Sözleşme ne kadar sürecek?"
+        },
+        "rental": {
+          "monthlyRent": "Aylık kira bedeli ne kadar? Para birimiyle birlikte yaz.",
+          "leaseStart": "Kira hangi tarihte başlıyor?",
+          "leaseDuration": "Kira süresi ne kadar?"
+        }
+      }
+    },
+    "result": {
+      "cta": "Kendi sözleşmeni oluştur",
+      "disclaimer": "Örnek çıktılar hukuki danışmanlık değildir ve hiçbir sözleşmenin geçerliliği garanti edilmez. Ürettiğin belgeyi imzalamadan önce kendin okumalısın."
+    }
+  },
   "readyTemplates": {
     "title": "Hazır sözleşmelerle başla",
     "description": "Sık kullanılan sözleşmeler hazır duruyor: alanları doldur, belge anında şekillensin. Oluşturduktan sonra AI ile düzenleyebilir, tutarlılık kontrolünden geçirebilir ve PDF'e dönüştürebilirsin.",

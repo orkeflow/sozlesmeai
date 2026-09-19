@@ -93,6 +93,57 @@
       }
     }
   },
+  "demo": {
+    "title": "Try it right here",
+    "description": "Both paths are open: fill in a ready-made template, or describe what you need in your own words and answer a few questions. The document takes shape on the right at real A4 size, and you do not need an account.",
+    "note": "This section is a representative sample: the draft text is written in advance, and no live AI call is made. In the real product every contract is written from scratch out of what you provide. The logo behind the sample output marks it as such.",
+    "modes": {
+      "template": "From a template",
+      "ai": "By describing it"
+    },
+    "template": {
+      "pick": "Pick a template",
+      "editHint": "Change a field and the document is rewritten immediately. Clear a required field and you see a missing-information marker rather than an invented value."
+    },
+    "ai": {
+      "intro": "Describe what you need in a few sentences, or pick one of the examples below.",
+      "promptLabel": "Describe what you need",
+      "promptPlaceholder": "For example: I'm taking on monthly maintenance work for a company…",
+      "start": "Start",
+      "restart": "Start over",
+      "previewEmpty": "The draft will appear here once the questions are done.",
+      "extractedTitle": "Taken from your first message",
+      "defaultsTitle": "Added as a default",
+      "questionFallback": "What is the {label}?",
+      "capped": "The question limit has been reached. You can still generate the draft; anything still missing is marked in the document.",
+      "examples": {
+        "service": {
+          "label": "Services agreement",
+          "text": "I'll be maintaining the corporate website for Meridyen Architecture Ltd. I'll apply security updates, update the content and prepare a performance report every month."
+        },
+        "rental": {
+          "label": "Lease agreement",
+          "text": "I'm letting my flat in Çankaya to Mert Şahin. The property will be used as a home."
+        }
+      },
+      "questions": {
+        "service": {
+          "price": "What will the service fee be? Include the currency.",
+          "paymentTerms": "How will payment be made? For example monthly, within fifteen days of the invoice date.",
+          "termDuration": "How long will the agreement run?"
+        },
+        "rental": {
+          "monthlyRent": "What is the monthly rent? Include the currency.",
+          "leaseStart": "On what date does the lease begin?",
+          "leaseDuration": "How long is the lease?"
+        }
+      }
+    },
+    "result": {
+      "cta": "Create your own contract",
+      "disclaimer": "Sample output is not legal advice and no contract's validity is guaranteed. Read any document you produce yourself before signing it."
+    }
+  },
   "readyTemplates": {
     "title": "Start from a ready-made contract",
     "description": "The most common contracts are already written: fill in the fields and the document takes shape as you type. Once it exists you can keep editing it with AI, run the consistency check and turn it into a PDF.",

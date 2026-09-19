@@ -27,9 +27,12 @@ const DEFAULT_ZOOM_INDEX = 2;
 function DocumentPreview({
   title,
   sections,
+  watermark = false,
 }: {
   title: string;
   sections: ContractSection[];
+  /** Landing demosu için marka filigranı; uygulama içinde her zaman kapalı. */
+  watermark?: boolean;
 }) {
   const t = useTranslations("dashboard.contractScreen");
   const tTemplates = useTranslations("dashboard.templates");
@@ -103,7 +106,13 @@ function DocumentPreview({
           1 gösterilir. Kullanıcının göreceği belge ile oluşturulduktan sonraki
           /contracts/[id] ekranındaki belge böylece birebir aynı olur.
         */}
-        <ContractDocument title={title} versionNo={1} sections={sections} scale={documentScale} />
+        <ContractDocument
+          title={title}
+          versionNo={1}
+          sections={sections}
+          scale={documentScale}
+          watermark={watermark}
+        />
       </div>
     </div>
   );

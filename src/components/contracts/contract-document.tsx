@@ -118,6 +118,37 @@ function withPlaceholders(text: string): React.ReactNode {
 const BODY_CLASS =
   "whitespace-pre-wrap text-justify hyphens-auto font-[family-name:var(--font-contract)] text-contract text-stone-800";
 
+/**
+ * Demo filigranı — YALNIZCA landing'deki deneme çıktısında (`watermark`
+ * prop'u) çizilir. Uygulama içi önizleme ve `lib/pdf/*` ile üretilen gerçek
+ * PDF buna hiç uğramaz: ödenmiş belgenin arkasına marka basılmaz.
+ *
+ * Kaynak `public/brand/sozlesmeai-logo.png` (1403 × 287) BEYAZ wordmark
+ * taşıyor — `paper-50` bir sayfada olduğu gibi konsaydı yalnızca kırmızı "AI"
+ * görünürdü. `brightness(0)` alfayı koruyup tüm pikselleri siyaha çeviriyor,
+ * düşük `opacity` de onu silik gri bir filigrana indiriyor. (`invert(1)`
+ * KULLANMAYIN: kırmızıyı camgöbeğine çevirir.) İleride koyu bir türev PNG
+ * üretilirse yalnızca bu filtre satırı kalkar.
+ *
+ * Oran iki yönden de korunuyor: `aspect-[1403/287]` + `bg-contain` kaynağın
+ * 4.889:1 oranını kilitliyor, `w-[62%]` ise boyu sayfa genişliğine bağlıyor —
+ * zoom değişince belgeyle birlikte ölçekleniyor. Katman `absolute` olduğu için
+ * akışa girmez, sayfalama ölçümünü etkilemez.
+ */
+function WatermarkLayer() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
+    >
+      <div
+        className="aspect-[1403/287] w-[62%] -rotate-[24deg] bg-contain bg-center bg-no-repeat opacity-[0.07] [filter:brightness(0)]"
+        style={{ backgroundImage: "url(/brand/sozlesmeai-logo.png)" }}
+      />
+    </div>
+  );
+}
+
 function ContractDocument({
   title,
   versionNo,
@@ -126,6 +157,7 @@ function ContractDocument({
   scale = 1,
   className,
   formRequirement,
+  watermark = false,
 }: {
   title: string;
   versionNo: number;
@@ -141,6 +173,11 @@ function ContractDocument({
   /** Yalnızca görsel. transform layout'u etkilemediği için ölçüm bundan etkilenmez. */
   scale?: number;
   className?: string;
+  /**
+   * Landing demosunun çıktısına marka filigranı basar. Varsayılan `false`:
+   * uygulama içi her çağrı bugünkü davranışta kalır (bkz. WatermarkLayer).
+   */
+  watermark?: boolean;
 }) {
   const t = useTranslations("dashboard.contractScreen");
   const brand = useTranslations("nav")("brand");
@@ -332,10 +369,11 @@ function ContractDocument({
           style={{ width: A4.widthPx, transform: `scale(${scale})`, transformOrigin: "top left" }}
         >
           <article
-            className="contract-page flex flex-col items-center justify-center border border-stone-200 bg-paper-50 shadow-card"
+            className="contract-page relative flex flex-col items-center justify-center border border-stone-200 bg-paper-50 shadow-card"
             style={{ width: A4.widthPx, height: A4.heightPx }}
           >
-            <p className="text-body text-stone-600">{t("draft.empty")}</p>
+            {watermark ? <WatermarkLayer /> : null}
+            <p className="relative z-10 text-body text-stone-600">{t("draft.empty")}</p>
           </article>
         </div>
       </div>
@@ -402,7 +440,8 @@ function ContractDocument({
               paddingBottom: A4.padBottom,
             }}
           >
-            <div className="flex-1">
+            {watermark ? <WatermarkLayer /> : null}
+            <div className="relative z-10 flex-1">
               {indices.map((index) => (
                 <React.Fragment key={fragments[index].id}>
                   {renderFragment(fragments[index])}
@@ -410,7 +449,7 @@ function ContractDocument({
               ))}
             </div>
             <footer
-              className="contract-page-footer absolute inset-x-0 bottom-0 flex items-center justify-between text-helper text-stone-400"
+              className="contract-page-footer absolute inset-x-0 bottom-0 z-10 flex items-center justify-between text-helper text-stone-400"
               style={{ paddingLeft: A4.padX, paddingRight: A4.padX, paddingBottom: 24 }}
             >
               <span>{brand}</span>

@@ -8,7 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { getActiveTemplates } from "@/lib/contracts/templates";
 
 /**
- * design.md §6.5 — paper-50 zemin, paper-100 kartlar, stone-200 kenarlık,
+ * design.md §6.6 — paper-50 zemin, paper-100 kartlar, stone-200 kenarlık,
  * ink-900 çizgisel ikon. Kartlarda kırmızı YOK.
  *
  * Liste şablon REGISTRY'sinden geliyor (`getActiveTemplates`), elle yazılmış

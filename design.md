@@ -161,14 +161,41 @@ Four or five-step horizontal/vertical process:
 - Connecting lines: `stone-200`
 - Each step should include a short, concrete description.
 
-#### 6.5 Ready templates
+#### 6.5 Live demo
+
+The page describes the product everywhere and shows it nowhere: the hero panel is a static
+mock and the template cards are deliberately not links. This section is where a visitor
+produces a real A4 document without an account, on both paths — fill in a ready-made
+template, or describe the need and answer a few questions. It sits directly after the
+product flow: first the five steps are named, then they can be tried.
+
+- Background: `paper-100`; the workbench inside it is `paper-50` with a `stone-200` border.
+  The band below (§6.6) is `paper-50`, so the surfaces alternate and the two sections never
+  merge into one block
+- Two tabs, not two sections: the template path is the default because it shows a filled
+  document immediately, while the AI path first asks for a sentence
+- Layout mirrors the real product screen — interaction on the left (2/5 from `lg` up), the
+  A4 document on the right — so the demo teaches the screen the user will actually meet
+- **One red in view, and it is the "generate draft" button** inside the AI path (§3). The
+  signup call below the workbench is `secondary`; a second red here would make the section
+  argue with the hero and with §6.9
+- The output carries a brand watermark behind the text. It marks the document as a sample
+  and it is the demo's only decorative use of the logo; the paid PDF never carries it
+- The section text must state that the output is representative — a written sample, not a
+  live model call — and, like every other surface, must claim no legal validity (§1)
+- Both lists come from the product itself: templates from the registry, interview questions
+  from the field registry. Hand-written copies of either would drift, which is the same
+  reason §6.6 exists
+
+#### 6.6 Ready templates
 
 There are two ways into a contract, not one: fill in a ready-made template, or describe the
-need in your own words. This section is the first one, and it sits right after the product
-flow because it is an entry path, not a feature.
+need in your own words. This section names the first one. It sits after the demo (§6.5),
+which is where both paths are actually tried; here the full list of templates is what
+matters, because this is an entry path, not a feature.
 
 - Background: `paper-50`
-- Cards: `paper-100`, card border: `stone-200` — the inverse of §6.6's recipe, so the two
+- Cards: `paper-100`, card border: `stone-200` — the inverse of §6.7's recipe, so the two
   card sections never merge into one block
 - Icon: `ink-900`, a line icon per template category
 - Category label: `stone-600`; card title: `ink-950`; card text: `stone-600`
@@ -180,7 +207,7 @@ flow because it is an entry path, not a feature.
 - One plain line below the cards must say that a template is not required — the described-in-
   your-own-words path stays equally valid.
 
-#### 6.6 Features
+#### 6.7 Features
 
 - Background: `paper-100`
 - Cards: `paper-50`
@@ -188,7 +215,7 @@ flow because it is an entry path, not a feature.
 - Icon: `ink-900`
 - Featured card: `ink-950` background, `paper-50` text and small red highlight
 
-#### 6.7 What's next
+#### 6.8 What's next
 
 One feature the product does not have yet — sending a finished contract to a lawyer for
 review — is named here rather than in the menu. §7.1's rule is not bent by this: a feature
@@ -200,15 +227,15 @@ anywhere. Petitions were named here until 2026-09-18 and are now cancelled in th
 sense, so they are gone from this section rather than moved: a cancelled feature gets no
 "coming soon" line either.
 
-- Background: `paper-50`, with a `stone-200` border above and below. The band above (§6.6) is
-  `paper-100` and the band below (§6.8) is `paper-50`, so those two borders are what keep this
+- Background: `paper-50`, with a `stone-200` border above and below. The band above (§6.7) is
+  `paper-100` and the band below (§6.9) is `paper-50`, so those two borders are what keep this
   section from merging into either of its neighbours
 - Shorter vertical rhythm and a smaller heading than the sections around it. This one
-  describes what the product does **not** have, so it must not carry the weight of §6.6's
+  describes what the product does **not** have, so it must not carry the weight of §6.7's
   feature grid
 - **No cards, no red, no CTA.** Not cards, because not all content belongs inside one (§5);
   not red, because red marks action and importance (§3) and there is nothing here to act on;
-  no CTA, because the page's single primary action belongs to §6.8
+  no CTA, because the page's single primary action belongs to §6.9
 - Each item: a line icon, the title, a neutral "coming soon" chip (`paper-100` surface,
   `stone-200` border, `stone-600` text) and one line of body text
 - The copy stays narrow enough not to promise what is not owned: sending a contract to a
@@ -216,7 +243,7 @@ sense, so they are gone from this section rather than moved: a cancelled feature
 - The list is a single column, not a two-column grid: one item in a two-column grid reads
   as a half-width card, which is exactly what the rule above forbids
 
-#### 6.8 Price
+#### 6.9 Price
 
 There are two prices, and the comparison between them *is* the section's message: a
 contract drafted with AI and a contract filled in from a template are different products
@@ -247,13 +274,13 @@ freely across both.
 - One plain closing line stating when the charge happens — still the single most
   important sentence in the section, and still must not read as marketing
 
-#### 6.9 Trust Section
+#### 6.10 Trust Section
 
 - Background: `paper-50`
 - Trust messages: data control, version history, document archive, user confirmation
 - Red should only be used for critical emphasis. - Avoid claims such as legal guarantees or “completely error-free contract”.
 
-#### 6.10 Final CTA
+#### 6.11 Final CTA
 
 - Background: `brand-red-700` or `ink-950`
 

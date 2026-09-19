@@ -6,7 +6,7 @@ import { Container } from "@/components/landing/container";
 const ITEMS = [{ key: "lawyer", Icon: Scale }] as const;
 
 /**
- * design.md §6.7 — henüz var olmayan tek özelliğin dürüst kaydı: sözleşmeyi
+ * design.md §6.8 — henüz var olmayan tek özelliğin dürüst kaydı: sözleşmeyi
  * incelemesi için avukata gönderme.
  *
  * NEDEN LANDING'DE, NAVİGASYONDA DEĞİL: design.md §7.1 ve CLAUDE.md'deki

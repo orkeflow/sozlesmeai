@@ -1,5 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 
+import { DemoSection } from "@/components/landing/demo-section";
 import { FaqSection } from "@/components/landing/faq-section";
 import { FeaturesSection } from "@/components/landing/features-section";
 import { FinalCta } from "@/components/landing/final-cta";
@@ -15,8 +16,8 @@ import { TrustSection } from "@/components/landing/trust-section";
 
 /**
  * Landing page — design.md §6'daki bölüm sırası.
- * Navbar → Hero → Problem → Ürün akışı → Hazır şablonlar → Özellikler
- * → Sırada ne var → Fiyat → Güven → SSS → Final CTA.
+ * Navbar → Hero → Problem → Ürün akışı → Canlı demo → Hazır şablonlar
+ * → Özellikler → Sırada ne var → Fiyat → Güven → SSS → Final CTA.
  */
 export default async function LandingPage({
   params,
@@ -31,6 +32,7 @@ export default async function LandingPage({
         <Hero />
         <ProblemSection />
         <FlowSection />
+        <DemoSection />
         <TemplatesSection />
         <FeaturesSection />
         <RoadmapSection />

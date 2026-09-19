@@ -27,6 +27,7 @@ function TemplateForm({
   onChange,
   showErrors,
   disabled,
+  fields,
 }: {
   template: ContractTemplate;
   values: TemplateValues;
@@ -34,6 +35,14 @@ function TemplateForm({
   /** Gönderme denenmeden önce boş formda kullanıcıya bağırmayız. */
   showErrors: boolean;
   disabled: boolean;
+  /**
+   * Çizilecek alanları daraltır. Varsayılan `template.fields` — yani sözleşme
+   * oluşturma ekranı bugünkü davranışında kalır. Landing demosu (design.md
+   * §6.5) şablonun yalnızca birkaç alanını gösteriyor: orada amaç sözleşmeyi
+   * doldurtmak değil, bir alanı değiştirince belgenin değiştiğini göstermek.
+   * Gruplama ve etiketler aynı yerden geldiği için iki form ayrışamaz.
+   */
+  fields?: readonly TemplateField[];
 }) {
   const t = useTranslations("dashboard.templates");
   const tValidation = useTranslations("validation");
@@ -86,8 +95,8 @@ function TemplateForm({
   return (
     <div className="space-y-7">
       {FIELD_GROUPS.map((group) => {
-        const fields = template.fields.filter((field) => field.group === group);
-        if (fields.length === 0) return null;
+        const groupFields = (fields ?? template.fields).filter((field) => field.group === group);
+        if (groupFields.length === 0) return null;
 
         return (
           <fieldset key={group} className="space-y-4" disabled={disabled}>
@@ -95,7 +104,7 @@ function TemplateForm({
               {t(`groups.${group}`)}
             </legend>
 
-            {fields.map((field) => {
+            {groupFields.map((field) => {
               const empty = (values[field.name] ?? "").trim().length === 0;
               const invalid = showErrors && field.required && empty;
               return (
