@@ -9,6 +9,7 @@ import { PdfRenderError } from "@/lib/pdf/provider";
 import { sectionsSchema } from "@/lib/contracts/schema";
 import { uuidSchema, consumeCreditsResultSchema } from "@/lib/db/schemas";
 import { pdfOperationFor, toContractOrigin } from "@/lib/credits/operations";
+import { isBillingExempt } from "@/lib/credits/billing-exempt";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
 
@@ -156,14 +157,21 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
    */
   const pdfOperation = pdfOperationFor(toContractOrigin(contract.origin));
 
-  const affordResult = await dbRpc(
-    "contracts/pdf:can_afford",
-    () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: pdfOperation }),
-    z.boolean(),
-  );
-  if (!affordResult.ok) return dbResultToResponse(affordResult);
-  if (!affordResult.data) {
-    return Response.json({ error: "insufficient_credits" }, { status: 402 });
+  /* Platform yöneticisi ücret ödemez (bkz. lib/credits/billing-exempt.ts).
+     Muafiyet hem ön kapıyı hem tahsilatı atlar: kapının sorusu "çıktının
+     bedelini ödeyebilecek mi", muaf kullanıcı zaten ödemiyor. */
+  const billingExempt = await isBillingExempt();
+
+  if (!billingExempt) {
+    const affordResult = await dbRpc(
+      "contracts/pdf:can_afford",
+      () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: pdfOperation }),
+      z.boolean(),
+    );
+    if (!affordResult.ok) return dbResultToResponse(affordResult);
+    if (!affordResult.data) {
+      return Response.json({ error: "insufficient_credits" }, { status: 402 });
+    }
   }
 
   // Şekil şartı: belgeye basılan not ekrandaki ön izlemedekiyle aynı olsun
@@ -240,19 +248,25 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
   // consume_credits'in idempotency kısa devresine takılır ve ücretsiz geçer.
   // "Sözleşme başına bir kez" kuralı böylece uygulamada değil VERİTABANINDA
   // duruyor — buradan atlanamaz.
+  //
+  // Muaf kullanıcıda bu çağrı hiç yapılmaz — "0 kredi" değil, defter satırı
+  // YOK. Sonucu billing-exempt.ts'te yazılı: anahtar yanmadığı için aynı
+  // sözleşmenin PDF'ini sonra muaf olmayan bir üye alırsa ondan ücret alınır.
   const idempotencyKey = `pdf:${contractId}`;
-  const consumeResult = await dbRpc(
-    "contracts/pdf:consume_credits",
-    () =>
-      supabase.rpc("consume_credits", {
-        p_workspace_id: contract.workspace_id,
-        p_operation: pdfOperation,
-        p_contract_id: contractId,
-        p_idempotency_key: idempotencyKey,
-      }),
-    consumeCreditsResultSchema,
-  );
-  if (!consumeResult.ok) return dbResultToResponse(consumeResult);
+  if (!billingExempt) {
+    const consumeResult = await dbRpc(
+      "contracts/pdf:consume_credits",
+      () =>
+        supabase.rpc("consume_credits", {
+          p_workspace_id: contract.workspace_id,
+          p_operation: pdfOperation,
+          p_contract_id: contractId,
+          p_idempotency_key: idempotencyKey,
+        }),
+      consumeCreditsResultSchema,
+    );
+    if (!consumeResult.ok) return dbResultToResponse(consumeResult);
+  }
 
   const { error: docError } = await supabase.from("contract_documents").upsert(
     {
@@ -274,11 +288,14 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
     // geçer. Kapatmak PDF satırı yazımını da consume ile aynı transaction'a,
     // yani bir RPC'ye taşımayı gerektirir (bkz. create_contract_version).
     logAppError("contracts/pdf: document row", docError.message);
-    await supabase.rpc("refund_credits", {
-      p_workspace_id: contract.workspace_id,
-      p_idempotency_key: idempotencyKey,
-      p_reason: "document_row_failed",
-    });
+    // Muaf kullanıcıda düşülmüş bir kredi yok, iade edilecek bir şey de yok.
+    if (!billingExempt) {
+      await supabase.rpc("refund_credits", {
+        p_workspace_id: contract.workspace_id,
+        p_idempotency_key: idempotencyKey,
+        p_reason: "document_row_failed",
+      });
+    }
     return Response.json({ error: "generic" }, { status: 500 });
   }
 

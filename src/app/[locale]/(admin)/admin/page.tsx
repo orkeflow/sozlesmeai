@@ -11,7 +11,7 @@ import {
   CONTRACT_STATUSES,
   getAdminAuditLog,
   getAdminContractStatusCounts,
-  getAdminFinancials,
+  getAdminInterviewFunnel,
   getAdminUsageStats,
   getAdminWorkspaces,
 } from "@/lib/admin/dal";
@@ -25,11 +25,17 @@ import {
  * yorumu "ham toplamlar /admin/usage'da KALIR, burada tekrar edilmez" diyordu
  * ve zaten tutmuyordu — dört sayı iki ekranda birden basılıyordu. Artık tek
  * yerdeler. Sıralama bilinçli, yukarıdan aşağı "ne kadar acil" ekseninde:
- *   1. Gelir ve gider            — para
+ *   1. Görüşme hunisi            — ürünün en duyarlı davranış ölçüsü
  *   2. Kullanım istatistikleri   — platformun ölçüsü + sözleşme durum dağılımı
- *   3. Kredisi tükenenler / son admin işlemleri — bir EYLEM bekleyenler
- * Referans sayılar tek bakışta tüketilir; en alttaki iki kart okunduktan sonra
- * admin'den bir şey yapmasını ister, o yüzden sayfanın sonunda dururlar.
+ *   3. Kredisi tükenenler / son admin işlemleri — dikkat isteyenler
+ * Referans sayılar tek bakışta tüketilir, en alttaki iki kart en sonda durur.
+ *
+ * 2026-09-19: en üstteki "Gelir ve gider" şeridi (tahakkuk eden hizmet bedeli
+ * / API gideri / net) SİLİNDİ — admin paneli artık parayı ne gösteriyor ne de
+ * hareket ettiriyor; gerekçe CLAUDE.md'de. Şeritle birlikte `money()`
+ * biçimlendiricisi, `src/lib/billing/rates.ts` ve `admin_llm_usage_summary`
+ * çağrısı da gitti. Ölçüm durmadı: `llm_usage` ham token yazmayı sürdürüyor,
+ * duran şey o tokenların fiyatlandırılıp ekrana basılması.
  */
 export default async function AdminOverviewPage({ params }: PageProps<"/[locale]/admin">) {
   const { locale } = await params;
@@ -40,124 +46,67 @@ export default async function AdminOverviewPage({ params }: PageProps<"/[locale]
   const tStatus = await getTranslations("dashboard.status");
   const tAudit = await getTranslations("admin.auditLog");
   const tWorkspaces = await getTranslations("admin.workspaces");
-  const tBilling = await getTranslations("admin.billing");
-  const tFin = await getTranslations("admin.financials");
+  const tFunnel = await getTranslations("admin.interviewFunnel");
 
-  const [stats, statusCounts, workspaces, recent, financials] = await Promise.all([
+  const [stats, statusCounts, workspaces, recent, funnel] = await Promise.all([
     getAdminUsageStats(),
     getAdminContractStatusCounts(),
     getAdminWorkspaces(),
     getAdminAuditLog(5),
-    getAdminFinancials(),
+    getAdminInterviewFunnel(),
   ]);
 
-  /* Para birimi arayüz dilinden BAĞIMSIZ olarak USD (2026-09-15'te ₺'den
-     geçildi): fiyatlar Creem ürünlerinde dolar cinsinden tanımlı ve sağlayıcı
-     faturaları da dolar — yani artık raporun iki tarafı da aynı para birimi ve
-     arada elle bakımlı bir kur yok. Yalnızca gösterim biçimi yerelleştirilir.
-     Maliyet kesirli çıkabildiği için 2 basamağa yuvarlanır — ham
-     toLocaleString uzun ondalık basardı. */
-  const money = (value: number) =>
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      maximumFractionDigits: 2,
-    }).format(value);
-
-  /* Ödeme sağlayıcısı yok (bkz. CLAUDE.md "Açık maddeler"): bir bakiye ancak
-     bu panelden artıyor. Dolayısıyla "kimin kredisi bitti" admin'in tek
-     gerçek operasyonel sorusu — eşik dashboard'daki lowBalance ile aynı. */
+  /* Bakiyeyi artıran tek uygulama yolu Creem webhook'u; panelin kredi ekleme
+     aksiyonu 2026-09-19'da kaldırıldı. Yani bu liste artık bir EYLEM çağrısı
+     değil, bilgi: hangi çalışma alanı PDF alamıyor. Eşik dashboard'daki
+     lowBalance ile aynı. */
   const lowBalance = workspaces.filter((ws) => ws.balance <= 1);
 
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} />
 
-      {/* Gelir/gider şeridi — design.md §3: tek kırmızı vurgu kuralı geçerli,
-          negatif net yalnızca METİN rengiyle işaretlenir, kart yüzeyi kırmızı
-          yapılmaz. */}
+      {/* Görüşme hunisi (spec §29) — sayfanın tek türetilmiş göstergesi.
+          Ölçtüğü şey para değil DAVRANIŞ, ama fiyatın EN DUYARLI olduğu girdi:
+          kredi PDF'te düştüğü için yarıda bırakılan her görüşme saf zarar. Bu
+          yüzden gelir şeridi kalktığında o da gitmedi. Hiç görüşme
+          başlamadıysa bölüm "veri yok" der; 0/0'ı %0 diye göstermek yanlış
+          olurdu. */}
       <section className="mb-6">
         <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="text-card-title font-heading text-ink-950">{tFin("title")}</h2>
+          <h2 className="text-card-title font-heading text-ink-950">{tFunnel("title")}</h2>
           <span className="text-helper text-stone-600">
-            {tFin("windowNote", { days: financials.windowDays })}
+            {tFunnel("windowNote", { days: funnel.windowDays })}
           </span>
         </div>
 
-        {!financials.hasData ? (
-          <p className="text-body text-stone-600">{tFin("noData")}</p>
-        ) : (
-          <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <MetricCard label={tFin("revenue")} value={money(financials.revenueUsd)} />
-              <MetricCard
-                label={tFin("cost")}
-                value={financials.costUsd === null ? tFin("ratesMissing") : money(financials.costUsd)}
-              />
-              <MetricCard
-                label={tFin("net")}
-                value={financials.netUsd === null ? tFin("ratesMissing") : money(financials.netUsd)}
-                valueClassName={
-                  financials.netUsd !== null && financials.netUsd < 0 ? "text-state-error" : undefined
-                }
-              />
-            </div>
-            <p className="mt-3 text-helper leading-relaxed text-stone-600">
-              {tFin("costNote", {
-                calls: financials.calls,
-                tokens: financials.tokens.toLocaleString("tr-TR"),
-              })}
-            </p>
-            {financials.ratesMissing && (
-              <p className="mt-1 text-helper leading-relaxed text-stone-600">
-                {tFin("ratesMissingNote")}
-              </p>
-            )}
-            <p className="mt-1 text-helper leading-relaxed text-stone-600">{tFin("revenueNote")}</p>
-          </>
-        )}
-      </section>
-
-      {/* Görüşme hunisi (spec §29). Ayrı bir bölüm, gelir şeridinin İÇİNDE
-          değil: buradaki sayılar para değil DAVRANIŞ ölçüyor, ve terk edilme
-          oranı fiyatın en duyarlı olduğu girdi — kredi PDF'te düştüğü için
-          yarıda bırakılan her görüşme saf zarar. Hiç görüşme başlamadıysa
-          bölüm "veri yok" der; 0/0'ı %0 diye göstermek yanlış olurdu. */}
-      <section className="mb-6">
-        <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="text-card-title font-heading text-ink-950">{tFin("interviewTitle")}</h2>
-          <span className="text-helper text-stone-600">
-            {tFin("windowNote", { days: financials.windowDays })}
-          </span>
-        </div>
-
-        {financials.interviewFunnel.started === 0 ? (
-          <p className="text-body text-stone-600">{tFin("interviewNoData")}</p>
+        {funnel.started === 0 ? (
+          <p className="text-body text-stone-600">{tFunnel("noData")}</p>
         ) : (
           <>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <MetricCard
-                label={tFin("interviewStarted")}
-                value={String(financials.interviewFunnel.started)}
+                label={tFunnel("started")}
+                value={String(funnel.started)}
               />
               <MetricCard
-                label={tFin("interviewCompleted")}
-                value={String(financials.interviewFunnel.completed)}
+                label={tFunnel("completed")}
+                value={String(funnel.completed)}
               />
               <MetricCard
-                label={tFin("interviewAbandonRate")}
+                label={tFunnel("abandonRate")}
                 value={
-                  financials.interviewFunnel.abandonRate === null
+                  funnel.abandonRate === null
                     ? "—"
-                    : `%${Math.round(financials.interviewFunnel.abandonRate * 100)}`
+                    : `%${Math.round(funnel.abandonRate * 100)}`
                 }
               />
             </div>
             <p className="mt-3 text-helper leading-relaxed text-stone-600">
-              {financials.interviewFunnel.avgTurns === null
-                ? tFin("interviewNoCompleted")
-                : tFin("interviewAvgTurns", {
-                    turns: financials.interviewFunnel.avgTurns.toFixed(1),
+              {funnel.avgTurns === null
+                ? tFunnel("noCompleted")
+                : tFunnel("avgTurns", {
+                    turns: funnel.avgTurns.toFixed(1),
                   })}
             </p>
           </>
@@ -218,11 +167,6 @@ export default async function AdminOverviewPage({ params }: PageProps<"/[locale]
                 ))}
               </ul>
             )}
-            <p className="mt-4 text-helper">
-              <Link href="/admin/billing" className="text-ink-950 underline underline-offset-2">
-                {tBilling("addCredits")}
-              </Link>
-            </p>
           </CardContent>
         </Card>
 

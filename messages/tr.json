@@ -1560,24 +1560,15 @@
       "lowBalance": "Kredisi tükenen çalışma alanları",
       "lowBalanceEmpty": "Kredisi tükenen çalışma alanı yok."
     },
-    "financials": {
-      "title": "Gelir ve gider",
+    "interviewFunnel": {
+      "title": "Görüşme hunisi",
       "windowNote": "Son {days} gün",
-      "revenue": "Tahakkuk eden hizmet bedeli",
-      "revenueNote": "Üretilen her PDF, katmanının liste fiyatından toplanır (AI $9.99, şablon $2.99). Tahsil edilmiş gelir değildir: paket indirimleri ve iadeler bu rakama yansımaz.",
-      "cost": "API gideri",
-      "costNote": "{calls} LLM çağrısı · {tokens} token",
-      "net": "Net",
-      "ratesMissing": "Fiyat tanımlı değil",
-      "ratesMissingNote": "Pencerede birim fiyatı tanımlı olmayan bir model var; kısmi bir toplam raporu olduğundan kârlı gösterirdi, o yüzden maliyet hiç hesaplanmıyor. Modeli src/lib/billing/rates.ts içindeki MODEL_RATES'e ekleyin.",
-      "noData": "Ölçüm bu tarihten itibaren başlıyor — henüz veri yok.",
-      "interviewTitle": "Görüşme hunisi",
-      "interviewNoData": "Bu pencerede hiç görüşme başlamadı.",
-      "interviewStarted": "Başlayan görüşme",
-      "interviewCompleted": "Taslağa ulaşan",
-      "interviewAbandonRate": "Terk edilme oranı",
-      "interviewAvgTurns": "Tamamlanan sözleşme başına ortalama {turns} tur. Hedef 8'in altı; ücret PDF'te düştüğü için yarıda bırakılan her görüşme saf zarardır.",
-      "interviewNoCompleted": "Bu pencerede hiçbir görüşme taslağa ulaşmadı; ortalama tur sayısı hesaplanamıyor."
+      "noData": "Bu pencerede hiç görüşme başlamadı.",
+      "started": "Başlayan görüşme",
+      "completed": "Taslağa ulaşan",
+      "abandonRate": "Terk edilme oranı",
+      "avgTurns": "Tamamlanan sözleşme başına ortalama {turns} tur. Hedef 8'in altı; ücret PDF'te düştüğü için yarıda bırakılan her görüşme saf zarardır.",
+      "noCompleted": "Bu pencerede hiçbir görüşme taslağa ulaşmadı; ortalama tur sayısı hesaplanamıyor."
     },
     "users": {
       "title": "Kullanıcılar",
@@ -1642,6 +1633,7 @@
     "billing": {
       "title": "Kredi ve kullanım yönetimi",
       "description": "Çalışma alanlarının kredi bakiyeleri.",
+      "workspacesEmpty": "Görüntülenecek çalışma alanı yok.",
       "addCredits": "Kredi ekle",
       "dialog": {
         "title": "Kredi ekle",

@@ -1560,24 +1560,15 @@
       "lowBalance": "Workspaces out of credits",
       "lowBalanceEmpty": "No workspace is out of credits."
     },
-    "financials": {
-      "title": "Revenue and cost",
+    "interviewFunnel": {
+      "title": "Interview funnel",
       "windowNote": "Last {days} days",
-      "revenue": "Accrued service value",
-      "revenueNote": "Each PDF generated is counted at its tier's list price (AI $9.99, template $2.99). This is not collected revenue: pack discounts and refunds are not reflected here.",
-      "cost": "API cost",
-      "costNote": "{calls} LLM calls · {tokens} tokens",
-      "net": "Net",
-      "ratesMissing": "No rates configured",
-      "ratesMissingNote": "A model in this window has no unit price. A partial total would make the report look more profitable than it is, so no cost is computed at all. Add the model to MODEL_RATES in src/lib/billing/rates.ts.",
-      "noData": "Measurement starts from this date — no data yet.",
-      "interviewTitle": "Interview funnel",
-      "interviewNoData": "No interview started in this window.",
-      "interviewStarted": "Interviews started",
-      "interviewCompleted": "Reached a draft",
-      "interviewAbandonRate": "Abandonment rate",
-      "interviewAvgTurns": "{turns} turns on average per completed contract. The target is under 8; since credit is charged at the PDF, every abandoned interview is a pure loss.",
-      "interviewNoCompleted": "No interview reached a draft in this window, so the average turn count cannot be computed."
+      "noData": "No interview started in this window.",
+      "started": "Interviews started",
+      "completed": "Reached a draft",
+      "abandonRate": "Abandonment rate",
+      "avgTurns": "{turns} turns on average per completed contract. The target is under 8; since credit is charged at the PDF, every abandoned interview is a pure loss.",
+      "noCompleted": "No interview reached a draft in this window, so the average turn count cannot be computed."
     },
     "users": {
       "title": "Users",
@@ -1642,6 +1633,7 @@
     "billing": {
       "title": "Credits & usage management",
       "description": "Credit balances by workspace.",
+      "workspacesEmpty": "No workspace to show.",
       "addCredits": "Add credits",
       "dialog": {
         "title": "Add credits",

@@ -16,6 +16,7 @@ import { routing } from "@/i18n/routing";
 import { uuidSchema, createContractVersionResultSchema } from "@/lib/db/schemas";
 import { aiEnabledFor, toContractOrigin } from "@/lib/credits/operations";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
+import { isBillingExempt } from "@/lib/credits/billing-exempt";
 import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
@@ -170,14 +171,19 @@ export const POST = withApiErrors("contracts/turn", async function POST(
   // 2026-09-15: o çıktının fiyatı artık sözleşmenin doğuş yoluna bağlı. Bu
   // rota yukarıdaki origin kapısından sonra yalnızca 'ai' sözleşmelerde
   // çalıştığı için sorulan işlem sabit `pdf_generate_ai` — eşik 10 kredi.
-  const affordResult = await dbRpc(
-    "contracts/turn:can_afford",
-    () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: "pdf_generate_ai" }),
-    z.boolean(),
-  );
-  if (!affordResult.ok) return dbResultToResponse(affordResult);
-  if (!affordResult.data) {
-    return Response.json({ error: "insufficient_credits" }, { status: 402 });
+  /* Platform yöneticisi ücret ödemediği için bu ön kapı ona kapanmaz
+     (bkz. lib/credits/billing-exempt.ts). Kapının sorusu "kullanıcı PDF'in
+     bedelini ödeyebilecek mi" — muaf kullanıcı için cevabı her zaman evet. */
+  if (!(await isBillingExempt())) {
+    const affordResult = await dbRpc(
+      "contracts/turn:can_afford",
+      () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: "pdf_generate_ai" }),
+      z.boolean(),
+    );
+    if (!affordResult.ok) return dbResultToResponse(affordResult);
+    if (!affordResult.data) {
+      return Response.json({ error: "insufficient_credits" }, { status: 402 });
+    }
   }
 
   const { error: insertUserMessageError } = await supabase

@@ -24,37 +24,55 @@ export default async function AdminBillingPage({ params }: PageProps<"/[locale]/
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} />
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{tWorkspaces("table.name")}</TableHead>
-            <TableHead>{tWorkspaces("table.balance")}</TableHead>
-            <TableHead className="sr-only">{t("addCredits")}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {workspaces.map((ws) => (
-            <TableRow key={ws.id}>
-              <TableCell className="font-medium text-ink-950">
-                {workspaceLabel(ws, tWorkspaces("personal"))}
-              </TableCell>
-              <TableCell data-numeric>{ws.balance}</TableCell>
-              <TableCell>
-                <AddCreditsDialog
-                  workspaceId={ws.id}
-                  subject={workspaceLabel(ws, tWorkspaces("personal"))}
-                />
-              </TableCell>
+      {/* Boş durum, defter tablosundaki kalıbın aynısı. Gerekli, çünkü
+          getAdminWorkspaces operatörün kendi kişisel alanını süzüyor: tek
+          hesabın admin olduğu bir kurulumda liste gerçekten boş kalır ve
+          başlık satırı tek başına basılırdı. */}
+      {workspaces.length === 0 ? (
+        <p className="text-body text-stone-600">{t("workspacesEmpty")}</p>
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{tWorkspaces("table.name")}</TableHead>
+              <TableHead>{tWorkspaces("table.balance")}</TableHead>
+              <TableHead className="sr-only">{t("addCredits")}</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {workspaces.map((ws) => (
+              <TableRow key={ws.id}>
+                <TableCell className="font-medium text-ink-950">
+                  {workspaceLabel(ws, tWorkspaces("personal"))}
+                </TableCell>
+                <TableCell data-numeric>{ws.balance}</TableCell>
+                {/* Operatörün kendi kişisel alanı bu listede YOK
+                    (getAdminWorkspaces süzüyor), yani admin buradan kendine
+                    kredi ekleyemez — muafiyet zaten bunu gereksiz kılıyor.
+                    `subject` ZORUNLU: tablodaki her kişisel alan "Kişisel"
+                    göründüğü için, onay modalı kredinin kime gittiğini kendi
+                    söylemek zorunda. */}
+                <TableCell>
+                  <AddCreditsDialog
+                    workspaceId={ws.id}
+                    subject={workspaceLabel(ws, tWorkspaces("personal"))}
+                  />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
 
       {/* Platform geneli defter. `credit_ledger` admin'e RLS ile zaten açıktı
-          (20260907190000:72) ama hiçbir ekran okumuyordu: kredi VERİLEBİLİYOR,
-          nereye gittiği GÖRÜLEMİYORDU. design.md §9 bu bölümü "kredi ve
-          kullanım yönetimi" diye adlandırıyor — defter buraya ait, ayrı bir
-          sidebar girdisi gerekmez. */}
+          (20260907190000:72) ama hiçbir ekran okumuyordu. design.md §9 bu
+          bölümü "kredi ve kullanım yönetimi" diye adlandırıyor — defter buraya
+          ait, ayrı bir sidebar girdisi gerekmez.
+
+          2026-09-19'dan beri sayfanın tamamı SALT OKUNUR: "Kredi ekle" aksiyonu
+          kaldırıldı, bakiyeyi artıran tek uygulama yolu Creem webhook'u. Defter
+          bu yüzden daha da önemli — artık kredinin nereden geldiğini gösteren
+          tek yüzey burası. */}
       <h2 className="mt-10 mb-4 text-card-title font-heading text-ink-950">{tLedger("title")}</h2>
       {ledger.length === 0 ? (
         <p className="text-body text-stone-600">{tLedger("empty")}</p>

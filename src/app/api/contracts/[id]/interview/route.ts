@@ -23,6 +23,7 @@ import {
 } from "@/lib/db/schemas";
 import { aiEnabledFor, toContractOrigin } from "@/lib/credits/operations";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
+import { isBillingExempt } from "@/lib/credits/billing-exempt";
 import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
@@ -189,14 +190,19 @@ export const POST = withApiErrors("contracts/interview", async function POST(
   // çalışıyor (yukarıdaki origin kapısı) ve o yolun PDF'i 10 kredi. Yani
   // bakiyesi 4 olan bir kullanıcı görüşmeyi hiç başlatamaz — doğru davranış:
   // sonunda PDF'i alamayacak bir görüşmede yanan token saf zarar.
-  const affordResult = await dbRpc(
-    "contracts/interview:can_afford",
-    () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: "pdf_generate_ai" }),
-    z.boolean(),
-  );
-  if (!affordResult.ok) return dbResultToResponse(affordResult);
-  if (!affordResult.data) {
-    return Response.json({ error: "insufficient_credits" }, { status: 402 });
+  /* Platform yöneticisi ücret ödemediği için bu ön kapı ona kapanmaz
+     (bkz. lib/credits/billing-exempt.ts). Kapının sorusu "kullanıcı PDF'in
+     bedelini ödeyebilecek mi" — muaf kullanıcı için cevabı her zaman evet. */
+  if (!(await isBillingExempt())) {
+    const affordResult = await dbRpc(
+      "contracts/interview:can_afford",
+      () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: "pdf_generate_ai" }),
+      z.boolean(),
+    );
+    if (!affordResult.ok) return dbResultToResponse(affordResult);
+    if (!affordResult.data) {
+      return Response.json({ error: "insufficient_credits" }, { status: 402 });
+    }
   }
 
   const code = toContractTypeCode(state.contractType ?? contract.contract_type);

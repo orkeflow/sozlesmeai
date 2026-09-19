@@ -50,10 +50,10 @@ const BOUNDARY_ITEMS = ["signature", "legalAdvice", "compliance"] as const;
  * onu basan iki yasal belge.
  *
  * RAKAM YOK. `payAtPdf` ücretin PDF'te ve sözleşme başına bir kez alındığını
- * söylüyor ama kaç kredi/kaç dolar olduğunu yazmıyor; bu rakamlar zaten üç
- * yerde elle senkron (Creem ürünü, `pricing.tiers.*` + `credits.topUp.packs.*`,
- * `OPERATION_LIST_PRICE_USD`). Dördüncü bir kopya, bir migration'dan sonra
- * arayüzün yalan söyleyeceği yer olurdu; bunun yerine `/#pricing`e bağlanıyor.
+ * söylüyor ama kaç kredi/kaç dolar olduğunu yazmıyor; bu rakamlar zaten iki
+ * yerde elle senkron (Creem ürünü ile `pricing.tiers.*` +
+ * `credits.topUp.packs.*`). Üçüncü bir kopya, bir migration'dan sonra arayüzün
+ * yalan söyleyeceği yer olurdu; bunun yerine `/#pricing`e bağlanıyor.
  *
  * AVUKATA GÖNDERME BURADA GEÇMİYOR. Ertelenmiş tek özelliğin tek yüzeyi
  * `roadmap-section.tsx`; ikinci bir kopya iki metnin ayrışması demek olurdu.

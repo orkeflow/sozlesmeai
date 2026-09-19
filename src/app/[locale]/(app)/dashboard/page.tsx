@@ -17,6 +17,7 @@ import {
   getWorkspaceMembers,
 } from "@/lib/dal";
 import { contractEquivalents } from "@/lib/credits/contract-equivalents";
+import { isBillingExempt } from "@/lib/credits/billing-exempt";
 
 /** Cüzdan modelinde "dönem" yok; harcama penceresi sabit 30 gün. */
 const SPEND_WINDOW_DAYS = 30;
@@ -26,9 +27,10 @@ export default async function DashboardPage({ params }: PageProps<"/[locale]/das
   setRequestLocale(locale);
 
   const t = await getTranslations("dashboard");
-  const [currentUser, { workspace, credits }] = await Promise.all([
+  const [currentUser, { workspace, credits }, billingExempt] = await Promise.all([
     getCurrentUser(),
     getWorkspaceContext(),
+    isBillingExempt(),
   ]);
   const canArchive = workspace.role !== "viewer";
 
@@ -37,18 +39,30 @@ export default async function DashboardPage({ params }: PageProps<"/[locale]/das
      bir migration'la değişebilir (bkz. dal.ts:getOperationCredits). İkisi de
      FIRLATMIYOR, null dönüyor — yardımcı bir satır, üzerinde durduğu ekranı
      düşüremez (getContractInterview dersi). */
-  const [stats, ledger, series, spentLast30Days, contracts, aiPdfCredits, templatePdfCredits] =
-    await Promise.all([
-      getContractStats(workspace.id),
-      getCreditLedger(workspace.id),
-      getCreditSeries(workspace.id),
-      getCreditsSpent(workspace.id, SPEND_WINDOW_DAYS),
-      getRecentContracts(workspace.id),
-      getOperationCredits("pdf_generate_ai"),
-      getOperationCredits("pdf_generate_template"),
-    ]);
+  const [stats, contracts] = await Promise.all([
+    getContractStats(workspace.id),
+    getRecentContracts(workspace.id),
+  ]);
 
-  const equivalents = contractEquivalents(credits.balance, aiPdfCredits, templatePdfCredits);
+  /* Muaf hesapta kredi sistemi HİÇ gösterilmiyor (bkz.
+     lib/credits/billing-exempt.ts), o yüzden defter/seri/harcama sorguları da
+     atılmıyor: gösterilmeyecek veriyi çekmenin tek etkisi dört fazladan
+     gidiş-geliş olurdu. Aşağıdaki `team` bloğu da tam olarak bu kalıpta. */
+  const wallet = billingExempt
+    ? null
+    : await Promise.all([
+        getCreditLedger(workspace.id),
+        getCreditSeries(workspace.id),
+        getCreditsSpent(workspace.id, SPEND_WINDOW_DAYS),
+        getOperationCredits("pdf_generate_ai"),
+        getOperationCredits("pdf_generate_template"),
+      ]).then(([ledger, series, spentLast30Days, aiPdfCredits, templatePdfCredits]) => ({
+        balance: credits.balance,
+        spentLast30Days,
+        series,
+        ledger,
+        equivalents: contractEquivalents(credits.balance, aiPdfCredits, templatePdfCredits),
+      }));
 
   // Ekip blokları yalnızca paylaşılan çalışma alanlarında sorgulanır —
   // kişisel workspace'te iki gereksiz sorgu atmanın anlamı yok.
@@ -72,12 +86,8 @@ export default async function DashboardPage({ params }: PageProps<"/[locale]/das
       />
       <WorkspaceOverview
         stats={stats}
-        credits={credits}
-        equivalents={equivalents}
-        spentLast30Days={spentLast30Days}
-        series={series}
+        wallet={wallet}
         contracts={contracts}
-        ledger={ledger}
         team={team}
         canArchive={canArchive}
       />

@@ -1,8 +1,17 @@
 /**
  * `admin_audit_log.action` DEĞERLERİ — messages/*.json → admin.auditLog.actions
- * ile birebir. Bugün tek yazıcı `admin_add_credits` RPC'si (20260908130000:43),
- * yani liste tek elemanlı; yeni bir admin aksiyonu eklendiğinde buraya ve her
- * iki mesaj dosyasına da eklenmeli.
+ * ile birebir. Yeni bir admin aksiyonu eklendiğinde buraya ve her iki mesaj
+ * dosyasına da eklenmeli.
+ *
+ * Bugün tek yazıcı `admin_add_credits` RPC'si (20260908130000:43), yani
+ * liste tek elemanlı. Onu çağıran tek yol `/admin/billing`deki kredi ekleme
+ * aksiyonu; 2026-09-19'da bir kez kaldırılıp aynı gün geri getirildi, o yüzden
+ * "hiç yazıcısı yok" diyen bir yorum görürsen bayattır.
+ *
+ * Liste ayrıca APPEND-ONLY bir tabloyu etiketliyor: bir aksiyon yolu kapansa
+ * bile geçmiş satırlar orada kalır ve basılmak zorundadır, yani buradan bir
+ * değer silmek neredeyse hiçbir zaman doğru olmaz — `KNOWN_REASON_KEYS`teki
+ * `signup_starter_grant` ile birebir aynı gerekçe.
  *
  * Liste bileşenin içinde değil burada: hem özet sayfası (/admin) hem tam tablo
  * (/admin/audit-log) aynı etiketi basıyor. Aynı gerekçe için bkz.

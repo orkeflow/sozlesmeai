@@ -8,7 +8,6 @@ import type { AppLocale } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
 import { verifySession } from "@/lib/dal";
 import { DbError } from "@/lib/db/errors";
-import { OPERATION_LIST_PRICE_USD, costUsdOf, type TokenTotals } from "@/lib/billing/rates";
 import type { Database } from "@/lib/supabase/types";
 
 type ContractStatus = Database["public"]["Enums"]["contract_status"];
@@ -56,18 +55,33 @@ export const isPlatformAdmin = cache(async () => {
 });
 
 /**
- * Kullanıcı listesi + kişisel workspace'inin kredi bakiyesi.
+ * Kullanıcı listesi + kişisel çalışma alanının kredi bakiyesi.
  *
  * İki sorgu, çünkü PostgREST `profiles` -> `workspaces` embed'i YAPAMAZ:
  * `workspaces.owner_id` FK'si `auth.users`'a bakar, `profiles`'a değil.
  * Eşleme `owner_id` üzerinden JS'te yapılıyor.
  *
- * `personalWorkspaceId` bilerek nullable: kredi workspace'te tutulduğu için
- * kişisel workspace'i olmayan bir profil satırı (veri kayması) kredilenemez —
- * çağıran taraf düğmeyi gizler, sayfa çökmez.
+ * `balance` NULL OLABİLİR ve tek anlamı "uygulanamaz": satır, sayfaya BAKAN
+ * platform yöneticisinin kendisi. Ondan ücret alınmıyor (bkz.
+ * `src/lib/credits/billing-exempt.ts`), dolayısıyla bakiyesi bir sınır değil
+ * ve operatör listesinde bir sayı olarak basılması yanıltıcı olurdu. Kişisel
+ * çalışma alanı olmayan bir profil eskisi gibi `0` döner — yani null ile 0
+ * karışmaz.
+ *
+ * ⚠️ BU YALNIZCA *BAKAN* ADMİNİ GİZLER, "her platform yöneticisini" değil.
+ * `platform_admins` üzerindeki RLS politikası `platform_admins_select_self`
+ * (`20260907190000_platform_admin_and_audit_log.sql:21`) bir kullanıcının
+ * yalnızca KENDİ satırını okumasına izin veriyor, yani uygulama admin
+ * listesini hiç göremiyor. İkinci bir platform yöneticisi eklenirse onun
+ * bakiyesi bu listede sayı olarak görünür; bunu kapatmak bir migration ister
+ * (ya yeni bir policy ya da `private.` altında SECURITY DEFINER bir yardımcı).
+ * Bugün tek admin hesabı olduğu için ikisi aynı sonucu veriyor.
+ *
+ * `personalWorkspaceId` BİLEREK GERİ GELMEDİ: tek tüketicisi 2026-09-19'da
+ * kaldırılan kredi ekleme diyaloguydu.
  */
 export const getAdminUsers = cache(async () => {
-  await requirePlatformAdmin();
+  const { userId } = await requirePlatformAdmin();
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -79,31 +93,27 @@ export const getAdminUsers = cache(async () => {
 
   const { data: personal, error: personalError } = await supabase
     .from("workspaces")
-    .select("id, owner_id, workspace_credits(balance)")
+    .select("owner_id, workspace_credits(balance)")
     .eq("is_personal", true);
 
   if (personalError) throw new DbError("admin/dal:getAdminUsers:workspaces", personalError);
 
-  const byOwner = new Map(
-    (personal ?? []).map((w) => [w.owner_id, { id: w.id, balance: w.workspace_credits?.balance ?? 0 }]),
+  const balanceByOwner = new Map(
+    (personal ?? []).map((w) => [w.owner_id, w.workspace_credits?.balance ?? 0]),
   );
 
-  return (data ?? []).map((u) => {
-    const workspace = byOwner.get(u.id);
-    return {
-      id: u.id,
-      email: u.email,
-      fullName: u.full_name,
-      locale: u.locale,
-      createdAt: u.created_at,
-      personalWorkspaceId: workspace?.id ?? null,
-      balance: workspace?.balance ?? 0,
-    };
-  });
+  return (data ?? []).map((u) => ({
+    id: u.id,
+    email: u.email,
+    fullName: u.full_name,
+    locale: u.locale,
+    createdAt: u.created_at,
+    balance: u.id === userId ? null : (balanceByOwner.get(u.id) ?? 0),
+  }));
 });
 
 export const getAdminWorkspaces = cache(async () => {
-  await requirePlatformAdmin();
+  const { userId } = await requirePlatformAdmin();
   const supabase = await createClient();
 
   /* `created_at` yalnızca SIRALAMA için: PostgREST seçilmemiş bir sütuna göre
@@ -116,7 +126,23 @@ export const getAdminWorkspaces = cache(async () => {
     .order("created_at", { ascending: false });
 
   if (error) throw new DbError("admin/dal:getAdminWorkspaces", error);
-  const rows = data ?? [];
+
+  /* OPERATÖRÜN KENDİ KİŞİSEL ALANI LİSTEDE YOK. Bu listeler müşteri ölçüyor:
+     "kimin kaç kredisi var", "kimin kredisi bitti". Platform yöneticisinden
+     ücret alınmıyor (bkz. src/lib/credits/billing-exempt.ts), yani onun
+     bakiyesi ne bir sınır ne de bir gelir — müşteri bakiyelerinin yanında bir
+     sayı olarak durması iki farklı anlamı tek kolona koyardı.
+
+     Yalnızca KİŞİSEL alan süzülür: admin'in sahibi olduğu bir ekip çalışma
+     alanı varsa onun kredisi gerçektir ve listede kalır.
+
+     ⚠️ Süzme yalnızca SAYFAYA BAKAN admini kapsar, "her platform yöneticisini"
+     değil. `platform_admins` üzerindeki `platform_admins_select_self`
+     politikası (20260907190000_platform_admin_and_audit_log.sql:21) bir
+     kullanıcıya yalnızca KENDİ satırını okutuyor, yani uygulama admin
+     listesini hiç göremiyor. İkinci bir platform yöneticisi eklenirse onun
+     alanı bu listelerde görünür; kapatmak migration ister. */
+  const rows = (data ?? []).filter((w) => !(w.is_personal && w.owner_id === userId));
 
   /* Kişisel workspace'in `name` alanı kimseyi tanımlamaz; sahibi ayrıca
      çözülür — bkz. src/lib/admin/workspace-label.ts. Embed edilemiyor:
@@ -341,7 +367,7 @@ export const getAdminContractStatusCounts = cache(async () => {
  * `idempotency_key` bilerek seçilmez: operasyonel bir değeri yok.
  */
 export const getAdminCreditLedger = cache(async (limit = 100) => {
-  await requirePlatformAdmin();
+  const { userId } = await requirePlatformAdmin();
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -362,15 +388,29 @@ export const getAdminCreditLedger = cache(async (limit = 100) => {
   ]);
   const workspaces = toWorkspaceLabels(wsRows, names);
 
-  return rows.map((row) => ({
-    id: row.id,
-    createdAt: row.created_at,
-    entryType: row.entry_type,
-    amount: row.amount,
-    reason: row.reason,
-    actorName: row.actor_id ? (names.get(row.actor_id) ?? null) : null,
-    workspace: workspaces.get(row.workspace_id) ?? null,
-  }));
+  /* getAdminWorkspaces ile aynı gerekçe: operatörün kendi kişisel alanının
+     hareketleri bu deftere ait değil. `wsRows` zaten `owner_id` ve
+     `is_personal` taşıdığı için ek sorgu gerekmiyor.
+
+     İNCELİK: `limit` süzmeden ÖNCE, sorguda uygulanıyor. Yani liste "son
+     ${limit} hareket" değil, "son ${limit} hareketin operatöre ait
+     olmayanları". Tek operatör hesabıyla fark birkaç satır; hacim büyürse
+     çözüm limiti sorgudan alıp süzmeden sonra uygulamak. */
+  const ownWorkspaceIds = new Set(
+    wsRows.filter((w) => w.is_personal && w.owner_id === userId).map((w) => w.id),
+  );
+
+  return rows
+    .filter((row) => !ownWorkspaceIds.has(row.workspace_id))
+    .map((row) => ({
+      id: row.id,
+      createdAt: row.created_at,
+      entryType: row.entry_type,
+      amount: row.amount,
+      reason: row.reason,
+      actorName: row.actor_id ? (names.get(row.actor_id) ?? null) : null,
+      workspace: workspaces.get(row.workspace_id) ?? null,
+    }));
 });
 
 /**
@@ -402,94 +442,38 @@ export const getAdminAuditLog = cache(async (limit = 50) => {
 });
 
 /**
- * Gelir / API gideri / net — yönetim panelindeki KPI şeridi.
+ * Görüşme hunisi (spec §29) — yönetim panelinin tek türetilmiş göstergesi.
  *
- * GELİR BURADA TAHSİLAT DEĞİL. Ödeme sağlayıcısı yok (bkz. CLAUDE.md "Açık
- * maddeler"); krediler `admin_add_credits` ile bedelsiz veriliyor. Bu rakam
- * TÜKETİLEN hizmetten türetilen *tahakkuk eden hizmet bedeli*. Arayüz bunu
- * açıkça böyle etiketler — arkasında para olmayan bir sayıyı "gelir" diye
- * göstermek yanlış kesinlik olurdu.
+ * 2026-09-19'a kadar bu fonksiyonun adı `getAdminFinancials`tı ve asıl işi
+ * gelir/API gideri/net şeridini beslemekti; huni ona eklenmiş bir yan
+ * çıktıydı. Admin paneli paradan çekilince (bkz. CLAUDE.md) şerit, liste
+ * fiyatı toplamı, `admin_llm_usage_summary` çağrısı ve `costUsdOf` hesabı
+ * birlikte silindi — geriye tek sorgu ve tek gösterge kaldı, ad da onu
+ * söylüyor.
  *
- * 2026-09-15'ten beri "kredi × tek fiyat" DEĞİL, defter satırı başına LİSTE
- * FİYATI (`OPERATION_LIST_PRICE_USD`). İki katmanlı fiyatta o çarpım geçersiz:
- * bir AI sözleşmesi 10 kredi/$9.99, bir şablon sözleşmesi 3 kredi/$2.99 ve
- * `creditsConsumed` hangi satırın hangisinden geldiğini kaybediyor.
+ * KAYNAK `credit_ledger`, `llm_usage` DEĞİL — `contract_operation_quota` için
+ * yazılan gerekçenin aynısı: telemetri, sağlayıcı usage döndürmediğinde
+ * HİÇBİR ŞEY yazmıyor, yani eksik sayardı. Defterde ise her başarılı
+ * çalıştırmanın tam bir satırı var.
  *
- * Para birimi TL'den USD'ye geçti; `USD_TRY_RATE` çarpanı tamamen kalktı
- * (gider zaten USD'ydi).
- *
- * BİLİNEN SAPMA: iadeler düşülmüyor. Yalnızca `consume` satırları toplanıyor,
- * yani iade edilmiş bir PDF hâlâ gelir sayılıyor. ₺149 döneminde küçük bir
- * sapmaydı; $9.99'da oran aynı ama mutlak tutar 10 kat. Doğru düzeltme iade
- * satırının `contract_id`'sinden özgün consume reason'ını bulmayı gerektiriyor
- * (ikinci bir sorgu) — gerçek trafik oluşana kadar ertelendi ve karttaki not
- * bunu söylüyor. CLAUDE.md "Açık maddeler"de kayıtlı.
- *
- * `costUsd` null olabilir: pencerede `MODEL_RATES`'te
- * (src/lib/billing/rates.ts) karşılığı olmayan bir model varsa maliyet
- * UYDURULMAZ — kısmi bir toplam raporu olduğundan kârlı gösterirdi (bkz.
- * costUsdOf). Tek tetikleyici "yeni bir modele geçilip fiyatı buraya
- * yazılmamış". Token sayıları her durumda gerçektir.
+ * Tek sorgu + JS'te gruplama: pencere 30 gün ve yalnızca iki kolon seçiliyor.
+ * Satır sayısı buradaki kadarken SQL tarafında bir RPC açmak ölçüsüz olurdu —
+ * ama büyürse yeri orası.
  */
-export const getAdminFinancials = cache(async (windowDays = 30) => {
+export const getAdminInterviewFunnel = cache(async (windowDays = 30) => {
   await requirePlatformAdmin();
   const supabase = await createClient();
 
   const since = new Date(Date.now() - windowDays * 24 * 60 * 60 * 1000).toISOString();
 
-  // Tüketilen kredi: getCreditsSpent (src/lib/dal.ts) ile aynı mantık, ama
-  // workspace filtresi olmadan. Satır sayısı = üretilen PDF sayısı, yani
-  // toplamayı JS'te yapmak burada güvenli.
-  //
-  // `reason` de seçiliyor: iki katmanlı fiyattan beri gelir satır satır, o
-  // satırın liste fiyatından hesaplanıyor (yukarıdaki nota bkz.).
-  const consumedPromise = supabase
-    .from("credit_ledger")
-    .select("amount, reason")
-    .eq("entry_type", "consume")
-    .gte("created_at", since);
-
-  const usagePromise = supabase.rpc("admin_llm_usage_summary", { p_since: since });
-
-  /**
-   * Görüşme hunisi (spec §29). Kaynak `credit_ledger`, `llm_usage` DEĞİL —
-   * `contract_operation_quota` için yazılan gerekçenin aynısı: telemetri,
-   * sağlayıcı usage döndürmediğinde HİÇBİR ŞEY yazmıyor, yani eksik sayardı.
-   * Defterde ise her başarılı çalıştırmanın tam bir satırı var.
-   *
-   * Tek sorgu + JS'te gruplama: pencere 30 gün ve yalnızca iki kolon
-   * seçiliyor; `creditsConsumed`ın hemen yukarıda aynı şeyi yapmasıyla aynı
-   * gerekçe. Satır sayısı buradaki kadarken SQL tarafında bir RPC açmak
-   * ölçüsüz olurdu — ama büyürse yeri orası.
-   */
-  const funnelPromise = supabase
+  const { data: funnelRows, error } = await supabase
     .from("credit_ledger")
     .select("contract_id, reason")
     .eq("entry_type", "consume")
     .in("reason", ["interview_turn", "draft_generate"])
     .gte("created_at", since);
 
-  const [
-    { data: consumed, error: consumedError },
-    { data: usage, error: usageError },
-    { data: funnelRows, error: funnelError },
-  ] = await Promise.all([consumedPromise, usagePromise, funnelPromise]);
-
-  if (consumedError) throw new DbError("admin/dal:getAdminFinancials:credits", consumedError);
-  if (usageError) throw new DbError("admin/dal:getAdminFinancials:usage", usageError);
-  if (funnelError) throw new DbError("admin/dal:getAdminFinancials:funnel", funnelError);
-
-  const creditsConsumed = (consumed ?? []).reduce((sum, row) => sum + Math.abs(row.amount), 0);
-
-  const totals: TokenTotals[] = (usage ?? []).map((row) => ({
-    provider: row.provider,
-    model: row.model,
-    operation: row.operation,
-    calls: Number(row.calls),
-    inputTokens: Number(row.input_tokens),
-    outputTokens: Number(row.output_tokens),
-    cachedInputTokens: Number(row.cached_input_tokens),
-  }));
+  if (error) throw new DbError("admin/dal:getAdminInterviewFunnel", error);
 
   /**
    * "Başlamış görüşme" = en az bir tur harcamış sözleşme.
@@ -513,7 +497,8 @@ export const getAdminFinancials = cache(async (windowDays = 30) => {
   const completedIds = startedIds.filter((id) => draftedContracts.has(id));
   const questionsOnCompleted = completedIds.reduce((sum, id) => sum + (turnsByContract.get(id) ?? 0), 0);
 
-  const interviewFunnel = {
+  return {
+    windowDays,
     started: startedIds.length,
     completed: completedIds.length,
     /**
@@ -525,46 +510,5 @@ export const getAdminFinancials = cache(async (windowDays = 30) => {
     abandonRate: startedIds.length === 0 ? null : 1 - completedIds.length / startedIds.length,
     /** Spec §29'un ana KPI'ı: tamamlanan sözleşme başına ortalama tur. Hedef < 8. */
     avgTurns: completedIds.length === 0 ? null : questionsOnCompleted / completedIds.length,
-  };
-
-  /**
-   * Satır satır liste fiyatı. `OPERATION_LIST_PRICE_USD`te karşılığı olmayan
-   * reason ATLANIR — ücretsiz izler (amount = 0 olan draft_generate,
-   * interview_turn, risk_check…) buraya düşer ve gelire katılmamaları doğru.
-   *
-   * `revenueByReason` kaç AI / kaç şablon sözleşmesi olduğunu taşıyor; şu an
-   * yalnızca hata ayıklama ve ileride kart notuna kırılım koymak için.
-   */
-  let revenueUsd = 0;
-  const revenueByReason: Record<string, number> = {};
-  for (const row of consumed ?? []) {
-    const price = OPERATION_LIST_PRICE_USD[row.reason];
-    if (price === undefined) continue;
-    revenueUsd += price;
-    revenueByReason[row.reason] = (revenueByReason[row.reason] ?? 0) + 1;
-  }
-
-  const costUsd = costUsdOf(totals);
-
-  const calls = totals.reduce((sum, t) => sum + t.calls, 0);
-  const tokens = totals.reduce((sum, t) => sum + t.inputTokens + t.outputTokens + t.cachedInputTokens, 0);
-
-  return {
-    windowDays,
-    creditsConsumed,
-    revenueUsd,
-    /** İşlem kırılımı: kaç AI sözleşmesi, kaç şablon sözleşmesi. */
-    revenueByReason,
-    costUsd,
-    netUsd: costUsd === null ? null : revenueUsd - costUsd,
-    calls,
-    tokens,
-    /** Sağlayıcı+model+işlem kırılımı — hangi yolun ne kadar tuttuğu. */
-    totals,
-    interviewFunnel,
-    /** Hiç ölçüm yoksa arayüz "$0" değil, "ölçüm bu tarihten başlıyor" gösterir. */
-    hasData: creditsConsumed > 0 || calls > 0,
-    /** Pencerede MODEL_RATES'te olmayan bir model var — maliyet ve net hesaplanamıyor. */
-    ratesMissing: costUsd === null,
   };
 });

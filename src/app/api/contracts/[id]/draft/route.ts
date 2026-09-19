@@ -19,6 +19,7 @@ import {
 } from "@/lib/db/schemas";
 import { aiEnabledFor, toContractOrigin } from "@/lib/credits/operations";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
+import { isBillingExempt } from "@/lib/credits/billing-exempt";
 import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
@@ -175,14 +176,19 @@ export const POST = withApiErrors("contracts/draft", async function POST(
   // suggest/interview ile aynı gerekçe. Yukarıdaki origin kapısından sonra
   // burada origin zorunlu olarak 'ai', o yüzden işlem adı sabit yazılabiliyor
   // (2026-09-15: pdf_generate iki koda bölündü).
-  const affordResult = await dbRpc(
-    "contracts/draft:can_afford",
-    () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: "pdf_generate_ai" }),
-    z.boolean(),
-  );
-  if (!affordResult.ok) return dbResultToResponse(affordResult);
-  if (!affordResult.data) {
-    return Response.json({ error: "insufficient_credits" }, { status: 402 });
+  /* Platform yöneticisi ücret ödemediği için bu ön kapı ona kapanmaz
+     (bkz. lib/credits/billing-exempt.ts). Kapının sorusu "kullanıcı PDF'in
+     bedelini ödeyebilecek mi" — muaf kullanıcı için cevabı her zaman evet. */
+  if (!(await isBillingExempt())) {
+    const affordResult = await dbRpc(
+      "contracts/draft:can_afford",
+      () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: "pdf_generate_ai" }),
+      z.boolean(),
+    );
+    if (!affordResult.ok) return dbResultToResponse(affordResult);
+    if (!affordResult.data) {
+      return Response.json({ error: "insufficient_credits" }, { status: 402 });
+    }
   }
 
   // `section_keys` DB'den okunuyor, TS'e kopyalanmıyor — `/suggest`in

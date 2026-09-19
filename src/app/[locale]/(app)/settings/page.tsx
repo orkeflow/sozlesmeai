@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BuyCreditsButton } from "@/components/billing/buy-credits-button";
 import { getCurrentUser, getMembershipRole, getOperationCredits, getWorkspaceContext } from "@/lib/dal";
 import { isPlatformAdmin } from "@/lib/admin/dal";
+import { isBillingExempt } from "@/lib/credits/billing-exempt";
 import { contractEquivalents, equivalentMessageKind } from "@/lib/credits/contract-equivalents";
 
 export default async function SettingsPage({ params, searchParams }: PageProps<"/[locale]/settings">) {
@@ -26,24 +27,36 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
   const tUserMenu = await getTranslations("dashboard.userMenu");
   const tAdmin = await getTranslations("admin");
 
-  const [currentUser, { workspace, credits }, isAdmin, aiPdfCredits, templatePdfCredits] =
-    await Promise.all([
-      getCurrentUser(),
-      getWorkspaceContext(),
-      isPlatformAdmin(),
-      getOperationCredits("pdf_generate_ai"),
-      getOperationCredits("pdf_generate_template"),
-    ]);
+  /* `isPlatformAdmin` ve `isBillingExempt` AYNI değeri döndürüyor ama ayrı
+     iki soru: ilki "admin panelini görebilir mi", ikincisi "ondan ücret alınır
+     mı". İkisi de `cache()`li, yani tek sorgu. Ayrımın gerekçesi
+     lib/credits/billing-exempt.ts'te. */
+  const [currentUser, { workspace, credits }, isAdmin, billingExempt] = await Promise.all([
+    getCurrentUser(),
+    getWorkspaceContext(),
+    isPlatformAdmin(),
+    isBillingExempt(),
+  ]);
 
-  /* Bakiye önce SÖZLEŞME cinsinden okunuyor, kredi altına iniyor. Maliyetler
-     okunamazsa (null) karşılık satırı hiç çıkmaz ve sayfa bugünkü davranışına
-     düşer — eksik bir cümle, yanlış bir rakamdan iyidir. */
-  const equivalents = contractEquivalents(credits.balance, aiPdfCredits, templatePdfCredits);
+  /* Muaf hesapta kredi kartı HİÇ basılmıyor: bakiye onun için bir sınır
+     değil, yükleme yapmasının da sebebi yok. Dolayısıyla maliyet sorguları ve
+     rol okuması da yapılmıyor.
 
-  /* Satın alma cüzdanı değiştirdiği için yalnızca workspace admini görür —
-     route de aynı kontrolü yapıyor (403), buradaki gizleme yalnızca
-     çalışmayacak bir düğme göstermemek için. */
-  const canBuy = (await getMembershipRole(workspace.id)) === "admin";
+     Değilse: bakiye önce SÖZLEŞME cinsinden okunuyor, kredi altına iniyor;
+     maliyetler okunamazsa (null) karşılık satırı hiç çıkmaz — eksik bir cümle,
+     yanlış bir rakamdan iyidir. Satın alma düğmesi cüzdanı değiştirdiği için
+     yalnızca workspace admininde görünür (route de 403 ile aynı kontrolü
+     yapıyor; buradaki gizleme çalışmayacak bir düğme göstermemek için). */
+  const wallet = billingExempt
+    ? null
+    : await Promise.all([
+        getOperationCredits("pdf_generate_ai"),
+        getOperationCredits("pdf_generate_template"),
+        getMembershipRole(workspace.id),
+      ]).then(([aiPdfCredits, templatePdfCredits, role]) => ({
+        equivalents: contractEquivalents(credits.balance, aiPdfCredits, templatePdfCredits),
+        canBuy: role === "admin",
+      }));
 
   return (
     <>
@@ -58,28 +71,35 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{workspace.name}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {equivalents && (
-              <p className="text-body text-stone-600">
-                {tCredits(`equivalent.${equivalentMessageKind(equivalents)}`, equivalents)}
+        {wallet && (
+          <Card>
+            <CardHeader>
+              <CardTitle>{workspace.name}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {wallet.equivalents && (
+                <p className="text-body text-stone-600">
+                  {tCredits(
+                    `equivalent.${equivalentMessageKind(wallet.equivalents)}`,
+                    wallet.equivalents,
+                  )}
+                </p>
+              )}
+              <p
+                className={
+                  wallet.equivalents ? "text-helper text-stone-600" : "text-body text-stone-600"
+                }
+                data-numeric
+              >
+                {tCredits("balanceValue", { count: credits.balance })}
               </p>
-            )}
-            <p
-              className={equivalents ? "text-helper text-stone-600" : "text-body text-stone-600"}
-              data-numeric
-            >
-              {tCredits("balanceValue", { count: credits.balance })}
-            </p>
-            {returnedFromCheckout && (
-              <p className="text-helper text-stone-600">{tCredits("topUp.returned")}</p>
-            )}
-            {canBuy && <BuyCreditsButton />}
-          </CardContent>
-        </Card>
+              {returnedFromCheckout && (
+                <p className="text-helper text-stone-600">{tCredits("topUp.returned")}</p>
+              )}
+              {wallet.canBuy && <BuyCreditsButton />}
+            </CardContent>
+          </Card>
+        )}
 
         {isAdmin && (
           <Button asChild variant="secondary">

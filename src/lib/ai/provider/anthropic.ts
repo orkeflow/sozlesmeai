@@ -9,10 +9,14 @@ import type { LlmMessage, LlmProvider, LlmRequest, LlmResult, LlmToolCall, LlmUs
  * env'den gelen bir model adını buna karşı doğrular ve tanımadığını sessizce
  * varsayılana düşürmek yerine FIRLATIR.
  *
- * Liste `src/lib/billing/rates.ts`'teki `MODEL_RATES` anahtarlarıyla elle
- * senkron tutulur. Senkronu koruyan şey de bu doğrulama: fiyatı olmayan bir
- * model env'den geçemediği için `costUsdOf()` "bilinmeyen model" yüzünden tüm
- * raporlama penceresini `null`a düşüremez.
+ * 2026-09-19'a kadar bu liste `src/lib/billing/rates.ts`'teki `MODEL_RATES`
+ * anahtarlarıyla elle senkron tutuluyordu ve doğrulamanın ikinci işi o senkronu
+ * korumaktı — fiyatı olmayan bir model env'den geçemediği için maliyet raporu
+ * "bilinmeyen model" yüzünden çökemiyordu. Admin paneli paradan çekilince
+ * `rates.ts` silindi, yani o invaryant artık yok. Doğrulamanın kendisi duruyor
+ * ve tek başına gerekli: `ANTHROPIC_MODEL*` env'lerine yazılmış bir yazım
+ * hatası, ilk sağlayıcı çağrısında 400 olarak değil, açılışta anlaşılır bir
+ * hata olarak patlamalı.
  */
 export const ANTHROPIC_MODELS = ["claude-opus-5", "claude-sonnet-5"] as const;
 export type AnthropicModel = (typeof ANTHROPIC_MODELS)[number];
