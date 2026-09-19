@@ -38,7 +38,14 @@ export function TemplatesSection() {
       <Container>
         <SectionHeading title={t("title")} description={t("description")} />
 
-        <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {/*
+          Sütun sayısı registry'deki şablon sayısına bağlı: 4 şablon
+          `lg:grid-cols-3`'te ikinci satırda 1/3 genişlikte öksüz bir kart
+          bırakıyordu. Şablon eklenir/çıkarılırsa bu sınıf gözden geçirilmeli
+          (CLAUDE.md zaten şablon değişikliğinin bir metin düzenlemesi de
+          olduğunu söylüyor).
+        */}
+        <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {templates.map((template) => {
             const Icon = CATEGORY_ICONS[template.category];
             return (
@@ -53,10 +60,10 @@ export function TemplatesSection() {
                   </span>
                 </div>
 
-                <h3 className="mt-4 text-card-title font-semibold text-ink-950">
+                <h3 className="mt-4 text-card-title text-ink-950">
                   {tTemplates(template.nameKey)}
                 </h3>
-                <p className="mt-2 text-helper leading-relaxed text-stone-600">
+                <p className="mt-2 text-body leading-relaxed text-stone-600">
                   {tTemplates(template.descriptionKey)}
                 </p>
               </li>

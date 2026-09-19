@@ -21,13 +21,11 @@
     "en": "İngilizce"
   },
   "hero": {
-    "eyebrow": "Sözleşme hazırlama ve belge yönetimi",
     "titleLead": "Sözleşmeni anlat,",
     "titleHighlight": "taslağın hazır olsun",
-    "description": "Kira, iş ve gizlilik gibi hazır şablonlardan birini doldur ya da ihtiyacını kendi cümlelerinle anlat. Eksik bilgiler tek tek sorulur, bölümlere ayrılmış bir taslak hazırlanır; sen düzenler, onaylar ve PDF olarak paylaşırsın.",
-    "primaryCta": "İlk taslağını oluştur",
+    "description": "Kira, iş ve gizlilik gibi hazır şablonlardan birini doldur ya da ihtiyacını kendi cümlelerinle anlat. Eksikler tek tek sorulur, düzenleyebileceğin bir taslak çıkar.",
+    "primaryCta": "Ücretsiz dene",
     "secondaryCta": "Nasıl çalıştığını gör",
-    "note": "Her çıktı düzenlenebilir ve senin onayına tabidir.",
     "panel": {
       "title": "Yeni sözleşme",
       "stepLabel": "Adım 2 / 5",
@@ -62,14 +60,13 @@
       },
       "versions": {
         "title": "Kaybolan sürümler",
-        "body": "E‑postada gidip gelen dosyalar arasında hangisinin son hâli olduğu belirsizleşiyor."
+        "body": "E-postada gidip gelen dosyalar arasında hangisinin son hâli olduğu belirsizleşiyor."
       }
     }
   },
   "flow": {
     "title": "Beş adımda kullanılabilir bir belge",
     "description": "Şablonla da başlasan, ihtiyacını kendi cümlelerinle de anlatsan adımlar aynı. Her adımda ne olduğunu görürsün; sistem senin yerine karar vermez.",
-    "stepLabel": "Adım {number}",
     "steps": {
       "describe": {
         "title": "İhtiyacını anlat",
@@ -89,7 +86,7 @@
       },
       "share": {
         "title": "Müşterinle paylaş",
-        "body": "Belgeyi indir veya doğrudan gönder; her sürüm arşivde saklanır."
+        "body": "Belgeyi indir ya da salt okunur bir bağlantı oluştur. Her sürüm arşivde kalır."
       }
     }
   },
@@ -140,15 +137,15 @@
       }
     },
     "result": {
-      "cta": "Kendi sözleşmeni oluştur",
+      "cta": "Hesap oluştur",
       "disclaimer": "Örnek çıktılar hukuki danışmanlık değildir ve hiçbir sözleşmenin geçerliliği garanti edilmez. Ürettiğin belgeyi imzalamadan önce kendin okumalısın."
     }
   },
   "readyTemplates": {
     "title": "Hazır sözleşmelerle başla",
-    "description": "Sık kullanılan sözleşmeler hazır duruyor: alanları doldur, belge anında şekillensin. Oluşturduktan sonra AI ile düzenleyebilir, tutarlılık kontrolünden geçirebilir ve PDF'e dönüştürebilirsin.",
+    "description": "Sık kullanılan sözleşmeler hazır duruyor: alanları doldur, belge anında yazılsın. Sonrasında elle düzenleyebilir, sürümleri karşılaştırabilir ve PDF'e dönüştürebilirsin.",
     "note": "Uygun bir şablon yoksa ihtiyacını kendi cümlelerinle anlat; sonraki adımlar aynı.",
-    "cta": "Şablonlarla başla"
+    "cta": "Hesap oluştur"
   },
   "features": {
     "title": "Taslağı sen yönetirsin",
@@ -168,7 +165,7 @@
         "badge": "Öne çıkan"
       },
       "riskCheck": {
-        "title": "Tutarlılık kontrolü",
+        "title": "Risk kontrolü",
         "body": "Taraf adlarındaki farklılıklar, çelişen tarihler, tutmayan ödeme takvimi ve boş kritik alanlar işaretlenir."
       },
       "versions": {
@@ -205,7 +202,7 @@
           "f1": "Doğal dille sözleşme hazırlama",
           "f2": "Eksik bilgilerin sorulması ve açıkça işaretlenmesi",
           "f3": "AI ile düzenleme ve madde önerisi",
-          "f4": "Tutarlılık ve risk kontrolü",
+          "f4": "Risk kontrolü",
           "f5": "PDF, arşiv ve bağlantıyla paylaşım"
         }
       },
@@ -213,10 +210,10 @@
         "name": "Şablondan sözleşme",
         "price": "$2.99",
         "credits": "3 kredi",
-        "tagline": "Hazır bir şablonun alanlarını doldur, sözleşmen anında hazır olsun.",
+        "tagline": "Hazır bir şablonun alanlarını doldur, sözleşmen hazır olsun.",
         "features": {
           "f1": "Kira, iş, gizlilik ve hizmet şablonları",
-          "f2": "Alanları doldur, belge anında oluşsun",
+          "f2": "Alanları doldur, belge kendiliğinden oluşsun",
           "f3": "Elle düzenleme ve sürüm geçmişi",
           "f4": "PDF, arşiv ve bağlantıyla paylaşım"
         },
@@ -224,14 +221,30 @@
       }
     },
     "cta": "Ücretsiz dene",
-    "ctaNote": "Kayıt olduğunda 10 kredi hediye — bir AI sözleşmesi ya da üç şablon sözleşmesi.",
+    "ctaNote": "Kayıt olduğunda 10 kredi hediye: bir AI sözleşmesi ya da üç şablon sözleşmesi.",
     "packs": {
       "title": "Sözleşme paketleri",
       "description": "Paketler kredi olarak yüklenir; kredi bir katmana bağlı değil, hangi yolu seçersen orada harcanır.",
-      "p3": { "contracts": "1 şablon sözleşmesi", "credits": "3 kredi", "price": "$2.99" },
-      "p10": { "contracts": "1 AI sözleşmesi ya da 3 şablon", "credits": "10 kredi", "price": "$9.99" },
-      "p50": { "contracts": "5 AI sözleşmesi ya da 16 şablon", "credits": "50 kredi · %20 indirim", "price": "$39.99" },
-      "p150": { "contracts": "15 AI sözleşmesi ya da 50 şablon", "credits": "150 kredi · %33 indirim", "price": "$99.99" },
+      "p3": {
+        "contracts": "1 şablon sözleşmesi",
+        "credits": "3 kredi",
+        "price": "$2.99"
+      },
+      "p10": {
+        "contracts": "1 AI sözleşmesi ya da 3 şablon",
+        "credits": "10 kredi",
+        "price": "$9.99"
+      },
+      "p50": {
+        "contracts": "5 AI sözleşmesi ya da 16 şablon",
+        "credits": "50 kredi · %20 indirim",
+        "price": "$39.99"
+      },
+      "p150": {
+        "contracts": "15 AI sözleşmesi ya da 50 şablon",
+        "credits": "150 kredi · %33 indirim",
+        "price": "$99.99"
+      },
       "footnote": "Ücret yalnızca PDF oluşturduğunda düşer. Aynı sözleşmenin sonraki PDF'leri ücretsizdir."
     }
   },
@@ -257,22 +270,22 @@
       }
     },
     "disclaimerTitle": "Sınırları net söyleyelim",
-    "disclaimer": "Tutarlılık kontrolü hukuki görüş değildir ve sözleşmenin geçerliliğini garanti etmez. Belirli bir ülkenin mevzuatına otomatik uygunluk taahhüt edilmez. Kritik işlerde belgeyi bir hukuk profesyoneline gösterin."
+    "disclaimer": "Risk kontrolü hukuki görüş değildir ve sözleşmenin geçerliliğini garanti etmez. Belirli bir ülkenin mevzuatına otomatik uygunluk taahhüt edilmez. Kritik işlerde belgeyi bir hukuk profesyoneline göster."
   },
   "faq": {
     "title": "Sık sorulan sorular",
     "items": {
       "accuracy": {
         "question": "Hazırlanan taslak doğrudan imzalanabilir mi?",
-        "answer": "Taslak, gözden geçirilmek üzere hazırlanır. Bilmediği bilgiyi uydurmaz; eksik ve belirsiz alanları açıkça işaretler. Kritik işlerde bir hukuk profesyoneline danışmanızı öneririz."
+        "answer": "Taslak, gözden geçirilmek üzere hazırlanır. Bilmediği bilgiyi uydurmaz; eksik ve belirsiz alanları açıkça işaretler. Kritik işlerde belgeyi bir hukuk profesyoneline göster."
       },
       "signature": {
         "question": "Elektronik imza var mı?",
-        "answer": "Hayır, yok ve planlanmıyor. Ürün sözleşmeyi hazırlar, düzenlemene izin verir, PDF'ini üretir ve arşivler; belgeyi imzalamak — ıslak imzayla ya da kendi e-imza aracınla — sana kalır."
+        "answer": "Hayır, yok ve planlanmıyor. Ürün sözleşmeyi hazırlar, düzenlemene izin verir, PDF'ini üretir ve arşivler. Belgeyi ıslak imzayla ya da kendi e-imza aracınla imzalamak sana kalır."
       },
       "types": {
         "question": "Hangi sözleşme türleri destekleniyor?",
-        "answer": "Kira, iş, gizlilik (NDA) ve hizmet için hazır şablonlar var; alanları doldurup sözleşmeyi anında oluşturabilirsin — bu yol daha ucuzdur ama AI özelliklerini kapsamaz. Uygun bir şablon yoksa ihtiyacını anlatarak başla: sistem uygun türü önerir, önerdiği türü kabul edebilir ya da değiştirebilirsin."
+        "answer": "Kira, iş, gizlilik (NDA) ve hizmet için hazır şablonlar var; alanları doldurup sözleşmeyi oluşturabilirsin. Bu yol daha ucuz ama AI özelliklerini kapsamaz. Uygun bir şablon yoksa ihtiyacını anlatarak başla: sistem uygun türü önerir, kabul edebilir ya da değiştirebilirsin."
       },
       "credits": {
         "question": "Ücret ne zaman alınır?",
@@ -280,14 +293,14 @@
       },
       "team": {
         "question": "Ekibimle birlikte kullanabilir miyim?",
-        "answer": "Çalışma alanına rolleriyle birlikte ekip üyesi davet edebilirsin. Herkes yalnızca yetkili olduğu verilere erişir."
+        "answer": "Sözleşmeler kişiye değil çalışma alanına bağlı. Paylaşılan bir çalışma alanında üyeler rollerine göre çalışır ve herkes yalnızca yetkili olduğu verilere erişir."
       }
     }
   },
   "finalCta": {
     "title": "İlk sözleşmeni bugün hazırla",
     "description": "İhtiyacını birkaç cümleyle anlat, düzenleyebileceğin bir taslakla devam et.",
-    "cta": "Taslak oluştur",
+    "cta": "Ücretsiz dene",
     "note": "Başlamak için birkaç dakikan yeterli."
   },
   "footer": {
@@ -326,7 +339,7 @@
         },
         "neverInvent": {
           "title": "Bilmediğini uydurmaz",
-          "body": "Taraf adı, bedel ya da tarih gibi bilinmeyen bir alan tahminle doldurulmaz. Belgeye görünür bir yer tutucu konur ve alanın eksik olduğu açıkça yazılır — böylece gözden kaçan bir boşluk, sonradan fark edilen bir hataya dönüşmez."
+          "body": "Taraf adı, bedel ya da tarih gibi bilinmeyen bir alan tahminle doldurulmaz. Belgeye görünür bir yer tutucu konur ve alanın eksik olduğu açıkça yazılır; gözden kaçan bir boşluk sonradan fark edilen bir hataya dönüşmesin."
         },
         "draft": {
           "title": "Her çıktı taslaktır",
@@ -334,7 +347,7 @@
         },
         "sameDocument": {
           "title": "Ekrandaki belge, PDF'in kendisi",
-          "body": "Önizleme ile PDF aynı belge modelinden üretilir. Bu yüzden indirdiğin dosya, üzerinde çalıştığın sayfadan başka bir şey çıkmaz — madde numaraları, imza bloğu ve tarih biçimi dâhil."
+          "body": "Önizleme ile PDF aynı belge modelinden üretilir. Bu yüzden indirdiğin dosya, üzerinde çalıştığın sayfadan başka bir şey çıkmaz: madde numaraları, imza bloğu ve tarih biçimi dâhil."
         },
         "payAtPdf": {
           "title": "Ücret yalnızca PDF'te",
@@ -377,20 +390,20 @@
   "contact": {
     "title": "İletişim",
     "metaDescription": "SözleşmeAI destek ve kişisel veri başvuru kanalı.",
-    "description": "Sorularınız, destek talepleriniz ve kişisel verilerinize ilişkin başvurularınız tek bir adrese gidiyor.",
+    "description": "Soruların, destek taleplerin ve kişisel verilerine ilişkin başvuruların tek bir adrese gidiyor.",
     "channels": {
       "support": {
         "title": "Destek",
-        "body": "Ürünle ilgili sorular, karşılaştığınız hatalar ve hesabınıza dair talepler için bu adrese yazın."
+        "body": "Ürünle ilgili sorular, karşılaştığın hatalar ve hesabına dair talepler için bu adrese yaz."
       },
       "privacy": {
         "title": "Kişisel veri başvuruları",
-        "body": "KVKK kapsamındaki taleplerinizi de aynı adrese iletebilirsiniz. Başvurunuzu kimliğinizi doğrulayan bilgilerle göndermeniz, talebin daha hızlı sonuçlandırılmasını sağlar.",
+        "body": "KVKK kapsamındaki taleplerini de aynı adrese iletebilirsin. Başvurunu kimliğini doğrulayan bilgilerle göndermen, talebin daha hızlı sonuçlandırılmasını sağlar.",
         "link": "Gizlilik Politikası'ndaki ilgili maddeye git"
       }
     },
-    "noticeTitle": "Sözleşme metnini e-postayla göndermeyin",
-    "notice": "E-posta güvenli bir kanal değildir. Bir sorunu tarif etmek için sözleşmenin tamamını iletmeniz gerekmez; hata sayfasındaki referans kodu ya da sözleşmenin bağlantısı yeterlidir."
+    "noticeTitle": "Sözleşme metnini e-postayla gönderme",
+    "notice": "E-posta güvenli bir kanal değildir. Bir sorunu tarif etmek için sözleşmenin tamamını iletmen gerekmez; hata sayfasındaki referans kodu ya da sözleşmenin bağlantısı yeterlidir."
   },
   "legal": {
     "backHome": "Ana sayfaya dön",
@@ -675,15 +688,15 @@
     "comingSoon": "Yakında"
   },
   "errors": {
-    "generic": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
-    "network": "Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin.",
-    "unauthorized": "Bu işlem için yetkiniz yok.",
-    "notFound": "Aradığınız sayfa bulunamadı.",
+    "generic": "Bir şeyler ters gitti. Tekrar dene.",
+    "network": "Bağlantı kurulamadı. İnternet bağlantını kontrol et.",
+    "unauthorized": "Bu işlem için yetkin yok.",
+    "notFound": "Aradığın sayfa bulunamadı.",
     "unexpected": "Beklenmeyen bir hata oluştu.",
     "page": {
       "notFound": {
         "title": "Bu sayfa yerinde görünmüyor",
-        "description": "Bağlantı taşınmış ya da adres değişmiş olabilir. Aşağıdan kaldığınız yere dönebilirsiniz."
+        "description": "Bağlantı taşınmış ya da adres değişmiş olabilir. Aşağıdan kaldığın yere dönebilirsin."
       },
       "unexpected": {
         "title": "Küçük bir aksilik oldu",
@@ -696,7 +709,7 @@
       },
       "quickLinksTitle": "Sık kullanılan sayfalar",
       "reference": "Referans no: {code}",
-      "referenceHint": "Destek ekibimizle görüşürseniz bu kodu paylaşın."
+      "referenceHint": "Destekle yazışırsan bu kodu paylaş."
     }
   },
   "validation": {
@@ -887,20 +900,36 @@
         "manual_edit": "Elle düzenlendi",
         "admin_adjustment": "Admin",
         "operation_failed": "Başarısız işlem iadesi",
-        "document_row_failed": "PDF kaydı başarısız — iade",
-        "findings_delete_failed": "Risk kontrolü başarısız — iade",
-        "findings_insert_failed": "Risk kontrolü başarısız — iade",
+        "document_row_failed": "PDF kaydı başarısız: iade",
+        "findings_delete_failed": "Risk kontrolü başarısız: iade",
+        "findings_insert_failed": "Risk kontrolü başarısız: iade",
         "other": "Diğer işlem"
       },
       "topUp": {
         "choosePack": "Paket seç",
         "packs": {
-          "p3": { "contracts": "1 şablon sözleşmesi", "credits": "3 kredi", "price": "$2.99" },
-          "p10": { "contracts": "1 AI sözleşmesi ya da 3 şablon", "credits": "10 kredi", "price": "$9.99" },
-          "p50": { "contracts": "5 AI sözleşmesi ya da 16 şablon", "credits": "50 kredi · %20 indirim", "price": "$39.99" },
-          "p150": { "contracts": "15 AI sözleşmesi ya da 50 şablon", "credits": "150 kredi · %33 indirim", "price": "$99.99" }
+          "p3": {
+            "contracts": "1 şablon sözleşmesi",
+            "credits": "3 kredi",
+            "price": "$2.99"
+          },
+          "p10": {
+            "contracts": "1 AI sözleşmesi ya da 3 şablon",
+            "credits": "10 kredi",
+            "price": "$9.99"
+          },
+          "p50": {
+            "contracts": "5 AI sözleşmesi ya da 16 şablon",
+            "credits": "50 kredi · %20 indirim",
+            "price": "$39.99"
+          },
+          "p150": {
+            "contracts": "15 AI sözleşmesi ya da 50 şablon",
+            "credits": "150 kredi · %33 indirim",
+            "price": "$99.99"
+          }
         },
-        "cta": "Kredi satın al",
+        "cta": "Kredi yükle",
         "pending": "Ödeme sayfasına yönlendiriliyorsun…",
         "note": "Ödeme Creem üzerinden alınır; kart bilgilerin bu uygulamaya ulaşmaz.",
         "returned": "Ödeme sayfasından döndün. Ödeme tamamlandıysa bakiyen birkaç saniye içinde güncellenir; sayfayı yenileyebilirsin.",
@@ -937,11 +966,6 @@
       "actions": {
         "archive": "Arşivle",
         "restore": "Geri al"
-      },
-      "detail": {
-        "stubTitle": "Sözleşme içeriği yakında",
-        "stubBody": "AI destekli taslak oluşturma ve düzenleme ekranı Faz 3'te burada olacak.",
-        "backToList": "Sözleşmelere dön"
       }
     },
     "status": {
@@ -954,7 +978,7 @@
     "team": {
       "title": "Ekip",
       "role": {
-        "admin": "Admin",
+        "admin": "Yönetici",
         "editor": "Editör",
         "viewer": "Görüntüleyici"
       },
@@ -1001,7 +1025,7 @@
     "newContract": {
       "titleLabel": "Başlık",
       "fromTemplateTitle": "Hazır şablonla başla",
-      "fromTemplateDescription": "Bilgileri doldur, sözleşmen anında oluşsun.",
+      "fromTemplateDescription": "Bilgileri doldur, sözleşmen kendiliğinden oluşsun.",
       "fromScratchTitle": "Sıfırdan başla",
       "fromScratchDescription": "Uygun bir şablon yoksa ihtiyacını anlat, taslağı AI ile birlikte oluştur.",
       "submit": "Taslak oluştur",
@@ -1040,9 +1064,9 @@
       },
       "builder": {
         "formTitle": "Bilgiler",
-        "previewTitle": "Sözleşme ön izleme",
+        "previewTitle": "Sözleşme önizlemesi",
         "tabForm": "Bilgiler",
-        "tabPreview": "Ön izleme",
+        "tabPreview": "Önizleme",
         "submit": "Sözleşmeyi oluştur",
         "submitHelp": "Bu adım ücretsizdir. Şablondan oluşturulan sözleşmenin PDF'i 3 kredi ve ücret yalnızca PDF'i oluştururken düşer.",
         "nextSteps": "Oluşturduktan sonra sözleşmeyi elle düzenleyebilir, sürümleri karşılaştırabilir ve PDF'e dönüştürebilirsin. AI ile düzenleme ve risk kontrolü için sıfırdan sözleşme oluşturman gerekir.",
@@ -1292,7 +1316,7 @@
         "errorCreditsLink": "Kredi yükle"
       },
       "draft": {
-        "title": "Ön İzleme",
+        "title": "Önizleme",
         "empty": "Sohbet ilerledikçe taslak burada görünecek.",
         "editToggle": "Elle düzenle",
         "cancelEdit": "Vazgeç",
@@ -1358,7 +1382,7 @@
         "run": "Risk kontrolü çalıştır",
         "rerun": "Yeniden çalıştır",
         "running": "Kontrol ediliyor…",
-        "title": "Risk ve tutarlılık kontrolü",
+        "title": "Risk kontrolü",
         "empty": "Herhangi bir sorun bulunamadı.",
         "disclaimer": "Bu kontrol hukuki görüş veya geçerlilik garantisi değildir.",
         "error": "Kontrol tamamlanamadı. Lütfen tekrar dene.",
@@ -1418,7 +1442,7 @@
         "error": "PDF hazırlanamadı. Lütfen tekrar dene.",
         "errorCredits": "Bakiyen yetersiz. PDF indirmek bu sözleşme için gereken krediyi düşürüyor; sözleşmenin metni ve düzenlemeleri duruyor.",
         "errorCreditsLink": "Kredi yükle",
-        "errorBusy": "Sunucu şu anda başka bir PDF üretiyor. Birkaç saniye sonra tekrar dene — kredin düşmedi."
+        "errorBusy": "Sunucu şu anda başka bir PDF üretiyor. Birkaç saniye sonra tekrar dene; kredin düşmedi."
       }
     },
     "interview": {
@@ -1528,7 +1552,7 @@
       }
     },
     "lowBalance": {
-      "link": "Kredi yükleme"
+      "link": "Kredi yükle"
     }
   },
   "sharedContract": {
@@ -1542,7 +1566,7 @@
   },
   "admin": {
     "sidebar": {
-      "brand": "Yönetici Paneli",
+      "brand": "Yönetici paneli",
       "backToApp": "Uygulamaya dön",
       "overview": "Genel bakış",
       "users": "Kullanıcılar",
@@ -1605,7 +1629,7 @@
       "title": "Kullanım istatistikleri",
       "metrics": {
         "totalUsers": "Toplam kullanıcı",
-        "totalWorkspaces": "Toplam workspace",
+        "totalWorkspaces": "Toplam çalışma alanı",
         "totalContracts": "Toplam sözleşme",
         "totalVersions": "Toplam AI/elle sürüm",
         "totalMessages": "Toplam sohbet mesajı",
@@ -1653,6 +1677,6 @@
       }
     },
     "unauthorizedNote": "Bu alana yalnızca platform yöneticileri erişebilir.",
-    "adminLink": "Admin paneli"
+    "adminLink": "Yönetici paneli"
   }
 }

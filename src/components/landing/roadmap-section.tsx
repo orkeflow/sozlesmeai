@@ -51,7 +51,7 @@ export function RoadmapSection() {
       <Container>
         <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-16">
           <div className="lg:w-72 lg:shrink-0">
-            <h2 className="font-heading text-[1.375rem] font-bold leading-tight tracking-tight text-ink-950">
+            <h2 className="font-heading text-subsection text-ink-950">
               {t("title")}
             </h2>
             <p className="mt-3 text-helper leading-relaxed text-stone-600">
@@ -69,7 +69,7 @@ export function RoadmapSection() {
                   />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-card-title font-semibold text-ink-950">
+                      <h3 className="text-card-title text-ink-950">
                         {t(`items.${key}.title`)}
                       </h3>
                       <span className="rounded-full border border-stone-200 bg-paper-100 px-2.5 py-0.5 text-helper font-medium text-stone-600">

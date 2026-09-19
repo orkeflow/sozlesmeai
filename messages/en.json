@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Describe your contract, get a working draft",
+    "title": "Describe your contract, get a draft",
     "description": "Fill in a ready-made template or describe what you need in your own words. Missing details get asked one by one, an editable contract draft is prepared, and you export it as a PDF."
   },
   "nav": {
@@ -21,13 +21,11 @@
     "en": "English"
   },
   "hero": {
-    "eyebrow": "Contract drafting and document management",
     "titleLead": "Describe your contract,",
-    "titleHighlight": "get a working draft",
-    "description": "Fill in a ready-made template — rental, employment, NDA and more — or describe what you need in your own words. Missing details are asked one at a time, a sectioned draft is prepared, and you edit, approve, and share it as a PDF.",
-    "primaryCta": "Create your first draft",
+    "titleHighlight": "get a draft",
+    "description": "Fill in a ready-made template for rentals, employment or NDAs, or describe what you need in your own words. Missing details get asked one at a time, and you end up with a draft you can edit.",
+    "primaryCta": "Try it free",
     "secondaryCta": "See how it works",
-    "note": "Every output is editable and waits for your approval.",
     "panel": {
       "title": "New contract",
       "stepLabel": "Step 2 / 5",
@@ -35,7 +33,7 @@
       "assistantLabel": "Assistant",
       "userLabel": "You",
       "assistantMessage": "What is the fee and the payment schedule?",
-      "userMessage": "45,000 TRY total — 50% at kickoff, 50% on delivery.",
+      "userMessage": "45,000 TRY total, 50% at kickoff and 50% on delivery.",
       "missingLabel": "Missing field",
       "missingField": "The delivery date has not been provided yet.",
       "draftTitle": "Freelance Services Agreement",
@@ -49,7 +47,7 @@
     }
   },
   "problem": {
-    "title": "Why is drafting a contract such a chore?",
+    "title": "Why is drafting a contract so much work?",
     "description": "Most teams get stuck in the same three places: not knowing where to start, not noticing which clause is missing, and losing track of which version is current.",
     "items": {
       "blank": {
@@ -69,7 +67,6 @@
   "flow": {
     "title": "A usable document in five steps",
     "description": "Whether you start from a template or from your own words, the steps are the same. You see what happens at every step; the system does not decide for you.",
-    "stepLabel": "Step {number}",
     "steps": {
       "describe": {
         "title": "Describe what you need",
@@ -89,7 +86,7 @@
       },
       "share": {
         "title": "Share with your client",
-        "body": "Download the document or send it directly; every version stays in the archive."
+        "body": "Download the document or create a read-only link. Every version stays in the archive."
       }
     }
   },
@@ -108,7 +105,7 @@
     "ai": {
       "intro": "Describe what you need in a few sentences, or pick one of the examples below.",
       "promptLabel": "Describe what you need",
-      "promptPlaceholder": "For example: I'm taking on monthly maintenance work for a company…",
+      "promptPlaceholder": "For example: I'm hiring a developer for monthly maintenance work…",
       "start": "Start",
       "restart": "Start over",
       "previewEmpty": "The draft will appear here once the questions are done.",
@@ -140,15 +137,15 @@
       }
     },
     "result": {
-      "cta": "Create your own contract",
+      "cta": "Create account",
       "disclaimer": "Sample output is not legal advice and no contract's validity is guaranteed. Read any document you produce yourself before signing it."
     }
   },
   "readyTemplates": {
     "title": "Start from a ready-made contract",
-    "description": "The most common contracts are already written: fill in the fields and the document takes shape as you type. Once it exists you can keep editing it with AI, run the consistency check and turn it into a PDF.",
-    "note": "No template fits? Describe what you need in your own words — the steps after that are the same.",
-    "cta": "Start with a template"
+    "description": "The most common contracts are ready to fill in: complete the fields and the document is written straight away. After that you can edit it by hand, compare versions and turn it into a PDF.",
+    "note": "No template fits? Describe what you need in your own words. The steps after that are the same.",
+    "cta": "Create account"
   },
   "features": {
     "title": "You stay in charge of the draft",
@@ -168,7 +165,7 @@
         "badge": "Highlight"
       },
       "riskCheck": {
-        "title": "Consistency checks",
+        "title": "Risk check",
         "body": "Mismatched party names, conflicting dates, payment schedules that don't add up, and empty critical fields are flagged."
       },
       "versions": {
@@ -205,7 +202,7 @@
           "f1": "Draft a contract in plain language",
           "f2": "Missing details asked for and clearly flagged",
           "f3": "AI editing and clause suggestions",
-          "f4": "Consistency and risk check",
+          "f4": "Risk check",
           "f5": "PDF, archive and link sharing"
         }
       },
@@ -224,14 +221,30 @@
       }
     },
     "cta": "Try it free",
-    "ctaNote": "Sign up and get 10 credits — one AI contract, or three template contracts.",
+    "ctaNote": "Sign up and get 10 credits: one AI contract, or three template contracts.",
     "packs": {
       "title": "Contract packs",
-      "description": "Packs load as credit; credit is not tied to a tier — it is spent wherever you choose to work.",
-      "p3": { "contracts": "1 template contract", "credits": "3 credits", "price": "$2.99" },
-      "p10": { "contracts": "1 AI contract or 3 templates", "credits": "10 credits", "price": "$9.99" },
-      "p50": { "contracts": "5 AI contracts or 16 templates", "credits": "50 credits · 20% off", "price": "$39.99" },
-      "p150": { "contracts": "15 AI contracts or 50 templates", "credits": "150 credits · 33% off", "price": "$99.99" },
+      "description": "Packs are loaded as credit. Credit is not tied to a tier; you spend it on whichever route you take.",
+      "p3": {
+        "contracts": "1 template contract",
+        "credits": "3 credits",
+        "price": "$2.99"
+      },
+      "p10": {
+        "contracts": "1 AI contract or 3 templates",
+        "credits": "10 credits",
+        "price": "$9.99"
+      },
+      "p50": {
+        "contracts": "5 AI contracts or 16 templates",
+        "credits": "50 credits · 20% off",
+        "price": "$39.99"
+      },
+      "p150": {
+        "contracts": "15 AI contracts or 50 templates",
+        "credits": "150 credits · 33% off",
+        "price": "$99.99"
+      },
       "footnote": "You are charged only when you generate a PDF. Further PDFs of the same contract are free."
     }
   },
@@ -256,8 +269,8 @@
         "body": "No output is treated as final on its own; draft, review, and approval stay separate."
       }
     },
-    "disclaimerTitle": "Where the limits are",
-    "disclaimer": "Consistency checks are not legal advice and do not guarantee that a contract is valid. Automatic compliance with any particular country's legislation is not promised. For anything critical, have the document reviewed by a legal professional."
+    "disclaimerTitle": "The limits, stated plainly",
+    "disclaimer": "The risk check is not legal advice and does not guarantee that a contract is valid. Automatic compliance with any particular country's legislation is not promised. For anything critical, have the document reviewed by a legal professional."
   },
   "faq": {
     "title": "Frequently asked questions",
@@ -268,11 +281,11 @@
       },
       "signature": {
         "question": "Is there electronic signing?",
-        "answer": "No, and it is not planned. The product prepares the contract, lets you edit it, generates the PDF and archives it; signing the document — on paper or with your own e-signature tool — is up to you."
+        "answer": "No, and it is not planned. The product prepares the contract, lets you edit it, generates the PDF and archives it. Signing the document, on paper or with your own e-signature tool, is up to you."
       },
       "types": {
         "question": "Which contract types are supported?",
-        "answer": "There are ready-made templates for rental, employment, confidentiality (NDA) and services — fill them in and the contract is created right away; that route is cheaper but does not include the AI features. If none of them fits, describe what you need instead: the system suggests a type, and you can accept or change that suggestion."
+        "answer": "There are ready-made templates for rental, employment, confidentiality (NDA) and services. Fill one in and the contract is created; that route is cheaper but does not include the AI features. If none of them fits, describe what you need instead: the system suggests a type, and you can accept or change that suggestion."
       },
       "credits": {
         "question": "When am I charged?",
@@ -280,18 +293,18 @@
       },
       "team": {
         "question": "Can I use this with my team?",
-        "answer": "You can invite team members into a workspace with their roles. Everyone only reaches the data they are authorized for."
+        "answer": "Contracts belong to a workspace, not to a person. In a shared workspace members work according to their role, and everyone only reaches the data they are authorised for."
       }
     }
   },
   "finalCta": {
     "title": "Prepare your first contract today",
     "description": "Describe what you need in a few sentences and continue with a draft you can edit.",
-    "cta": "Create a draft",
+    "cta": "Try it free",
     "note": "A few minutes is enough to get started."
   },
   "footer": {
-    "tagline": "Describe your contract, get a working draft.",
+    "tagline": "Describe your contract, get a draft.",
     "productTitle": "Product",
     "companyTitle": "Company",
     "legalTitle": "Legal",
@@ -313,11 +326,11 @@
     "lead": "SözleşmeAI exists to make drafting a contract something other than starting from a blank page. Describe what you need in your own words, or fill in a ready-made template; the missing details are asked for one at a time, and you end up with a draft you can edit. The final word is always yours.",
     "why": {
       "title": "Why it exists",
-      "p1": "Most people get stuck in the same three places: not knowing where to start, not noticing which clause is missing, and losing track of which version is current. None of these is a writing problem — each one is about knowing which questions to ask.",
+      "p1": "Most people get stuck in the same three places: not knowing where to start, not noticing which clause is missing, and losing track of which version is current. None of these is a writing problem. Each one is about knowing which questions to ask.",
       "p2": "A generic template downloaded from the web asks none of those questions; a blank page asks all of them at once. SözleşmeAI tries to sit in between: in a ready-made template it is already settled which fields have to be filled, and when you start in your own words the gaps are put to you in order. Either way what comes out is not a text ready to sign, but a draft you can work on."
     },
     "approach": {
-      "title": "The approach",
+      "title": "The decisions behind it",
       "description": "Five decisions that shape how the product behaves. Each was made to keep it predictable rather than impressive.",
       "items": {
         "ask": {
@@ -326,7 +339,7 @@
         },
         "neverInvent": {
           "title": "Never invents what it does not know",
-          "body": "An unknown party name, amount or date is not filled in with a guess. A visible placeholder goes into the document and the field is stated as missing — so a gap never quietly turns into an error you find later."
+          "body": "An unknown party name, amount or date is not filled in with a guess. A visible placeholder goes into the document and the field is stated as missing, so a gap never quietly turns into an error you find later."
         },
         "draft": {
           "title": "Every output is a draft",
@@ -334,7 +347,7 @@
         },
         "sameDocument": {
           "title": "What is on screen is the PDF",
-          "body": "The preview and the PDF are produced from the same document model. The file you download is therefore not a different thing from the page you worked on — article numbering, signature block and date format included."
+          "body": "The preview and the PDF are produced from the same document model. The file you download is therefore not a different thing from the page you worked on: article numbering, signature block and date format included."
         },
         "payAtPdf": {
           "title": "You are charged only at the PDF",
@@ -357,7 +370,7 @@
           "body": "The consistency and risk check points at gaps and contradictions in the text; it is not legal advice and it does not guarantee that a contract is valid. For anything critical the document should be shown to a legal professional."
         },
         "compliance": {
-          "title": "It promises no compliance with any legislation",
+          "title": "It does not promise legal conformity",
           "body": "The text produced follows common contract structure, but carries no claim of automatic conformity with any particular country's legislation. Which rule applies in your situation follows from the governing law, not from the document itself."
         }
       }
@@ -390,7 +403,7 @@
       }
     },
     "noticeTitle": "Do not email your contract text",
-    "notice": "Email is not a secure channel. You do not need to send the whole contract to describe a problem — the reference code from an error page or a link to the contract is enough."
+    "notice": "Email is not a secure channel. You do not need to send the whole contract to describe a problem; the reference code from an error page or a link to the contract is enough."
   },
   "legal": {
     "backHome": "Back to home",
@@ -694,9 +707,9 @@
         "dashboard": "Back to dashboard",
         "back": "Go to previous page"
       },
-      "quickLinksTitle": "Popular pages",
+      "quickLinksTitle": "Go to",
       "reference": "Reference no: {code}",
-      "referenceHint": "Share this code if you contact support."
+      "referenceHint": "Share this code when you write to support."
     }
   },
   "validation": {
@@ -713,11 +726,11 @@
   },
   "auth": {
     "brandPanel": {
-      "title": "Describe your contract, get a working draft",
+      "title": "Describe your contract, get a draft",
       "body": "Describe it in plain language, let the system ask what's missing, get an editable draft.",
       "bullets": {
         "b1": "Every output is editable and waits for your approval",
-        "b2": "It never invents information it doesn't have — missing fields are flagged",
+        "b2": "It never invents information it doesn't have; missing fields are flagged",
         "b3": "You only reach workspace data you're authorized for"
       }
     },
@@ -887,23 +900,39 @@
         "manual_edit": "Edited manually",
         "admin_adjustment": "Admin",
         "operation_failed": "Failed operation refund",
-        "document_row_failed": "PDF record failed — refund",
-        "findings_delete_failed": "Risk check failed — refund",
-        "findings_insert_failed": "Risk check failed — refund",
+        "document_row_failed": "PDF record failed: refund",
+        "findings_delete_failed": "Risk check failed: refund",
+        "findings_insert_failed": "Risk check failed: refund",
         "other": "Other"
       },
       "topUp": {
         "choosePack": "Choose a pack",
         "packs": {
-          "p3": { "contracts": "1 template contract", "credits": "3 credits", "price": "$2.99" },
-          "p10": { "contracts": "1 AI contract or 3 templates", "credits": "10 credits", "price": "$9.99" },
-          "p50": { "contracts": "5 AI contracts or 16 templates", "credits": "50 credits · 20% off", "price": "$39.99" },
-          "p150": { "contracts": "15 AI contracts or 50 templates", "credits": "150 credits · 33% off", "price": "$99.99" }
+          "p3": {
+            "contracts": "1 template contract",
+            "credits": "3 credits",
+            "price": "$2.99"
+          },
+          "p10": {
+            "contracts": "1 AI contract or 3 templates",
+            "credits": "10 credits",
+            "price": "$9.99"
+          },
+          "p50": {
+            "contracts": "5 AI contracts or 16 templates",
+            "credits": "50 credits · 20% off",
+            "price": "$39.99"
+          },
+          "p150": {
+            "contracts": "15 AI contracts or 50 templates",
+            "credits": "150 credits · 33% off",
+            "price": "$99.99"
+          }
         },
-        "cta": "Buy credits",
+        "cta": "Add credits",
         "pending": "Redirecting you to the payment page…",
         "note": "Payment is handled by Creem; your card details never reach this application.",
-        "returned": "You're back from the payment page. If the payment went through, your balance will update within a few seconds — refresh the page to check.",
+        "returned": "You're back from the payment page. If the payment went through, your balance will update within a few seconds. Refresh the page to check.",
         "errors": {
           "forbidden": "You need to be a workspace admin to buy credits.",
           "unavailable": "Payments are currently unavailable. Please try again shortly.",
@@ -937,11 +966,6 @@
       "actions": {
         "archive": "Archive",
         "restore": "Restore"
-      },
-      "detail": {
-        "stubTitle": "Contract content coming soon",
-        "stubBody": "The AI-assisted draft editor will live here once Phase 3 ships.",
-        "backToList": "Back to contracts"
       }
     },
     "status": {
@@ -1358,7 +1382,7 @@
         "run": "Run risk check",
         "rerun": "Run again",
         "running": "Checking…",
-        "title": "Risk and consistency check",
+        "title": "Risk check",
         "empty": "No issues found.",
         "disclaimer": "This check is not a legal opinion or guarantee of validity.",
         "error": "The check couldn't complete. Please try again.",
@@ -1418,7 +1442,7 @@
         "error": "Couldn't prepare the PDF. Please try again.",
         "errorCredits": "Your balance is too low. Downloading the PDF spends this contract's credits; the contract text and your edits stay where they are.",
         "errorCreditsLink": "Add credit",
-        "errorBusy": "The server is generating another PDF right now. Try again in a few seconds — no credit was spent."
+        "errorBusy": "The server is generating another PDF right now. Try again in a few seconds; no credit was spent."
       }
     },
     "interview": {
@@ -1528,7 +1552,7 @@
       }
     },
     "lowBalance": {
-      "link": "Adding credits"
+      "link": "Add credits"
     }
   },
   "sharedContract": {
@@ -1542,7 +1566,7 @@
   },
   "admin": {
     "sidebar": {
-      "brand": "Admin Panel",
+      "brand": "Admin panel",
       "backToApp": "Back to app",
       "overview": "Overview",
       "users": "Users",

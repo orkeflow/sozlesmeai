@@ -32,7 +32,7 @@ import {
   type DemoScenario,
   type DemoScenarioId,
 } from "@/lib/demo/scenarios";
-import { cn } from "@/lib/utils";
+import { cn, cnType } from "@/lib/utils";
 
 /**
  * Demonun YZ yolu (design.md §6.5).
@@ -62,8 +62,9 @@ function ConversationTurn({ role, text }: { role: "engine" | "user"; text: strin
   return (
     <div className={cn("flex", role === "user" ? "justify-end" : "justify-start")}>
       <p
-        className={cn(
-          "max-w-[85%] rounded-[var(--radius)] px-3.5 py-2.5 text-body leading-relaxed",
+        className={cnType(
+          "text-body",
+          "max-w-[85%] rounded-[var(--radius)] px-3.5 py-2.5 leading-relaxed",
           role === "user"
             ? "bg-ink-900 text-paper-50"
             : "border border-stone-200 bg-paper-100 text-stone-800",

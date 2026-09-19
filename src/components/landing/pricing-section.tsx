@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/landing/container";
+import { Link } from "@/i18n/navigation";
 import { SectionHeading } from "@/components/landing/section-heading";
 
 /**
@@ -68,12 +69,21 @@ export function PricingSection() {
   return (
     <section id="pricing" className="bg-paper-50 py-20 sm:py-28">
       <Container>
-        <SectionHeading title={t("title")} description={t("description")} />
+        {/*
+          Başlık ortalı: kartlar `mx-auto max-w-3xl` ile ortada duruyor
+          (design.md §6.9 "ortalı, ~48rem"), sola dayalı bir başlık onlarla
+          hizasızdı — 1440px'te başlık x=112, kartlar x=337'den başlıyordu.
+        */}
+        <SectionHeading
+          title={t("title")}
+          description={t("description")}
+          align="center"
+        />
 
         <div className="mx-auto mt-14 grid max-w-3xl gap-6 sm:grid-cols-2">
           {/* AI katmanı — vurgulu kart: koyu çerçeve, ürünün ana yolu. */}
           <div className="flex flex-col rounded-2xl border border-ink-950 bg-paper-50 p-7">
-            <h3 className="text-card-title font-semibold text-ink-950">{t("tiers.ai.name")}</h3>
+            <h3 className="text-card-title text-ink-950">{t("tiers.ai.name")}</h3>
 
             <p
               className="mt-5 font-heading text-[2rem] font-bold leading-none tracking-tight text-ink-950"
@@ -105,7 +115,7 @@ export function PricingSection() {
           {/* Şablon katmanı — sakin kart. Kapsam dışı olanı SÖYLÜYOR: bu bir
               sınır bilgisi, aşağı satış değil (design.md §6.9). */}
           <div className="flex flex-col rounded-2xl border border-stone-200 bg-paper-100 p-7">
-            <h3 className="text-card-title font-semibold text-ink-950">
+            <h3 className="text-card-title text-ink-950">
               {t("tiers.template.name")}
             </h3>
 
@@ -144,15 +154,17 @@ export function PricingSection() {
         {/* Bölümün TEK kırmızı eylemi, iki kart için ortak. */}
         <div className="mt-8 flex flex-col items-center">
           <Button asChild>
-            <a href="#final-cta">{t("cta")}</a>
+            <Link href="/signup">{t("cta")}</Link>
           </Button>
           <p className="mt-3 text-center text-helper leading-relaxed text-stone-600">
             {t("ctaNote")}
           </p>
         </div>
 
-        <div className="mx-auto mt-12 max-w-2xl">
-          <h3 className="text-card-title font-semibold text-ink-950">{t("packs.title")}</h3>
+        {/* Kart ızgarasıyla aynı ölçü: iki ortalı blok farklı genişlikteyken
+            sol kenarları 47 px kayıyor ve bu bir hizasızlık olarak okunuyor. */}
+        <div className="mx-auto mt-12 max-w-3xl">
+          <h3 className="text-card-title text-ink-950">{t("packs.title")}</h3>
           <p className="mt-1.5 text-helper leading-relaxed text-stone-600">
             {t("packs.description")}
           </p>

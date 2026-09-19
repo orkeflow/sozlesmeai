@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
  *   kullanılır (hero, navbar, final CTA, sidebar).
  */
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[var(--radius)] text-button font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-red-600 focus-visible:ring-offset-paper-50 disabled:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[var(--radius)] text-button font-semibold whitespace-nowrap transition-[color,background-color,border-color,transform] active:translate-y-px outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-red-600 focus-visible:ring-offset-paper-50 disabled:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -26,7 +26,7 @@ const buttonVariants = cva(
         ghost:
           "bg-transparent text-ink-900 hover:bg-paper-100 disabled:opacity-50",
         danger:
-          "bg-state-error text-paper-50 hover:bg-[#9b2118] disabled:opacity-50",
+          "bg-state-error text-paper-50 hover:bg-state-error-text disabled:opacity-50",
         /** Koyu yüzey üzerinde ikincil aksiyon (design.md §6.2). */
         onDark:
           "border border-stone-200/40 bg-transparent text-paper-50 hover:bg-paper-50/10 focus-visible:ring-offset-ink-950 disabled:opacity-50",
@@ -37,6 +37,14 @@ const buttonVariants = cva(
       size: {
         sm: "h-9 px-3.5",
         md: "h-10 px-4",
+        /*
+         * Ham değer bilinçli: `text-body` yazılırsa `cn` onu varyantın renk
+         * sınıfıyla (`text-paper-50`, `text-ink-900`) aynı çakışma grubuna
+         * koyup rengi siliyor — `size="lg"` olan her buton metnini kaybediyor.
+         * Keyfi uzunluk değerini font-size olarak doğru sınıflıyor.
+         * Gerekçenin tamamı `src/lib/utils.ts` içindeki `cnType` başlığında.
+         * Değer `--text-body` ile birebir aynı (0.9688rem).
+         */
         lg: "h-12 px-6 text-[0.9688rem]",
       },
     },

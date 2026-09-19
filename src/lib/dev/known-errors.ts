@@ -187,6 +187,23 @@ export const KNOWN_ERRORS: readonly KnownError[] = [
       "ise değiştirilemez bir kolona yazılıyor. Yoksa RLS politikası ya da grant eksik: " +
       "`supabase/checks/security_assertions.sql` çalıştır.",
   },
+  {
+    /*
+     * En sonda duruyor: deseni yukarıdakilerden geniş, sona konunca hiçbirini
+     * gölgeleyemez ("dar olanı üste, geneli alta").
+     */
+    id: "stale-dev-chunk-reference-error",
+    test: /ReferenceError: \w+ is not defined/,
+    solution:
+      "Bir bağlama çalışma anında yok. Kaynağa bakmadan önce şunu bil: bu neredeyse her zaman " +
+      "**kaynağın değil, dev sunucusunun** hatasıdır. `next dev` açıkken yapılan çok dosyalı bir " +
+      "düzenleme çağrıyı bir yazmada, `import`unu bir sonrakinde bırakırsa Turbopack aradaki bozuk " +
+      "hâli derler ve o an gelen istek onu görür. Stack `.next/dev/...` chunk'ını gösterir, senin " +
+      "dosyanı değil — satır numaraları kaynakla eşleşmez. Otorite `tsc` ve `next build`: ikisi de " +
+      "temizse kaynak doğrudur ve sunucu bir sonraki derlemede kendini toparlar, toparlamazsa " +
+      "yeniden başlat. Gerçekten eksik bir import ise `tsc` zaten 'Cannot find name' der. " +
+      "i18n tarafındaki ikizi `MISSING_MESSAGE` girdisi, aynı sebep.",
+  },
 ] as const;
 
 /**

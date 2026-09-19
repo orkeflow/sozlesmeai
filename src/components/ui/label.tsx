@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Label as RadixLabel } from "radix-ui";
 
-import { cn } from "@/lib/utils";
+import { cnType } from "@/lib/utils";
 
 function Label({
   className,
@@ -12,8 +12,9 @@ function Label({
   return (
     <RadixLabel.Root
       data-slot="label"
-      className={cn(
-        "text-helper font-medium text-stone-800 select-none",
+      className={cnType(
+        "text-helper",
+        "font-medium text-stone-800 select-none",
         "peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
         className,
       )}

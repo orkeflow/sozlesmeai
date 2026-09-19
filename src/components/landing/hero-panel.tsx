@@ -14,7 +14,10 @@ export function HeroPanel() {
   const t = useTranslations("hero.panel");
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-ink-800 bg-ink-900 shadow-card">
+    <div
+      data-enter-panel
+      className="overflow-hidden rounded-2xl border border-ink-800 bg-ink-900 shadow-card"
+    >
       {/* Panel başlığı */}
       <div className="flex items-center justify-between gap-4 border-b border-ink-800 px-5 py-4">
         <div className="min-w-0">

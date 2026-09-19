@@ -38,9 +38,10 @@ const BOUNDARY_ITEMS = ["signature", "legalAdvice", "compliance"] as const;
  * ÖLÇÜ VE KABUK `(site)` AİLESİYLE AYNI (720 px, `text-page-title`). Bölüm
  * başlıkları `SectionHeading` DEĞİL: onun `h2`si `lg:text-section` (40 px),
  * tam genişlik landing bantları için ayarlı ve okuma sütununun içinde aşırı
- * ağır kalıyor. Kullanılan `text-[1.375rem]` dizgesi `roadmap-section.tsx`ten
- * birebir kopya — globals.css'te 30 px ile 17 px arasında token yok ve roadmap
- * bu sessiz başlık ihtiyacını token icat etmeden böyle çözmüştü.
+ * ağır kalıyor. Bunun yerine `text-subsection` (22 px) kullanılıyor: 30 px ile
+ * 17 px arasındaki bu basamak eskiden boştu ve hem burada hem
+ * `roadmap-section.tsx`te ham `text-[1.375rem]` ile doldurulmuştu; artık
+ * globals.css'te adı olan bir token.
  *
  * ÖZNE "BİZ" DEĞİL, ÜRÜN. "Hakkımızda" başlığı bir *biz* ima ediyor ama
  * arkasında duracak tüzel kişi yok: `legal.entity.*` alanlarının neredeyse
@@ -82,28 +83,28 @@ export function AboutView() {
         <h1 className="font-heading text-page-title text-ink-950">
           {t("title")}
         </h1>
-        <p className="mt-4 text-body leading-relaxed text-stone-600">
+        <p className="mt-4 max-w-[68ch] text-body leading-relaxed text-stone-600">
           {t("lead")}
         </p>
       </header>
 
       <section className="mt-14">
-        <h2 className="font-heading text-[1.375rem] font-bold leading-tight tracking-tight text-ink-950">
+        <h2 className="font-heading text-subsection text-ink-950">
           {t("why.title")}
         </h2>
-        <p className="mt-4 text-body leading-relaxed text-stone-600">
+        <p className="mt-4 max-w-[68ch] text-body leading-relaxed text-stone-600">
           {t("why.p1")}
         </p>
-        <p className="mt-4 text-body leading-relaxed text-stone-600">
+        <p className="mt-4 max-w-[68ch] text-body leading-relaxed text-stone-600">
           {t("why.p2")}
         </p>
       </section>
 
       <section className="mt-14">
-        <h2 className="font-heading text-[1.375rem] font-bold leading-tight tracking-tight text-ink-950">
+        <h2 className="font-heading text-subsection text-ink-950">
           {t("approach.title")}
         </h2>
-        <p className="mt-3 text-body leading-relaxed text-stone-600">
+        <p className="mt-3 max-w-[68ch] text-body leading-relaxed text-stone-600">
           {t("approach.description")}
         </p>
 
@@ -121,7 +122,7 @@ export function AboutView() {
                 aria-hidden="true"
               />
               <div>
-                <h3 className="text-card-title font-semibold text-ink-950">
+                <h3 className="text-card-title text-ink-950">
                   {t(`approach.items.${key}.title`)}
                 </h3>
                 <p className="mt-2 text-helper leading-relaxed text-stone-600">
@@ -144,10 +145,10 @@ export function AboutView() {
       </section>
 
       <section className="mt-14">
-        <h2 className="font-heading text-[1.375rem] font-bold leading-tight tracking-tight text-ink-950">
+        <h2 className="font-heading text-subsection text-ink-950">
           {t("boundaries.title")}
         </h2>
-        <p className="mt-3 text-body leading-relaxed text-stone-600">
+        <p className="mt-3 max-w-[68ch] text-body leading-relaxed text-stone-600">
           {t("boundaries.description")}
         </p>
 
@@ -158,7 +159,7 @@ export function AboutView() {
               key={key}
               className="border-t border-stone-200 pt-5 first:border-t-0 first:pt-0 [&+li]:mt-5"
             >
-              <h3 className="text-card-title font-semibold text-ink-950">
+              <h3 className="text-card-title text-ink-950">
                 {t(`boundaries.items.${key}.title`)}
               </h3>
               <p className="mt-2 text-helper leading-relaxed text-stone-600">
@@ -170,10 +171,10 @@ export function AboutView() {
       </section>
 
       <section className="mt-14">
-        <h2 className="font-heading text-[1.375rem] font-bold leading-tight tracking-tight text-ink-950">
+        <h2 className="font-heading text-subsection text-ink-950">
           {t("data.title")}
         </h2>
-        <p className="mt-4 text-body leading-relaxed text-stone-600">
+        <p className="mt-4 max-w-[68ch] text-body leading-relaxed text-stone-600">
           {t("data.body")}
         </p>
         {/*
@@ -199,7 +200,7 @@ export function AboutView() {
       </section>
 
       <section className="mt-14 border-t border-stone-200 pt-10">
-        <h2 className="font-heading text-[1.375rem] font-bold leading-tight tracking-tight text-ink-950">
+        <h2 className="font-heading text-subsection text-ink-950">
           {t("cta.title")}
         </h2>
         <p className="mt-3 max-w-lg text-body leading-relaxed text-stone-600">

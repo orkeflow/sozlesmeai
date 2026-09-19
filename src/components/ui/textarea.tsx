@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { cn } from "@/lib/utils";
+import { cnType } from "@/lib/utils";
 
 /**
  * `Input`'un çok satırlı karşılığı — aynı radius, aynı kenarlık, aynı odak
@@ -17,8 +17,9 @@ function Textarea({ className, rows = 4, ...props }: React.ComponentProps<"texta
     <textarea
       data-slot="textarea"
       rows={rows}
-      className={cn(
-        "flex w-full resize-y rounded-[var(--radius)] border border-stone-200 bg-paper-50 px-3 py-2 text-body text-stone-800 outline-none transition-colors placeholder:text-stone-400",
+      className={cnType(
+        "text-body",
+        "flex w-full resize-y rounded-[var(--radius)] border border-stone-200 bg-paper-50 px-3 py-2 text-stone-800 outline-none transition-colors placeholder:text-stone-400",
         "focus-visible:ring-2 focus-visible:ring-brand-red-600 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-50",
         "disabled:cursor-not-allowed disabled:opacity-50",
         "aria-invalid:border-state-error aria-invalid:focus-visible:ring-state-error",

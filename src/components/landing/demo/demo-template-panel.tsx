@@ -17,7 +17,7 @@ import {
   type TemplateValues,
 } from "@/lib/contracts/templates";
 import { templateSampleValues } from "@/lib/demo/template-samples";
-import { cn } from "@/lib/utils";
+import { cnType } from "@/lib/utils";
 
 /**
  * Demonun şablon yolu (design.md §6.5). Gerçek `template-builder.tsx`in
@@ -110,8 +110,9 @@ export function DemoTemplatePanel({ locale }: { locale: AppLocale }) {
                   type="button"
                   onClick={() => selectTemplate(item)}
                   aria-pressed={active}
-                  className={cn(
-                    "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-helper transition-colors",
+                  className={cnType(
+                    "text-helper",
+                    "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 transition-colors",
                     active
                       ? "border-ink-950 bg-ink-950 text-paper-50"
                       : "border-stone-200 bg-paper-100 text-stone-600 hover:bg-paper-50",

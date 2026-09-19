@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { cn } from "@/lib/utils";
+import { cn, cnType } from "@/lib/utils";
 
 /**
  * design.md §5 — "Border, gölgeden baskındır." Varsayılan kart border
@@ -54,7 +54,7 @@ function CardDescription({
   return (
     <p
       data-slot="card-description"
-      className={cn(
+      className={cnType(
         "text-helper",
         tone === "light" ? "text-stone-600" : "text-stone-400",
         className,

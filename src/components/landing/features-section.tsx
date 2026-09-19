@@ -5,17 +5,18 @@ import {
   LayoutList,
   MessageSquareText,
   ScanSearch,
-  Wand,
+  SquarePen,
 } from "lucide-react";
 
 import { Container } from "@/components/landing/container";
 import { SectionHeading } from "@/components/landing/section-heading";
-import { cn } from "@/lib/utils";
+import { cn, cnType } from "@/lib/utils";
 
 const ITEMS = [
   { key: "naturalLanguage", Icon: MessageSquareText, featured: false },
   { key: "sectioned", Icon: LayoutList, featured: false },
-  { key: "editing", Icon: Wand, featured: true },
+  // design.md §1 "sihirli değnek görseli" yasağı: burada `Wand` duruyordu.
+  { key: "editing", Icon: SquarePen, featured: true },
   { key: "riskCheck", Icon: ScanSearch, featured: false },
   { key: "versions", Icon: History, featured: false },
   { key: "archive", Icon: Archive, featured: false },
@@ -61,16 +62,18 @@ export function FeaturesSection() {
               </div>
 
               <h3
-                className={cn(
-                  "mt-4 text-card-title font-semibold",
+                className={cnType(
+                  "text-card-title",
+                  "mt-4",
                   featured ? "text-paper-50" : "text-ink-950",
                 )}
               >
                 {t(`items.${key}.title`)}
               </h3>
               <p
-                className={cn(
-                  "mt-2 text-helper leading-relaxed",
+                className={cnType(
+                  "text-body",
+                  "mt-2 leading-relaxed",
                   featured ? "text-stone-400" : "text-stone-600",
                 )}
               >

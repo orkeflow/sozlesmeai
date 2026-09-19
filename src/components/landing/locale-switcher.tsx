@@ -3,15 +3,20 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { useTransition } from "react";
-import { Languages } from "lucide-react";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
-import { cn } from "@/lib/utils";
+import { cn, cnType } from "@/lib/utils";
 
 /**
  * Aynı sayfada kalarak dili değiştirir (design.md §6.1 navbar).
  * Koyu navbar üzerinde durduğu için `onDark` tonlarıyla çizildi.
+ *
+ * TEK ÇERÇEVELİ GRUP, KISA KOD. Eskiden iki ayrı düğme + bir `Languages`
+ * ikonu vardı: aktif olan kutulu, pasif olan kutusuz görünüyordu ve tam dil
+ * adları ("Türkçe" / "İngilizce") navbar'ın sağ kümesini şişiriyordu. Kodlar
+ * (`TR` / `EN`) iki dilde de aynı olduğu için çeviriden değil `locale`den
+ * türetilir; düğmenin erişilebilir adı hâlâ tam dil adıdır.
  */
 export function LocaleSwitcher({ className }: { className?: string }) {
   const t = useTranslations("localeSwitcher");
@@ -35,11 +40,13 @@ export function LocaleSwitcher({ className }: { className?: string }) {
 
   return (
     <div
-      className={cn("flex items-center gap-1", className)}
+      className={cn(
+        "flex items-center rounded-[calc(var(--radius)*0.6)] border border-stone-200/25 p-0.5",
+        className,
+      )}
       role="group"
       aria-label={t("label")}
     >
-      <Languages className="mr-1 size-4 text-stone-400" aria-hidden="true" />
       {routing.locales.map((option) => {
         const isActive = option === locale;
         return (
@@ -49,15 +56,17 @@ export function LocaleSwitcher({ className }: { className?: string }) {
             onClick={() => onSelect(option)}
             disabled={isPending}
             aria-current={isActive ? "true" : undefined}
-            className={cn(
-              "rounded-[calc(var(--radius)*0.6)] px-2 py-1 text-helper font-medium transition-colors",
+            aria-label={t(option)}
+            className={cnType(
+              "text-helper",
+              "rounded-[calc(var(--radius)*0.45)] px-2 py-0.5 font-medium uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red-600",
               isActive
-                ? "bg-paper-50/10 text-paper-50"
+                ? "bg-paper-50/12 text-paper-50"
                 : "text-stone-400 hover:text-paper-50",
               isPending && "opacity-60",
             )}
           >
-            {t(option)}
+            {option}
           </button>
         );
       })}

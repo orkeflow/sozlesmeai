@@ -40,7 +40,7 @@ export function ProblemSection() {
                 )}
               />
               <Icon className="size-6 text-ink-800" aria-hidden="true" />
-              <h3 className="mt-4 text-card-title font-semibold text-ink-950">
+              <h3 className="mt-4 text-card-title text-ink-950">
                 {t(`items.${key}.title`)}
               </h3>
               <p className="mt-2 text-stone-600">{t(`items.${key}.body`)}</p>

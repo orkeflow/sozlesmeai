@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Menu, X } from "lucide-react";
 
@@ -67,6 +67,29 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   // `usePathname` locale önekini soyar: landing'de "/", diğerlerinde "/about".
   const onLanding = usePathname() === "/";
+
+  /*
+    Açık menü sayfanın üstüne biniyor; arkadaki gövdenin kaymaya devam etmesi
+    ve Escape'in hiçbir şey yapmaması iki ayrı kusurdu. Panel yapısı olduğu
+    gibi kalıyor (dört maddelik pazarlama menüsü için diyalog fazla), yalnızca
+    bu ikisi kapanıyor.
+  */
+  useEffect(() => {
+    if (!open) return;
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
 
   return (
     <header className="sticky top-0 z-50 bg-ink-950">
@@ -149,14 +172,21 @@ export function SiteHeader() {
         </button>
       </Container>
 
+      {/*
+        `grid-rows-[0fr→1fr]`: otomatik yükseklik animasyonunun geçiş yapılabilir
+        hâli. Kapalıyken `inert`, yani içindeki bağlantılar sekmeyle gezilemez —
+        `hidden` ile anında açılıp kapanan eski hâlde bu zaten böyleydi, geçiş
+        eklerken kaybedilmemesi gerekiyor.
+      */}
       <div
         id="mobile-menu"
+        inert={!open}
         className={cn(
-          "border-t border-ink-800 lg:hidden",
-          open ? "block" : "hidden",
+          "grid overflow-hidden transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:hidden",
+          open ? "grid-rows-[1fr] border-t border-ink-800" : "grid-rows-[0fr]",
         )}
       >
-        <Container className="flex flex-col gap-1 py-4">
+        <Container className="flex min-h-0 flex-col gap-1 overflow-hidden py-4">
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.key}

@@ -2,9 +2,10 @@
 
 import * as React from "react";
 import { Dialog as RadixDialog } from "radix-ui";
+import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 
-import { cn } from "@/lib/utils";
+import { cn, cnType } from "@/lib/utils";
 
 /**
  * Tek Dialog primitifi iki işi görür: merkezi modal (confirm-dialog'un
@@ -39,6 +40,10 @@ function DialogContent({
   side?: "center" | "left";
   showClose?: boolean;
 }) {
+  // Kapat etiketi `common.actions.close`tan okunur; burada sabit Türkçe
+  // bir dize duruyordu ve /en'de de Türkçe duyuruluyordu.
+  const t = useTranslations("common.actions");
+
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -58,7 +63,7 @@ function DialogContent({
         {showClose && (
           <RadixDialog.Close
             className="absolute top-4 right-4 rounded-[var(--radius)] text-stone-600 outline-none hover:text-ink-950 focus-visible:ring-2 focus-visible:ring-brand-red-600"
-            aria-label="Kapat"
+            aria-label={t("close")}
           >
             <X className="size-4" aria-hidden="true" />
           </RadixDialog.Close>
@@ -82,7 +87,7 @@ function DialogTitle({ className, ...props }: React.ComponentProps<typeof RadixD
   return (
     <RadixDialog.Title
       data-slot="dialog-title"
-      className={cn("text-card-title font-heading text-ink-950", className)}
+      className={cnType("text-card-title", "font-heading text-ink-950", className)}
       {...props}
     />
   );
@@ -95,7 +100,7 @@ function DialogDescription({
   return (
     <RadixDialog.Description
       data-slot="dialog-description"
-      className={cn("text-helper text-stone-600", className)}
+      className={cnType("text-helper", "text-stone-600", className)}
       {...props}
     />
   );

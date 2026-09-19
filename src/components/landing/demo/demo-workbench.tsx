@@ -6,7 +6,7 @@ import { FileText, MessageSquare } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import type { AppLocale } from "@/i18n/routing";
-import { cn } from "@/lib/utils";
+import { cnType } from "@/lib/utils";
 
 /**
  * Demonun iki yolu arasındaki geçiş (design.md §6.5).
@@ -66,8 +66,9 @@ export function DemoWorkbench({ locale }: { locale: AppLocale }) {
               aria-selected={active}
               aria-controls={`demo-panel-${id}`}
               onClick={() => setMode(id)}
-              className={cn(
-                "flex flex-1 items-center justify-center gap-2 border-b-2 px-4 py-3.5 text-body transition-colors sm:flex-none sm:px-8",
+              className={cnType(
+                "text-body",
+                "flex flex-1 items-center justify-center gap-2 border-b-2 px-4 py-3.5 transition-colors sm:flex-none sm:px-8",
                 active
                   ? "border-brand-red-600 font-medium text-ink-950"
                   : "border-transparent text-stone-600 hover:bg-paper-100",

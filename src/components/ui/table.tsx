@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { cn } from "@/lib/utils";
+import { cn, cnType } from "@/lib/utils";
 
 /**
  * design.md §7.3/§7.4 — sade tablo görünümü: border tabanlı satır ayrımı,
@@ -46,8 +46,9 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   return (
     <th
       data-slot="table-head"
-      className={cn(
-        "px-4 py-2.5 text-left text-helper font-medium text-stone-600",
+      className={cnType(
+        "text-helper",
+        "px-4 py-2.5 text-left font-medium text-stone-600",
         className,
       )}
       {...props}

@@ -48,7 +48,17 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
         <ul className="mt-8 hidden space-y-3 lg:block">
           {bullets.map((key) => (
             <li key={key} className="flex items-start gap-2 text-helper text-stone-400">
-              <Check className="mt-0.5 size-4 shrink-0 text-brand-red-500" aria-hidden="true" />
+              {/*
+                design.md §3: kırmızı eylem ve önem göstergesidir, süs
+                değil. Bu üç işaret kırmızıyken signup ekranında kırmızı
+                bağlantılar, zorunlu alan yıldızları ve birincil butonla
+                birlikte %5 oranını kırıyordu. `state-success` onay anlamını
+                da doğru taşıyor (pricing kartları aynı token'ı kullanıyor).
+              */}
+              <Check
+                className="mt-0.5 size-4 shrink-0 text-state-success"
+                aria-hidden="true"
+              />
               {tBrand(`bullets.${key}`)}
             </li>
           ))}

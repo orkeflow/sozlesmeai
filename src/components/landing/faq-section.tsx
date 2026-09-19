@@ -27,17 +27,18 @@ export function FaqSection() {
       <Container>
         <SectionHeading title={t("title")} />
 
-        <div className="mt-12 max-w-3xl divide-y divide-stone-200 border-y border-stone-200">
+        <div className="mt-14 max-w-3xl divide-y divide-stone-200 border-y border-stone-200">
           {ITEMS.map((key) => (
             <details key={key} className="group py-5">
-              <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-card-title font-semibold text-ink-950 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red-600">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-card-title text-ink-950 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red-600">
                 {t(`items.${key}.question`)}
                 <Plus
                   className="mt-0.5 size-5 shrink-0 text-stone-400 transition-transform group-open:rotate-45"
                   aria-hidden="true"
                 />
               </summary>
-              <p className="mt-3 max-w-2xl text-stone-600">
+              {/* `data-disclosure`: açılışta kısa bir yerleşme (globals.css). */}
+              <p data-disclosure className="mt-3 max-w-2xl text-stone-600">
                 {t(`items.${key}.answer`)}
               </p>
             </details>

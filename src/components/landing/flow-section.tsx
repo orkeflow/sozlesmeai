@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 
 import { Container } from "@/components/landing/container";
 import { SectionHeading } from "@/components/landing/section-heading";
-import { cn } from "@/lib/utils";
+import { cnType } from "@/lib/utils";
 
 const STEPS = ["describe", "complete", "edit", "pdf", "share"] as const;
 
@@ -36,8 +36,9 @@ export function FlowSection() {
 
                 <div className="relative flex items-center">
                   <span
-                    className={cn(
-                      "inline-flex size-8 items-center justify-center rounded-full text-helper font-semibold",
+                    className={cnType(
+                      "text-helper",
+                      "inline-flex size-8 items-center justify-center rounded-full font-semibold",
                       isFirst
                         ? "bg-brand-red-600 text-paper-50"
                         : "bg-paper-100 text-ink-950",
@@ -48,13 +49,15 @@ export function FlowSection() {
                   </span>
                 </div>
 
-                <p className="mt-5 text-helper text-stone-400" data-numeric>
-                  {t("stepLabel", { number: index + 1 })}
-                </p>
-                <h3 className="mt-1 text-card-title font-semibold text-ink-950">
+                {/*
+                  "Adım {n}" etiketi kaldırıldı: yukarıdaki rozet zaten
+                  numarayı taşıyor, iki numaralandırma aynı bilgiyi iki kez
+                  söylüyordu. Adımın kendi adı etiketin işini görür.
+                */}
+                <h3 className="mt-5 text-card-title text-ink-950">
                   {t(`steps.${step}.title`)}
                 </h3>
-                <p className="mt-2 text-helper leading-relaxed text-stone-600">
+                <p className="mt-2 text-body leading-relaxed text-stone-600">
                   {t(`steps.${step}.body`)}
                 </p>
               </li>

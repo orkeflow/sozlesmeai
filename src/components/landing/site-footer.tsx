@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 
+import { BrandLockup } from "@/components/brand/brand-lockup";
 import { Container } from "@/components/landing/container";
 import { Link } from "@/i18n/navigation";
 
@@ -43,8 +44,13 @@ export function SiteFooter() {
       <Container>
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
           <div>
+            {/*
+              Header ile aynı kilit: footer eskiden markayı düz metin olarak
+              basıyordu, yani aynı wordmark sayfada iki farklı biçimde
+              görünüyordu. `BrandLockup` adı hâlâ `nav.brand`tan okur.
+            */}
             <p className="font-heading text-card-title font-bold tracking-tight text-paper-50">
-              {tNav("brand")}
+              <BrandLockup />
             </p>
             <p className="mt-3 max-w-xs text-helper leading-relaxed text-stone-400">
               {t("tagline")}

@@ -11,6 +11,17 @@ import type { ContractSection } from "@/lib/contracts/schema";
 const ZOOM_STEPS = [75, 90, 100, 110, 125] as const;
 const DEFAULT_ZOOM_INDEX = 2;
 
+/*
+  Okunabilirlik tabanı. "A4'ü kabın genişliğine sığdır" kuralı tek başına
+  390 px'lik bir telefonda 358/794 ≈ 0.45 ölçek veriyordu, yani 16 px'lik
+  sözleşme metni ~7 px'e iniyordu: sayfanın şekli görünüyor ama metin
+  okunmuyordu. Ölçek bu tabanın altına düşerse taban kullanılır ve tezgâh
+  (zaten `overflow-auto`) yatay kaydırmayı üstlenir — belgeyi okunmaz
+  çizmektense yana kaydırtmak doğrusu. Yakınlaştırma kontrolü iki yönde de
+  kaçış kapısı olarak duruyor.
+*/
+const MIN_READABLE_SCALE = 0.72;
+
 /**
  * Belge çalışma alanı (tezgâh) + üst bar. `ContractDocument`'ı sarar; belgenin
  * kendisini ÇİZMEZ — sayfalama, tipografi ve imza bloğu orada.
@@ -49,7 +60,7 @@ function DocumentPreview({
     if (!node) return;
     const observer = new ResizeObserver(([entry]) => {
       const available = entry.contentRect.width - 32;
-      setFitScale(Math.min(1, available / A4.widthPx));
+      setFitScale(Math.max(MIN_READABLE_SCALE, Math.min(1, available / A4.widthPx)));
     });
     observer.observe(node);
     return () => observer.disconnect();
@@ -77,8 +88,14 @@ function DocumentPreview({
             >
               <Minus className="size-3.5" aria-hidden="true" />
             </button>
+            {/*
+              `role="status"`: rolsüz bir `<span>` üzerindeki `aria-label`
+              geçersizdir ve ekran okuyucu tarafından yok sayılır. Yüzde
+              değeri zaten görünür metin, rol onu duyurulabilir kılar.
+            */}
             <span
               className="min-w-[3rem] text-center text-helper text-stone-600"
+              role="status"
               aria-label={t("preview.zoomLevel", { zoom })}
               data-numeric
             >

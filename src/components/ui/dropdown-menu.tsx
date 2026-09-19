@@ -3,7 +3,7 @@
 import * as React from "react";
 import { DropdownMenu as RadixDropdownMenu } from "radix-ui";
 
-import { cn } from "@/lib/utils";
+import { cn, cnType } from "@/lib/utils";
 
 const DropdownMenu = RadixDropdownMenu.Root;
 const DropdownMenuTrigger = RadixDropdownMenu.Trigger;
@@ -37,8 +37,9 @@ function DropdownMenuItem({
   return (
     <RadixDropdownMenu.Item
       data-slot="dropdown-menu-item"
-      className={cn(
-        "flex cursor-pointer items-center gap-2 rounded-[calc(var(--radius)-4px)] px-2.5 py-2 text-body text-stone-800 outline-none select-none",
+      className={cnType(
+        "text-body",
+        "flex cursor-pointer items-center gap-2 rounded-[calc(var(--radius)-4px)] px-2.5 py-2 text-stone-800 outline-none select-none",
         "focus:bg-paper-100 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
@@ -54,7 +55,7 @@ function DropdownMenuLabel({
   return (
     <RadixDropdownMenu.Label
       data-slot="dropdown-menu-label"
-      className={cn("px-2.5 py-1.5 text-helper text-stone-600", className)}
+      className={cnType("text-helper", "px-2.5 py-1.5 text-stone-600", className)}
       {...props}
     />
   );

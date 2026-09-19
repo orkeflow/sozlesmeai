@@ -117,7 +117,7 @@ function Swatches({
 }) {
   return (
     <div>
-      <h3 className="text-card-title font-semibold text-ink-950">{title}</h3>
+      <h3 className="text-card-title text-ink-950">{title}</h3>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((item) => (
           <div
@@ -155,7 +155,7 @@ export default function StyleGuidePage() {
         </header>
 
         <section className="space-y-10">
-          <h2 className="font-heading text-[1.5rem] font-bold text-ink-950">
+          <h2 className="font-heading text-subsection text-ink-950">
             Renkler
           </h2>
           <Swatches title="Marka" items={BRAND} />
@@ -165,7 +165,7 @@ export default function StyleGuidePage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-[1.5rem] font-bold text-ink-950">
+          <h2 className="font-heading text-subsection text-ink-950">
             Tipografi
           </h2>
           <div className="mt-6 space-y-6 rounded-[var(--radius)] border border-stone-200 bg-paper-50 p-6">
@@ -242,7 +242,7 @@ export default function StyleGuidePage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-[1.5rem] font-bold text-ink-950">
+          <h2 className="font-heading text-subsection text-ink-950">
             Butonlar
           </h2>
           <div className="mt-6 space-y-6">
@@ -278,7 +278,7 @@ export default function StyleGuidePage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-[1.5rem] font-bold text-ink-950">
+          <h2 className="font-heading text-subsection text-ink-950">
             Durum badge&apos;leri
           </h2>
           <div className="mt-6 flex flex-wrap gap-3 rounded-[var(--radius)] border border-stone-200 bg-paper-50 p-6">
@@ -291,7 +291,7 @@ export default function StyleGuidePage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-[1.5rem] font-bold text-ink-950">
+          <h2 className="font-heading text-subsection text-ink-950">
             Form alanları
           </h2>
           <div className="mt-6 max-w-sm space-y-4 rounded-[var(--radius)] border border-stone-200 bg-paper-50 p-6">
@@ -353,7 +353,7 @@ export default function StyleGuidePage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-[1.5rem] font-bold text-ink-950">
+          <h2 className="font-heading text-subsection text-ink-950">
             Kartlar
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -379,7 +379,7 @@ export default function StyleGuidePage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-[1.5rem] font-bold text-ink-950">
+          <h2 className="font-heading text-subsection text-ink-950">
             Kullanım çubuğu ve bildirimler
           </h2>
           <div className="mt-6 space-y-4">
@@ -403,7 +403,7 @@ export default function StyleGuidePage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-[1.5rem] font-bold text-ink-950">
+          <h2 className="font-heading text-subsection text-ink-950">
             Tablo, menü ve onay modalı
           </h2>
           <div className="mt-6 space-y-4">
@@ -454,7 +454,7 @@ export default function StyleGuidePage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-[1.5rem] font-bold text-ink-950">
+          <h2 className="font-heading text-subsection text-ink-950">
             Yüzey, kenarlık ve gölge
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -474,6 +474,27 @@ export default function StyleGuidePage() {
               </p>
             </div>
           </div>
+
+          <h3 className="mt-8 text-card-title text-ink-950">Köşe yarıçapı kuralı</h3>
+          <p className="mt-2 max-w-[68ch] text-body leading-relaxed text-stone-600">
+            Tek ölçek: <code>rounded-[var(--radius)]</code> (10 px). design.md §5&apos;in
+            izin verdiği 16–20 px yalnızca iki büyük pazarlama yüzeyinde kullanılır —
+            hero panelinde ve fiyat kartlarında (<code>rounded-2xl</code>, 18 px).
+            Üçüncü bir yarıçap eklemek yerine bu ikisinden birine yaslanın; uygulama
+            içi hiçbir yüzey 10 px dışına çıkmaz.
+          </p>
+
+          <h3 className="mt-8 text-card-title text-ink-950">
+            Punto token&apos;ı ile renk sınıfını aynı <code>cn()</code> çağrısına koymayın
+          </h3>
+          <p className="mt-2 max-w-[68ch] text-body leading-relaxed text-stone-600">
+            <code>cn</code> bu projenin özel tipografi ölçeğini tanımıyor:{" "}
+            <code>text-helper</code> ile <code>text-stone-600</code> aynı çakışma
+            grubuna düşüyor ve sonra gelen öncekini siliyor. Sonuç sessizdir — punto
+            token&apos;ı kaybolur, yazı gövde boyutunda çizilir. Ölçü sınıfını{" "}
+            <code>cnType(&quot;text-helper&quot;, …)</code> ile <code>cn</code>&apos;in
+            dışında tutun. Gerekçenin tamamı <code>src/lib/utils.ts</code> içinde.
+          </p>
         </section>
       </Container>
     </main>

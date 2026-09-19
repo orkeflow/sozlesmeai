@@ -27,10 +27,10 @@ export function LegalDocument({ document }: { document: LegalDocumentId }) {
     <Container className="max-w-[720px] py-16 sm:py-20">
       <header>
         <h1 className="font-heading text-page-title text-ink-950">{t(title)}</h1>
-        <p className="mt-2 text-helper text-stone-500">
+        <p className="mt-2 text-helper text-stone-600">
           {t("legal.effectiveDateLabel")}: {t("legal.effectiveDate")}
         </p>
-        <p className="mt-6 text-body leading-relaxed text-stone-600">{t(intro)}</p>
+        <p className="mt-6 max-w-[68ch] text-body leading-relaxed text-stone-600">{t(intro)}</p>
       </header>
 
       {/*
@@ -81,12 +81,12 @@ function Block({ block }: { block: LegalBlock }) {
   const t = useTranslations();
 
   if (block.kind === "p") {
-    return <p className="text-body leading-relaxed text-stone-600">{t(block.key)}</p>;
+    return <p className="max-w-[68ch] text-body leading-relaxed text-stone-600">{t(block.key)}</p>;
   }
 
   if (block.kind === "ul") {
     return (
-      <ul className="list-disc space-y-2 pl-5 text-body leading-relaxed text-stone-600 marker:text-stone-400">
+      <ul className="list-disc max-w-[68ch] space-y-2 pl-5 text-body leading-relaxed text-stone-600 marker:text-stone-400">
         {block.items.map((item) => (
           <li key={item}>{t(item)}</li>
         ))}

@@ -47,7 +47,7 @@ export function ContactView() {
     <Container className="max-w-[720px] py-16 sm:py-20">
       <header>
         <h1 className="font-heading text-page-title text-ink-950">{t("title")}</h1>
-        <p className="mt-4 text-body leading-relaxed text-stone-600">
+        <p className="mt-4 max-w-[68ch] text-body leading-relaxed text-stone-600">
           {t("description")}
         </p>
       </header>
@@ -60,10 +60,10 @@ export function ContactView() {
           >
             <Icon className="mt-0.5 size-5 shrink-0 text-ink-900" aria-hidden="true" />
             <div>
-              <h2 className="text-card-title font-semibold text-ink-950">
+              <h2 className="text-card-title text-ink-950">
                 {t(`channels.${key}.title`)}
               </h2>
-              <p className="mt-2 text-body leading-relaxed text-stone-600">
+              <p className="mt-2 max-w-[68ch] text-body leading-relaxed text-stone-600">
                 {t(`channels.${key}.body`)}
               </p>
 
@@ -95,7 +95,7 @@ export function ContactView() {
 
       {/* Kritik vurgu — kırmızı burada dekorasyon değil, sınır işareti. */}
       <div className="mt-8 rounded-[var(--radius)] border-l-2 border-brand-red-600 bg-paper-100 px-6 py-5">
-        <h2 className="text-card-title font-semibold text-ink-950">
+        <h2 className="text-card-title text-ink-950">
           {t("noticeTitle")}
         </h2>
         <p className="mt-2 text-helper leading-relaxed text-stone-600">
