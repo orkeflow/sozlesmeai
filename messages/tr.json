@@ -1348,9 +1348,9 @@
           "handwritten_surety": "Kefalette azami miktar, tarih ve müteselsil kefil ibaresi kefilin el yazısıyla yazılmalıdır; bu metin tek başına yeterli değildir."
         },
         "confirm": {
-          "title": "PDF oluşturulsun mu?",
+          "title": "PDF indirilsin mi?",
           "charge": "Bu işlem {credits} kredi düşer; aynı sözleşme için sonraki PDF'ler ücretsizdir.",
-          "action": "Yine de oluştur",
+          "action": "Yine de indir",
           "cancel": "Vazgeç"
         }
       },
@@ -1413,11 +1413,10 @@
         "noActiveLinks": "Aktif paylaşım bağlantısı yok."
       },
       "pdf": {
-        "generate": "PDF oluştur",
-        "generating": "Oluşturuluyor…",
-        "download": "PDF'i indir",
-        "error": "PDF oluşturulamadı. Lütfen tekrar dene.",
-        "errorCredits": "Bakiyen yetersiz. PDF oluşturmak bu sözleşme için gereken krediyi düşürüyor; sözleşmenin metni ve düzenlemeleri duruyor.",
+        "download": "PDF indir",
+        "preparing": "Hazırlanıyor…",
+        "error": "PDF hazırlanamadı. Lütfen tekrar dene.",
+        "errorCredits": "Bakiyen yetersiz. PDF indirmek bu sözleşme için gereken krediyi düşürüyor; sözleşmenin metni ve düzenlemeleri duruyor.",
         "errorCreditsLink": "Kredi yükle",
         "errorBusy": "Sunucu şu anda başka bir PDF üretiyor. Birkaç saniye sonra tekrar dene — kredin düşmedi."
       }

@@ -77,9 +77,8 @@ function DraftPanel({
   onApprove,
   approving,
   shareSlot,
-  onGeneratePdf,
-  generatingPdf,
-  pdfUrl,
+  onDownloadPdf,
+  downloadingPdf,
   pdfError,
   formRequirement,
 }: {
@@ -116,9 +115,8 @@ function DraftPanel({
   onApprove: () => void;
   approving: boolean;
   shareSlot?: React.ReactNode;
-  onGeneratePdf: () => void;
-  generatingPdf: boolean;
-  pdfUrl: string | null;
+  onDownloadPdf: () => void;
+  downloadingPdf: boolean;
   pdfError: PdfErrorKind;
   /** `contract_types.form_requirement` — null: tür yok ya da sözlükte değil. */
   formRequirement: FormRequirement | null;
@@ -482,21 +480,18 @@ function DraftPanel({
               )}
               {status === "ready" && (
                 <>
-                  {pdfUrl ? (
-                    <Button size="sm" asChild>
-                      <a href={pdfUrl} target="_blank" rel="noopener noreferrer">
-                        {t("pdf.download")}
-                      </a>
-                    </Button>
-                  ) : requiresExternalForm(formRequirement) ? (
+                  {/* TEK düğme, tek adım: istek atılır, dosya iner. Ayrı bir
+                      "oluştur" adımı yok — üretim kullanıcının derdi değil
+                      (bkz. contract-workspace.tsx → handleDownloadPdf). */}
+                  {requiresExternalForm(formRequirement) ? (
                     /* Belge tek başına geçerlilik için yetmiyor: kullanıcı
                        PDF'i almadan ÖNCE bunu bir kez açıkça okusun. Onay
                        `primary`, `danger` DEĞİL — yıkıcı bir işlem değil, ve
                        ekranın birincil eylemi zaten PDF (design.md §3/§10). */
                     <ConfirmDialog
                       trigger={
-                        <Button size="sm" disabled={generatingPdf}>
-                          {generatingPdf ? t("pdf.generating") : t("pdf.generate")}
+                        <Button size="sm" disabled={downloadingPdf}>
+                          {downloadingPdf ? t("pdf.preparing") : t("pdf.download")}
                         </Button>
                       }
                       title={t("formRequirement.confirm.title")}
@@ -508,12 +503,12 @@ function DraftPanel({
                       confirmLabel={t("formRequirement.confirm.action")}
                       cancelLabel={t("formRequirement.confirm.cancel")}
                       confirmVariant="primary"
-                      onConfirm={onGeneratePdf}
-                      pending={generatingPdf}
+                      onConfirm={onDownloadPdf}
+                      pending={downloadingPdf}
                     />
                   ) : (
-                    <Button size="sm" onClick={onGeneratePdf} disabled={generatingPdf}>
-                      {generatingPdf ? t("pdf.generating") : t("pdf.generate")}
+                    <Button size="sm" onClick={onDownloadPdf} disabled={downloadingPdf}>
+                      {downloadingPdf ? t("pdf.preparing") : t("pdf.download")}
                     </Button>
                   )}
                   {shareSlot}

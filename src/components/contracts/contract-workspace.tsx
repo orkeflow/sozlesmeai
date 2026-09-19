@@ -159,8 +159,7 @@ function ContractWorkspace({
    */
   const [formRequirement, setFormRequirement] = React.useState(initialFormRequirement);
 
-  const [pdfUrl, setPdfUrl] = React.useState<string | null>(null);
-  const [generatingPdf, setGeneratingPdf] = React.useState(false);
+  const [downloadingPdf, setDownloadingPdf] = React.useState(false);
   const [pdfError, setPdfError] = React.useState<PdfErrorKind>(null);
 
   const latestSections = versions[0]?.sections ?? [];
@@ -363,8 +362,21 @@ function ContractWorkspace({
     if (!result.error) setStatus("ready");
   };
 
-  const handleGeneratePdf = async () => {
-    setGeneratingPdf(true);
+  /**
+   * TEK ADIM: istek at, dönen imzalı URL ile dosyayı indir. Eskiden bu akış
+   * iki tıklamaydı — "PDF oluştur" URL'i state'e yazıyor, ayrı bir "İndir"
+   * düğmesi beliriyordu. Ara durak kullanıcı için anlamsızdı: istediği şey
+   * dosyanın inmesi, bir sunucu işinin tetiklenmesi değil.
+   *
+   * URL BİLEREK ÖNBELLEĞE ALINMIYOR. İkinci tıklama rotaya yeniden gider;
+   * ücret açısından güvenli, çünkü idempotency anahtarı sözleşmeye sabit
+   * (`pdf:<id>`) ve ikinci indirme ücretsiz geçer. URL'i tutmanın bedeli ise
+   * sessiz bir bozulma olurdu: imzalı URL 300 sn sonra ölüyor ve süresi
+   * dolmuş bir bağlantı kullanıcıya PDF yerine Supabase'in hata gövdesini
+   * indirirdi. Karşılığında ödenen: aynı sözleşme için ikinci bir render.
+   */
+  const handleDownloadPdf = async () => {
+    setDownloadingPdf(true);
     setPdfError(null);
     try {
       // Dil gövdeden gider: bu rota `[locale]` segmentinin dışında, sunucu
@@ -386,11 +398,25 @@ function ContractWorkspace({
         setPdfError(res.status === 402 ? "credits" : res.status === 503 ? "busy" : "generic");
         return;
       }
-      setPdfUrl(data.url);
+      /* İmzalı URL zaten `Content-Disposition: attachment` taşıyor (rota
+         `createSignedUrl`e `download` seçeneğini geçiyor), bu yüzden aynı
+         sekmede tıklanan bir <a> sayfadan AYRILMAZ, dosyayı indirir. O başlık
+         kalkarsa bu düğme sessizce "sekmede önizleme"ye döner.
+         `window.open` bilerek kullanılmıyor: await'ten sonra çağrıldığı için
+         pop-up engelleyiciye takılır. `download` özniteliği de yok — URL
+         çapraz-kökenli (Supabase) ve tarayıcı onu yok sayar; diske düşen adı
+         başlığın kendisi taşıyor (bkz. pdfFileName, pdf/route.ts). */
+      const link = document.createElement("a");
+      link.href = data.url;
+      link.rel = "noopener";
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
     } catch {
       setPdfError("generic");
     } finally {
-      setGeneratingPdf(false);
+      setDownloadingPdf(false);
     }
   };
 
@@ -468,10 +494,9 @@ function ContractWorkspace({
               initialShares={initialShares}
             />
           }
-          onGeneratePdf={handleGeneratePdf}
-          generatingPdf={generatingPdf}
+          onDownloadPdf={handleDownloadPdf}
+          downloadingPdf={downloadingPdf}
           formRequirement={formRequirement}
-          pdfUrl={pdfUrl}
           pdfError={pdfError}
         />
       </div>

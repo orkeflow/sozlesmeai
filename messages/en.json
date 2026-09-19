@@ -1348,9 +1348,9 @@
           "handwritten_surety": "In a surety agreement the maximum amount, the date and the joint-surety wording must be in the surety's own handwriting; this text alone is not sufficient."
         },
         "confirm": {
-          "title": "Generate the PDF?",
+          "title": "Download the PDF?",
           "charge": "This uses {credits} credits; later PDFs of the same contract are free.",
-          "action": "Generate anyway",
+          "action": "Download anyway",
           "cancel": "Cancel"
         }
       },
@@ -1413,11 +1413,10 @@
         "noActiveLinks": "No active share links."
       },
       "pdf": {
-        "generate": "Generate PDF",
-        "generating": "Generating…",
         "download": "Download PDF",
-        "error": "Couldn't generate the PDF. Please try again.",
-        "errorCredits": "Your balance is too low. Generating a PDF spends this contract's credits; the contract text and your edits stay where they are.",
+        "preparing": "Preparing…",
+        "error": "Couldn't prepare the PDF. Please try again.",
+        "errorCredits": "Your balance is too low. Downloading the PDF spends this contract's credits; the contract text and your edits stay where they are.",
         "errorCreditsLink": "Add credit",
         "errorBusy": "The server is generating another PDF right now. Try again in a few seconds — no credit was spent."
       }
