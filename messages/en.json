@@ -188,6 +188,10 @@
       }
     }
   },
+  "currency": {
+    "approxTry": "≈ {amount} TL",
+    "note": "Payment is charged in US dollars. The Turkish lira figure is approximate; the amount on your card depends on your bank’s rate."
+  },
   "pricing": {
     "title": "Pricing",
     "description": "No subscription, no monthly fee. Load credit up front and spend it only on the contract whose PDF you take away.",

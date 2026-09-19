@@ -188,6 +188,10 @@
       }
     }
   },
+  "currency": {
+    "approxTry": "≈ {amount} TL",
+    "note": "Tahsilat ABD doları üzerinden yapılır. TL karşılığı yaklaşıktır; kartına yansıyan tutar bankanın kuruna göre değişir."
+  },
   "pricing": {
     "title": "Fiyatlandırma",
     "description": "Abonelik yok, aylık ücret yok. Krediyi önceden yükler, yalnızca PDF'ini aldığın sözleşme için harcarsın.",

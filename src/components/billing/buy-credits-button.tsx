@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { approxTryFromUsdLabel } from "@/lib/payments/try-display";
 
 /**
  * Paket seçenekleri — mesaj anahtarları TAM YOL olarak yazılıyor.
@@ -43,6 +44,15 @@ type PackId = (typeof PACKS)[number]["id"];
  */
 export function BuyCreditsButton() {
   const t = useTranslations("dashboard.credits.topUp");
+  /* Kök ad alanı — aynı cümle landing'in fiyat bölümünde de geçiyor. */
+  const tc = useTranslations("currency");
+
+  /* Bkz. lib/payments/try-display.ts: TL, gösterilen dolar dizesinden
+     türetiliyor; yeni bir fiyat senkron noktası açılmıyor. */
+  const approxTry = (priceLabel: string) => {
+    const amount = approxTryFromUsdLabel(priceLabel);
+    return amount === null ? null : tc("approxTry", { amount });
+  };
   const locale = useLocale();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<"forbidden" | "unavailable" | "generic" | null>(null);
@@ -111,7 +121,14 @@ export function BuyCreditsButton() {
                   <span className="text-body font-medium text-ink-950">{t(option.contracts)}</span>
                   <span className="text-body text-ink-950">{t(option.price)}</span>
                 </span>
-                <span className="text-helper text-stone-600">{t(option.credits)}</span>
+                <span className="flex w-full items-baseline justify-between gap-2">
+                  <span className="text-helper text-stone-600">{t(option.credits)}</span>
+                  {approxTry(t(option.price)) && (
+                    <span className="text-helper text-stone-600">
+                      {approxTry(t(option.price))}
+                    </span>
+                  )}
+                </span>
               </button>
             );
           })}
@@ -122,6 +139,9 @@ export function BuyCreditsButton() {
         {pending ? t("pending") : t("cta")}
       </Button>
       <p className="text-helper text-stone-600">{t("note")}</p>
+      {/* Tahsilatın dolar olduğunu söyleyen cümle; yukarıdaki TL rakamları
+          yaklaşık ve bunu yazmayan bir ekran kullanıcıya yalan söylerdi. */}
+      <p className="text-helper text-stone-600">{tc("note")}</p>
       {error && <p className="text-helper text-state-error">{t(`errors.${error}`)}</p>}
     </div>
   );

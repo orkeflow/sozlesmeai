@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/landing/container";
 import { Link } from "@/i18n/navigation";
 import { SectionHeading } from "@/components/landing/section-heading";
+import { approxTryFromUsdLabel } from "@/lib/payments/try-display";
 
 /**
  * design.md §6.9 — İKİ KART (2026-09-15).
@@ -65,6 +66,19 @@ const PACK_KEYS = [
 
 export function PricingSection() {
   const t = useTranslations("pricing");
+  /* Kök ad alanı, `pricing` içi değil: aynı cümle /settings'teki kredi
+     yükleme kutusunda da geçiyor ve iki kopyadan biri güncellenmeyi
+     unutulurdu. */
+  const tc = useTranslations("currency");
+
+  /* TL rakamı hiçbir yere YAZILMIYOR, ekranda gösterilen dolar dizesinden
+     türetiliyor — fiyat zaten Creem ürünü ve mesaj dosyası olmak üzere iki
+     yerde elle senkron, üçüncüsü açılmıyor (bkz. lib/payments/try-display.ts).
+     Dize beklenen şekle uymazsa null döner ve satır HİÇ basılmaz. */
+  const approxTry = (priceLabel: string) => {
+    const amount = approxTryFromUsdLabel(priceLabel);
+    return amount === null ? null : tc("approxTry", { amount });
+  };
 
   return (
     <section id="pricing" className="bg-paper-50 py-20 sm:py-28">
@@ -97,6 +111,11 @@ export function PricingSection() {
             <p className="mt-1.5 text-helper text-stone-600" data-numeric>
               {t("tiers.ai.credits")}
             </p>
+            {approxTry(t("tiers.ai.price")) && (
+              <p className="mt-0.5 text-helper text-stone-600" data-numeric>
+                {approxTry(t("tiers.ai.price"))}
+              </p>
+            )}
 
             <p className="mt-3 text-helper leading-relaxed text-stone-600">
               {t("tiers.ai.tagline")}
@@ -131,6 +150,11 @@ export function PricingSection() {
             <p className="mt-1.5 text-helper text-stone-600" data-numeric>
               {t("tiers.template.credits")}
             </p>
+            {approxTry(t("tiers.template.price")) && (
+              <p className="mt-0.5 text-helper text-stone-600" data-numeric>
+                {approxTry(t("tiers.template.price"))}
+              </p>
+            )}
 
             <p className="mt-3 text-helper leading-relaxed text-stone-600">
               {t("tiers.template.tagline")}
@@ -176,14 +200,23 @@ export function PricingSection() {
                   {t(pack.contracts)}
                   <span className="block text-stone-600">{t(pack.credits)}</span>
                 </dt>
-                <dd className="text-helper font-medium text-ink-950" data-numeric>
+                <dd className="text-right text-helper font-medium text-ink-950" data-numeric>
                   {t(pack.price)}
+                  {approxTry(t(pack.price)) && (
+                    <span className="block font-normal text-stone-600">
+                      {approxTry(t(pack.price))}
+                    </span>
+                  )}
                 </dd>
               </div>
             ))}
           </dl>
 
           <p className="mt-4 text-helper leading-relaxed text-stone-600">{t("packs.footnote")}</p>
+          {/* Tahsilatın dolar olduğunu SÖYLEYEN cümle. Yukarıdaki TL rakamları
+              yaklaşık ve bunu açıkça yazmayan bir ekran, kartına farklı bir
+              tutar düşen kullanıcıya yalan söylemiş olurdu. */}
+          <p className="mt-1.5 text-helper leading-relaxed text-stone-600">{tc("note")}</p>
         </div>
       </Container>
     </section>
