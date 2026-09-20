@@ -8,7 +8,7 @@ import { renderContractPdf } from "@/lib/pdf/render";
 import { PdfRenderError } from "@/lib/pdf/provider";
 import { sectionsSchema } from "@/lib/contracts/schema";
 import { uuidSchema, consumeCreditsResultSchema } from "@/lib/db/schemas";
-import { pdfOperationFor, toContractOrigin } from "@/lib/credits/operations";
+import { PDF_OPERATION } from "@/lib/credits/operations";
 import { isBillingExempt } from "@/lib/credits/billing-exempt";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
@@ -110,7 +110,7 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
 
   const { data: contract } = await supabase
     .from("contracts")
-    .select("id, title, status, workspace_id, contract_type, origin")
+    .select("id, title, status, workspace_id, contract_type")
     .eq("id", contractId)
     .maybeSingle();
   if (!contract) {
@@ -143,20 +143,6 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
     return Response.json({ error: "no_draft" }, { status: 400 });
   }
 
-  /**
-   * PDF'in ücreti sözleşmenin DOĞUŞ YOLUNA bağlı (2026-09-15):
-   *   origin 'ai'       → pdf_generate_ai       (10 kredi)
-   *   origin 'template' → pdf_generate_template ( 3 kredi)
-   *
-   * Altı rotadan bu, işlem adını koşullu seçen TEK rota; diğer beşi şablon
-   * origin'i baştan reddettiği için sabit `pdf_generate_ai` soruyor.
-   *
-   * `contracts.origin` değişmez (contracts_immutable_origin), yani kullanıcı
-   * AI ile ürettiği sözleşmeyi PDF'ten hemen önce ucuz katmana kaydıramaz —
-   * bu satırın güvenilirliği tamamen o tetikleyiciye dayanıyor.
-   */
-  const pdfOperation = pdfOperationFor(toContractOrigin(contract.origin));
-
   /* Platform yöneticisi ücret ödemez (bkz. lib/credits/billing-exempt.ts).
      Muafiyet hem ön kapıyı hem tahsilatı atlar: kapının sorusu "çıktının
      bedelini ödeyebilecek mi", muaf kullanıcı zaten ödemiyor. */
@@ -165,7 +151,7 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
   if (!billingExempt) {
     const affordResult = await dbRpc(
       "contracts/pdf:can_afford",
-      () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: pdfOperation }),
+      () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: PDF_OPERATION }),
       z.boolean(),
     );
     if (!affordResult.ok) return dbResultToResponse(affordResult);
@@ -241,8 +227,8 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
   // Sohbet, taslak, düzenleme ve risk kontrolü 0 kredi (operation_costs,
   // 20260910120000_pay_as_you_go.sql).
   //
-  // TUTAR sözleşmenin origin'ine göre değişiyor (yukarıdaki pdfOperation),
-  // ama "sözleşme başına BİR kez" kuralı değişmedi — ve değişmemeli.
+  // TUTAR tek: sözleşme nasıl doğmuş olursa olsun aynı işlem, aynı kredi
+  // (2026-09-20, tek fiyat). "Sözleşme başına BİR kez" kuralı değişmedi.
   //
   // Anahtar SÖZLEŞMEYE sabit, rastgele değil: aynı sözleşmenin ikinci PDF'i
   // consume_credits'in idempotency kısa devresine takılır ve ücretsiz geçer.
@@ -259,7 +245,7 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
       () =>
         supabase.rpc("consume_credits", {
           p_workspace_id: contract.workspace_id,
-          p_operation: pdfOperation,
+          p_operation: PDF_OPERATION,
           p_contract_id: contractId,
           p_idempotency_key: idempotencyKey,
         }),

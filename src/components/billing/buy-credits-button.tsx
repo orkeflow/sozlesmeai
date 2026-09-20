@@ -24,8 +24,8 @@ import { approxTryFromUsdLabel } from "@/lib/payments/try-display";
  * başına geliyor, sözleşme başına değil.
  */
 const PACKS = [
-  { id: "p3", contracts: "packs.p3.contracts", credits: "packs.p3.credits", price: "packs.p3.price" },
-  { id: "p10", contracts: "packs.p10.contracts", credits: "packs.p10.credits", price: "packs.p10.price" },
+  { id: "p5", contracts: "packs.p5.contracts", credits: "packs.p5.credits", price: "packs.p5.price" },
+  { id: "p15", contracts: "packs.p15.contracts", credits: "packs.p15.credits", price: "packs.p15.price" },
   { id: "p50", contracts: "packs.p50.contracts", credits: "packs.p50.credits", price: "packs.p50.price" },
   { id: "p150", contracts: "packs.p150.contracts", credits: "packs.p150.credits", price: "packs.p150.price" },
 ] as const;
@@ -56,10 +56,10 @@ export function BuyCreditsButton() {
   const locale = useLocale();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<"forbidden" | "unavailable" | "generic" | null>(null);
-  /* Varsayılan 10'luk: tam olarak bir AI sözleşmesi. En küçük paketi
-     varsayılan yapmak kullanıcıyı ürünün ana yoluna yetmeyen bir bakiyeye
-     götürürdü. */
-  const [pack, setPack] = useState<PackId>("p10");
+  /* Varsayılan 5'lik: tam olarak bir sözleşme. Tek fiyatta en küçük paket
+     zaten ürünün bir biriminin karşılığı, yani kullanıcıyı hiçbir şeye
+     yetmeyen bir bakiyede bırakmıyor. */
+  const [pack, setPack] = useState<PackId>("p5");
 
   function start() {
     setError(null);

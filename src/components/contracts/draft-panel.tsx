@@ -72,7 +72,6 @@ function DraftPanel({
   reviewing,
   reviewError,
   suggest,
-  aiEnabled,
   pdfCredits,
   onApprove,
   approving,
@@ -96,20 +95,13 @@ function DraftPanel({
   findings: Finding[];
   onRunReview: () => void;
   reviewing: boolean;
-  reviewError: "limit" | "unavailable" | "generic" | null;
+  reviewError: "limit" | "generic" | null;
   /**
    * Öneri akışının yedi alanı TEK prop olarak geliyor. Bu imza zaten 20 düz
    * prop taşıyor; yedi tane daha eklemek okunmaz hale getirirdi (bkz.
    * suggestion-panel.tsx → SuggestState).
    */
   suggest: SuggestState;
-  /**
-   * `contracts.origin === "ai"`. false ise sözleşme şablondan doğmuş ve o
-   * katman AI kapsamıyor (fiyat kararı 2026-09-15): risk kontrolü ve madde
-   * önerisi düğmeleri RENDER EDİLMEZ — disabled değil, çünkü gri bir düğme
-   * satın alınmamış bir özelliği var gibi gösterir.
-   */
-  aiEnabled: boolean;
   /** PDF'in kredi maliyeti; `null` ise ücret cümlesi gösterilmez. */
   pdfCredits: number | null;
   onApprove: () => void;
@@ -210,22 +202,24 @@ function DraftPanel({
   // "draft"ta risk kontrolü tek birincil aksiyondur; "review"da onay öne
   // geçer; "ready"de ikisi de ikincildir (onay zaten verildi, design.md §5:
   // ekran başına tek birincil aksiyon — burada hiç kalmaması da geçerlidir).
-  // Şablon katmanında risk kontrolü hiç yok, dolayısıyla birincil de olamaz;
-  // orada "draft"ın tek birincil aksiyonu doğrudan onaydır (aşağıya bkz.).
-  const reviewIsPrimary = aiEnabled && status === "draft";
+  const reviewIsPrimary = status === "draft";
 
   /**
-   * ENGELLEYİCİ, 2026-09-15: `draft → review` geçişini yapan TEK kod
-   * /review rotası (`update contracts set status='review'`). Şablon katmanında
-   * risk kontrolü kapalı olduğu için o geçiş hiç olmaz — yani "Onayla" hiç
-   * görünmez, durum `ready` olmaz ve PDF düğmesi de hiç çıkmaz. Kısacası
-   * şablon katmanı satın alınamaz hale gelirdi.
+   * Onay `draft`ta da görünür ve bu KOŞULSUZ, 2026-09-20: `draft → review`
+   * geçişini yapan TEK kod /review rotası (`update contracts set
+   * status='review'`), yani onay yalnızca `review`da görünseydi risk kontrolü
+   * PDF'in zorunlu ön adımı olurdu — her PDF'e bir opus çağrısı eklerdi ve
+   * şablonunu doldurup indirmek isteyen kullanıcıya saf sürtünme olurdu.
+   * Risk kontrolü İSTEĞE BAĞLI kalıyor.
+   *
+   * Tek birincil aksiyon kuralı `reviewIsPrimary` ile korunuyor: `draft`ta
+   * kırmızı olan risk kontrolü, onay ikincil; `review`da tersi.
    *
    * `approveContractAction` sunucuda zaten `.in("status", ["draft","review"])`
    * kabul ediyor, yani bu yalnızca bir görünürlük koşulu; sunucu tarafında
    * gevşetilen bir şey yok.
    */
-  const canApprove = status === "review" || (!aiEnabled && status === "draft");
+  const canApprove = status === "draft" || status === "review";
 
   return (
     // `w-full min-w-0`: tezgâh genişliği ResizeObserver ile ölçülüp belgenin
@@ -412,19 +406,13 @@ function DraftPanel({
             </ul>
           </div>
         )}
-        {aiEnabled && reviewError && (
+        {reviewError && (
           <p className="mt-3 text-helper text-state-error">
-            {t(
-              reviewError === "limit"
-                ? "review.limitReached"
-                : reviewError === "unavailable"
-                  ? "aiUnavailable"
-                  : "review.error",
-            )}
+            {t(reviewError === "limit" ? "review.limitReached" : "review.error")}
           </p>
         )}
 
-        {aiEnabled && !isViewingHistory && <SuggestionPanel state={suggest} />}
+        {!isViewingHistory && <SuggestionPanel state={suggest} />}
       </div>
 
       {!isViewingHistory && (
@@ -446,35 +434,36 @@ function DraftPanel({
 
           {!editMode && canEdit && sections.length > 0 && (
             <div className="flex items-center gap-2">
-              {/* İkisi de yalnızca AI katmanında var (2026-09-15). `secondary`
-                  olmaları ayrı bir kural: ekranın tek birincil aksiyonu risk
-                  kontrolü (taslakta) ya da onay/PDF'tir (design.md §5/§12). */}
-              {aiEnabled && (
-                <>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={suggest.onRun}
-                    disabled={suggest.running || suggest.applyingId !== null}
-                  >
-                    {suggest.running
-                      ? t("suggest.running")
-                      : suggest.items.length > 0
-                        ? t("suggest.rerun")
-                        : t("suggest.run")}
-                  </Button>
-                  <Button
-                    variant={reviewIsPrimary ? "primary" : "secondary"}
-                    size="sm"
-                    onClick={onRunReview}
-                    disabled={reviewing}
-                  >
-                    {reviewing ? t("review.running") : findings.length > 0 ? t("review.rerun") : t("review.run")}
-                  </Button>
-                </>
-              )}
+              {/* Madde önerisi her zaman `secondary`: ekranın tek birincil
+                  aksiyonu risk kontrolü (taslakta), onay (review'da) ya da
+                  PDF'tir (design.md §5/§12). */}
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={suggest.onRun}
+                disabled={suggest.running || suggest.applyingId !== null}
+              >
+                {suggest.running
+                  ? t("suggest.running")
+                  : suggest.items.length > 0
+                    ? t("suggest.rerun")
+                    : t("suggest.run")}
+              </Button>
+              <Button
+                variant={reviewIsPrimary ? "primary" : "secondary"}
+                size="sm"
+                onClick={onRunReview}
+                disabled={reviewing}
+              >
+                {reviewing ? t("review.running") : findings.length > 0 ? t("review.rerun") : t("review.run")}
+              </Button>
               {canApprove && (
-                <Button size="sm" onClick={onApprove} disabled={approving}>
+                <Button
+                  variant={status === "review" ? "primary" : "secondary"}
+                  size="sm"
+                  onClick={onApprove}
+                  disabled={approving}
+                >
                   {t("approve")}
                 </Button>
               )}

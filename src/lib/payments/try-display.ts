@@ -40,7 +40,7 @@ export const USD_TRY_RATE = 48.8;
 /** Kurun okunduğu tarih. Yorumda değil burada, çünkü eskimeyi ölçen şey bu. */
 export const USD_TRY_RATE_READ_AT = "2026-09-19";
 
-/** `$9.99`, `$12`, `$1,299.00` — başında dolar işareti, binlik ayracı isteğe bağlı. */
+/** `$4.99`, `$12`, `$1,299.00` — başında dolar işareti, binlik ayracı isteğe bağlı. */
 const USD_LABEL = /^\s*\$\s*(\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d{1,2}))?\s*$/;
 
 /**
@@ -49,7 +49,7 @@ const USD_LABEL = /^\s*\$\s*(\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d{1,2}))?\s*$/;
  * GİRDİ MESAJ DOSYASINDAKİ DİZENİN KENDİSİ, kodda tutulan bir sayı değil. Sebep
  * tek: fiyat repoda zaten elle senkronlanan iki yerde duruyor (Creem ürünü ve
  * `messages/*.json`) ve TL rakamlarını da yazmak ÜÇÜNCÜ bir senkron noktası
- * açardı. Böyle, `$9.99` bir gün `$12.99` olursa TL satırı kendiliğinden takip
+ * açardı. Böyle, `$4.99` bir gün `$5.99` olursa TL satırı kendiliğinden takip
  * eder ve güncellenecek ikinci bir yer yoktur.
  *
  * EN YAKIN 10'A YUVARLANIR: günlük oynayan bir yaklaşıklıkta `₺488` sahte

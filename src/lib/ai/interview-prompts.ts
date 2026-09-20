@@ -3,7 +3,9 @@ import "server-only";
 import type { LlmSystemBlock } from "@/lib/ai/provider";
 import type { AppLocale } from "@/i18n/routing";
 import {
+  CONTRACT_TYPE_CODES,
   MAX_INTERVIEW_QUESTIONS,
+  getFields,
   type ContractTypeCode,
   type InterviewDecision,
   type InterviewState,
@@ -15,6 +17,11 @@ import {
  * bloklar.
  *
  * ─── BLOK SIRASI BİR MALİYET KALEMİ, SÜS DEĞİL ───
+ *
+ * ÜST SINIR DÖRT: Anthropic bir istekte en fazla dört `cache_control` bloğu
+ * kabul ediyor, beşincisi 400. Bu yüzden tür kuralları ve alan sözlüğü ayrı
+ * bloklar değil, tek blok (bkz. buildInterviewSystemBlocks). Yeni bir statik
+ * blok eklemek isteyen önce mevcutlardan birine katmayı denemeli.
  *
  * 1-4 numaralı bloklar `cacheable: true`, değişken state bloğu DEĞİL ve EN
  * SONDA. Bu sıra tur başına ~2.800 statik token'ın ~%10 fiyatına gelmesi ile
@@ -123,6 +130,65 @@ function jsonSafe(value: unknown): string {
   } catch {
     return "null";
   }
+}
+
+/**
+ * ALAN SÖZLÜĞÜ — modelin `extractedFacts[].field` içine yazabileceği KİMLİKLER.
+ *
+ * Bu blok 2026-09-20'de eklendi, ilk başarılı canlı turdan sonra. Prompt o güne
+ * kadar modele alan kimliklerini HİÇ vermiyordu: `TYPE_RULES` düzyazı tavsiye,
+ * sözlük değil. Sonuç ilk canlı turda görüldü — kullanıcı "Çankaya'daki dairemi
+ * Mert Şahin'e konut olarak, aylık 25.000 TL'ye kiraya veriyorum" dedi, model
+ * türü doğru tespit etti (`rental`) ve olguları `rent_amount`, `property_use`,
+ * `property_location` diye kaydetti. Registry'de bunların hiçbiri yok
+ * (`monthly_rent`, `property_type`, `property_address` var), dolayısıyla
+ * `computeReadiness` hiçbirini saymadı: hazırlık %0, yedi zorunlu alanın hepsi
+ * eksik, ve kullanıcı az önce söylediği kira bedelini yeniden sorulacaktı —
+ * yani ürünün "aynı şeyi iki kez sormam" vaadi kırılıyordu.
+ *
+ * `resolveQuestionField` yalnızca SORULACAK alanı doğruluyor; çıkarılan
+ * olguların kimliğini doğrulayan bir kapı yok ve olmamalı da — bilinmeyen
+ * kimlikli bir olguyu atmak kullanıcının verdiği bilgiyi sessizce çöpe atmak
+ * olurdu. Doğru çözüm kapı değil, sözlük.
+ *
+ * TÜR BİLİNMİYORKEN DOKUZ TÜRÜN HEPSİ VERİLİYOR. İlk turda model hem
+ * sınıflandırma hem çıkarma yapıyor; yalnızca tipsiz kümeyi (contract_purpose,
+ * party_a, party_b) görseydi kira bilgilerini yine uydururdu. Blok `cacheable`
+ * ve metni verilen `code` için turdan tura AYNI, yani önek eşleşmesi bozulmuyor.
+ */
+function buildVocabularyBlock(locale: AppLocale, code: ContractTypeCode | null): string {
+  const tr = locale === "tr";
+  const lines: string[] = [];
+
+  lines.push(
+    tr
+      ? "=== ALAN KİMLİKLERİ (extractedFacts[].field ve questionField YALNIZCA bunlardan olabilir) ==="
+      : "=== FIELD IDS (extractedFacts[].field and questionField may ONLY come from these) ===",
+  );
+  lines.push(
+    tr
+      ? "Bir bilgiyi buradaki kimliklerden birine oturtamıyorsan o olguyu HİÇ yazma; yeni kimlik UYDURMA."
+      : "If a fact does not map onto one of these ids, do not emit it at all; never invent a new id.",
+  );
+
+  const describe = (c: ContractTypeCode | null) =>
+    getFields(c)
+      .map((f) => `${f.id} (${f.requirement}, ${f.inputType})`)
+      .join(", ");
+
+  if (code) {
+    lines.push(`\n${code}: ${describe(code)}`);
+  } else {
+    lines.push(
+      tr
+        ? "\nTür henüz belirlenmedi. Önce türü seç, SONRA o türün listesindeki kimlikleri kullan:"
+        : "\nThe type is not determined yet. Pick the type first, THEN use the ids from that type's list:",
+    );
+    lines.push(`(tür yok): ${describe(null)}`);
+    for (const c of CONTRACT_TYPE_CODES) lines.push(`${c}: ${describe(c)}`);
+  }
+
+  return lines.join("\n");
 }
 
 /**
@@ -246,9 +312,22 @@ export function buildInterviewSystemBlocks(args: {
     { text: tr ? CORE_RULES_TR : CORE_RULES_EN, cacheable: true },
   ];
 
-  if (code) {
-    blocks.push({ text: (tr ? TYPE_RULES_TR : TYPE_RULES_EN)[code], cacheable: true });
-  }
+  /**
+   * TÜR KURALLARI + ALAN SÖZLÜĞÜ TEK BLOKTA, ve bu bir zorunluluk:
+   * Anthropic en fazla DÖRT `cache_control` bloğu kabul ediyor
+   * ("A maximum of 4 blocks with cache_control may be provided. Found 5.").
+   * Sözlük ayrı bir beşinci blok olarak eklendiğinde tür belirlendikten
+   * SONRAKİ ilk tur 500 verdi — ilk tur geçmişti, çünkü tür yokken tür bloğu
+   * hiç eklenmiyor ve sayı dörtte kalıyordu.
+   *
+   * Birleştirmek cacheability'yi bozmuyor: iki metin de verilen `code` için
+   * turdan tura bayt bayt aynı.
+   */
+  const vocabulary = buildVocabularyBlock(locale, code);
+  blocks.push({
+    text: code ? `${(tr ? TYPE_RULES_TR : TYPE_RULES_EN)[code]}\n\n${vocabulary}` : vocabulary,
+    cacheable: true,
+  });
 
   blocks.push({ text: tr ? JURISDICTION_TR : JURISDICTION_EN, cacheable: true });
   blocks.push({ text: tr ? QUESTION_STRATEGY_TR : QUESTION_STRATEGY_EN, cacheable: true });

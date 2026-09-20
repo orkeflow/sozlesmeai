@@ -22,13 +22,7 @@ export type Suggestion = {
 export type SuggestState = {
   items: Suggestion[];
   running: boolean;
-  /**
-   * `unavailable` (403 ai_not_available) tip düzeyinde taşınıyor ama bu panel
-   * ŞABLON KATMANINDA HİÇ RENDER EDİLMİYOR (draft-panel.tsx, `aiEnabled`),
-   * dolayısıyla pratikte buraya ulaşamaz. Birleşimi daraltmak, çağıranın
-   * hatasını burada bir cast'e zorlardı — ucuz olan tipi geniş tutmak.
-   */
-  error: "limit" | "unavailable" | "generic" | null;
+  error: "limit" | "generic" | null;
   applyError: boolean;
   /** O an taslağa yazılan önerinin id'si — yalnızca o kartın butonu kilitlenir. */
   applyingId: string | null;

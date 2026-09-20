@@ -36,25 +36,22 @@ type TurnEvent =
  * yaşanan istemci önbelleği tuzağını tekrarlamamak için).
  */
 /**
- * /review ve /suggest'in iki ayırt edilebilir başarısızlığı.
+ * /review ve /suggest'in ayırt edilebilir başarısızlığı.
  *
  * `limit` = 429 operation_limit_reached: sözleşme başına çalıştırma kotası
  * doldu (operation_costs.per_contract_limit). Tekrar denemek işe YARAMAZ, o
- * yüzden kullanıcıya ayrı bir metin gösterilir.
+ * yüzden kullanıcıya ayrı bir metin gösterilir — her non-2xx'i tek bir mesaja
+ * indirmek bu dosyanın daha önce yaptığı hataydı.
  *
- * `unavailable` = 403 ai_not_available: sözleşme şablondan doğmuş, o katman
- * AI kapsamıyor (2026-09-15). Normalde erişilemez — düğmeler render bile
- * edilmiyor — ama açık kalmış eski bir sekme bu yanıtı alabilir. `generic`e
- * düşürmek "tekrar dene" demek olurdu; durum KALICI (contracts.origin
- * değişmez), yani bu ayrımın olmaması tam olarak bu dosyanın daha önce
- * yaptığı hatanın (her non-2xx'i tek bir mesaja indirmek) tekrarı olurdu.
+ * 2026-09-20'ye kadar üçüncü bir dal vardı (`unavailable` = 403
+ * ai_not_available, şablon katmanı AI kapsamıyordu). Tek fiyata geçişle o
+ * yanıt artık hiç üretilmiyor.
  */
-type OperationError = "limit" | "unavailable" | "generic" | null;
+type OperationError = "limit" | "generic" | null;
 
 function toOperationError(error: unknown): OperationError {
   if (!(error instanceof Error)) return "generic";
   if (error.message === "operation_limit_reached") return "limit";
-  if (error.message === "ai_not_available") return "unavailable";
   return "generic";
 }
 
@@ -79,7 +76,6 @@ function ContractWorkspace({
   initialFindings,
   initialShares,
   initialFormRequirement,
-  aiEnabled,
   pdfCredits,
 }: {
   contractId: string;
@@ -93,12 +89,6 @@ function ContractWorkspace({
   initialShares: ShareEntry[];
   /** `contract_types.form_requirement`; tür yoksa veya sözlükte değilse null. */
   initialFormRequirement: FormRequirement | null;
-  /**
-   * `contracts.origin === "ai"`. false ise sözleşme şablondan doğmuş: sohbet
-   * paneli HİÇ render edilmez, risk kontrolü ve madde önerisi düğmeleri yoktur
-   * ve ekran tek kolona düşer (design.md §8'in şablon varyantı).
-   */
-  aiEnabled: boolean;
   /**
    * PDF'in kredi maliyeti (`operation_costs.credits`, sunucuda okunuyor).
    * `null` = okunamadı; o zaman ücret cümlesi hiç gösterilmez — eksik bir
@@ -117,7 +107,7 @@ function ContractWorkspace({
    * sekmeyi etkiler.
    */
   const [mobileTab, setMobileTab] = React.useState<"chat" | "draft">(
-    !aiEnabled || (initialMessages.length === 0 && initialVersions.length > 0) ? "draft" : "chat",
+    initialMessages.length === 0 && initialVersions.length > 0 ? "draft" : "chat",
   );
 
   const [messages, setMessages] = React.useState(initialMessages);
@@ -175,7 +165,6 @@ function ContractWorkspace({
   const sendMessage = async (text: string) => {
     // Şablon katmanında AI yok. Düğmeler zaten render edilmiyor; bu satır
     // açık kalmış eski bir sekmenin çift tıkına karşı — sunucu da 403 döner.
-    if (!aiEnabled) return;
     setChatError(null);
     setMessages((prev) => [...prev, { id: `local-${Date.now()}`, role: "user", content: text }]);
     setIsStreaming(true);
@@ -281,7 +270,6 @@ function ContractWorkspace({
   const handleRunReview = async () => {
     // Şablon katmanında AI yok. Düğmeler zaten render edilmiyor; bu satır
     // açık kalmış eski bir sekmenin çift tıkına karşı — sunucu da 403 döner.
-    if (!aiEnabled) return;
     setReviewing(true);
     setReviewError(null);
     try {
@@ -304,7 +292,6 @@ function ContractWorkspace({
   const handleRunSuggest = async () => {
     // Şablon katmanında AI yok. Düğmeler zaten render edilmiyor; bu satır
     // açık kalmış eski bir sekmenin çift tıkına karşı — sunucu da 403 döner.
-    if (!aiEnabled) return;
     setSuggesting(true);
     setSuggestError(null);
     setSuggestApplyError(false);
@@ -433,7 +420,7 @@ function ContractWorkspace({
     <div className="flex h-[70dvh] min-h-[520px] flex-col overflow-hidden rounded-[var(--radius)] border border-stone-200 lg:h-[78dvh] lg:flex-row">
       {/* Sekme çubuğu yalnızca iki panel varken anlamlı; şablon yolunda tek
           kolon var, sekme göstermek olmayan bir panele işaret ederdi. */}
-      <div className={`contract-chat border-b border-stone-200 bg-paper-50 lg:hidden ${aiEnabled ? "flex" : "hidden"}`}>
+      <div className="contract-chat flex border-b border-stone-200 bg-paper-50 lg:hidden">
         {(["chat", "draft"] as const).map((tab) => (
           <button
             key={tab}
@@ -450,18 +437,16 @@ function ContractWorkspace({
         ))}
       </div>
 
-      {aiEnabled && (
-        <div className={`contract-chat min-h-0 lg:w-2/5 lg:shrink-0 ${mobileTab === "chat" ? "flex-1" : "hidden lg:flex"}`}>
-          <ChatPanel
-            messages={messages}
-            streamingText={streamingText}
-            isStreaming={isStreaming}
-            error={chatError}
-            disabled={!canEdit}
-            onSend={sendMessage}
-          />
-        </div>
-      )}
+      <div className={`contract-chat min-h-0 lg:w-2/5 lg:shrink-0 ${mobileTab === "chat" ? "flex-1" : "hidden lg:flex"}`}>
+        <ChatPanel
+          messages={messages}
+          streamingText={streamingText}
+          isStreaming={isStreaming}
+          error={chatError}
+          disabled={!canEdit}
+          onSend={sendMessage}
+        />
+      </div>
 
       <div className={`min-h-0 flex-1 ${mobileTab === "draft" ? "flex-1" : "hidden lg:flex"}`}>
         <DraftPanel
@@ -490,7 +475,6 @@ function ContractWorkspace({
             onApply: handleApplySuggestion,
             onDismiss: handleDismissSuggestion,
           }}
-          aiEnabled={aiEnabled}
           pdfCredits={pdfCredits}
           onApprove={handleApprove}
           approving={approving}

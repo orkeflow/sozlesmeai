@@ -29,6 +29,12 @@ import type { LlmToolDef } from "@/lib/ai/provider";
  *
  * Opsiyonel alanlar `required`dan çıkarılarak değil, `type: [..., "null"]`
  * ile ifade edilir; strict alt küme eksik `required` kabul etmiyor.
+ *
+ * 3. NULLABLE BİR ENUM `type` ALMAZ. `enum` tek başına kısıtlıyor; yanına bir
+ *    `type: ["string", "null"]` yazmak 400 veriyor ("Enum value 'service'
+ *    does not match declared type"). Null değeri enum'un İÇİNE yazılır.
+ *    Bu kural canlıda, `contractTypeCode` bütün görüşme yolunu düşürdükten
+ *    sonra öğrenildi — ayrıntısı o alanın yorumunda.
  */
 
 /** Kaç olgu/çelişki/varsayım kabul edileceği — şemaya değil buraya yazılır. */
@@ -114,7 +120,25 @@ export const INTERVIEW_TOOL: LlmToolDef = {
     type: "object",
     properties: {
       contractTypeCode: {
-        type: ["string", "null"],
+        /**
+         * `type` BİLEREK YOK — `enum` tek başına zaten kısıtlıyor ve ikisini
+         * birlikte yazmak `strict: true` altında 400 veriyor:
+         *   "Enum value 'service' does not match declared type '['string','null']'"
+         *
+         * Bu satır 2026-09-20'ye kadar `type: ["string", "null"]` taşıyordu ve
+         * hata GÖRÜLMEMİŞTİ, çünkü sağlayıcı hesabında bakiye yokken istekler
+         * şema değerlendirilmeden reddediliyordu. Bakiye gelir gelmez GÖRÜŞME
+         * YOLUNUN TAMAMI bu tek satır yüzünden 500 verdi.
+         *
+         * Dört biçim canlı API'ye soruldu: `type` dizisi + enum → 400;
+         * yalnızca enum → kabul, model alanı doğru dolduruyor; `anyOf` →
+         * kabul ama model alanı boş bırakıyor; enum'suz `type` dizisi → kabul
+         * ama model aracı hiç çağırmıyor. Yani bu, üçü arasında çalışan tek
+         * seçenek değil, en iyi davrananı.
+         *
+         * KURAL (yukarıdaki strict alt küme listesine ek): nullable bir enum
+         * `type` ALMAZ; null değeri enum'un içine yazılır.
+         */
         enum: [...CONTRACT_TYPE_CODES, null],
         description:
           "Tespit ettiğin sözleşme türü. Emin değilsen null bırak — yanlış tür, yanlış soru listesi demek.",

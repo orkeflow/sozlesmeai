@@ -245,32 +245,27 @@ sense, so they are gone from this section rather than moved: a cancelled feature
 
 #### 6.9 Price
 
-There are two prices, and the comparison between them *is* the section's message: a
-contract drafted with AI and a contract filled in from a template are different products
-at different prices. The earlier rule — "one centred card, there is nothing to compare
-against" — is retired (2026-09-15); it described a single-price product that no longer
-exists. This is **not** a return to the tiered packages dropped on 2026-09-10: nobody
-buys a tier, each contract pays for the path it was made on, and credits are spent
-freely across both.
+There is one price, and it covers every contract: whether it was drafted with AI or
+filled in from a ready template, the PDF costs the same and the same features are
+included. The two-card comparison introduced on 2026-09-15 is retired (2026-09-20)
+along with the two tiers it described — with one price there is nothing to compare
+against, so the section goes back to a single centred card. This is **not** a return to
+the tiered packages dropped on 2026-09-10: nobody buys a tier.
 
-- Two cards side by side from `sm` up, stacked below; centred, ~48rem total
-- The AI card is the emphasised one: `paper-50` surface, `ink-950` border. The template
-  card is quieter: `paper-100` surface, `stone-200` border. Hierarchy comes from surface
-  and border weight — **never** from a second red
-- Each card shows: price in large heading type with `data-numeric`, the `/ contract`
-  unit in auxiliary text, the credit cost, a one-line tagline, and 4–5 lines of what is
-  included
-- The template card carries one extra plain line stating what it does **not** include
-  (risk check, AI clause suggestions, AI editing). This is a boundary, not a downsell —
-  it must read as information
-- **Neither card carries a button.** The section's single red CTA (§3, §5) sits below
-  both cards and is shared by them
+- One card, centred, ~24rem; the packs list below it is wider (~48rem) and shares its
+  centre line. Surface `paper-50`, border `ink-950`
+- The card shows: price in large heading type with `data-numeric`, the `/ contract` unit
+  in auxiliary text, the credit cost, a one-line tagline, and the lines of what is
+  included — both routes' capabilities in one list, because they are one product now
+- No "what it does not include" line. That line existed to mark the boundary between the
+  two tiers; there is no boundary left to state
+- **The card carries no button.** The section's single red CTA (§3, §5) sits below it
 - Below the CTA, the packs: four rows as a plain list, not cards. Cards inside cards are
   forbidden here. Each row leads with what the pack buys in **contracts** and carries the
-  credit amount underneath as auxiliary text — "1 AI contract or 3 templates" over
-  "10 credits", price on the right. A row never names a single contract count: credit is
-  spent freely across both tiers, so both conversions are stated. Any quantity discount
-  belongs on the credit line, not the contract line
+  credit amount underneath as auxiliary text — "3 contracts" over "15 credits", price on
+  the right. Every pack is a whole number of contracts; a pack that would leave an
+  unspendable remainder is not sold. Any quantity discount belongs on the credit line,
+  not the contract line
 - One plain closing line stating when the charge happens — still the single most
   important sentence in the section, and still must not read as marketing
 
@@ -328,13 +323,13 @@ Purpose: to make the balance and where it went legible, and to keep the path to 
 contract one click away.
 
 - Tone: calm, low-density; no upsell surface anywhere, because there is nothing to upsell to
-- Metric row: 3–4 key numbers only (total contracts, drafts, ready, and AI contracts left —
+- Metric row: 3–4 key numbers only (total contracts, drafts, ready, and contracts left —
   the fourth card is denominated in contracts like the other three, falling back to credits
   only when the per-PDF cost cannot be read)
 - Credit summary: `ink-950` card — balance and spend over the last 30 days side by side, the
   two large figures unchanged. Under the balance figure, one auxiliary line converting it to
-  contracts ("enough for 1 AI or 3 template contracts"). That line also carries the
-  out-of-credit state, so there is no separate low-balance branch
+  contracts ("enough for 3 contracts"). That line also carries the out-of-credit state, so
+  there is no separate low-balance branch
 - Under the balance, one auxiliary line: normally what a contract costs; when the balance
   runs low, a **calm inline message**, never an aggressive banner
 - Spending graph: `brand-red-600` single emphasis series, other series gray
@@ -361,19 +356,21 @@ not of a purchased tier.
 
 This screen is the heart of the product.
 
-### Template-origin variant
+### Approve is reachable from `draft`
 
-A contract created from a ready template has **no AI surface** (pricing decision,
-2026-09-15): the left chat panel is not rendered at all and the screen becomes a single
-column showing only the document. The mobile tab bar disappears with it, since there is
-no second panel to switch to. The risk-check and AI-clause-suggestion buttons are **not
-rendered** — never rendered-and-disabled, which would advertise a capability this
-contract cannot have.
+The `draft → review` transition is performed only by the risk check. If "Approve" were
+shown only in `review`, the check would become a mandatory step in front of every PDF —
+an opus call the user did not ask for, and pure friction for someone who filled in a
+template. So approval is available from both `draft` and `review`, and the risk check
+stays optional.
 
-One consequence has to be designed for rather than discovered: the `draft → review`
-transition is performed only by the risk check, so with the check gone "Approve" must be
-reachable directly from `draft` — otherwise the contract can never reach `ready` and its
-PDF button never appears.
+The one-primary-action rule still holds, through emphasis rather than availability: in
+`draft` the risk check is the red button and approval is secondary; in `review` they
+swap.
+
+(Until 2026-09-20 this section described a template-origin screen with no AI surface at
+all. That variant is gone with the two-tier price — every contract now has the chat
+panel, the risk check and clause suggestions.)
 
 ### Left panel: AI chat / information gathering
 

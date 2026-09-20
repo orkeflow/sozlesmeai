@@ -10,7 +10,7 @@ import { MetricCard } from "@/components/dashboard/metric-card";
 import { ReadyTemplatesStrip } from "@/components/dashboard/ready-templates-strip";
 import { RoleBadge } from "@/components/dashboard/role-badge";
 import { isKnownReason } from "@/lib/credits/reasons";
-import { equivalentMessageKind, type ContractEquivalents } from "@/lib/credits/contract-equivalents";
+import { equivalentMessageKind } from "@/lib/credits/contract-equivalents";
 import { cn } from "@/lib/utils";
 import type { Database } from "@/lib/supabase/types";
 
@@ -49,9 +49,9 @@ type Wallet = {
   spentLast30Days: number;
   series: { weekStart: string; consumed: number }[];
   ledger: LedgerEntry[];
-  /** Bakiyenin sözleşme karşılığı; PDF kredi maliyetleri okunamadıysa null ve
+  /** Bakiyenin sözleşme karşılığı; PDF kredi maliyeti okunamadıysa null ve
    *  o zaman her yerde kredi cinsine düşülür. */
-  equivalents: ContractEquivalents | null;
+  equivalents: number | null;
 };
 
 type Member = { userId: string; role: WorkspaceRole; createdAt: string; fullName: string; email: string };
@@ -106,10 +106,11 @@ function WorkspaceOverview({
         <MetricCard label={tMetrics("drafts")} value={stats.drafts} />
         <MetricCard label={tMetrics("ready")} value={stats.ready} />
         {/* Dördüncü kart bakiyeyi ÜRÜN cinsinden okur; maliyet okunamadıysa
-            kredi cinsine düşer. Şeridin geri kalanı sözleşme sayıyor. */}
+            kredi cinsine düşer. Şeridin geri kalanı sözleşme sayıyor.
+            `!== null`, kısa devre değil: 0 geçerli bir sözleşme sayısı. */}
         {wallet &&
-          (wallet.equivalents ? (
-            <MetricCard label={tMetrics("remainingAiContracts")} value={wallet.equivalents.ai} />
+          (wallet.equivalents !== null ? (
+            <MetricCard label={tMetrics("remainingContracts")} value={wallet.equivalents} />
           ) : (
             <MetricCard label={tMetrics("remainingCredits")} value={wallet.balance} />
           ))}
@@ -134,12 +135,11 @@ function WorkspaceOverview({
                   </p>
                   {/* design.md §7.2'nin iki büyük sayısı duruyor; sözleşme
                       karşılığı rakamın ALTINDA yardımcı satır. */}
-                  {wallet.equivalents && (
+                  {wallet.equivalents !== null && (
                     <p className="mt-1 text-helper leading-relaxed text-stone-400">
-                      {tCredits(
-                        `equivalent.${equivalentMessageKind(wallet.equivalents)}`,
-                        wallet.equivalents,
-                      )}
+                      {tCredits(`equivalent.${equivalentMessageKind(wallet.equivalents)}`, {
+                        count: wallet.equivalents,
+                      })}
                     </p>
                   )}
                 </div>
@@ -154,7 +154,7 @@ function WorkspaceOverview({
                   "bakiyen azalıyor" yazıyordu; o eşik yanlıştı (2 kredi de hiçbir
                   şeye yetmiyor ama uyarı vermiyordu) ve durumu zaten yukarıdaki
                   equivalent.none satırı daha kesin söylüyor. Kalan cümle rakam
-                  taşımıyor — 10/3 metne sabit yazılmış son kopya olan
+                  taşımıyor — kredi maliyeti metne sabit yazılmış son kopya olan
                   perContractNote bu yüzden silindi. */}
               <p className="mt-4 text-helper leading-relaxed text-stone-400">
                 {tCredits("chargeNote")}{" "}

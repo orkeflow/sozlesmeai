@@ -10,7 +10,7 @@ import {
   consumeCreditsResultSchema,
   contractOperationQuotaResultSchema,
 } from "@/lib/db/schemas";
-import { aiEnabledFor, toContractOrigin } from "@/lib/credits/operations";
+import { PDF_OPERATION } from "@/lib/credits/operations";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { isBillingExempt } from "@/lib/credits/billing-exempt";
 import { logAppError } from "@/lib/dev/error-log";
@@ -58,7 +58,7 @@ export const POST = withApiErrors("contracts/review", async function POST(
 
   const { data: contract } = await supabase
     .from("contracts")
-    .select("id, workspace_id, origin")
+    .select("id, workspace_id")
     .eq("id", contractId)
     .maybeSingle();
   if (!contract) {
@@ -75,22 +75,6 @@ export const POST = withApiErrors("contracts/review", async function POST(
     return Response.json({ error: "unauthorized" }, { status: 403 });
   }
 
-  /**
-   * ŞABLON KATMANI AI KAPSAMAZ (fiyat kararı 2026-09-15). Şablondan doğan
-   * sözleşmenin PDF'i 3 kredi, AI ile üretilenin 10 — aradaki farkın karşılığı
-   * tam olarak bu kapı.
-   *
-   * 403, 402 değil: para sorunu yok, kredi yüklemek bu kapıyı açmaz. 429 de
-   * değil: kota dolmadı, durum kalıcı (contracts.origin DEĞİŞMEZ), yani tekrar
-   * denemek hiçbir zaman işe yaramaz. İstemcide düğmeler zaten render
-   * edilmiyor; bu kapı eski bir sekme ya da doğrudan istek içindir.
-   *
-   * İkinci kat DB'de: create_contract_version şablon origin'de 'manual'
-   * dışındaki her kaynağı reddediyor (20260915110000).
-   */
-  if (!aiEnabledFor(toContractOrigin(contract.origin))) {
-    return Response.json({ error: "ai_not_available" }, { status: 403 });
-  }
 
   const { data: latestVersion } = await supabase
     .from("contract_versions")
@@ -107,9 +91,8 @@ export const POST = withApiErrors("contracts/review", async function POST(
 
   // Risk kontrolünün kendisi 0 kredi (ücret PDF'te düşüyor), o yüzden kapı
   // PDF'in işlemini sorar — turn rotasındakiyle aynı gerekçe: sıfır bakiyeli
-  // bir hesabın sınırsız LLM token'ı yakmasını engellemek. Origin kapısından
-  // sonra bu rota yalnızca 'ai' sözleşmelerde çalışıyor, dolayısıyla sorulan
-  // işlem sabit `pdf_generate_ai` (10 kredi).
+  // bir hesabın sınırsız LLM token'ı yakmasını engellemek. Tek fiyatta sorulan
+  // işlem `pdf_generate` (5 kredi).
   /* Sözleşme başına çalıştırma sınırı (20260913170000). can_afford ile aynı
      yerde ve aynı nedenle: sağlayıcı token'ı yanmadan ÖNCE. Fark şu — bu
      işlem 0 kredi olduğu için arkada telafi edici bir düşüm yok, yani bu
@@ -138,7 +121,7 @@ export const POST = withApiErrors("contracts/review", async function POST(
   if (!(await isBillingExempt())) {
     const affordResult = await dbRpc(
       "contracts/review:can_afford",
-      () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: "pdf_generate_ai" }),
+      () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: PDF_OPERATION }),
       z.boolean(),
     );
     if (!affordResult.ok) return dbResultToResponse(affordResult);

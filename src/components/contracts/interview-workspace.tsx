@@ -6,11 +6,15 @@ import { useTranslations } from "next-intl";
 
 import {
   InterviewPanel,
+  type FactGroups,
+  type FactItem,
   type InterviewError,
+  type InterviewPhase,
   type InterviewQuestion,
   type InterviewTurn,
+  type ReadinessField,
 } from "@/components/contracts/interview-panel";
-import { InterviewProgress, type ReadinessField } from "@/components/contracts/interview-progress";
+import { DocumentPreview } from "@/components/templates/document-preview";
 import {
   computeReadiness,
   getField,
@@ -18,18 +22,32 @@ import {
   MAX_INTERVIEW_QUESTIONS,
   type InterviewState,
 } from "@/lib/contracts/interview";
+import type { ContractSection } from "@/lib/contracts/schema";
 import type { AppLocale } from "@/i18n/routing";
 
 /**
  * Görüşme ekranının orkestratörü — `contract-workspace.tsx`in görüşme
- * aşamasındaki karşılığı. Aynı iki panelli yerleşim (design.md §8, §11):
- * masaüstünde yan yana, mobilde tek kolon + sekme.
+ * aşamasındaki karşılığı, ama artık landing tezgâhıyla (`demo-ai-panel.tsx`)
+ * AYNI YERLEŞİMDE: solda görüşme, sağda gerçek A4 belge. Eskiden sağ sütun bir
+ * "hazırlık" paneliydi, yani kullanıcı görüşme boyunca ürettiği belgeyi hiç
+ * görmüyordu; o panelin parçaları sol sütunun aksiyon çubuğuna taşındı.
+ *
+ * DÖRT FAZ: `prompt → interview → generating → done`.
+ *
+ * `prompt` olağan giriş DEĞİL — ilk cümle `/contracts/new`in "Anlatarak"
+ * sekmesinde yazılıyor ve ilk tur sunucuda, yönlendirmeden önce koşuyor
+ * (bkz. `createContractAction` ve `lib/ai/interview-turn.ts`). Bu faz iki
+ * durum için duruyor: bu değişiklikten önce açılmış sözleşmeler ve ilk turu
+ * başarısız olup yine de yaratılmış olanlar. Silinmesi onları çıkmaza sokardı.
  *
  * `contract-workspace.tsx`teki `chatError` boolean'ı BURADA TEKRARLANMIYOR:
  * hata durumu baştan bir union (`InterviewError`), çünkü 402 (kredi bitti),
  * 429 (tur hakkı doldu) ve 409 (state eskidi) kullanıcının yapacağı şey
  * bakımından birbirinden farklı ve hiçbirinde "tekrar dene" doğru cevap değil.
  */
+
+/** Maddelerin sağdaki belgeye tek tek düşme aralığı. */
+const REVEAL_MS = 150;
 
 type TurnResponse = {
   revision: number;
@@ -48,12 +66,14 @@ type TurnResponse = {
 
 function InterviewWorkspace({
   contractId,
+  contractTitle,
   locale,
   canEdit,
   initialState,
   initialRevision,
 }: {
   contractId: string;
+  contractTitle: string;
   locale: AppLocale;
   canEdit: boolean;
   initialState: InterviewState;
@@ -68,11 +88,34 @@ function InterviewWorkspace({
   const [error, setError] = React.useState<InterviewError>(null);
   const [generating, setGenerating] = React.useState(false);
   const [draftError, setDraftError] = React.useState(false);
-  const [mobileTab, setMobileTab] = React.useState<"interview" | "progress">("interview");
+  const [mobileTab, setMobileTab] = React.useState<"interview" | "preview">("interview");
 
   const [turns, setTurns] = React.useState<InterviewTurn[]>(() =>
     initialState.transcript.map((entry, i) => ({ id: `t-${i}`, role: entry.role, text: entry.text })),
   );
+
+  const [phase, setPhase] = React.useState<InterviewPhase>(() =>
+    initialState.transcript.length === 0 && initialState.interview.questionCount === 0
+      ? "prompt"
+      : "interview",
+  );
+
+  /** Taslak üretilince sağ sütuna madde madde düşen bölümler. */
+  const [sections, setSections] = React.useState<ContractSection[]>([]);
+
+  /**
+   * Zamanlayıcı kimlikleri SABİT bir ref dizisinde. Dizi kimliği hiçbir yerde
+   * yeniden atanmıyor; atanırsa unmount temizliği eski diziyi boşaltır ve
+   * sonradan kurulan zamanlayıcılar kaçar.
+   */
+  const timers = React.useRef<ReturnType<typeof setTimeout>[]>([]);
+  React.useEffect(() => {
+    const ids = timers.current;
+    return () => {
+      for (const id of ids) clearTimeout(id);
+      ids.length = 0;
+    };
+  }, []);
 
   const code = toContractTypeCode(state.contractType);
 
@@ -108,23 +151,39 @@ function InterviewWorkspace({
   const [maxQuestions, setMaxQuestions] = React.useState(MAX_INTERVIEW_QUESTIONS);
   const capped = questionCount >= maxQuestions;
 
-  const facts = React.useMemo(
-    () =>
-      Object.entries(state.facts).map(([id, fact]) => {
-        const field = getField(code, id);
-        return {
-          id,
-          label: field ? t(field.labelKey) : id,
-          value:
-            typeof fact.value === "string" ? fact.value : JSON.stringify(fact.value),
-        };
-      }),
-    [state.facts, code, t],
-  );
+  /**
+   * "İlk mesajından çıkarıldı" listesi bu kümeden türetiliyor — `fact.source`
+   * DEĞİL. `mergeInterviewStep` her olguyu `ai_extraction` damgalıyor, yani
+   * kaynağa bakan bir filtre sonraki cevapları da bu listeye koyar ve başlık
+   * yalan söylerdi. Mount anındaki state ise tam olarak ilk turun çıktısı.
+   *
+   * `useRef` DEĞİL `useState`: bu küme render sırasında okunuyor ve bir ref'i
+   * render'da okumak React'ın kendi kuralını çiğniyor (`react-hooks/refs`).
+   * Tembel başlatıcı da tam olarak bunun için var — küme bir kez türetiliyor
+   * ve bir daha değişmiyor, yani yeniden render tetiklemesi de gerekmiyor.
+   */
+  const [initialFactIds] = React.useState(() => new Set(Object.keys(initialState.facts)));
+
+  const facts: FactGroups = React.useMemo(() => {
+    const groups: FactGroups = { extracted: [], defaults: [], collected: [] };
+    for (const [id, fact] of Object.entries(state.facts)) {
+      const field = getField(code, id);
+      const item: FactItem = {
+        id,
+        label: field ? t(field.labelKey) : id,
+        value: typeof fact.value === "string" ? fact.value : JSON.stringify(fact.value),
+      };
+      if (fact.source === "system_default") groups.defaults.push(item);
+      else if (initialFactIds.has(id)) groups.extracted.push(item);
+      else groups.collected.push(item);
+    }
+    return groups;
+  }, [state.facts, code, t, initialFactIds]);
 
   const answer = async (text: string) => {
     setError(null);
     setPending(true);
+    setPhase("interview");
     setTurns((prev) => [...prev, { id: `local-${Date.now()}`, role: "user", text }]);
 
     try {
@@ -185,33 +244,64 @@ function InterviewWorkspace({
   const generateDraft = async () => {
     setDraftError(false);
     setGenerating(true);
+    setPhase("generating");
+    setSections([]);
     try {
       const res = await fetch(`/api/contracts/${contractId}/draft`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ locale }),
       });
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as { error?: string; sections?: ContractSection[] };
       if (!res.ok) {
         if (data?.error === "insufficient_credits") setError("credits");
         else setDraftError(true);
+        setPhase("interview");
         return;
       }
-      // Taslak yazıldı: `contracts.current_version_id` artık dolu, yani sayfa
-      // yeniden yüklendiğinde mevcut sözleşme ekranına düşecek. Burada yerel
-      // state'e taslak koymuyoruz — tek doğruluk kaynağı sunucu.
-      router.refresh();
+
+      /**
+       * Taslak ZATEN KAYITLI: `/draft`, `create_contract_version`i kendi
+       * transaction'ında çağırıyor. Burada `router.refresh()` ÇAĞRILMIYOR —
+       * çağrılsaydı sunucu sürüm satırını görür, ekran `ContractWorkspace`e
+       * atlar ve `done` fazı hiç görünmezdi. Yenileme "Düzenlemeye geç"e
+       * bırakıldı.
+       *
+       * Maddeler tek tek düşüyor. Veri o anda elde — bu bir sunum tercihi,
+       * bir yükleme taklidi değil: "Oluşturuluyor…" satırı gerçek ağ
+       * beklemesi boyunca duruyor, burası ondan sonrası.
+       */
+      const full = data.sections ?? [];
+      if (full.length === 0) {
+        setPhase("done");
+        return;
+      }
+      full.forEach((section, index) => {
+        timers.current.push(
+          setTimeout(
+            () => {
+              setSections((prev) => [...prev, section]);
+              if (index === full.length - 1) setPhase("done");
+            },
+            REVEAL_MS * (index + 1),
+          ),
+        );
+      });
     } catch {
       setDraftError(true);
+      setPhase("interview");
     } finally {
       setGenerating(false);
     }
   };
 
+  /** Sunucu sürüm satırını görür ve ekranı `ContractWorkspace`e devreder. */
+  const openContract = () => router.refresh();
+
   return (
-    <div className="flex h-[70dvh] min-h-[520px] flex-col overflow-hidden rounded-[var(--radius)] border border-stone-200 lg:h-[78dvh] lg:flex-row">
+    <div className="flex min-h-0 flex-col overflow-hidden rounded-[var(--radius)] border border-stone-200 lg:h-[40rem] lg:flex-row">
       <div className="flex border-b border-stone-200 bg-paper-50 lg:hidden">
-        {(["interview", "progress"] as const).map((tab) => (
+        {(["interview", "preview"] as const).map((tab) => (
           <button
             key={tab}
             type="button"
@@ -222,13 +312,24 @@ function InterviewWorkspace({
                 : "flex-1 border-b-2 border-transparent py-2.5 text-center text-body text-stone-600"
             }
           >
-            {tab === "interview" ? t("title") : t("readinessTitle")}
+            {tab === "interview" ? t("tabConversation") : t("tabPreview")}
           </button>
         ))}
       </div>
 
-      <div className={`min-h-0 lg:flex lg:w-3/5 lg:shrink-0 ${mobileTab === "interview" ? "flex-1" : "hidden lg:flex"}`}>
+      {/* `lg:flex-none` ŞART: mobilde tek kolonu doldurmak için `flex-1`
+          veriliyor, ama `flex-1` = `flex: 1 1 0%` ve o `flex-basis: 0`
+          masaüstünde `lg:w-2/5`i eziyor — iki sütun 50/50 oluyordu.
+          `lg:shrink-0` bunu engellemiyor: küçülmeyi durduruyor, BÜYÜMEYİ
+          değil. Ölçülen sonuç: düzeltmeden önce sol sütun 559px, sonra 448px
+          (1120px kapsayıcının 2/5'i). */}
+      <div
+        className={`min-h-0 lg:flex lg:w-2/5 lg:flex-none lg:border-r lg:border-stone-200 ${
+          mobileTab === "interview" ? "flex-1" : "hidden lg:flex"
+        }`}
+      >
         <InterviewPanel
+          phase={phase}
           turns={turns}
           question={question}
           questionCount={questionCount}
@@ -238,11 +339,6 @@ function InterviewWorkspace({
           disabled={!canEdit}
           demoteSend={readiness.requiredComplete || capped}
           onAnswer={answer}
-        />
-      </div>
-
-      <div className={`min-h-0 flex-1 ${mobileTab === "progress" ? "flex-1" : "hidden lg:flex"}`}>
-        <InterviewProgress
           score={readiness.score}
           requiredComplete={readiness.requiredComplete}
           blockers={readiness.blockers}
@@ -251,9 +347,27 @@ function InterviewWorkspace({
           capped={capped}
           generating={generating}
           draftError={draftError}
-          canEdit={canEdit}
           onGenerateDraft={generateDraft}
+          onOpenContract={openContract}
         />
+      </div>
+
+      {/* Filigran YOK: `watermark` hiç geçilmiyor, varsayılanı `false`.
+          Marka yalnızca landing demosunun çıktısında duruyor. */}
+      <div
+        className={`h-[32rem] min-h-0 lg:h-auto lg:flex-1 ${
+          mobileTab === "preview" ? "flex-1" : "hidden lg:flex"
+        }`}
+      >
+        {sections.length > 0 ? (
+          <DocumentPreview title={contractTitle} sections={sections} />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-paper-100 p-8">
+            <p className="max-w-xs text-center text-helper leading-relaxed text-stone-600">
+              {t("previewEmpty")}
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

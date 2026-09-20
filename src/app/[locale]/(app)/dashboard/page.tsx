@@ -17,6 +17,7 @@ import {
   getWorkspaceMembers,
 } from "@/lib/dal";
 import { contractEquivalents } from "@/lib/credits/contract-equivalents";
+import { PDF_OPERATION } from "@/lib/credits/operations";
 import { isBillingExempt } from "@/lib/credits/billing-exempt";
 
 /** Cüzdan modelinde "dönem" yok; harcama penceresi sabit 30 gün. */
@@ -34,9 +35,9 @@ export default async function DashboardPage({ params }: PageProps<"/[locale]/das
   ]);
   const canArchive = workspace.role !== "viewer";
 
-  /* PDF'in kredi maliyetleri DB'den okunuyor, TS'e yazılmıyor: bakiyenin kaç
-     sözleşmeye yettiğini söyleyen cümle kullanıcının parasıyla ilgili ve 10/3
-     bir migration'la değişebilir (bkz. dal.ts:getOperationCredits). İkisi de
+  /* PDF'in kredi maliyeti DB'den okunuyor, TS'e yazılmıyor: bakiyenin kaç
+     sözleşmeye yettiğini söyleyen cümle kullanıcının parasıyla ilgili ve rakam
+     bir migration'la değişebilir (bkz. dal.ts:getOperationCredits).
      FIRLATMIYOR, null dönüyor — yardımcı bir satır, üzerinde durduğu ekranı
      düşüremez (getContractInterview dersi). */
   const [stats, contracts] = await Promise.all([
@@ -54,14 +55,13 @@ export default async function DashboardPage({ params }: PageProps<"/[locale]/das
         getCreditLedger(workspace.id),
         getCreditSeries(workspace.id),
         getCreditsSpent(workspace.id, SPEND_WINDOW_DAYS),
-        getOperationCredits("pdf_generate_ai"),
-        getOperationCredits("pdf_generate_template"),
-      ]).then(([ledger, series, spentLast30Days, aiPdfCredits, templatePdfCredits]) => ({
+        getOperationCredits(PDF_OPERATION),
+      ]).then(([ledger, series, spentLast30Days, pdfCredits]) => ({
         balance: credits.balance,
         spentLast30Days,
         series,
         ledger,
-        equivalents: contractEquivalents(credits.balance, aiPdfCredits, templatePdfCredits),
+        equivalents: contractEquivalents(credits.balance, pdfCredits),
       }));
 
   // Ekip blokları yalnızca paylaşılan çalışma alanlarında sorgulanır —

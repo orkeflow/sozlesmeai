@@ -16,7 +16,7 @@ import type { ContractTypeCode, InterviewState } from "@/lib/contracts/interview
  *
  * `claude-opus-5` üzerinde çalışır (bkz. TASK_MODELS). Sözleşme başına TEK
  * çağrı olduğu için sonnet'e göre fiyat farkı amortize oluyor ve bu, ürünün
- * $9.99'unun dayandığı asıl metin. Aracın çağrılma garantisi `/review`daki
+ * $4.99'unun dayandığı asıl metin. Aracın çağrılma garantisi `/review`daki
  * gibi prompt'un "HER ZAMAN aracı çağır" kuralı + `toolCalls[0]` kontrolü.
  */
 

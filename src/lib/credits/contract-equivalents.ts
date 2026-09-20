@@ -1,62 +1,45 @@
 /**
- * Bakiyenin SÖZLEŞME karşılığı — "10 kredim var" değil, "bir AI sözleşmesine
- * ya da üç şablon sözleşmesine yetiyor".
+ * Bakiyenin SÖZLEŞME karşılığı — "10 kredim var" değil, "iki sözleşmeye yetiyor".
  *
- * RAKAMLAR BURADA YOK. 10 ve 3 `operation_costs` tablosunda veri olarak yaşıyor
- * (20260907160000'den beri süren doktrin; aynı kural `operations.ts` ve
- * `dal.ts:getOperationCredits` başlıklarında da yazılı) — bir işlemin kredi
- * maliyetini değiştirmek bir migration, bir deploy değil. Bu modül maliyetleri
- * ARGÜMAN olarak alır; çağıran onları DB'den okur.
+ * RAKAM BURADA YOK. 5 kredi `operation_costs` tablosunda veri olarak yaşıyor (aynı
+ * kural `operations.ts` ve `dal.ts:getOperationCredits` başlıklarında da yazılı) —
+ * bir işlemin kredi maliyetini değiştirmek bir migration, bir deploy değil. Bu modül
+ * maliyeti ARGÜMAN olarak alır; çağıran onu DB'den okur.
  *
  * SAF: React yok, `server-only` yok, next-intl yok — `document-model.ts` ve
  * `operations.ts` ile aynı disiplin. Sebebi de aynı: aynı hesabı iki sayfa
- * (dashboard ve /settings) yapıyor ve ikisinin farklı sayı göstermesi, bu
- * modülün var olma sebebini ortadan kaldırırdı.
+ * (dashboard ve /settings) yapıyor ve ikisinin farklı sayı göstermesi, bu modülün
+ * var olma sebebini ortadan kaldırırdı.
+ *
+ * 2026-09-20'ye kadar dönüş değeri iki alanlıydı (`{ ai, template }`), çünkü iki
+ * fiyat vardı. Tek fiyatta tek sayı.
  */
-
-export type ContractEquivalents = { ai: number; template: number };
 
 /**
- * Maliyetlerden biri okunamadıysa (`null`) ya da pozitif değilse `null` döner.
+ * Maliyet okunamadıysa (`null`) ya da pozitif değilse `null` döner.
  *
  * `getOperationCredits` fırlatmıyor, `null` dönüyor — bu yüzden `null` burada
- * beklenen bir girdi, bir hata değil. Çağıran `null` gelince karşılık satırını
- * HİÇ göstermez ve kredi cinsine düşer: eksik bir cümle, yanlış bir rakamdan
- * iyidir. Pozitiflik kontrolü ayrıca sıfıra bölmeyi kapatıyor; `operation_costs`
- * bir gün ücretsiz bir PDF işlemi taşırsa "sonsuz sözleşme" yazmak yerine satır
- * hiç çıkmaz.
+ * beklenen bir girdi, bir hata değil. Çağıran `null` gelince karşılık satırını HİÇ
+ * göstermez ve kredi cinsine düşer: eksik bir cümle, yanlış bir rakamdan iyidir.
+ * Pozitiflik kontrolü ayrıca sıfıra bölmeyi kapatıyor; `operation_costs` bir gün
+ * ücretsiz bir PDF işlemi taşırsa "sonsuz sözleşme" yazmak yerine satır hiç çıkmaz.
+ *
+ * Aşağı yuvarlanır: 8 kredi "1 sözleşme"dir. Yukarı yuvarlamak ya da ondalık
+ * göstermek, kullanıcıya alamayacağı bir sözleşmeyi vaat etmek olurdu.
  */
-export function contractEquivalents(
-  balance: number,
-  aiCost: number | null,
-  templateCost: number | null,
-): ContractEquivalents | null {
-  if (aiCost === null || templateCost === null) return null;
-  if (aiCost <= 0 || templateCost <= 0) return null;
-
-  /* Aşağı yuvarlanır: 14 kredi "1 AI sözleşmesi ya da 4 şablon"dur. Yukarı
-     yuvarlamak ya da ondalık göstermek, kullanıcıya alamayacağı bir sözleşmeyi
-     vaat etmek olurdu. */
-  return {
-    ai: Math.floor(balance / aiCost),
-    template: Math.floor(balance / templateCost),
-  };
+export function contractEquivalents(balance: number, cost: number | null): number | null {
+  if (cost === null || cost <= 0) return null;
+  return Math.floor(balance / cost);
 }
 
 /**
- * Hangi mesajın basılacağı. Üç dal, çünkü üç farklı gerçek var ve ikisi tek bir
- * cümleye sığmıyor: bakiye AI'ya yetiyor, yalnızca şablona yetiyor, hiçbirine
- * yetmiyor. Seçim burada yapılıyor ki iki çağıran aynı `if` merdivenini
- * kopyalamasın — kopyaların biri güncellenmeyi unutulursa sonuç, kullanıcıya
- * bakiyesi hakkında yanlış cümle kurmak olur.
+ * Hangi mesajın basılacağı. İki dal, çünkü sıfır ayrı bir cümle gerektiriyor:
+ * "3 sözleşmeye yetiyor" ile "bir sözleşmenin PDF'ine yetmiyor" aynı kalıba
+ * sığmıyor. Seçim burada yapılıyor ki iki çağıran aynı `if`i kopyalamasın.
  *
  * Dönüş tipi dar tutuldu: çağıran `dashboard.credits.equivalent.${kind}` diye
  * okuyor ve `tsc` bunu anahtar kümesiyle eşleştiriyor.
  */
-export function equivalentMessageKind(
-  equivalents: ContractEquivalents,
-): "both" | "templateOnly" | "none" {
-  if (equivalents.ai > 0) return "both";
-  if (equivalents.template > 0) return "templateOnly";
-  return "none";
+export function equivalentMessageKind(count: number): "some" | "none" {
+  return count > 0 ? "some" : "none";
 }

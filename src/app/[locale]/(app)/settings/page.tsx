@@ -10,6 +10,7 @@ import { getCurrentUser, getMembershipRole, getOperationCredits, getWorkspaceCon
 import { isPlatformAdmin } from "@/lib/admin/dal";
 import { isBillingExempt } from "@/lib/credits/billing-exempt";
 import { contractEquivalents, equivalentMessageKind } from "@/lib/credits/contract-equivalents";
+import { PDF_OPERATION } from "@/lib/credits/operations";
 
 export default async function SettingsPage({ params, searchParams }: PageProps<"/[locale]/settings">) {
   const { locale } = await params;
@@ -43,18 +44,17 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
      rol okuması da yapılmıyor.
 
      Değilse: bakiye önce SÖZLEŞME cinsinden okunuyor, kredi altına iniyor;
-     maliyetler okunamazsa (null) karşılık satırı hiç çıkmaz — eksik bir cümle,
+     maliyet okunamazsa (null) karşılık satırı hiç çıkmaz — eksik bir cümle,
      yanlış bir rakamdan iyidir. Satın alma düğmesi cüzdanı değiştirdiği için
      yalnızca workspace admininde görünür (route de 403 ile aynı kontrolü
      yapıyor; buradaki gizleme çalışmayacak bir düğme göstermemek için). */
   const wallet = billingExempt
     ? null
     : await Promise.all([
-        getOperationCredits("pdf_generate_ai"),
-        getOperationCredits("pdf_generate_template"),
+        getOperationCredits(PDF_OPERATION),
         getMembershipRole(workspace.id),
-      ]).then(([aiPdfCredits, templatePdfCredits, role]) => ({
-        equivalents: contractEquivalents(credits.balance, aiPdfCredits, templatePdfCredits),
+      ]).then(([pdfCredits, role]) => ({
+        equivalents: contractEquivalents(credits.balance, pdfCredits),
         canBuy: role === "admin",
       }));
 
@@ -77,17 +77,21 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
               <CardTitle>{workspace.name}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              {wallet.equivalents && (
+              {/* `!== null`, kısa devre DEĞİL: 0 bir sayı ve JSX onu basar —
+                  "0 sözleşme" yerine ekranda çıplak bir 0 görünürdü. Sıfırın
+                  kendi cümlesi var (`equivalent.none`). */}
+              {wallet.equivalents !== null && (
                 <p className="text-body text-stone-600">
-                  {tCredits(
-                    `equivalent.${equivalentMessageKind(wallet.equivalents)}`,
-                    wallet.equivalents,
-                  )}
+                  {tCredits(`equivalent.${equivalentMessageKind(wallet.equivalents)}`, {
+                    count: wallet.equivalents,
+                  })}
                 </p>
               )}
               <p
                 className={
-                  wallet.equivalents ? "text-helper text-stone-600" : "text-body text-stone-600"
+                  wallet.equivalents !== null
+                    ? "text-helper text-stone-600"
+                    : "text-body text-stone-600"
                 }
                 data-numeric
               >

@@ -37,14 +37,11 @@ export const KNOWN_REASON_KEYS = [
   "ai_edit",
   "risk_check",
   "ai_suggest",
-  // İki katmanlı fiyat (2026-09-15): PDF'in ücreti sözleşmenin doğuş yoluna
-  // göre değişiyor, dolayısıyla defterde de iki ayrı reason var.
-  "pdf_generate_ai",
-  "pdf_generate_template",
-  // Tek fiyat dönemi (2026-09-10 → 2026-09-15). operation_costs'tan SİLİNDİ,
-  // yani artık hiçbir şey yazmıyor — ama defter append-only ve o dönemde
-  // yazılmış bir satır çıkarsa etiketsiz kalmamalı. Aynı gerekçe
-  // `signup_starter_grant`ta da geçerli.
+  // PDF ücreti. Tek fiyat (2026-09-10 → 2026-09-15 ve yeniden 2026-09-20'den
+  // beri). Arada iki katmanlı `pdf_generate_ai` / `pdf_generate_template`
+  // kodları vardı ve BU LİSTEDEN ÇIKARILDILAR: `signup_starter_grant`ın
+  // aksine o sebeplerle defterde hiç satır yazılmadı (hiç PDF üretilmemişti),
+  // yani etiketsiz kalabilecek bir geçmiş yok.
   "pdf_generate",
   "manual_edit",
 ] as const;

@@ -16,31 +16,59 @@ import {
   type ContractSection,
 } from "@/lib/contracts/schema";
 import { emptyInterviewState } from "@/lib/contracts/interview";
+import { MAX_ANSWER_LENGTH, runInterviewTurn } from "@/lib/ai/interview-turn";
 import { uuidSchema, createContractVersionResultSchema } from "@/lib/db/schemas";
 import { dbRpc } from "@/lib/db/safe";
 import { z } from "zod";
 import { logAppError } from "@/lib/dev/error-log";
 
+/**
+ * İlk görüşme turunun kullanıcıya anlamlı gelen başarısızlıkları. `AppErrorKey`
+ * bunları taşıyamıyor (`errors.*` içinde kredi/kota karşılığı yok) ve zaten
+ * doğru yeri orası değil: bunlar görüşmenin hataları, `dashboard.interview.errors.*`
+ * altında iki dilde yazılı duruyorlar.
+ */
+export type DescribeStartError = "credits" | "limit" | "generic";
+
 export type ContractFormState =
-  | { fieldErrors?: FieldErrors; formError?: AppErrorKey }
+  | {
+      fieldErrors?: FieldErrors;
+      formError?: AppErrorKey;
+      startError?: DescribeStartError;
+      /**
+       * İlk tur başarısız olduğunda oluşturulmuş sözleşmenin kimliği. Panel
+       * bunu gizli bir alanla geri gönderiyor ve bir sonraki deneme AYNI satırı
+       * kullanıyor — yoksa her deneme yeni bir boş sözleşme bırakırdı.
+       */
+      contractId?: string;
+    }
   | undefined;
 
 /**
- * "Sıfırdan" akışı yalnızca başlık sorar; sözleşme türü BİLEREK sorulmaz ve
- * `contract_type` null olarak açılır. Türü sohbetin ilk turunda model
- * `propose_contract_type` ile belirler (bkz. src/lib/ai/prompts.ts). Şablon
- * yolu ise türü kendi taşır (`actions/templates.ts` → contractTypeCode).
+ * "Anlatarak" akışı: başlık + ihtiyacın serbest metin anlatımı. Sözleşme türü
+ * BİLEREK sorulmaz ve `contract_type` null olarak açılır; türü ilk görüşme
+ * turunda model `propose_contract_type` ile belirler (bkz. src/lib/ai/prompts.ts).
+ * Şablon yolu ise türü kendi taşır (`actions/templates.ts` → contractTypeCode).
+ *
+ * İLK TUR BURADA, YÖNLENDİRMEDEN ÖNCE KOŞUYOR. Gerekçesi
+ * `src/lib/ai/interview-turn.ts`in başlığında: ilk cümleyi `/contracts/[id]`ye
+ * taşımanın diğer iki yolu ya transkripti ikizliyor ya da metni URL'e koyuyor.
+ * Bedeli bu eylemin 5-30 saniye sürmesi; `/contracts/new/page.tsx` bu yüzden
+ * `maxDuration` ilan ediyor.
  */
 export async function createContractAction(
   _prev: ContractFormState,
   formData: FormData,
 ): Promise<ContractFormState> {
   const title = String(formData.get("title") ?? "");
+  const firstMessage = String(formData.get("firstMessage") ?? "").trim();
   const locale = (await getLocale()) as AppLocale;
 
   const fieldErrors: FieldErrors = {};
   const titleError = validateContractTitle(title);
   if (titleError) fieldErrors.title = titleError;
+  if (firstMessage.length === 0) fieldErrors.firstMessage = "required";
+  else if (firstMessage.length > MAX_ANSWER_LENGTH) fieldErrors.firstMessage = "describeTooLong";
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
 
   // Aktif workspace + rol her zaman sunucuda yeniden okunur; formdan gelen
@@ -49,6 +77,38 @@ export async function createContractAction(
   const { workspace } = await getWorkspaceContext();
   const supabase = await createClient();
 
+  /**
+   * Önceki denemeden kalan sözleşme varsa yeniden kullanılır. Kimliğe
+   * GÜVENİLMİYOR: uuid biçimi doğrulanıyor ve satır aktif workspace'in
+   * içinde mi diye okunuyor — aksi hâlde gizli alan başka bir workspace'in
+   * sözleşmesine tur yazdırmanın yolu olurdu. (runInterviewTurn ayrıca kendi
+   * üyelik kapısını koşuyor; bu ilk elemedir, tek kat değil.)
+   */
+  const reuse = uuidSchema.safeParse(formData.get("contractId"));
+  if (reuse.success) {
+    const { data: existing } = await supabase
+      .from("contracts")
+      .select("id")
+      .eq("id", reuse.data)
+      .eq("workspace_id", workspace.id)
+      .maybeSingle();
+    if (existing) {
+      const { data: interviewRow } = await supabase
+        .from("contract_interviews")
+        .select("revision")
+        .eq("contract_id", existing.id)
+        .maybeSingle();
+      if (interviewRow) {
+        return startInterview({
+          contractId: existing.id,
+          firstMessage,
+          locale,
+          revision: interviewRow.revision,
+        });
+      }
+    }
+  }
+
   const { data, error } = await supabase
     .from("contracts")
     .insert({
@@ -56,8 +116,9 @@ export async function createContractAction(
       title: title.trim(),
       contract_type: null,
       created_by: userId,
-      // Fiyatı ve AI yetkisini belirleyen kolon; oluşturmada yazılır ve bir
-      // daha DEĞİŞMEZ (contracts_immutable_origin). Kolonun DB default'u da
+      // Sözleşmenin doğuş yolunun KAYDI — 2026-09-20'den beri ne fiyat ne
+      // yetki belirliyor (tek fiyat, AI her yolda açık). Oluşturmada yazılır ve
+      // bir daha DEĞİŞMEZ (contracts_immutable_origin). Kolonun DB default'u da
       // 'ai' ama açıkça yazılıyor: default bir emniyet ağı, sözleşme değil.
       origin: "ai",
     })
@@ -80,20 +141,58 @@ export async function createContractAction(
    * sözleşme satırı bilerek kalır" kararıyla aynı gerekçe — `workspace_activity`
    * zaten bir `contract_created` satırı yazdı ve silme yolu ayrıca tasarlanmalı.
    *
-   * Bilerek BOŞ state: ilk mesajı kullanıcı görüşme panelinde yazıyor (spec
-   * §30'un "Ne oluşturmak istiyorsunuz?" girişi), formda ikinci bir alan
-   * olarak değil. Böylece form tek alanlı kalıyor ve tek birincil aksiyon
-   * kuralı (design.md §5) bozulmuyor.
+   * BOŞ state yazılıyor ve ilk mesaj hemen ardından bir TUR olarak işleniyor
+   * (aşağıdaki `startInterview`). Doğrudan `facts`/`transcript` tohumlamak
+   * yanlış olurdu: olguları çıkaran şey model, ve `mergeInterviewStep` cevabı
+   * transkripte kendisi ekliyor.
    */
   const { error: interviewError } = await supabase
     .from("contract_interviews")
     .insert({ contract_id: data.id, state: emptyInterviewState(locale), revision: 0 });
   if (interviewError) {
+    // Görüşme satırı yazılamadıysa ilk tur da koşamaz (rota bu satırın
+    // yokluğunda 404 veriyor). Sözleşme BIRAKILIYOR ve kullanıcı klasik
+    // sohbet yoluna düşüyor — yukarıdaki gerekçenin aynısı.
     logAppError("contracts: interview row", interviewError.code, interviewError.message);
+    revalidatePath("/", "layout");
+    redirect({ href: `/contracts/${data.id}`, locale });
+  }
+
+  return startInterview({ contractId: data.id, firstMessage, locale, revision: 0 });
+}
+
+/**
+ * İlk turu koşturur ve sonucuna göre ya yönlendirir ya da paneli hatasıyla
+ * yerinde bırakır. `redirect()` bir istisna fırlatıyor, o yüzden başarı dalı
+ * hiç dönmüyor — dönüş tipi yalnızca başarısızlık için.
+ */
+async function startInterview({
+  contractId,
+  firstMessage,
+  locale,
+  revision,
+}: {
+  contractId: string;
+  firstMessage: string;
+  locale: AppLocale;
+  revision: number;
+}): Promise<ContractFormState> {
+  const result = await runInterviewTurn({ contractId, answer: firstMessage, locale, revision });
+
+  if (!result.ok) {
+    // Boş sözleşme satırı BIRAKILIYOR; `contractId` panele geri veriliyor ki
+    // tekrar deneme ikinci bir satır açmasın.
+    return { startError: toStartError(result.error), contractId };
   }
 
   revalidatePath("/", "layout");
-  redirect({ href: `/contracts/${data.id}`, locale });
+  redirect({ href: `/contracts/${contractId}`, locale });
+}
+
+function toStartError(error: string): DescribeStartError {
+  if (error === "insufficient_credits") return "credits";
+  if (error === "operation_limit_reached") return "limit";
+  return "generic";
 }
 
 // archiveContractAction/restoreContractAction bir <form action={...}>'a

@@ -196,56 +196,42 @@
     "title": "Pricing",
     "description": "No subscription, no monthly fee. Load credit up front and spend it only on the contract whose PDF you take away.",
     "perContract": "/ contract",
-    "tiers": {
-      "ai": {
-        "name": "Contract with AI",
-        "price": "$9.99",
-        "credits": "10 credits",
-        "tagline": "Describe what you need; the gaps get asked about, the draft gets written and the risk check runs.",
-        "features": {
-          "f1": "Draft a contract in plain language",
-          "f2": "Missing details asked for and clearly flagged",
-          "f3": "AI editing and clause suggestions",
-          "f4": "Risk check",
-          "f5": "PDF, archive and link sharing"
-        }
-      },
-      "template": {
-        "name": "Contract from a template",
-        "price": "$2.99",
-        "credits": "3 credits",
-        "tagline": "Fill in a ready template's fields and your contract is done straight away.",
-        "features": {
-          "f1": "Rental, employment, NDA and service templates",
-          "f2": "Fill the fields, get the document instantly",
-          "f3": "Manual editing and version history",
-          "f4": "PDF, archive and link sharing"
-        },
-        "excludes": "This tier does not include the AI features: the risk check, AI clause suggestions and AI editing only run on the AI tier."
+    "tier": {
+      "name": "One contract",
+      "price": "$4.99",
+      "credits": "5 credits",
+      "tagline": "Describe what you need or fill in a ready template — both routes cost the same and include the same features.",
+      "features": {
+        "f1": "Draft a contract in plain language",
+        "f2": "Rental, employment, NDA and service templates",
+        "f3": "Missing details asked for and clearly flagged",
+        "f4": "AI editing and clause suggestions",
+        "f5": "Risk check",
+        "f6": "PDF, archive and link sharing"
       }
     },
     "cta": "Try it free",
-    "ctaNote": "Sign up and get 3 credits: enough to take one template contract all the way to its PDF, free. You can try the AI path in the demo above, without an account.",
+    "ctaNote": "Sign up and get 5 credits: enough to take your first contract, AI included, all the way to its PDF for free. You can also try the product in the demo above, without an account.",
     "packs": {
       "title": "Contract packs",
-      "description": "Packs are loaded as credit. Credit is not tied to a tier; you spend it on whichever route you take.",
-      "p3": {
-        "contracts": "1 template contract",
-        "credits": "3 credits",
-        "price": "$2.99"
+      "description": "Packs are loaded as credit. Each pack is a whole number of contracts, and you spend the credit on whichever route you take.",
+      "p5": {
+        "contracts": "1 contract",
+        "credits": "5 credits",
+        "price": "$4.99"
       },
-      "p10": {
-        "contracts": "1 AI contract or 3 templates",
-        "credits": "10 credits",
-        "price": "$9.99"
+      "p15": {
+        "contracts": "3 contracts",
+        "credits": "15 credits",
+        "price": "$13.99"
       },
       "p50": {
-        "contracts": "5 AI contracts or 16 templates",
+        "contracts": "10 contracts",
         "credits": "50 credits · 20% off",
         "price": "$39.99"
       },
       "p150": {
-        "contracts": "15 AI contracts or 50 templates",
+        "contracts": "30 contracts",
         "credits": "150 credits · 33% off",
         "price": "$99.99"
       },
@@ -289,11 +275,11 @@
       },
       "types": {
         "question": "Which contract types are supported?",
-        "answer": "There are ready-made templates for rental, employment, confidentiality (NDA) and services. Fill one in and the contract is created; that route is cheaper but does not include the AI features. If none of them fits, describe what you need instead: the system suggests a type, and you can accept or change that suggestion."
+        "answer": "There are ready-made templates for rental, employment, confidentiality (NDA) and services. Fill one in and the contract is created. If none of them fits, describe what you need instead: the system suggests a type, and you can accept or change that suggestion. Both routes cost the same and both include the AI features."
       },
       "credits": {
         "question": "When am I charged?",
-        "answer": "Chatting, generating a draft, editing and the risk check are all free. Credit leaves your balance only when you generate the contract's PDF: 10 credits for an AI-drafted contract, 3 for one built from a ready template. Further PDFs of the same contract are not charged again."
+        "answer": "Chatting, generating a draft, editing and the risk check are all free. Credit leaves your balance only when you generate the contract's PDF: 5 credits per contract, whichever way it was prepared. Further PDFs of the same contract are not charged again."
       },
       "team": {
         "question": "Can I use this with my team?",
@@ -484,8 +470,8 @@
         },
         "plans": {
           "title": "Credits and fees",
-          "p1": "The Service is charged per use rather than by subscription. The fee depends on how the contract was prepared: a contract drafted with artificial intelligence and a contract built from a ready template are subject to separate unit fees. The applicable unit fees are published on the Service's pricing page, which forms an annex to these Terms. Fees are denominated in US dollars.",
-          "p2": "Credits are loaded in advance and may be sold in packs. Creating, editing and risk-checking a contract draft consumes no credits; a deduction is made from the balance only when the contract's PDF document is generated, and only in the amount of the unit fee applicable to that contract. Further PDF generations of the same contract are not charged again. Where the balance is insufficient, the operation is not started.",
+          "p1": "The Service is charged per use rather than by subscription. A single unit fee applies regardless of how the contract was prepared. The applicable unit fee is published on the Service's pricing page, which forms an annex to these Terms. Fees are denominated in US dollars.",
+          "p2": "Credits are loaded in advance and may be sold in packs. Creating, editing and risk-checking a contract draft consumes no credits; a deduction is made from the balance only when the contract's PDF document is generated, and only in the amount of the unit fee. Further PDF generations of the same contract are not charged again. Where the balance is insufficient, the operation is not started.",
           "p3": "On account creation a one-off trial credit may be granted to the User's personal workspace. This credit does not constitute a commitment and its scope is determined by the Company.",
           "p4": "Credits are assigned to a Workspace; they are non-transferable and cannot be exchanged for money. Credits do not expire.",
           "p5": "The Company reserves the right to change the unit fee; such a change does not affect the validity of credits already loaded. For Users who qualify as consumers, the rights of withdrawal and refund arising under the Turkish Consumer Protection Act No. 6502 and related legislation are reserved.",
@@ -725,6 +711,7 @@
     "nameTooLong": "Name can be at most 80 characters.",
     "titleRequired": "A title is required.",
     "titleTooLong": "Title can be at most 140 characters.",
+    "describeTooLong": "Your description is too long. Please shorten it.",
     "termsRequired": "You must accept the Terms of Use to continue.",
     "privacyRequired": "You must accept the Privacy Policy to continue."
   },
@@ -840,7 +827,7 @@
       "createdThisMonth": "Created this month",
       "activeMembers": "Active members",
       "remainingCredits": "Remaining credits",
-      "remainingAiContracts": "AI contracts left"
+      "remainingContracts": "Contracts left"
     },
     "empty": {
       "contracts": {
@@ -876,8 +863,7 @@
       "balanceValue": "{count} credits",
       "spentLast30Days": "Last 30 days",
       "equivalent": {
-        "both": "Enough for {ai} AI or {template} template contracts",
-        "templateOnly": "Enough for {template} template contracts; not enough for an AI one",
+        "some": "Enough for {count} contracts",
         "none": "Not enough for any contract's PDF"
       },
       "chargeNote": "You are charged only when you generate a PDF; later PDFs of the same contract are free.",
@@ -899,8 +885,6 @@
         "ai_edit": "Edited with AI",
         "risk_check": "Risk check run",
         "ai_suggest": "AI clause suggestion",
-        "pdf_generate_ai": "PDF generated (AI contract)",
-        "pdf_generate_template": "PDF generated (template contract)",
         "pdf_generate": "PDF generated",
         "manual_edit": "Edited manually",
         "admin_adjustment": "Admin",
@@ -913,23 +897,23 @@
       "topUp": {
         "choosePack": "Choose a pack",
         "packs": {
-          "p3": {
-            "contracts": "1 template contract",
-            "credits": "3 credits",
-            "price": "$2.99"
+          "p5": {
+            "contracts": "1 contract",
+            "credits": "5 credits",
+            "price": "$4.99"
           },
-          "p10": {
-            "contracts": "1 AI contract or 3 templates",
-            "credits": "10 credits",
-            "price": "$9.99"
+          "p15": {
+            "contracts": "3 contracts",
+            "credits": "15 credits",
+            "price": "$13.99"
           },
           "p50": {
-            "contracts": "5 AI contracts or 16 templates",
+            "contracts": "10 contracts",
             "credits": "50 credits · 20% off",
             "price": "$39.99"
           },
           "p150": {
-            "contracts": "15 AI contracts or 50 templates",
+            "contracts": "30 contracts",
             "credits": "150 credits · 33% off",
             "price": "$99.99"
           }
@@ -1028,12 +1012,7 @@
       "signOut": "Sign out"
     },
     "newContract": {
-      "titleLabel": "Title",
-      "fromTemplateTitle": "Start from a template",
       "fromTemplateDescription": "Fill in the details and your contract takes shape instantly.",
-      "fromScratchTitle": "Start from scratch",
-      "fromScratchDescription": "No template fits? Describe what you need and build the draft with AI.",
-      "submit": "Create draft",
       "types": {
         "service": "Service agreement",
         "nda": "Non-disclosure agreement",
@@ -1073,8 +1052,8 @@
         "tabForm": "Details",
         "tabPreview": "Preview",
         "submit": "Create contract",
-        "submitHelp": "This step is free. A contract built from a template costs 3 credits, and only when you generate the PDF.",
-        "nextSteps": "Once created you can edit the contract by hand, compare versions and turn it into a PDF. AI editing and the risk check require a contract started from scratch.",
+        "submitHelp": "This step is free. You are charged only when you generate the contract's PDF.",
+        "nextSteps": "Once created you can edit the contract by hand or with AI, run the risk check, compare versions and turn it into a PDF.",
         "missingTitle": "Missing details",
         "missingCount": "{count} more details are needed to complete the contract.",
         "complete": "All required details are filled in.",
@@ -1309,6 +1288,19 @@
         }
       }
     },
+    "describe": {
+      "tabs": {
+        "template": "From a template",
+        "describe": "By describing it"
+      },
+      "intro": "Describe what you need in a few sentences, and we will fill in the rest with questions.",
+      "titleLabel": "Contract name",
+      "titlePlaceholder": "For example: Meridyen Architecture maintenance agreement",
+      "promptLabel": "Describe what you need",
+      "promptPlaceholder": "For example: I'm hiring a developer for monthly maintenance work…",
+      "start": "Start",
+      "starting": "Starting the interview…"
+    },
     "contractScreen": {
       "chat": {
         "title": "Chat",
@@ -1318,7 +1310,7 @@
         "thinking": "Thinking…",
         "error": "Couldn't send the message. Please try again.",
         "errorLimit": "You have reached the chat turn limit for this contract. You can keep editing the document by hand, then approve it and download the PDF.",
-        "errorCredits": "Your balance is too low. Credit is only spent when you generate the PDF, but an AI-drafted contract's PDF costs 10 credits and AI actions cannot start until that much is available.",
+        "errorCredits": "Your balance is too low. Credit is only spent when you generate the PDF, but AI actions cannot start until the PDF's cost can be set aside.",
         "errorCreditsLink": "Add credit"
       },
       "draft": {
@@ -1423,7 +1415,6 @@
         }
       },
       "approve": "Approve",
-      "aiUnavailable": "This contract was built from a ready template; AI actions are not part of that tier. Start a new contract from scratch to draft one with AI.",
       "approved": "Contract approved.",
       "statusHelp": {
         "draft": "The draft is being worked on.",
@@ -1453,6 +1444,8 @@
     },
     "interview": {
       "title": "Interview",
+      "tabConversation": "Interview",
+      "tabPreview": "Preview",
       "intro": "Describe what you need in your own words; we'll fill in the rest together.",
       "answerPlaceholder": "Type your answer…",
       "send": "Send",
@@ -1462,8 +1455,11 @@
       "booleanYes": "Yes",
       "booleanNo": "No",
       "selectPlaceholder": "Select…",
+      "extractedTitle": "Taken from your first message",
+      "defaultsTitle": "Added as a default",
       "collectedTitle": "Collected information",
       "collectedEmpty": "Nothing collected yet.",
+      "previewEmpty": "The draft will appear here once the questions are done.",
       "readinessTitle": "Readiness",
       "readinessValue": "{score}%",
       "blockersTitle": "Still required for the draft",
@@ -1473,6 +1469,9 @@
       "readyTitle": "The required information is complete.",
       "generateDraft": "Generate draft",
       "generating": "Preparing the draft…",
+      "savedTitle": "Your draft has been created and saved.",
+      "openContract": "Go to editing",
+      "newContract": "New contract",
       "cappedTitle": "Question limit reached.",
       "cappedBody": "The items below are still missing. You can generate the draft anyway, or keep going by typing the missing details.",
       "disclaimer": "This interview is not legal advice; the resulting draft carries no guarantee of validity.",

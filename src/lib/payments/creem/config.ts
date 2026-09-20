@@ -55,12 +55,18 @@ export function creemWebhookSecret(): string {
 }
 
 /**
- * SATILAN KREDİ PAKETLERİ (2026-09-15).
+ * SATILAN KREDİ PAKETLERİ (2026-09-15; ölçüler 2026-09-20'de tek fiyata göre
+ * yeniden kesildi).
  *
- * Tek "1 kredi" ürününün yerini aldı. Sebep tek başına iskonto değil, Creem'in
- * ÜCRET YAPISI: 3.9% + $0.40. Sabit $0.40, $2.99'luk tek bir satışta etiketin
- * %13'ü, 150'lik pakette ise binde dördü. Yani paket satmak burada bir
- * pazarlama tercihi değil, birim ekonomisinin gereği.
+ * Her paket TAM SAYIDA SÖZLEŞME: sözleşme 5 kredi, paketler 5'in katı — 1, 3,
+ * 10 ve 30 sözleşme. Harcanamayan artık bakiye bırakan bir ölçü (ör. 3'lük bir
+ * paket) satılmıyor; bakiyede takılı kalan kredi, kullanıcıya gösterilen ama
+ * hiçbir şey almayan bir rakamdır.
+ *
+ * Sebep tek başına iskonto değil, Creem'in ÜCRET YAPISI: 3.9% + $0.40. Sabit
+ * $0.40, $4.99'luk tek bir satışta etiketin %8'i, 150'lik pakette ise binde
+ * dördü. Yani paket satmak burada bir pazarlama tercihi değil, birim
+ * ekonomisinin gereği.
  *
  * FİYAT BURADA YOK ve olmamalı — her paketin tutarı ve para birimi Creem
  * panelindeki ürününde yaşıyor. Bu dosyanın tuttuğu tek gerçek: "hangi ürün
@@ -71,8 +77,8 @@ export function creemWebhookSecret(): string {
  * doğrudan bakiyeyi hareket ettirmemeli.
  */
 export const CREDIT_PACKS = {
-  p3: { credits: 3, env: "CREEM_PRODUCT_ID_CREDITS_3" },
-  p10: { credits: 10, env: "CREEM_PRODUCT_ID_CREDITS_10" },
+  p5: { credits: 5, env: "CREEM_PRODUCT_ID_CREDITS_5" },
+  p15: { credits: 15, env: "CREEM_PRODUCT_ID_CREDITS_15" },
   p50: { credits: 50, env: "CREEM_PRODUCT_ID_CREDITS_50" },
   p150: { credits: 150, env: "CREEM_PRODUCT_ID_CREDITS_150" },
 } as const;

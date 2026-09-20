@@ -17,7 +17,7 @@ import {
   createContractVersionResultSchema,
   contractOperationQuotaResultSchema,
 } from "@/lib/db/schemas";
-import { aiEnabledFor, toContractOrigin } from "@/lib/credits/operations";
+import { PDF_OPERATION } from "@/lib/credits/operations";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { isBillingExempt } from "@/lib/credits/billing-exempt";
 import { logAppError } from "@/lib/dev/error-log";
@@ -94,7 +94,7 @@ export const POST = withApiErrors("contracts/draft", async function POST(
 
   const { data: contract } = await supabase
     .from("contracts")
-    .select("id, workspace_id, contract_type, origin")
+    .select("id, workspace_id, contract_type")
     .eq("id", contractId)
     .maybeSingle();
   if (!contract) {
@@ -111,22 +111,6 @@ export const POST = withApiErrors("contracts/draft", async function POST(
     return Response.json({ error: "unauthorized" }, { status: 403 });
   }
 
-  /**
-   * ŞABLON KATMANI AI KAPSAMAZ (fiyat kararı 2026-09-15). Şablondan doğan
-   * sözleşmenin PDF'i 3 kredi, AI ile üretilenin 10 — aradaki farkın karşılığı
-   * tam olarak bu kapı.
-   *
-   * 403, 402 değil: para sorunu yok, kredi yüklemek bu kapıyı açmaz. 429 de
-   * değil: kota dolmadı, durum kalıcı (contracts.origin DEĞİŞMEZ), yani tekrar
-   * denemek hiçbir zaman işe yaramaz. İstemcide düğmeler zaten render
-   * edilmiyor; bu kapı eski bir sekme ya da doğrudan istek içindir.
-   *
-   * İkinci kat DB'de: create_contract_version şablon origin'de 'manual'
-   * dışındaki her kaynağı reddediyor (20260915110000).
-   */
-  if (!aiEnabledFor(toContractOrigin(contract.origin))) {
-    return Response.json({ error: "ai_not_available" }, { status: 403 });
-  }
 
   const { data: row } = await supabase
     .from("contract_interviews")
@@ -173,16 +157,15 @@ export const POST = withApiErrors("contracts/draft", async function POST(
   }
 
   // Taslak üretimi 0 kredi; kapı yine PDF'in işlemini soruyor — turn/review/
-  // suggest/interview ile aynı gerekçe. Yukarıdaki origin kapısından sonra
-  // burada origin zorunlu olarak 'ai', o yüzden işlem adı sabit yazılabiliyor
-  // (2026-09-15: pdf_generate iki koda bölündü).
+  // suggest/interview ile aynı gerekçe. Tek fiyatta işlem adı tek:
+  // `pdf_generate`, eşik 5 kredi.
   /* Platform yöneticisi ücret ödemediği için bu ön kapı ona kapanmaz
      (bkz. lib/credits/billing-exempt.ts). Kapının sorusu "kullanıcı PDF'in
      bedelini ödeyebilecek mi" — muaf kullanıcı için cevabı her zaman evet. */
   if (!(await isBillingExempt())) {
     const affordResult = await dbRpc(
       "contracts/draft:can_afford",
-      () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: "pdf_generate_ai" }),
+      () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: PDF_OPERATION }),
       z.boolean(),
     );
     if (!affordResult.ok) return dbResultToResponse(affordResult);

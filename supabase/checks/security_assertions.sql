@@ -106,19 +106,20 @@ begin
     raise exception 'İDDİA BAŞARISIZ: authenticated rolünde politikasız % yazma ayrıcalığı var', v_count;
   end if;
 
-  -- 8) İKİ KATMANLI PDF FİYATI eksiksiz ve eski tek fiyat satırı geri gelmemiş
-  --    (20260915110000). Eski satırın geri gelmesi sessiz bir GELİR KAYBIDIR:
-  --    credits = 1 kalan bir `pdf_generate` satırı, güncellenmeyi unutulmuş bir
-  --    çağrıyı 10 yerine 1 krediye geçirirdi ve hiçbir yerde hata vermezdi.
-  select count(*) into v_count from public.operation_costs
-  where operation in ('pdf_generate_ai', 'pdf_generate_template');
-  if v_count <> 2 then
-    raise exception 'İDDİA BAŞARISIZ: pdf_generate_ai/pdf_generate_template eksik (bulunan: %)', v_count;
+  -- 8) TEK PDF FİYATI: `pdf_generate` var ve iki katmanlı satırlar geri gelmemiş
+  --    (20260920100000). İki yönlü bir iddia, çünkü iki ayrı sessiz hata var:
+  --    satır yoksa her PDF 22023 ile patlar (ürün satılamaz); eski katman satırları
+  --    geri gelirse güncellenmeyi unutulmuş bir çağrı 5 yerine 10 ya da 3 krediye
+  --    geçer ve hiçbir yerde hata vermez.
+  select count(*) into v_count from public.operation_costs where operation = 'pdf_generate';
+  if v_count <> 1 then
+    raise exception 'İDDİA BAŞARISIZ: tek fiyat satırı pdf_generate yok (bulunan: %)', v_count;
   end if;
 
-  select count(*) into v_count from public.operation_costs where operation = 'pdf_generate';
+  select count(*) into v_count from public.operation_costs
+  where operation in ('pdf_generate_ai', 'pdf_generate_template');
   if v_count <> 0 then
-    raise exception 'İDDİA BAŞARISIZ: eski tek-fiyat satırı pdf_generate geri gelmiş';
+    raise exception 'İDDİA BAŞARISIZ: iki katmanlı fiyat satırları geri gelmiş (bulunan: %)', v_count;
   end if;
 
   -- 9) can_afford BİLİNMEYEN İŞLEMDE KAPIYI AÇMIYOR.
@@ -131,10 +132,10 @@ begin
   end if;
 
   -- 10) contracts.origin DEĞİŞMEZ (20260915100000).
-  --     Bu kolon bir FİYAT belirliyor ve contracts_update politikası her
-  --     admin/editor'e tüm kolonları açıyor. Tetikleyici olmazsa kullanıcı AI
-  --     ile ürettiği sözleşmeyi PDF'ten hemen önce 'template'e çevirip 10 kredi
-  --     yerine 3 kredi öderdi. Yani bu tetikleyici fiyat farkının TEK teminatı.
+  --     2026-09-20'den beri bu kolon fiyat belirlemiyor (tek fiyat), yalnızca
+  --     sözleşmenin hangi yoldan doğduğunun KAYDI. Tetikleyici o kaydın tek
+  --     teminatı: contracts_update politikası her admin/editor'e tüm kolonları
+  --     açıyor ve köken bilgisi başka hiçbir kolondan türetilemiyor.
   select count(*) into v_count
   from pg_trigger t
   join pg_class c on c.oid = t.tgrelid

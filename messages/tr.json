@@ -196,56 +196,42 @@
     "title": "Fiyatlandırma",
     "description": "Abonelik yok, aylık ücret yok. Krediyi önceden yükler, yalnızca PDF'ini aldığın sözleşme için harcarsın.",
     "perContract": "/ sözleşme",
-    "tiers": {
-      "ai": {
-        "name": "AI ile sözleşme",
-        "price": "$9.99",
-        "credits": "10 kredi",
-        "tagline": "İhtiyacını anlat; eksikler sorulsun, taslak yazılsın, risk kontrolünden geçsin.",
-        "features": {
-          "f1": "Doğal dille sözleşme hazırlama",
-          "f2": "Eksik bilgilerin sorulması ve açıkça işaretlenmesi",
-          "f3": "AI ile düzenleme ve madde önerisi",
-          "f4": "Risk kontrolü",
-          "f5": "PDF, arşiv ve bağlantıyla paylaşım"
-        }
-      },
-      "template": {
-        "name": "Şablondan sözleşme",
-        "price": "$2.99",
-        "credits": "3 kredi",
-        "tagline": "Hazır bir şablonun alanlarını doldur, sözleşmen hazır olsun.",
-        "features": {
-          "f1": "Kira, iş, gizlilik ve hizmet şablonları",
-          "f2": "Alanları doldur, belge kendiliğinden oluşsun",
-          "f3": "Elle düzenleme ve sürüm geçmişi",
-          "f4": "PDF, arşiv ve bağlantıyla paylaşım"
-        },
-        "excludes": "Bu katman AI özelliklerini kapsamaz: risk kontrolü, AI madde önerisi ve AI ile düzenleme yalnızca AI katmanında çalışır."
+    "tier": {
+      "name": "Bir sözleşme",
+      "price": "$4.99",
+      "credits": "5 kredi",
+      "tagline": "İhtiyacını anlat ya da hazır bir şablonu doldur; iki yol da aynı ücrete tabi ve aynı özellikleri kapsıyor.",
+      "features": {
+        "f1": "Doğal dille sözleşme hazırlama",
+        "f2": "Kira, iş, gizlilik ve hizmet şablonları",
+        "f3": "Eksik bilgilerin sorulması ve açıkça işaretlenmesi",
+        "f4": "AI ile düzenleme ve madde önerisi",
+        "f5": "Risk kontrolü",
+        "f6": "PDF, arşiv ve bağlantıyla paylaşım"
       }
     },
     "cta": "Ücretsiz dene",
-    "ctaNote": "Kayıt olduğunda 3 kredi hediye: bir şablon sözleşmesini PDF'ine kadar ücretsiz dene. AI yolunu hesap açmadan yukarıdaki demoda görebilirsin.",
+    "ctaNote": "Kayıt olduğunda 5 kredi hediye: ilk sözleşmeni AI dahil, PDF'ine kadar ücretsiz hazırla. Ürünü hesap açmadan yukarıdaki demoda da deneyebilirsin.",
     "packs": {
       "title": "Sözleşme paketleri",
-      "description": "Paketler kredi olarak yüklenir; kredi bir katmana bağlı değil, hangi yolu seçersen orada harcanır.",
-      "p3": {
-        "contracts": "1 şablon sözleşmesi",
-        "credits": "3 kredi",
-        "price": "$2.99"
+      "description": "Paketler kredi olarak yüklenir; her paket tam sayıda sözleşmeye denk gelir ve krediler hangi yolu seçersen orada harcanır.",
+      "p5": {
+        "contracts": "1 sözleşme",
+        "credits": "5 kredi",
+        "price": "$4.99"
       },
-      "p10": {
-        "contracts": "1 AI sözleşmesi ya da 3 şablon",
-        "credits": "10 kredi",
-        "price": "$9.99"
+      "p15": {
+        "contracts": "3 sözleşme",
+        "credits": "15 kredi",
+        "price": "$13.99"
       },
       "p50": {
-        "contracts": "5 AI sözleşmesi ya da 16 şablon",
+        "contracts": "10 sözleşme",
         "credits": "50 kredi · %20 indirim",
         "price": "$39.99"
       },
       "p150": {
-        "contracts": "15 AI sözleşmesi ya da 50 şablon",
+        "contracts": "30 sözleşme",
         "credits": "150 kredi · %33 indirim",
         "price": "$99.99"
       },
@@ -289,11 +275,11 @@
       },
       "types": {
         "question": "Hangi sözleşme türleri destekleniyor?",
-        "answer": "Kira, iş, gizlilik (NDA) ve hizmet için hazır şablonlar var; alanları doldurup sözleşmeyi oluşturabilirsin. Bu yol daha ucuz ama AI özelliklerini kapsamaz. Uygun bir şablon yoksa ihtiyacını anlatarak başla: sistem uygun türü önerir, kabul edebilir ya da değiştirebilirsin."
+        "answer": "Kira, iş, gizlilik (NDA) ve hizmet için hazır şablonlar var; alanları doldurup sözleşmeyi oluşturabilirsin. Uygun bir şablon yoksa ihtiyacını anlatarak başla: sistem uygun türü önerir, kabul edebilir ya da değiştirebilirsin. İki yol da aynı ücrete tabidir ve ikisinde de AI özellikleri açıktır."
       },
       "credits": {
         "question": "Ücret ne zaman alınır?",
-        "answer": "Sohbet, taslak üretimi, düzenleme ve risk kontrolü ücretsizdir. Bakiyenden kredi yalnızca sözleşmenin PDF'ini oluşturduğunda düşer: AI ile hazırlanan sözleşme için 10 kredi, hazır şablondan oluşturulan için 3 kredi. Aynı sözleşmenin sonraki PDF'leri için tekrar ücret alınmaz."
+        "answer": "Sohbet, taslak üretimi, düzenleme ve risk kontrolü ücretsizdir. Bakiyenden kredi yalnızca sözleşmenin PDF'ini oluşturduğunda düşer: nasıl hazırlandığından bağımsız olarak sözleşme başına 5 kredi. Aynı sözleşmenin sonraki PDF'leri için tekrar ücret alınmaz."
       },
       "team": {
         "question": "Ekibimle birlikte kullanabilir miyim?",
@@ -484,8 +470,8 @@
         },
         "plans": {
           "title": "Krediler ve ücretler",
-          "p1": "Hizmet, abonelik yerine kullanım başına ücretlendirilir. Ücret, sözleşmenin hangi yolla hazırlandığına göre değişir: yapay zekâ ile hazırlanan sözleşme ile hazır şablondan oluşturulan sözleşme ayrı birim ücretlere tabidir. Geçerli birim ücretler Hizmet'in fiyatlandırma sayfasında yayımlanır ve bu Koşullar'ın eki niteliğindedir. Ücretler ABD doları cinsinden belirlenir.",
-          "p2": "Krediler önceden yüklenir ve paketler hâlinde satılabilir. Sözleşme taslağının oluşturulması, düzenlenmesi ve risk kontrolü kredi tüketmez; bakiyeden düşüm yalnızca sözleşmenin PDF belgesi oluşturulduğunda ve o sözleşmenin tabi olduğu birim ücret kadar yapılır. Aynı sözleşmenin sonraki PDF üretimleri için yeniden düşüm yapılmaz. Bakiyenin yetersiz olması hâlinde ilgili işlem başlatılmaz.",
+          "p1": "Hizmet, abonelik yerine kullanım başına ücretlendirilir. Sözleşmenin hangi yolla hazırlandığına bakılmaksızın tek bir birim ücret uygulanır. Geçerli birim ücret Hizmet'in fiyatlandırma sayfasında yayımlanır ve bu Koşullar'ın eki niteliğindedir. Ücretler ABD doları cinsinden belirlenir.",
+          "p2": "Krediler önceden yüklenir ve paketler hâlinde satılabilir. Sözleşme taslağının oluşturulması, düzenlenmesi ve risk kontrolü kredi tüketmez; bakiyeden düşüm yalnızca sözleşmenin PDF belgesi oluşturulduğunda ve birim ücret kadar yapılır. Aynı sözleşmenin sonraki PDF üretimleri için yeniden düşüm yapılmaz. Bakiyenin yetersiz olması hâlinde ilgili işlem başlatılmaz.",
           "p3": "Hesap oluşturulurken Kullanıcı'nın kişisel çalışma alanına tek seferlik deneme kredisi tanımlanabilir. Bu kredi bir taahhüt niteliğinde değildir ve kapsamı Şirket tarafından belirlenir.",
           "p4": "Krediler Çalışma Alanı'na tanımlıdır; devredilemez ve nakde çevrilemez. Kredilerin kullanım süresi sınırlı değildir.",
           "p5": "Şirket, birim ücreti değiştirme hakkını saklı tutar; değişiklik önceden yüklenmiş kredilerin geçerliliğini etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır.",
@@ -725,6 +711,7 @@
     "nameTooLong": "Ad en fazla 80 karakter olabilir.",
     "titleRequired": "Başlık gerekli.",
     "titleTooLong": "Başlık en fazla 140 karakter olabilir.",
+    "describeTooLong": "Anlatımın çok uzun. Lütfen kısalt.",
     "termsRequired": "Devam etmek için Kullanım Koşulları'nı kabul etmelisin.",
     "privacyRequired": "Devam etmek için Gizlilik Politikası'nı kabul etmelisin."
   },
@@ -840,7 +827,7 @@
       "createdThisMonth": "Bu ay oluşturulan",
       "activeMembers": "Aktif üye",
       "remainingCredits": "Kalan kredi",
-      "remainingAiContracts": "Kalan AI sözleşmesi"
+      "remainingContracts": "Kalan sözleşme"
     },
     "empty": {
       "contracts": {
@@ -876,8 +863,7 @@
       "balanceValue": "{count} kredi",
       "spentLast30Days": "Son 30 günde",
       "equivalent": {
-        "both": "{ai} AI sözleşmesine ya da {template} şablon sözleşmesine yetiyor",
-        "templateOnly": "{template} şablon sözleşmesine yetiyor; AI sözleşmesi için yeterli değil",
+        "some": "{count} sözleşmeye yetiyor",
         "none": "Bir sözleşmenin PDF'ine yetmiyor"
       },
       "chargeNote": "Ücret yalnızca PDF oluşturduğunda düşer; aynı sözleşmenin sonraki PDF'leri ücretsizdir.",
@@ -899,8 +885,6 @@
         "ai_edit": "AI ile düzenlendi",
         "risk_check": "Risk kontrolü çalıştırıldı",
         "ai_suggest": "AI madde önerisi",
-        "pdf_generate_ai": "PDF oluşturuldu (AI sözleşmesi)",
-        "pdf_generate_template": "PDF oluşturuldu (şablon sözleşmesi)",
         "pdf_generate": "PDF oluşturuldu",
         "manual_edit": "Elle düzenlendi",
         "admin_adjustment": "Admin",
@@ -913,23 +897,23 @@
       "topUp": {
         "choosePack": "Paket seç",
         "packs": {
-          "p3": {
-            "contracts": "1 şablon sözleşmesi",
-            "credits": "3 kredi",
-            "price": "$2.99"
+          "p5": {
+            "contracts": "1 sözleşme",
+            "credits": "5 kredi",
+            "price": "$4.99"
           },
-          "p10": {
-            "contracts": "1 AI sözleşmesi ya da 3 şablon",
-            "credits": "10 kredi",
-            "price": "$9.99"
+          "p15": {
+            "contracts": "3 sözleşme",
+            "credits": "15 kredi",
+            "price": "$13.99"
           },
           "p50": {
-            "contracts": "5 AI sözleşmesi ya da 16 şablon",
+            "contracts": "10 sözleşme",
             "credits": "50 kredi · %20 indirim",
             "price": "$39.99"
           },
           "p150": {
-            "contracts": "15 AI sözleşmesi ya da 50 şablon",
+            "contracts": "30 sözleşme",
             "credits": "150 kredi · %33 indirim",
             "price": "$99.99"
           }
@@ -1028,12 +1012,7 @@
       "signOut": "Çıkış yap"
     },
     "newContract": {
-      "titleLabel": "Başlık",
-      "fromTemplateTitle": "Hazır şablonla başla",
       "fromTemplateDescription": "Bilgileri doldur, sözleşmen kendiliğinden oluşsun.",
-      "fromScratchTitle": "Sıfırdan başla",
-      "fromScratchDescription": "Uygun bir şablon yoksa ihtiyacını anlat, taslağı AI ile birlikte oluştur.",
-      "submit": "Taslak oluştur",
       "types": {
         "service": "Hizmet sözleşmesi",
         "nda": "Gizlilik sözleşmesi",
@@ -1073,8 +1052,8 @@
         "tabForm": "Bilgiler",
         "tabPreview": "Önizleme",
         "submit": "Sözleşmeyi oluştur",
-        "submitHelp": "Bu adım ücretsizdir. Şablondan oluşturulan sözleşmenin PDF'i 3 kredi ve ücret yalnızca PDF'i oluştururken düşer.",
-        "nextSteps": "Oluşturduktan sonra sözleşmeyi elle düzenleyebilir, sürümleri karşılaştırabilir ve PDF'e dönüştürebilirsin. AI ile düzenleme ve risk kontrolü için sıfırdan sözleşme oluşturman gerekir.",
+        "submitHelp": "Bu adım ücretsizdir. Ücret yalnızca sözleşmenin PDF'ini oluştururken düşer.",
+        "nextSteps": "Oluşturduktan sonra sözleşmeyi elle ya da AI ile düzenleyebilir, risk kontrolünden geçirebilir, sürümleri karşılaştırabilir ve PDF'e dönüştürebilirsin.",
         "missingTitle": "Eksik bilgiler",
         "missingCount": "Sözleşmeyi tamamlamak için {count} bilgi daha gerekiyor.",
         "complete": "Zorunlu bilgilerin tamamı dolduruldu.",
@@ -1309,6 +1288,19 @@
         }
       }
     },
+    "describe": {
+      "tabs": {
+        "template": "Hazır şablonla",
+        "describe": "Anlatarak"
+      },
+      "intro": "İhtiyacını birkaç cümleyle anlat; eksik kalan bilgileri sorularla tamamlayalım.",
+      "titleLabel": "Sözleşme adı",
+      "titlePlaceholder": "Örneğin: Meridyen Mimarlık bakım anlaşması",
+      "promptLabel": "İhtiyacını anlat",
+      "promptPlaceholder": "Örneğin: Bir yazılımcıyla aylık bakım anlaşması yapacağım…",
+      "start": "Başla",
+      "starting": "Görüşme başlatılıyor…"
+    },
     "contractScreen": {
       "chat": {
         "title": "Sohbet",
@@ -1318,7 +1310,7 @@
         "thinking": "Düşünüyor…",
         "error": "Mesaj gönderilemedi. Lütfen tekrar dene.",
         "errorLimit": "Bu sözleşme için sohbet turu sınırına ulaşıldı. Belgeyi elle düzenlemeye devam edebilir, onaylayıp PDF'ini alabilirsin.",
-        "errorCredits": "Bakiyen yetersiz. Ücret yalnızca PDF oluştururken düşüyor, ama AI ile hazırlanan bir sözleşmenin PDF'i 10 kredi ve bu kadarı ayrılamadan AI işlemleri başlatılamıyor.",
+        "errorCredits": "Bakiyen yetersiz. Ücret yalnızca PDF oluştururken düşüyor, ama PDF'in bedeli ayrılamadan AI işlemleri başlatılamıyor.",
         "errorCreditsLink": "Kredi yükle"
       },
       "draft": {
@@ -1423,7 +1415,6 @@
         }
       },
       "approve": "Onayla",
-      "aiUnavailable": "Bu sözleşme hazır bir şablondan oluşturuldu; AI işlemleri bu katmanda kullanılamıyor. AI ile hazırlamak için sıfırdan yeni bir sözleşme oluştur.",
       "approved": "Sözleşme onaylandı.",
       "statusHelp": {
         "draft": "Taslak üzerinde çalışılıyor.",
@@ -1453,6 +1444,8 @@
     },
     "interview": {
       "title": "Görüşme",
+      "tabConversation": "Görüşme",
+      "tabPreview": "Önizleme",
       "intro": "İhtiyacını kendi cümlelerinle anlat; gerisini birlikte tamamlayalım.",
       "answerPlaceholder": "Cevabını yaz…",
       "send": "Gönder",
@@ -1462,8 +1455,11 @@
       "booleanYes": "Evet",
       "booleanNo": "Hayır",
       "selectPlaceholder": "Seç…",
+      "extractedTitle": "İlk mesajından çıkarıldı",
+      "defaultsTitle": "Varsayılan olarak eklendi",
       "collectedTitle": "Toplanan bilgiler",
       "collectedEmpty": "Henüz bilgi toplanmadı.",
+      "previewEmpty": "Sorular tamamlanınca taslak burada belirecek.",
       "readinessTitle": "Hazırlık",
       "readinessValue": "%{score}",
       "blockersTitle": "Taslak için hâlâ gerekli",
@@ -1473,6 +1469,9 @@
       "readyTitle": "Gerekli bilgiler tamamlandı.",
       "generateDraft": "Taslağı oluştur",
       "generating": "Taslak hazırlanıyor…",
+      "savedTitle": "Taslağın oluşturuldu ve kaydedildi.",
+      "openContract": "Düzenlemeye geç",
+      "newContract": "Yeni sözleşme",
       "cappedTitle": "Soru sınırına ulaşıldı.",
       "cappedBody": "Aşağıdaki bilgiler hâlâ eksik. Yine de taslağı oluşturabilir veya eksikleri yazarak devam edebilirsin.",
       "disclaimer": "Bu görüşme hukuki danışmanlık değildir; oluşturulan taslak bir geçerlilik garantisi taşımaz.",
