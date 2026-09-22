@@ -1,0 +1,47 @@
+{
+  "projectId": "f3e69b9a-a3a4-468d-9404-3a028d3ec266",
+  "type": "frontend",
+  "name": "Demo YZ yolu — olgu grupları cevaplarla karışmıyor",
+  "planSteps": [
+    {
+      "type": "action",
+      "description": "Navigate to http://localhost:3000/tr and scroll down to the section whose id is \"demo\" (its heading reads \"Ürünü burada dene\")."
+    },
+    {
+      "type": "action",
+      "description": "Inside that section, click the tab labelled \"Anlatarak\" in the tab strip at the top of the workbench."
+    },
+    {
+      "type": "action",
+      "description": "Click the example chip labelled \"Kira sözleşmesi\" — this fills the textarea with a sample Turkish lease request."
+    },
+    {
+      "type": "action",
+      "description": "Click the red \"Başla\" button below the textarea."
+    },
+    {
+      "type": "assertion",
+      "description": "A heading reading \"İLK MESAJINDAN ÇIKARILDI\" is visible, and the list under it has exactly 4 rows, labelled \"Kiraya veren\", \"Kiracı\", \"Taşınmazın adresi\" and \"Taşınmazın niteliği\"."
+    },
+    {
+      "type": "action",
+      "description": "The left column now asks \"Aylık kira bedeli ne kadar? Para birimiyle birlikte yaz.\" — type \"18.500 TL\" into the answer field and click the \"Gönder\" button next to it."
+    },
+    {
+      "type": "action",
+      "description": "The next question is \"Kira hangi tarihte başlıyor?\" and the answer field is a date input. Set it to 1 October 2026 (2026-10-01) using that date input, then click \"Gönder\"."
+    },
+    {
+      "type": "action",
+      "description": "The next question is \"Kira süresi ne kadar?\" — type \"1 yıl\" into the answer field and click \"Gönder\"."
+    },
+    {
+      "type": "assertion",
+      "description": "The list under \"İLK MESAJINDAN ÇIKARILDI\" still has exactly the same 4 rows and does NOT contain any row labelled \"Aylık kira\", \"Kira başlangıcı\" or \"Kira süresi\"."
+    },
+    {
+      "type": "assertion",
+      "description": "A separate heading reading \"TOPLANAN BİLGİLER\" is now visible, and the list under it has exactly 3 rows, labelled \"Aylık kira\", \"Kira başlangıcı\" and \"Kira süresi\"."
+    }
+  ]
+}

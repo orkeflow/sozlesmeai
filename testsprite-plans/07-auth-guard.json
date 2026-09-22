@@ -1,0 +1,19 @@
+{
+  "projectId": "f3e69b9a-a3a4-468d-9404-3a028d3ec266",
+  "type": "frontend",
+  "name": "Oturumsuz panel erişimi girişe yönlenir",
+  "planSteps": [
+    {
+      "type": "action",
+      "description": "Without logging in, navigate directly to http://localhost:3000/tr/dashboard."
+    },
+    {
+      "type": "assertion",
+      "description": "The browser ends up at http://localhost:3000/tr/login?next=%2Ftr%2Fdashboard and the login form is visible."
+    },
+    {
+      "type": "assertion",
+      "description": "No dashboard content is shown — there is no credit balance figure and no contract list on the page."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "projectId": "f3e69b9a-a3a4-468d-9404-3a028d3ec266",
+  "type": "frontend",
+  "name": "Fiyatlandırma tek fiyat ve TL karşılığı gösterir",
+  "planSteps": [
+    {
+      "type": "action",
+      "description": "Navigate to http://localhost:3000/tr and scroll to the pricing section (heading \"Fiyatlandırma\")."
+    },
+    {
+      "type": "assertion",
+      "description": "The pricing card is titled \"Bir sözleşme\" and shows the price \"$4.99\"."
+    },
+    {
+      "type": "assertion",
+      "description": "Directly under that dollar price there is an approximate Turkish lira line that starts with the almost-equal sign (≈) and ends with \"TL\"."
+    },
+    {
+      "type": "assertion",
+      "description": "No monthly subscription wording appears in the pricing section — there is no \"/ay\" text and no \"aylık abonelik\" text."
+    }
+  ]
+}

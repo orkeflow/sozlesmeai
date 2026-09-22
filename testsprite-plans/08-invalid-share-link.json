@@ -1,0 +1,19 @@
+{
+  "projectId": "f3e69b9a-a3a4-468d-9404-3a028d3ec266",
+  "type": "frontend",
+  "name": "Geçersiz paylaşım bağlantısı içerik sızdırmaz",
+  "planSteps": [
+    {
+      "type": "action",
+      "description": "Navigate to http://localhost:3000/tr/s/gecersizTokenAbcdefghijklmnop — a share token that does not exist."
+    },
+    {
+      "type": "assertion",
+      "description": "The page shows the message \"Bağlantı geçerli değil\"."
+    },
+    {
+      "type": "assertion",
+      "description": "No contract document is rendered: the page shows no A4 document, no article headings and no party names."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "projectId": "f3e69b9a-a3a4-468d-9404-3a028d3ec266",
+  "type": "frontend",
+  "name": "Dil değiştirme bulunulan sayfada kalır",
+  "planSteps": [
+    {
+      "type": "action",
+      "description": "Navigate to http://localhost:3000/tr/about."
+    },
+    {
+      "type": "assertion",
+      "description": "The page heading reads \"Hakkımızda\"."
+    },
+    {
+      "type": "action",
+      "description": "In the header, click the \"EN\" language button."
+    },
+    {
+      "type": "assertion",
+      "description": "The browser URL is exactly http://localhost:3000/en/about — the /about path is preserved, not reset to the home page."
+    },
+    {
+      "type": "assertion",
+      "description": "The page heading now reads \"About\" and the body text is in English."
+    }
+  ]
+}

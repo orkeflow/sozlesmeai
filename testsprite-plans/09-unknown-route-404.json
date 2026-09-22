@@ -1,0 +1,19 @@
+{
+  "projectId": "f3e69b9a-a3a4-468d-9404-3a028d3ec266",
+  "type": "frontend",
+  "name": "Bilinmeyen rota 404 sayfasını gösterir",
+  "planSteps": [
+    {
+      "type": "action",
+      "description": "Navigate to http://localhost:3000/tr/xxx/yyy."
+    },
+    {
+      "type": "assertion",
+      "description": "The page heading reads \"Bu sayfa yerinde görünmüyor\"."
+    },
+    {
+      "type": "assertion",
+      "description": "A \"Sık kullanılan sayfalar\" block is visible containing links labelled \"Nasıl çalışır\", \"Fiyatlandırma\", \"SSS\" and \"Giriş yap\", plus a button reading \"Ana sayfaya dön\"."
+    }
+  ]
+}

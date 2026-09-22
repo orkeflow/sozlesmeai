@@ -1,0 +1,27 @@
+{
+  "projectId": "f3e69b9a-a3a4-468d-9404-3a028d3ec266",
+  "type": "frontend",
+  "name": "Giriş formu — boş gönderim ve yanlış kimlik",
+  "planSteps": [
+    {
+      "type": "action",
+      "description": "Navigate to http://localhost:3000/tr/login."
+    },
+    {
+      "type": "action",
+      "description": "Without typing anything, click the submit button of the login form (labelled \"Giriş yap\")."
+    },
+    {
+      "type": "assertion",
+      "description": "Both the email and the password input are marked invalid (attribute aria-invalid=\"true\") and no navigation happened — the URL is still http://localhost:3000/tr/login."
+    },
+    {
+      "type": "action",
+      "description": "Type \"yok@ornek.test\" into the email field and \"YanlisParola123\" into the password field, then submit the form."
+    },
+    {
+      "type": "assertion",
+      "description": "An error message reading \"E-posta veya parola hatalı.\" appears on the page and the URL is still http://localhost:3000/tr/login."
+    }
+  ]
+}

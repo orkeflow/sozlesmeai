@@ -1,0 +1,27 @@
+{
+  "projectId": "f3e69b9a-a3a4-468d-9404-3a028d3ec266",
+  "type": "frontend",
+  "name": "Demo şablon yolu — boş zorunlu alan uydurulmuyor",
+  "planSteps": [
+    {
+      "type": "action",
+      "description": "Navigate to http://localhost:3000/tr and scroll down to the section whose id is \"demo\"."
+    },
+    {
+      "type": "action",
+      "description": "Click the tab labelled \"Hazır şablonla\" and wait for the form on the left and the A4 preview on the right to render."
+    },
+    {
+      "type": "assertion",
+      "description": "The A4 preview on the right visibly shows the landlord name \"Ayşe Korkmaz\" in its parties block."
+    },
+    {
+      "type": "action",
+      "description": "The very first field of the form on the left is a text input labelled \"Kiraya veren ad soyad / unvan *\" holding the value \"Ayşe Korkmaz\". Click that input once, press Ctrl+A to select its contents, then press Delete so the input becomes empty. Do not type anything and do not touch any other field."
+    },
+    {
+      "type": "assertion",
+      "description": "Judging only the visible rendered text of the A4 preview, its parties block now reads \"[Kiraya veren ad soyad / unvan girilmedi]\" and the name \"Ayşe Korkmaz\" is no longer shown there."
+    }
+  ]
+}
