@@ -111,6 +111,7 @@
       "previewEmpty": "Sorular tamamlanınca taslak burada belirecek.",
       "extractedTitle": "İlk mesajından çıkarıldı",
       "defaultsTitle": "Varsayılan olarak eklendi",
+      "collectedTitle": "Toplanan bilgiler",
       "questionFallback": "{label} nedir?",
       "capped": "Soru sınırına ulaşıldı. Taslağı yine de oluşturabilirsin; eksik kalan bilgiler belgede açıkça işaretlenir.",
       "examples": {

@@ -13,6 +13,7 @@ import type { AppLocale } from "@/i18n/routing";
 import {
   computeReadiness,
   decideNextStep,
+  getField,
   getFields,
   MAX_INTERVIEW_QUESTIONS,
   type InterviewField,
@@ -21,6 +22,7 @@ import {
 import type { ContractSection } from "@/lib/contracts/schema";
 import {
   applyDemoAnswer,
+  factText,
   formatFactValue,
   renderDemoSections,
   seedScenarioState,
@@ -76,13 +78,9 @@ function ConversationTurn({ role, text }: { role: "engine" | "user"; text: strin
   );
 }
 
-function FactList({
-  title,
-  items,
-}: {
-  title: string;
-  items: readonly { label: string; value: string }[];
-}) {
+type FactItem = { label: string; value: string };
+
+function FactList({ title, items }: { title: string; items: readonly FactItem[] }) {
   if (items.length === 0) return null;
   return (
     <div>
@@ -223,16 +221,52 @@ export function DemoAiPanel({ locale }: { locale: AppLocale }) {
     setSections([]);
   };
 
-  const extracted = state
-    ? Object.entries(state.facts)
-        .filter(([, fact]) => fact.source === "ai_extraction")
-        .map(([id, fact]) => ({ label: fieldLabels[id] ?? id, value: String(fact.value) }))
-    : [];
-  const defaults = state
-    ? Object.entries(state.facts)
-        .filter(([, fact]) => fact.source === "system_default")
-        .map(([id, fact]) => ({ label: fieldLabels[id] ?? id, value: String(fact.value) }))
-    : [];
+  /**
+   * "İlk mesajından çıkarıldı" listesi BU KÜMEDEN türetiliyor, `fact.source`
+   * alanından DEĞİL — `interview-workspace.tsx`teki gerekçenin aynısı:
+   * `mergeInterviewStep` her olguyu `ai_extraction` damgalıyor, yani kaynağa
+   * bakan bir filtre sonraki cevapları da bu listeye koyar ve başlık yalan
+   * söylerdi (ölçüldü: kira senaryosunda 4 olgu, üç cevap sonrası 7 oluyordu).
+   *
+   * Gerçek panel mount anındaki anlık görüntüyü kullanıyor; burada o çalışmaz,
+   * çünkü panel `state === null` ile mount oluyor ve tohum ancak `start()`te
+   * atılıyor. Senaryonun kendi `extracted` listesi zaten tam olarak bu kümenin
+   * tanımı, üstelik `reset()`te `scenario` null'a döndüğü için kendiliğinden
+   * temizleniyor — ayrı bir state tutulsaydı orada elle sıfırlanması gerekirdi.
+   */
+  const seededFactIds = React.useMemo(
+    () => new Set((scenario?.extracted[locale] ?? []).map((seed) => seed.field)),
+    [scenario, locale],
+  );
+
+  /** Üç liste, üç ayrı iddia — `interview-panel.tsx`teki `FactGroups`in aynısı. */
+  const factGroups = React.useMemo(() => {
+    const groups: Record<"extracted" | "defaults" | "collected", FactItem[]> = {
+      extracted: [],
+      defaults: [],
+      collected: [],
+    };
+    if (!state) return groups;
+
+    for (const [id, fact] of Object.entries(state.facts)) {
+      const item: FactItem = {
+        label: fieldLabels[id] ?? id,
+        // Belgedekiyle AYNI iki adım (`renderDemoSections`): önce `factText`,
+        // sonra `formatFactValue`. Ham `String(fact.value)` tarihi
+        // "2026-10-01" basıyordu, oysa hemen üstündeki sohbet balonu aynı
+        // tarihi "1 Ekim 2026" yazıyor — tek ekranda iki biçim görünüyordu.
+        value: formatFactValue(getField(code, id)?.inputType, factText(fact.value), locale),
+      };
+      // Sıra yük taşıyor: önce kaynak, sonra tohum kümesi, kalan toplanandır.
+      // Ziyaretçi bir varsayılanı cevaplarsa olgu böylece "toplanan"a düşer;
+      // kaynak kontrolü sona alınsaydı yanlış kutuya girerdi.
+      if (fact.source === "system_default") groups.defaults.push(item);
+      else if (seededFactIds.has(id)) groups.extracted.push(item);
+      else groups.collected.push(item);
+    }
+
+    return groups;
+  }, [state, code, fieldLabels, seededFactIds, locale]);
 
   return (
     <div className="flex min-h-0 flex-col lg:h-[40rem] lg:flex-row">
@@ -285,8 +319,9 @@ export function DemoAiPanel({ locale }: { locale: AppLocale }) {
               ) : null}
 
               <div className="space-y-4 border-t border-stone-200 pt-4">
-                <FactList title={t("ai.extractedTitle")} items={extracted} />
-                <FactList title={t("ai.defaultsTitle")} items={defaults} />
+                <FactList title={t("ai.extractedTitle")} items={factGroups.extracted} />
+                <FactList title={t("ai.defaultsTitle")} items={factGroups.defaults} />
+                <FactList title={t("ai.collectedTitle")} items={factGroups.collected} />
               </div>
             </>
           ) : null}

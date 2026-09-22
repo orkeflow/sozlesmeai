@@ -111,6 +111,7 @@
       "previewEmpty": "The draft will appear here once the questions are done.",
       "extractedTitle": "Taken from your first message",
       "defaultsTitle": "Added as a default",
+      "collectedTitle": "Collected information",
       "questionFallback": "What is the {label}?",
       "capped": "The question limit has been reached. You can still generate the draft; anything still missing is marked in the document.",
       "examples": {
