@@ -1,9 +1,19 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { CreemCheckoutInline } from "@creem_io/react";
 
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useRouter } from "@/i18n/navigation";
+import { readCreditBalanceAction } from "@/actions/workspace";
 import { approxTryFromUsdLabel } from "@/lib/payments/try-display";
 
 /**
@@ -33,16 +43,39 @@ const PACKS = [
 type PackId = (typeof PACKS)[number]["id"];
 
 /**
- * Kredi satın alma düğmesi (design.md §3 — `/settings`'in TEK birincil eylemi;
- * sayfadaki diğer iki düğme `secondary`).
- *
- * Akış kasıtlı olarak tek yönlü: burada yalnızca Creem'in barındırdığı ödeme
- * sayfasının adresi alınır ve oraya gidilir. Bakiye bu istekle DEĞİŞMEZ —
- * krediyi yazan tek yer `checkout.completed` webhook'u. Bu yüzden düğme
- * "kredi yüklendi" gibi bir başarı durumu göstermez; gösterseydi, ödeme
- * sayfasında vazgeçen kullanıcıya yalan söylemiş olurdu.
+ * Ödeme bittikten sonra bakiyeyi yoklama penceresi: 2 sn arayla en çok 5 kez,
+ * yani ~10 sn. Webhook tipik olarak bir saniyenin altında geliyor (2026-09-23
+ * canlı doğrulaması); bu pencere gecikmeli teslimata tolerans, bir garanti
+ * değil. Dolmadan artış görülmezse ekran "birazdan yansıyacak" diyor —
+ * "yüklendi" DEMİYOR, çünkü bunu bilmiyoruz.
  */
-export function BuyCreditsButton() {
+const POLL_INTERVAL_MS = 2000;
+const POLL_ATTEMPTS = 5;
+
+/**
+ * Ödeme akışının fazları. Tek bir `error` boolean'ı yerine açık bir faz
+ * alanı: contract-workspace.tsx'in "her hatayı tek boolean'a indirme" hatası
+ * burada tekrarlanmıyor, çünkü fazların her biri kullanıcıya FARKLI bir şey
+ * söylüyor.
+ */
+type Phase = "idle" | "paying" | "confirming" | "settled" | "slow";
+
+/**
+ * Kredi satın alma (design.md §3 — `/settings`'in TEK birincil eylemi;
+ * sayfadaki diğer düğmeler `secondary`).
+ *
+ * ÖDEME FORMU BU SAYFADA (2026-09-23). Eskiden buradan `window.location.href`
+ * ile Creem'in barındırdığı sayfaya çıkılıyordu; artık aynı checkout adresi
+ * `@creem_io/react`'in gömülü çerçevesine veriliyor ve form kendi modalımızın
+ * içinde çiziliyor. Kart alanları yine Creem'in origin'inde — merchant of
+ * record o, kart verisi bu uygulamaya hiç uğramıyor (`note` metni tam olarak
+ * bunu söylüyor ve form artık bizimmiş gibi göründüğü için DAHA gerekli).
+ *
+ * Değişmeyen kural: krediyi yazan tek yer `checkout.completed` webhook'u.
+ * Creem'in `onComplete`i yalnızca ekran içindir — dokümanı da bunu açıkça
+ * yazıyor — ve burada tek yaptığı yoklamayı başlatmak.
+ */
+export function BuyCreditsButton({ initialBalance }: { initialBalance: number }) {
   const t = useTranslations("dashboard.credits.topUp");
   /* Kök ad alanı — aynı cümle landing'in fiyat bölümünde de geçiyor. */
   const tc = useTranslations("currency");
@@ -54,12 +87,25 @@ export function BuyCreditsButton() {
     return amount === null ? null : tc("approxTry", { amount });
   };
   const locale = useLocale();
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<"forbidden" | "unavailable" | "generic" | null>(null);
   /* Varsayılan 5'lik: tam olarak bir sözleşme. Tek fiyatta en küçük paket
      zaten ürünün bir biriminin karşılığı, yani kullanıcıyı hiçbir şeye
      yetmeyen bir bakiyede bırakmıyor. */
   const [pack, setPack] = useState<PackId>("p5");
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+
+  const selected = PACKS.find((option) => option.id === pack)!;
+
+  /* Boş bağımlılık listesi ZORUNLU: CreemCheckoutInline'ın effect'i
+     `[checkoutUrl, theme, locale]`e bağlı ve `onComplete`i bağımlılığa
+     ALMIYOR, yani çerçeve ilk verdiğimiz kapanışı ömrü boyunca tutuyor. Bu
+     yüzden burada state OKUNMUYOR; tek iş fazı ilerletmek (setState kararlı). */
+  const handleComplete = useCallback(() => {
+    setPhase("confirming");
+  }, []);
 
   function start() {
     setError(null);
@@ -68,7 +114,7 @@ export function BuyCreditsButton() {
         const response = await fetch("/api/credits/checkout", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ locale, pack }),
+          body: JSON.stringify({ pack }),
         });
 
         if (!response.ok) {
@@ -88,12 +134,55 @@ export function BuyCreditsButton() {
           return;
         }
 
-        window.location.href = url;
+        setCheckoutUrl(url);
+        setPhase("paying");
       } catch {
         setError("generic");
       }
     });
   }
+
+  function closeDialog() {
+    setPhase("idle");
+    setCheckoutUrl(null);
+  }
+
+  /* Ödeme sonrası yoklama. `cancelled` bayrağı, modal kapatıldığında ya da
+     bileşen söküldüğünde döngüyü durduruyor — aksi hâlde kapalı bir ekran
+     için sunucuya istek atmaya devam ederdi. */
+  useEffect(() => {
+    if (phase !== "confirming") return;
+
+    let cancelled = false;
+
+    (async () => {
+      for (let attempt = 0; attempt < POLL_ATTEMPTS; attempt++) {
+        await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+        if (cancelled) return;
+
+        try {
+          const { balance } = await readCreditBalanceAction();
+          if (cancelled) return;
+          if (balance > initialBalance) {
+            setPhase("settled");
+            /* Arkadaki bakiye kartını sunucudan tazeler. @/i18n/navigation'dan
+               — next/navigation olsaydı dil ön eki kaybolurdu. */
+            router.refresh();
+            return;
+          }
+        } catch {
+          /* Yoklama bir yan yol: okunamaması ödemeyi etkilemiyor. Döngü
+             devam eder, süre dolarsa "slow" metni çıkar. */
+        }
+      }
+
+      if (!cancelled) setPhase("slow");
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [phase, initialBalance, router]);
 
   return (
     <div className="space-y-3">
@@ -103,16 +192,16 @@ export function BuyCreditsButton() {
             aşağıdaki satın alma düğmesi (design.md §3/§5). */}
         <div className="grid gap-2 sm:grid-cols-2">
           {PACKS.map((option) => {
-            const selected = pack === option.id;
+            const isSelected = pack === option.id;
             return (
               <button
                 key={option.id}
                 type="button"
                 onClick={() => setPack(option.id)}
-                aria-pressed={selected}
+                aria-pressed={isSelected}
                 disabled={pending}
                 className={`flex flex-col items-start rounded-[var(--radius)] border px-3 py-2 text-left transition-colors ${
-                  selected
+                  isSelected
                     ? "border-ink-950 bg-paper-50"
                     : "border-stone-200 bg-paper-50 hover:bg-paper-100"
                 }`}
@@ -143,6 +232,64 @@ export function BuyCreditsButton() {
           yaklaşık ve bunu yazmayan bir ekran kullanıcıya yalan söylerdi. */}
       <p className="text-helper text-stone-600">{tc("note")}</p>
       {error && <p className="text-helper text-state-error">{t(`errors.${error}`)}</p>}
+
+      <Dialog open={phase !== "idle"} onOpenChange={(next) => !next && closeDialog()}>
+        {/* Dialog primitifi DEĞİŞTİRİLMİYOR; varsayılan `max-w-md` (448px)
+            460px'lik ödeme çerçevesine dar geldiği ve çerçeve küçük ekranda
+            taştığı için genişlik/taşma yalnızca bu çağrıda ayarlanıyor. */}
+        <DialogContent className="max-h-[90vh] max-w-[33rem] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{t("dialogTitle")}</DialogTitle>
+            <DialogDescription>{t("dialogDescription")}</DialogDescription>
+          </DialogHeader>
+
+          {/* Seçilen paketin özeti — yeni anahtar değil, kartlardaki aynı
+              üç metin. Kullanıcı ne için ödediğini çerçeveye bakmadan görsün. */}
+          <div className="mb-4 flex items-baseline justify-between gap-2 border-b border-stone-200 pb-3">
+            <span className="text-body font-medium text-ink-950">{t(selected.contracts)}</span>
+            <span className="text-right">
+              <span className="block text-body text-ink-950">{t(selected.price)}</span>
+              <span className="block text-helper text-stone-600">{t(selected.credits)}</span>
+            </span>
+          </div>
+
+          {phase === "paying" && checkoutUrl && (
+            <>
+              {/* `theme` sabit "light": uygulamanın koyu yüzeyleri marka
+                  yüzeyi, dark mode değil (CLAUDE.md). Çerçevenin ziyaretçinin
+                  işletim sistemi temasına düşmesi ekranla çelişirdi. */}
+              <CreemCheckoutInline
+                checkoutUrl={checkoutUrl}
+                locale={locale}
+                theme="light"
+                onComplete={handleComplete}
+                /* 860, Creem'in kendi overlay'inin seçtiği yükseklik
+                   (`min(860px,100%)`); form bunun altına sığmıyor. Modal
+                   `max-h-[90vh] overflow-y-auto` olduğu için küçük ekranda
+                   çerçeve kırpılmıyor, diyalog kayıyor. */
+                style={{ width: "100%", height: 860 }}
+              />
+              {/* Çerçeve yüklenmezse (reklam engelleyici, ağ) kullanıcı
+                  çıkmazda kalmasın. İkinci bir kırmızı düğme değil, metin
+                  bağlantısı — design.md §3. */}
+              <p className="mt-3 text-helper text-stone-600">
+                <a
+                  href={checkoutUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-2 hover:text-ink-950"
+                >
+                  {t("frameFallback")}
+                </a>
+              </p>
+            </>
+          )}
+
+          {phase === "confirming" && <p className="text-body text-stone-600">{t("confirming")}</p>}
+          {phase === "settled" && <p className="text-body text-ink-950">{t("settled")}</p>}
+          {phase === "slow" && <p className="text-body text-stone-600">{t("slow")}</p>}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

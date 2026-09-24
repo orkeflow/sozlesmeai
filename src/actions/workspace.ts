@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
-import { verifySession, ACTIVE_WORKSPACE_COOKIE } from "@/lib/dal";
+import { getWorkspaceContext, verifySession, ACTIVE_WORKSPACE_COOKIE } from "@/lib/dal";
 import { validateWorkspaceName, type FieldErrors } from "@/lib/validation";
 import type { AppErrorKey } from "@/lib/i18n-keys";
 import { logAppError } from "@/lib/dev/error-log";
@@ -116,4 +116,23 @@ export async function switchWorkspaceAction(workspaceId: string) {
   });
 
   revalidatePath("/", "layout");
+}
+
+/**
+ * Aktif workspace'in kredi bakiyesini okur — TEK KULLANICISI ödeme sonrası
+ * yoklama (`buy-credits-button.tsx`).
+ *
+ * Neden bir sunucu eylemi ve neden `/api/credits/balance` DEĞİL: `src/proxy.ts`
+ * matcher'ı `/api`'yi dışlıyor, yani oradaki her rota oturumu kendi elleriyle
+ * yeniden kurmak zorunda. Burada `getWorkspaceContext` zaten `verifySession()`
+ * üzerinden geçiyor ve aynı sorguyu yapıyor; yeni bir rota yeni bir auth
+ * yüzeyinden başka bir şey getirmezdi.
+ *
+ * Bakiyeyi bu eylem DEĞİŞTİRMEZ, yalnızca okur. Ödemeden sonra bakiyeyi
+ * artıran tek yol Creem webhook'u; buradaki yoklama sadece "webhook geldi mi"
+ * sorusunu ekrana çeviriyor.
+ */
+export async function readCreditBalanceAction(): Promise<{ balance: number }> {
+  const { credits } = await getWorkspaceContext();
+  return { balance: credits.balance };
 }

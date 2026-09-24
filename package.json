@@ -9,6 +9,7 @@
     "lint": "eslint",
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:seo": "node scripts/check-seo.mjs",
+    "check:creem": "node scripts/check-creem.mjs",
     "check:pdf": "node scripts/check-pdf.mjs",
     "create:admin": "node scripts/create-admin.mjs",
     "export:icons": "node scripts/export-brand-icons.mjs",
@@ -16,6 +17,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",
+    "@creem_io/react": "^0.2.3",
     "@fontsource/inter-tight": "^5.3.0",
     "@fontsource/source-serif-4": "^5.3.0",
     "@sparticuz/chromium": "^152.0.0",
