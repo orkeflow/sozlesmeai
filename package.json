@@ -10,6 +10,7 @@
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:pdf": "node scripts/check-pdf.mjs",
     "create:admin": "node scripts/create-admin.mjs",
+    "export:icons": "node scripts/export-brand-icons.mjs",
     "export:templates": "node scripts/export-templates.mjs"
   },
   "dependencies": {
