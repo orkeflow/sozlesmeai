@@ -3,6 +3,18 @@
     "supabase": {
       "type": "http",
       "url": "https://mcp.supabase.com/mcp?project_ref=oiwhiabqcfjelawnuivc&features=database"
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp",
+        "--headless",
+        "--isolated",
+        "--viewport-size",
+        "1280,900",
+        "--output-dir",
+        "scratch/playwright-mcp"
+      ]
     }
   }
 }
