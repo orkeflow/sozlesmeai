@@ -922,9 +922,14 @@
           }
         },
         "cta": "Kredi yükle",
-        "pending": "Ödeme sayfasına yönlendiriliyorsun…",
+        "pending": "Ödeme penceresi hazırlanıyor…",
         "note": "Ödeme Creem üzerinden alınır; kart bilgilerin bu uygulamaya ulaşmaz.",
-        "returned": "Ödeme sayfasından döndün. Ödeme tamamlandıysa bakiyen birkaç saniye içinde güncellenir; sayfayı yenileyebilirsin.",
+        "dialogTitle": "Ödeme",
+        "dialogDescription": "Kart bilgilerini bu pencerede gir; sayfadan ayrılmıyorsun.",
+        "frameFallback": "Ödeme penceresi açılmadıysa yeni sekmede aç",
+        "confirming": "Ödemen alındı, bakiyen güncelleniyor…",
+        "settled": "Ödemen alındı ve bakiyene işlendi.",
+        "slow": "Ödemen alındı. Bakiyene birkaç saniye içinde yansıyacak; pencereyi kapatabilirsin.",
         "errors": {
           "forbidden": "Kredi satın almak için çalışma alanı yöneticisi olmalısın.",
           "unavailable": "Ödeme şu anda kullanılamıyor. Kısa süre sonra tekrar dene.",
