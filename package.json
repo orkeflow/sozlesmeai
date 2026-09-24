@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "check:i18n": "node scripts/check-i18n.mjs",
+    "check:templates": "node scripts/check-templates.mjs",
     "check:seo": "node scripts/check-seo.mjs",
     "check:creem": "node scripts/check-creem.mjs",
     "check:pdf": "node scripts/check-pdf.mjs",

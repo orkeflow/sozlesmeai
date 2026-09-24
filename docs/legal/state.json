@@ -1,0 +1,61 @@
+{
+  "lastRun": "2026-09-24",
+  "lastRunMode": "setup",
+  "draftingFlow": "docs/legal/drafting-flow.md",
+  "engineSpec": "ai-contract-interview-engine.md (restored 2026-09-24 from cb8a260; deleted in 134eb0a; cited by section number from src/lib/contracts/interview/*)",
+  "lastGateResult": "check:templates green (4 templates, tr/en parallel); check:i18n green; section_keys verified against the DB for all four codes, exact match",
+  "sectionKeysVerifiedAt": "2026-09-24",
+  "jurisdiction": "TR",
+  "templates": {
+    "rental": {
+      "contractTypeCode": "rental",
+      "lastAudited": null,
+      "openProposals": ["subject", "rent", "deposit", "term", "increase", "payment"],
+      "newArticlesProposed": ["increase"],
+      "liveDefects": [
+        "deposit article states the deposit is paid directly to the landlord; TBK 342 requires a blocked time-deposit account and caps it at three months' rent",
+        "term article says either party may end the contract at expiry and sets 30 days' notice; TBK 347/1 denies the landlord that ground and sets a 15-day floor for the tenant"
+      ]
+    },
+    "employment": {
+      "contractTypeCode": "employment",
+      "lastAudited": null,
+      "openProposals": ["start_date", "salary", "working_hours", "leave", "workplace"],
+      "newArticlesProposed": [],
+      "liveDefects": []
+    },
+    "nda": {
+      "contractTypeCode": "nda",
+      "lastAudited": null,
+      "openProposals": ["confidential_information", "remedies", "return_destruction", "term", "mutual"],
+      "newArticlesProposed": ["return_destruction", "mutual"],
+      "liveDefects": []
+    },
+    "service": {
+      "contractTypeCode": "service",
+      "lastAudited": null,
+      "openProposals": [
+        "independence",
+        "payment",
+        "term",
+        "term_end",
+        "intellectual_property",
+        "confidentiality",
+        "liability"
+      ],
+      "newArticlesProposed": ["independence", "term_end", "intellectual_property", "confidentiality"],
+      "liveDefects": []
+    }
+  },
+  "openItems": [
+    "Every row in statutes.md is still repo-asserted — none has been verified against the current text of the legislation. New clause text may not be written on an unverified row.",
+    "23 hand-written revision proposals sit unapplied in Hazir Sablonlar/_oneriler/ (rental 6, service 7, employment 5, nda 5), dated 2026-09-18 and never triaged.",
+    "Seven proposed articles do not exist yet and each needs a section_keys migration: rental.increase, nda.return_destruction, nda.mutual, service.independence, service.term_end, service.intellectual_property, service.confidentiality.",
+    "legal.entity.address is empty — KVKK art. 10 disclosure is incomplete. Launch blocker, not a polish item.",
+    "TYPE_RULES_TR/EN in interview-prompts.ts carry one sentence of substantive law per contract type and have never been reviewed against statutes.md.",
+    "TYPE_RULES_TR.rental tells the model rent escalation is a commonly asked point, but there is no rent_increase field in registry.ts and no increase article in rental.ts — the AI path can neither collect nor print the fact TBK 344 turns on. Fix alongside the pending _oneriler/rental proposals: registry field + article + section_keys migration.",
+    "property_type is documented as the branching example but getFields is a flat lookup (code ? REGISTRY[code] : UNTYPED) — residential and commercial ask the identical thirteen fields. Either branch the list or correct the comment and TYPE_RULES."
+  ],
+  "pendingMigrations": [],
+  "appliedByAgent": []
+}
