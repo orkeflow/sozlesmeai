@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Describe your contract, get a draft",
-    "description": "Fill in a ready-made template or describe what you need in your own words. Missing details get asked one by one, an editable contract draft is prepared, and you export it as a PDF."
+    "title": "Contract drafting — lease, employment, NDA · SözleşmeAI",
+    "description": "Draft lease, employment, NDA and service contracts. Fill in a ready template or describe what you need; missing details are asked, then edit and export as PDF."
   },
   "nav": {
     "skipToContent": "Skip to content",
@@ -313,6 +313,7 @@
   },
   "about": {
     "title": "About",
+    "metaTitle": "About: how it works and what it does not do",
     "metaDescription": "What SözleşmeAI is built for, the approach it takes, and what it deliberately does not do.",
     "lead": "SözleşmeAI exists to make drafting a contract something other than starting from a blank page. Describe what you need in your own words, or fill in a ready-made template; the missing details are asked for one at a time, and you end up with a draft you can edit. The final word is always yours.",
     "why": {
@@ -380,7 +381,8 @@
   },
   "contact": {
     "title": "Contact",
-    "metaDescription": "SözleşmeAI support and data request channel.",
+    "metaTitle": "Contact and personal data request channel",
+    "metaDescription": "SözleşmeAI support channel and the email address for personal data requests. There is no contact form; requests are received directly by email.",
     "description": "Questions, support requests and requests about your personal data all go to a single address.",
     "channels": {
       "support": {
@@ -417,7 +419,7 @@
       "kepLabel": "Registered electronic mail (KEP)",
       "kep": "",
       "websiteLabel": "Website",
-      "website": ""
+      "website": "sozlesmeai.com"
     },
     "terms": {
       "title": "Terms of Use",

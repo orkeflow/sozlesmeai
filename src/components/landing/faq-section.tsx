@@ -4,7 +4,13 @@ import { Plus } from "lucide-react";
 import { Container } from "@/components/landing/container";
 import { SectionHeading } from "@/components/landing/section-heading";
 
-const ITEMS = [
+/**
+ * DIŞA AÇIK, çünkü `FAQPage` şeması (src/components/seo/structured-data.tsx)
+ * aynı listeyi okuyor. İki kopya, ekranda görünen SSS ile arama motoruna
+ * verilen SSS'nin sessizce ayrışması demekti — `FAQPage` şemasında ekranda
+ * olmayan bir soru göstermek Google'ın yapısal veri politikasına da aykırı.
+ */
+export const FAQ_ITEMS = [
   "accuracy",
   "signature",
   "types",
@@ -28,7 +34,7 @@ export function FaqSection() {
         <SectionHeading title={t("title")} />
 
         <div className="mt-14 max-w-3xl divide-y divide-stone-200 border-y border-stone-200">
-          {ITEMS.map((key) => (
+          {FAQ_ITEMS.map((key) => (
             <details key={key} className="group py-5">
               <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-card-title text-ink-950 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red-600">
                 {t(`items.${key}.question`)}

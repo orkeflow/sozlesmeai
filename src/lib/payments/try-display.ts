@@ -71,3 +71,25 @@ export function approxTryFromUsdLabel(label: string): string | null {
   const rounded = Math.round((usd * USD_TRY_RATE) / 10) * 10;
   return new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 }).format(rounded);
 }
+
+/**
+ * Aynı dolar etiketinden HAM SAYI — `schema.org/Offer.price` için.
+ *
+ * `approxTryFromUsdLabel` ile aynı regex'i ve aynı gerekçeyi paylaşır: fiyat
+ * repoda zaten elle senkronlanan iki yerde (Creem ürünü ve `messages/*.json`)
+ * duruyor, üçüncü bir kopya CLAUDE.md'nin açıkça yasakladığı şey. Yapısal
+ * veriye yanlış bir fiyat basmak, ekrandakiyle çelişen bir zengin sonuç
+ * üretir; bu yüzden ayrıştırılamayan etikette `null` döner ve çağıran
+ * `offers` bloğunu HİÇ basmaz.
+ */
+export function usdAmountFromLabel(label: string): string | null {
+  const match = USD_LABEL.exec(label);
+  if (!match) return null;
+
+  const whole = match[1].replace(/,/g, "");
+  const cents = (match[2] ?? "").padEnd(2, "0") || "00";
+  const usd = Number(`${whole}.${cents}`);
+  if (!Number.isFinite(usd) || usd <= 0) return null;
+
+  return usd.toFixed(2);
+}

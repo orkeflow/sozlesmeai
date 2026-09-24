@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 
 import { createClient } from "@/lib/supabase/server";
@@ -8,6 +9,17 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { logAppError } from "@/lib/dev/error-log";
+import { NOINDEX } from "@/lib/seo/noindex";
+
+/**
+ * BU SAYFA DİZİNE GİRMEZ ve bu satır bu dosyadaki en kritik SEO kuralı:
+ * burada gerçek sözleşme metni render ediliyor ve adres oturum
+ * gerektirmiyor — token'ın kendisi yetki kanıtı. Paylaşım bağlantısı bir
+ * yere yapıştırıldığı anda tarayıcıya açılmış olur. `robots.ts`teki
+ * `Disallow: /s/` tek başına YETMEZ: taramayı engeller ama dışarıdan
+ * bağlantı verilen bir adresi Google yine de dizine alabilir.
+ */
+export const metadata: Metadata = NOINDEX;
 
 const SIGNED_URL_TTL_SECONDS = 300;
 

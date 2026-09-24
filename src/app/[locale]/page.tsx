@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 
 import { DemoSection } from "@/components/landing/demo-section";
@@ -13,6 +14,21 @@ import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
 import { TemplatesSection } from "@/components/landing/templates-section";
 import { TrustSection } from "@/components/landing/trust-section";
+import { localeAlternates } from "@/lib/seo/alternates";
+import {
+  LandingStructuredData,
+  SiteStructuredData,
+} from "@/components/seo/structured-data";
+
+/**
+ * Yalnızca `alternates` — başlık ve açıklama kök layout'tan (`meta.*`) gelir.
+ * Buraya bir `title` yazmak `title.template`i tetikler ve markayı iki kez
+ * basardı; landing `title.default`u olduğu gibi kullanmalı.
+ */
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  return { alternates: localeAlternates(locale, "") };
+}
 
 /**
  * Landing page — design.md §6'daki bölüm sırası.
@@ -27,6 +43,8 @@ export default async function LandingPage({
 
   return (
     <>
+      <SiteStructuredData locale={locale} />
+      <LandingStructuredData locale={locale} />
       <SiteHeader />
       <main id="main" className="grow">
         <Hero />

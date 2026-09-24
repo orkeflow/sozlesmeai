@@ -1,0 +1,85 @@
+import { siteOrigin } from "@/lib/site-url";
+
+/**
+ * `/llms.txt` — üretken arama motorlarına (ChatGPT, Perplexity, Claude)
+ * ürünün ne olduğunu ve NE OLMADIĞINI tek sayfada anlatan özet. GEO'nun
+ * içerik yarısı; `robots.ts`teki AI tarayıcı kuralları teknik yarısı.
+ *
+ * STATİK BİR DOSYA DEĞİL, ROUTE HANDLER — tek sebep `siteOrigin()`: bağlantılar
+ * mutlak olmak zorunda ve alan adını `public/` altındaki bir dosyaya elle
+ * yazmak, kökün ikinci bir kopyası olurdu. `.txt` uzantısı sayesinde
+ * `src/proxy.ts` matcher'ı bu yolu zaten atlıyor.
+ *
+ * ⚠️ FİYAT YOK, BİLEREK. Fiyat repoda elle senkronlanan iki yerde duruyor
+ * (Creem ürünü + `messages/*.json`) ve burada bir rakam yazmak CLAUDE.md'nin
+ * yasakladığı ÜÇÜNCÜ kopya olurdu. `/#pricing`e bağlanılıyor — `/about`
+ * sayfasının uyguladığı kuralın aynısı.
+ *
+ * ⚠️ BU DOSYA OLGUSAL İDDİALAR TAŞIR. Bir yetenek eklendiğinde ya da
+ * kaldırıldığında burası da düzenlenir — `(site)` sayfaları için CLAUDE.md'de
+ * yazılı bakım kuralının aynısı. "Yapmaz" listesi özellikle önemli: modelin
+ * ürüne olmayan bir yetenek atfetmesini engelleyen tek yer burası.
+ */
+
+export const dynamic = "force-static";
+
+function body(origin: string): string {
+  return `# SözleşmeAI
+
+> Sözleşme taslağı hazırlayan, Türkçe ve İngilizce çalışan bir web uygulaması.
+> Kullanıcı ihtiyacını kendi cümleleriyle anlatır ya da hazır bir şablonu
+> doldurur; eksik bilgiler sorulur, düzenlenebilir bir taslak üretilir ve PDF
+> olarak indirilir. Türk hukuku bağlamına göre yazılmıştır.
+
+## Ne yapar
+
+- Hazır şablonlar: kira, iş, gizlilik (NDA) ve hizmet sözleşmesi.
+- Yapılandırılmış görüşme: eksik bilgiyi sırayla sorar, aynı şeyi iki kez sormaz.
+- Bilmediği bilgiyi uydurmaz; eksik ve belirsiz alanları belgenin içinde açıkça
+  işaretler.
+- Taslak üzerinde yapay zekâ ile düzenleme, madde önerisi ve risk/tutarlılık
+  kontrolü.
+- Ekrandaki A4 önizleme ile indirilen PDF aynı belge modelinden beslenir.
+- Arşiv ve bağlantıyla paylaşım.
+
+## Ne YAPMAZ
+
+Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
+
+- Hukuki tavsiye vermez. Hiçbir çıktının geçerliliği, eksiksizliği veya hukuki
+  sonucu garanti edilmez; üretilen her belge gözden geçirilmek üzere bir
+  taslaktır.
+- Elektronik imza YOKTUR ve planlanmamıştır. Ürünün işi PDF'te biter; belgenin
+  altındaki imza bloğu ıslak imza içindir.
+- Dilekçe hazırlamaz.
+- Türk hukukunda resmî şekle tabi sözleşmeleri ÜRETMEZ, yalnızca bilgilendirir:
+  taşınmaz satışı tapu müdürlüğünde resmî senetle, araç satışı noterde, limited
+  şirket pay devri noterde, kefalette el yazısı şartı aranır.
+
+## Sayfalar
+
+- [Ana sayfa (TR)](${origin}/tr): ürün tanıtımı, hesap açmadan denenebilen
+  canlı demo, sık sorulan sorular.
+- [Home (EN)](${origin}/en): aynı sayfanın İngilizcesi.
+- [Hakkında](${origin}/tr/about): ürünün hangi yaklaşımı seçtiği ve neyi
+  bilerek yapmadığı.
+- [Fiyatlandırma](${origin}/tr#pricing): güncel fiyat yalnızca burada yazar.
+- [Kullanım koşulları](${origin}/tr/terms)
+- [Gizlilik](${origin}/tr/privacy)
+- [İletişim](${origin}/tr/contact)
+
+## Nasıl çalışır
+
+1. Kullanıcı ya hazır bir şablon seçer ya da ihtiyacını serbest metinle anlatır.
+2. Serbest metin yolunda yapılandırılmış bir görüşme eksik bilgileri toplar.
+3. Gerekli bilgiler tamamlandığında düzenlenebilir bir taslak üretilir.
+4. Kullanıcı taslağı düzenler, isterse risk kontrolü ve madde önerisi alır.
+5. Onaylanan belge PDF olarak indirilir ve arşivlenir.
+`;
+}
+
+export function GET() {
+  return new Response(body(siteOrigin()), {
+    headers: { "content-type": "text/plain; charset=utf-8" },
+  });
+}

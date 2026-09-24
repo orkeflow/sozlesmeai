@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Sözleşmeni anlat, taslağın hazır olsun",
-    "description": "Hazır bir şablonu doldur ya da ihtiyacını kendi cümlelerinle yaz; eksik bilgiler sorulsun, düzenleyebileceğin bir sözleşme taslağı hazırlansın, PDF olarak dışa aktar."
+    "title": "Sözleşme hazırlama — kira, iş, NDA, hizmet · SözleşmeAI",
+    "description": "Kira, iş, gizlilik ve hizmet sözleşmesi hazırla. Hazır şablonu doldur ya da ihtiyacını anlat; eksik bilgiler sorulur, taslağı düzenler, PDF olarak indirirsin."
   },
   "nav": {
     "skipToContent": "İçeriğe geç",
@@ -313,6 +313,7 @@
   },
   "about": {
     "title": "Hakkımızda",
+    "metaTitle": "Hakkımızda: nasıl çalışır, neyi bilerek yapmaz",
     "metaDescription": "SözleşmeAI'ın ne için yapıldığı, hangi yaklaşımı seçtiği ve neyi bilerek yapmadığı.",
     "lead": "SözleşmeAI, sözleşme hazırlamayı boş bir sayfayla başlayan bir iş olmaktan çıkarmak için yapıldı. İhtiyacını kendi cümlelerinle anlatırsın ya da hazır bir şablonu doldurursun; eksik bilgiler tek tek sorulur, düzenleyebileceğin bir taslak çıkar. Son sözü her zaman sen söylersin.",
     "why": {
@@ -380,7 +381,8 @@
   },
   "contact": {
     "title": "İletişim",
-    "metaDescription": "SözleşmeAI destek ve kişisel veri başvuru kanalı.",
+    "metaTitle": "İletişim ve kişisel veri başvuru kanalı",
+    "metaDescription": "SözleşmeAI destek kanalı ve kişisel veri başvuruları için e-posta adresi. Ayrı bir iletişim formu yok; başvurular doğrudan e-postayla alınır.",
     "description": "Soruların, destek taleplerin ve kişisel verilerine ilişkin başvuruların tek bir adrese gidiyor.",
     "channels": {
       "support": {
@@ -417,7 +419,7 @@
       "kepLabel": "KEP adresi",
       "kep": "",
       "websiteLabel": "Web sitesi",
-      "website": ""
+      "website": "sozlesmeai.com"
     },
     "terms": {
       "title": "Kullanım Koşulları",

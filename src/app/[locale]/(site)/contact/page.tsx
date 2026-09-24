@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { localeAlternates } from "@/lib/seo/alternates";
+import {
+  BreadcrumbStructuredData,
+  SiteStructuredData,
+} from "@/components/seo/structured-data";
+
 import { ContactView } from "@/components/contact/contact-view";
 
 export async function generateMetadata({
@@ -9,12 +15,29 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "contact" });
 
-  return { title: t("title"), description: t("metaDescription") };
+  return {
+    // `title` sayfanın görünür <h1>'i; arama sonucu başlığı ayrı bir
+    // anahtar, çünkü ikisi farklı işler yapıyor — "Hakkımızda" doğru bir
+    // başlık ama arama sonucunda tek başına hiçbir şey anlatmıyor.
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+    alternates: localeAlternates(locale, "/contact"),
+  };
 }
 
 export default async function ContactPage({ params }: PageProps<"/[locale]/contact">) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <ContactView />;
+  // Yapısal veri dizine giren her sayfada; `t` burada yeniden alınıyor
+  // çünkü `generateMetadata`daki örnek başka bir çağrıya ait.
+  const t = await getTranslations({ locale, namespace: "contact" });
+
+  return (
+    <>
+      <SiteStructuredData locale={locale} />
+      <BreadcrumbStructuredData locale={locale} path="/contact" label={t("title")} />
+      <ContactView />
+    </>
+  );
 }

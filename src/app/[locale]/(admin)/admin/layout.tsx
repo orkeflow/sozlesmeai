@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
+
+import { NOINDEX } from "@/lib/seo/noindex";
 import { getTranslations } from "next-intl/server";
 
 import { requirePlatformAdmin } from "@/lib/admin/dal";
 import { AdminNavLinks } from "@/components/admin/admin-nav-links";
+
+/** Oturum arkası yüzey: dizine girmez (bkz. lib/seo/noindex.ts). */
+export const metadata: Metadata = NOINDEX;
 
 /**
  * design.md §9 — admin paneli, son kullanıcı dashboard'undan daha yoğun ama

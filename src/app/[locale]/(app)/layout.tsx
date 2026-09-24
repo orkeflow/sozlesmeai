@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
+
+import { NOINDEX } from "@/lib/seo/noindex";
 import { getCurrentUser, getWorkspaceContext } from "@/lib/dal";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { MobileNavDrawer } from "@/components/dashboard/mobile-nav-drawer";
+
+/** Oturum arkası yüzey: dizine girmez (bkz. lib/seo/noindex.ts). */
+export const metadata: Metadata = NOINDEX;
 
 /**
  * design.md §7.1 — dashboard kabuğu. Auth kontrolü BURADA değil, dal.ts'teki

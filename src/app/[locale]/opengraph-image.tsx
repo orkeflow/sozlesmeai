@@ -1,0 +1,83 @@
+import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { getTranslations } from "next-intl/server";
+
+import { routing } from "@/i18n/routing";
+
+/**
+ * Sosyal paylaşım görseli — WhatsApp, LinkedIn, X ve Slack önizlemeleri.
+ *
+ * design.md §1: `ink-950` zemin, tek kırmızı vurgu, gradyan/neon/parlama yok.
+ *
+ * ⚠️ `ImageResponse` TAM BİR TARAYICI DEĞİL (satori): yalnızca flexbox
+ * çalışır — `display: grid` sessizce bozulur — ve birden fazla çocuğu olan
+ * her elemanın açık `display: "flex"`i olmalı. Toplam bütçe 500KB (JSX + CSS
+ * + font + görsel), bu yüzden font `latin-ext` alt kümesinden okunuyor.
+ *
+ * FONT: `.woff`, `.woff2` DEĞİL — satori woff2 desteklemiyor. `latin-ext`
+ * alt kümesi `ş ğ ı İ ö ü ç` için zorunlu. Okuma deseni `src/lib/pdf/fonts.ts`
+ * ile aynı: çalışma anında `node_modules`tan, modül kapsamında bir kez.
+ */
+
+export const alt = "SözleşmeAI";
+export const size = { width: 1200, height: 630 };
+export const contentType = "image/png";
+
+/**
+ * Derleme anında önceden üretilsin diye. Önceden üretilirse font ISTEK
+ * ANINDA değil DERLEME ANINDA okunur ve `outputFileTracingIncludes`
+ * gerekmez — yine de orada bir giriş duruyor, çünkü bu rotanın dinamiğe
+ * düşmesi sessizce olur ve o an font bulunamazdı.
+ */
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+const headingFont = await readFile(
+  join(process.cwd(), "node_modules/@fontsource/inter-tight/files/inter-tight-latin-ext-700-normal.woff"),
+);
+
+export default async function Image({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "meta" });
+  const tNav = await getTranslations({ locale, namespace: "nav" });
+
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          backgroundColor: "#0d0d0f",
+          padding: 80,
+          fontFamily: "Inter Tight",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center" }}>
+          {/* Marka işareti — logo-mark.tsx ile aynı path, currentColor yerine sabit. */}
+          <svg width="56" height="48" viewBox="0 0 315 269" fill="#faf9f7">
+            <path d="M139 90L196 90L261 137L315 179L191 269L0 269L66 218L193 218L240 182L126 100L139 90Z M135 0L299 0L237 48L150 48L81 99L194 178L179 190L123 189L0 100L135 0Z" />
+          </svg>
+          <span style={{ marginLeft: 20, fontSize: 40, color: "#faf9f7", letterSpacing: -0.5 }}>
+            {tNav("brand")}
+          </span>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ width: 72, height: 6, backgroundColor: "#d83a3a", marginBottom: 32 }} />
+          <div style={{ fontSize: 60, lineHeight: 1.15, color: "#faf9f7", letterSpacing: -1.5 }}>
+            {t("title")}
+          </div>
+        </div>
+      </div>
+    ),
+    {
+      ...size,
+      fonts: [{ name: "Inter Tight", data: headingFont, style: "normal", weight: 700 }],
+    },
+  );
+}
