@@ -12,15 +12,16 @@ import { isBillingExempt } from "@/lib/credits/billing-exempt";
 import { contractEquivalents, equivalentMessageKind } from "@/lib/credits/contract-equivalents";
 import { PDF_OPERATION } from "@/lib/credits/operations";
 
-export default async function SettingsPage({ params }: PageProps<"/[locale]/settings">) {
+export default async function SettingsPage({ params, searchParams }: PageProps<"/[locale]/settings">) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  /* `searchParams` OKUNMUYOR ve `?checkout_id` dönüş metni SİLİNDİ
-     (2026-09-23): ödeme artık bu sayfadan ayrılmadan, gömülü çerçevede
-     yapılıyor, Creem'e `success_url` gönderilmiyor ve dolayısıyla "ödeme
-     sayfasından döndün" diye bir hâl kalmadı. Gerekçenin tamamı
-     lib/payments/creem/checkout.ts'te. */
+  /* Creem ödeme sonrası buraya döndürür ve adrese `checkout_id` ekler. Bu
+     BİR BAŞARI KANITI DEĞİLDİR — kredi yalnızca webhook geldiğinde yazılır ve
+     kullanıcı bu sayfaya hiç dönmeyebilir. Bu yüzden metin de bir iddia
+     taşımaz ("tamamlandıysa..."): uydurulmuş bir bağlantı, kullanıcıya
+     ödeme yapılmış izlenimi veremez. */
+  const returnedFromCheckout = Boolean((await searchParams).checkout_id);
 
   const t = await getTranslations("dashboard");
   const tCredits = await getTranslations("dashboard.credits");
@@ -96,9 +97,10 @@ export default async function SettingsPage({ params }: PageProps<"/[locale]/sett
               >
                 {tCredits("balanceValue", { count: credits.balance })}
               </p>
-              {/* `initialBalance`: ödeme bittiğinde düğme bakiyeyi yokluyor ve
-                  ARTTIĞINI görmek için başlangıç değerini bilmesi gerekiyor. */}
-              {wallet.canBuy && <BuyCreditsButton initialBalance={credits.balance} />}
+              {returnedFromCheckout && (
+                <p className="text-helper text-stone-600">{tCredits("topUp.returned")}</p>
+              )}
+              {wallet.canBuy && <BuyCreditsButton />}
             </CardContent>
           </Card>
         )}

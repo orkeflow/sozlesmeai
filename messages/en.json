@@ -922,14 +922,9 @@
           }
         },
         "cta": "Add credits",
-        "pending": "Preparing the payment window…",
+        "pending": "Redirecting you to the payment page…",
         "note": "Payment is handled by Creem; your card details never reach this application.",
-        "dialogTitle": "Payment",
-        "dialogDescription": "Enter your card details here — you are not leaving this page.",
-        "frameFallback": "Open in a new tab if the payment window does not load",
-        "confirming": "Payment received, updating your balance…",
-        "settled": "Payment received and added to your balance.",
-        "slow": "Payment received. Your balance will update within a few seconds; you can close this window.",
+        "returned": "You're back from the payment page. If the payment went through, your balance will update within a few seconds. Refresh the page to check.",
         "errors": {
           "forbidden": "You need to be a workspace admin to buy credits.",
           "unavailable": "Payments are currently unavailable. Please try again shortly.",
