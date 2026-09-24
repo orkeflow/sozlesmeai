@@ -26,6 +26,7 @@ npm run lint # ESLint (entire project)
 npm run start # run compiled application
 
 npm run check:i18n # tr/en message parity + ICU token parity
+npm run check:templates # şablon maddelerinin yapısı: ilk madde parties, son madde final_provisions, tr/en paralel, {{token}} → tanımlı alan, yasak ifade yok
 npm run check:pdf # Chromium bu makinede/sunucuda PDF basabiliyor mu (uygulamaya dokunmaz)
 npm run check:creem # Creem anahtarı + dört ürün + fiyat senkronu (yalnızca GET, uygulamaya dokunmaz)
 npm run check:seo # canlı sitede robots/sitemap/canonical/hreflang/noindex/JSON-LD (yalnızca GET)
@@ -324,7 +325,7 @@ Work done after Phase 5 is not a new phase and isn't numbered: ready templates a
 
 **The PDF is live-verified too, since 2026-09-22.** A test account drove a contract to `ready` and downloaded it: `contract_documents` holds a row and `credit_ledger` a `pdf_generate / -5 / pdf:<contract_id>` row, so the render → Storage upload → signed URL → `consume_credits` chain has actually run (on the `local` provider — `serverless` on Vercel is still untested). Everything else (auth, workspace, DB writes, sharing, admin) has been live-verified end to end — with one dated exception: from 2026-09-08 to 2026-09-11 `create_contract_version` raised 42702 on every call, so no contract version was ever written and the PDF path was unreachable behind it (see "Credit integrity"). The earlier end-to-end verification of drafting and PDF predates that refactor.
 
-⚠️ **This file used to claim "35 behaviour assertions against the compiled interview engine, plus a strict-subset checker that walks every tool schema". Neither exists in the repo** — there is no test runner in `devDependencies`, and `scripts/` holds only `check-i18n`, `check-pdf`, `check-creem`, `create-admin` and `export-templates`. The claim is not harmless bookkeeping: the `contractTypeCode` schema bug above is exactly what a strict-subset checker would have caught, and it survived because the guard was believed to exist. Treat `npm run build` + `check:i18n` + `check:pdf` + `check:creem` as the real gates, and write the checker before citing it again.
+⚠️ **This file used to claim "35 behaviour assertions against the compiled interview engine, plus a strict-subset checker that walks every tool schema". Neither exists in the repo** — there is no test runner in `devDependencies`, and `scripts/` holds only `check-i18n`, `check-templates`, `check-pdf`, `check-creem`, `check-seo`, `create-admin`, `export-brand-icons` and `export-templates`. The claim is not harmless bookkeeping: the `contractTypeCode` schema bug above is exactly what a strict-subset checker would have caught, and it survived because the guard was believed to exist. Treat `npm run build` + `check:i18n` + `check:templates` + `check:pdf` + `check:creem` + `check:seo` as the real gates, and write the tool-schema checker before citing it again.
 
 **One incident worth keeping.** While a migration was still unapplied, the whole `/contracts/[id]` screen went to the error boundary — not just the interview path. `getContractInterview` threw a `DbError` like every other DAL reader, the page's `Promise.all` rejected, and the contract became unviewable. The lesson isn't "apply migrations first"; it is that **an optional sub-feature must not be able to take down the screen it sits on**. That reader now logs and returns `null` instead of throwing, deliberately inconsistent with the rest of `dal.ts`: messages, versions and findings are load-bearing for that page, an interview row is not (template-born contracts never have one). Apply the same test to anything new added to that `Promise.all`.
 
@@ -378,12 +379,17 @@ dropped deployment and once was not one: the whole team had been deleted underne
   CLI puts the hostname in an HTTP header and undici cannot encode `ğ` as latin-1 →
   `Cannot convert argument to a ByteString … index 8 … value of 287`, before any network
   call that matters. The workaround is a shim that patches `os.hostname()` to an ASCII
-  string and then imports the CLI's own entry point
-  (`node_modules/vercel/dist/vc.js`) — the installed package is not modified, and the
-  patch reaches the bundle's `import { hostname } from "os"` because Node builds a
-  builtin's ESM facade from its CJS exports at first import. After that, the ordinary
-  device-authorization login works and the session persists; the shim is only needed to
-  *get* a session, but is harmless to keep using.
+  string — but **it has to arrive through `NODE_OPTIONS`, not through an importing
+  wrapper.** A wrapper that patches `os` and then imports the CLI's entry point
+  (`dist/vc.js`) does **not** work: the CLI re-execs into a child process, and the child
+  reads the real hostname again. What works is a one-line CJS preload:
+  `NODE_OPTIONS="--require /path/patch-hostname.cjs" npx vercel <cmd>`, where the file is
+  `require("os").hostname = () => "sozlesmeai-dev"` — `NODE_OPTIONS` is inherited by the
+  child, so the patch lands where the header is actually built. The installed package is
+  never modified. Needed for **every** invocation, not just login: `whoami`, `env ls`,
+  `deploy` all fail the same way without it. The session itself persists (there is no
+  `auth.json` in `%APPDATA%/com.vercel.cli/Data` — the token lives elsewhere; `whoami`
+  answers `orkeflow`).
 - **Git Bash mangles API paths.** `vercel api /v9/projects/…` fails with "Use an API path
   starting with /" because MSYS rewrites the leading `/` into a Windows path. Prefix the
   command with `MSYS_NO_PATHCONV=1`.
@@ -398,11 +404,23 @@ dropped deployment and once was not one: the whole team had been deleted underne
 - **Six env vars are set on `production`** and nothing else:
   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY` (all from `.env`),
-  `PDF_PROVIDER=serverless`, and `NEXT_PUBLIC_SITE_URL=https://sozlesmeai.vercel.app`.
-  The last one must be written **before** the production build — it is a `NEXT_PUBLIC_*`
-  value and is inlined at build time, so adding it afterwards needs a redeploy.
-  `getBaseUrl()` otherwise falls back to the `Host` header, every deployment reports its
-  own host, and GoTrue **silently discards** an `emailRedirectTo` outside its allow-list.
+  `PDF_PROVIDER=serverless`, and `NEXT_PUBLIC_SITE_URL=https://sozlesmeai.com` (rewritten
+  from the `.vercel.app` value on 2026-09-24). The last one must be written **before** the
+  production build — it is a `NEXT_PUBLIC_*` value and is inlined at build time, so adding
+  it afterwards needs a redeploy. `getBaseUrl()` otherwise falls back to the `Host` header,
+  every deployment reports its own host, and GoTrue **silently discards** an
+  `emailRedirectTo` outside its allow-list.
+  - ⚠️ **All six are `type: sensitive`, and a sensitive value can never be read back** —
+    not by `vercel env pull` (it writes the literal string `[SENSITIVE]` in place of the
+    value), not by `/v9/projects/:id/env?decrypt=true`, not by the `/v1/projects/:id/env/:envId`
+    endpoint that deprecation notice points you to (both return an empty `value`), and not
+    in the dashboard. It appears to be enforced at the team level: a `POST` with
+    `type: "encrypted"` is rejected without creating the row. **So "is the production
+    canonical host right?" has no read answer.** Only two moves settle it: overwrite the
+    value (`env rm` + `env add`, which is safe precisely because it is idempotent when the
+    value was already right), or deploy and measure the rendered HTML with
+    `npm run check:seo`. Done both on 2026-09-24 — the live audit is green, so the value
+    is confirmed correct *as observed through the canonical*, not as read.
 - **The seven `CREEM_*` vars are deliberately left unset** — no products exist in Creem
   yet, and a 503 from checkout is more honest than an invented product id.
 - **No env is read at build time** (verified): every read sits inside a function body, so
