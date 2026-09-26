@@ -660,6 +660,7 @@
     "unauthorized": "You don't have permission to do this.",
     "notFound": "The page you're looking for could not be found.",
     "unexpected": "An unexpected error occurred.",
+    "dailyContractLimit": "You have reached the limit of new contracts for the last 24 hours (5). You can keep working on your existing contracts and open a new one a little later.",
     "page": {
       "notFound": {
         "title": "This page isn't where we expected",

@@ -126,6 +126,10 @@ export async function createFromTemplateAction(
     .select("id")
     .single();
 
+  // Günlük sözleşme sınırı (20260926110000) — bkz. createContractAction.
+  if (insertError?.message === "daily_contract_limit") {
+    return { formError: "dailyContractLimit" };
+  }
   if (insertError || !contract) {
     // RLS contracts_insert politikası viewer rolünü zaten reddeder.
     logAppError("templates: insert contract", insertError?.code, insertError?.message);

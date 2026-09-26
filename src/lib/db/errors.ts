@@ -59,6 +59,7 @@ const MESSAGE_ALLOWLIST = new Set([
   "not_found",
   "append_only",
   "immutable_column",
+  "daily_contract_limit", // 20260926110000: kullanıcı başına 24 saatte 5 sözleşme
 ]);
 
 function reference(): string {

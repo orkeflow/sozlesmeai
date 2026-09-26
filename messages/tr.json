@@ -660,6 +660,7 @@
     "unauthorized": "Bu işlem için yetkin yok.",
     "notFound": "Aradığın sayfa bulunamadı.",
     "unexpected": "Beklenmeyen bir hata oluştu.",
+    "dailyContractLimit": "Son 24 saatte açılabilecek sözleşme sınırına ulaştın (5). Mevcut sözleşmelerinde çalışmaya devam edebilirsin; yenisini biraz sonra açabilirsin.",
     "page": {
       "notFound": {
         "title": "Bu sayfa yerinde görünmüyor",

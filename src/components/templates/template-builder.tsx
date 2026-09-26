@@ -48,10 +48,12 @@ function TemplateBuilder({
   locale: AppLocale;
 }) {
   const t = useTranslations("dashboard.templates");
+  const tErrors = useTranslations("errors");
 
   const [values, setValues] = React.useState<TemplateValues>(() => initialValues(template));
   const [showErrors, setShowErrors] = React.useState(false);
-  const [formError, setFormError] = React.useState(false);
+  /* Günlük sözleşme sınırı ayrı mesaj: "tekrar dene" orada işe yaramaz. */
+  const [formError, setFormError] = React.useState<"limit" | "generic" | null>(null);
   const [pending, startTransition] = React.useTransition();
   const [mobileTab, setMobileTab] = React.useState<"form" | "preview">("form");
 
@@ -81,7 +83,7 @@ function TemplateBuilder({
       focusField(missing[0].name);
       return;
     }
-    setFormError(false);
+    setFormError(null);
     startTransition(async () => {
       // Başarılı olduğunda action redirect() atar ve buraya hiç dönmez.
       const result = await createFromTemplateAction(template.id, values);
@@ -89,7 +91,9 @@ function TemplateBuilder({
         setShowErrors(true);
         return;
       }
-      if (result?.formError) setFormError(true);
+      if (result?.formError) {
+        setFormError(result.formError === "dailyContractLimit" ? "limit" : "generic");
+      }
     });
   };
 
@@ -152,8 +156,11 @@ function TemplateBuilder({
         </div>
 
         <div className="border-t border-stone-200 bg-paper-50 p-4">
-          {formError && (
+          {formError === "generic" && (
             <p className="mb-3 text-helper text-state-error">{t("builder.error")}</p>
+          )}
+          {formError === "limit" && (
+            <p className="mb-3 text-helper text-state-error">{tErrors("dailyContractLimit")}</p>
           )}
           <Button onClick={submit} disabled={pending} className="w-full">
             {t("builder.submit")}

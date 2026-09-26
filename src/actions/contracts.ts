@@ -125,6 +125,11 @@ export async function createContractAction(
     .select("id")
     .single();
 
+  // Günlük sözleşme sınırı (20260926110000) bir iş kuralı reddi, hata değil:
+  // log'a yazılmaz, kullanıcıya kendi mesajıyla döner.
+  if (error?.message === "daily_contract_limit") {
+    return { formError: "dailyContractLimit" };
+  }
   if (error || !data) {
     // RLS contracts_insert politikası viewer rolünü zaten reddeder — bu dal
     // öncelikle beklenmeyen hatalar (ağ, kısıt ihlali) içindir.
