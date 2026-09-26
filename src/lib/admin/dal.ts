@@ -8,16 +8,9 @@ import type { AppLocale } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
 import { verifySession } from "@/lib/dal";
 import { DbError } from "@/lib/db/errors";
-import type { Database } from "@/lib/supabase/types";
-
-type ContractStatus = Database["public"]["Enums"]["contract_status"];
-
-/** Durum dağılımının hem SAYIM hem RENDER listesi — iki kopya olmasın diye
- *  burada. Dağılımda HER durum gösterilir, sayısı 0 olan da: "error 0" bilgi,
- *  eksik satır belirsizlik. Sıra belge yaşam döngüsünü izler. `satisfies`
- *  yazılan değerlerin geçerli olduğunu doğrular, listenin TAM olduğunu değil. */
-export const CONTRACT_STATUSES = ["draft", "review", "ready", "shared", "error"] as const satisfies
-  readonly ContractStatus[];
+import { logAppError } from "@/lib/dev/error-log";
+import { CREEM_FEE, costUsdOf, netOfCreemFee, type TokenTotals } from "@/lib/billing/rates";
+import { listCreemRevenueTransactions } from "@/lib/payments/creem/transactions";
 
 /** Sayfa kapısı — admin olmayan kullanıcıyı sessizce dashboard'a döndürür
  * (design.md §9: "açık erişim değil, rol tabanlı yetki mesajları" — burada
@@ -323,43 +316,6 @@ export const getAdminContracts = cache(async () => {
 });
 
 /**
- * Sözleşme durum dağılımı — durum başına bir EXACT HEAD-COUNT.
- *
- * Önceden bütün `contracts` satırları çekilip JS'te sayılıyordu. O ödün "ara
- * sıra açılan bir ekran" varsayımıyla verilmişti; 2026-09-13'te dağılım admin
- * panelinin İNİŞ sayfasına taşındı, yani her admin girişinde tam tablo
- * taranıyordu. Asıl sorun maliyet değil TUTARSIZLIK: satır limiti devreye
- * girdiğinde dağılım, aynı ekranda iki satır yukarıda duran totalContracts'tan
- * küçük çıkardı — o sayı admin_usage_stats() içinde SECURITY DEFINER bir
- * count(*)'tan geliyor — ve hangi sayının yanlış olduğunu hiçbir şey
- * söylemezdi. `head: true` ile SIFIR satır taşınır, yalnızca Content-Range
- * sayacı döner; sayım platform geneli, çünkü contracts_select politikası
- * "... or private.is_platform_admin()" içeriyor.
- *
- * KALAN UYARI: toplam SECURITY DEFINER yolundan, dağılım RLS yolundan geliyor.
- * Bugün aynı sonucu veriyorlar ama kaynak hâlâ iki tane; tek kaynağa indirmek
- * admin_usage_stats()'a bir `status_counts jsonb` eklemek demek — migration
- * gerektirdiği için bilerek ertelendi.
- */
-export const getAdminContractStatusCounts = cache(async () => {
-  await requirePlatformAdmin();
-  const supabase = await createClient();
-
-  const results = await Promise.all(
-    CONTRACT_STATUSES.map(async (status) => {
-      const { count, error } = await supabase
-        .from("contracts")
-        .select("id", { count: "exact", head: true })
-        .eq("status", status);
-      if (error) throw new DbError("admin/dal:getAdminContractStatusCounts", error);
-      return [status, count ?? 0] as const;
-    }),
-  );
-
-  return new Map<ContractStatus, number>(results);
-});
-
-/**
  * Platform geneli kredi defteri. `credit_ledger` de admin'e RLS ile açık
  * (20260907190000:72) ama bugüne dek hiçbir ekran okumuyordu — admin yalnızca
  * admin_usage_stats()'ın topladığı TEK sayıyı görebiliyordu.
@@ -441,74 +397,126 @@ export const getAdminAuditLog = cache(async (limit = 50) => {
   }));
 });
 
+/** Finans grubunun bir penceresi. Para alanları USD; `null` = hesaplanamadı. */
+export type FinanceWindow = {
+  /** Vergi ve Creem kesintisi düşülmüş, bize kalan tutar. */
+  netRevenue: number | null;
+  /** Gelir sayılan ödeme adedi — tek ürün bir PDF olduğu için "satılan PDF". */
+  sales: number | null;
+  /** Tekil Creem müşterisi. */
+  payingCustomers: number | null;
+  apiCost: number | null;
+  /** netRevenue − apiCost. */
+  profit: number | null;
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function toTokenTotals(
+  rows: { model: string; input_tokens: number; output_tokens: number; cached_input_tokens: number }[],
+): Map<string, TokenTotals> {
+  const byModel = new Map<string, TokenTotals>();
+  for (const row of rows) {
+    const acc = byModel.get(row.model) ?? { model: row.model, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0 };
+    acc.inputTokens += row.input_tokens;
+    acc.outputTokens += row.output_tokens;
+    acc.cachedInputTokens += row.cached_input_tokens;
+    byModel.set(row.model, acc);
+  }
+  return byModel;
+}
+
 /**
- * Görüşme hunisi (spec §29) — yönetim panelinin tek türetilmiş göstergesi.
+ * Finansal genel bakış (2026-09-26) — son `windowDays` gün ve ondan önceki eşit
+ * pencere, yan yana. 2026-09-19'da silinen gelir/gider şeridinin yerine gelen
+ * şey; ondan iki farkı var: gelir TAHAKKUK değil Creem'in gerçek işlemleri
+ * (`listCreemRevenueTransactions`), ve repoda satış fiyatı yok.
  *
- * 2026-09-19'a kadar bu fonksiyonun adı `getAdminFinancials`tı ve asıl işi
- * gelir/API gideri/net şeridini beslemekti; huni ona eklenmiş bir yan
- * çıktıydı. Admin paneli paradan çekilince (bkz. CLAUDE.md) şerit, liste
- * fiyatı toplamı, `admin_llm_usage_summary` çağrısı ve `costUsdOf` hesabı
- * birlikte silindi — geriye tek sorgu ve tek gösterge kaldı, ad da onu
- * söylüyor.
+ * Gider `admin_llm_usage_summary` üzerinden: RPC tek bir `p_since` alıyor, o
+ * yüzden önceki pencere = (2×pencere toplamı) − (son pencere toplamı), model
+ * bazında. Satırlar operasyon bazında geliyor, fiyatlama modele göre.
  *
- * KAYNAK `credit_ledger`, `llm_usage` DEĞİL — `contract_operation_quota` için
- * yazılan gerekçenin aynısı: telemetri, sağlayıcı usage döndürmediğinde
- * HİÇBİR ŞEY yazmıyor, yani eksik sayardı. Defterde ise her başarılı
- * çalıştırmanın tam bir satırı var.
- *
- * Tek sorgu + JS'te gruplama: pencere 30 gün ve yalnızca iki kolon seçiliyor.
- * Satır sayısı buradaki kadarken SQL tarafında bir RPC açmak ölçüsüz olurdu —
- * ama büyürse yeri orası.
+ * Hiçbir parça FIRLATMAZ: Creem'e ulaşılamazsa gelir tarafı, RPC hata verirse
+ * gider tarafı `null` olur ve kart bunu söyler. Bu sayfa panelin iniş sayfası;
+ * dış bir servisin hıçkırığı paneli kilitlememeli.
  */
-export const getAdminInterviewFunnel = cache(async (windowDays = 30) => {
+export const getAdminFinancials = cache(async (windowDays = 30) => {
   await requirePlatformAdmin();
   const supabase = await createClient();
 
-  const since = new Date(Date.now() - windowDays * 24 * 60 * 60 * 1000).toISOString();
+  const now = Date.now();
+  const currentStart = new Date(now - windowDays * DAY_MS);
+  const previousStart = new Date(now - 2 * windowDays * DAY_MS);
 
-  const { data: funnelRows, error } = await supabase
-    .from("credit_ledger")
-    .select("contract_id, reason")
-    .eq("entry_type", "consume")
-    .in("reason", ["interview_turn", "draft_generate"])
-    .gte("created_at", since);
+  const [transactions, usageBoth, usageCurrent] = await Promise.all([
+    listCreemRevenueTransactions(previousStart),
+    supabase.rpc("admin_llm_usage_summary", { p_since: previousStart.toISOString() }),
+    supabase.rpc("admin_llm_usage_summary", { p_since: currentStart.toISOString() }),
+  ]);
 
-  if (error) throw new DbError("admin/dal:getAdminInterviewFunnel", error);
-
-  /**
-   * "Başlamış görüşme" = en az bir tur harcamış sözleşme.
-   * "Taslağa ulaşmış" = aynı sözleşmede ayrıca bir `draft_generate` satırı var.
-   *
-   * Kesişim şart: `draft_generate` görüşmeden GELMEYEN taslakları da sayıyor
-   * (sohbet yolunda ilk `upsert_sections` de version_no = 1 yazıyor), o yüzden
-   * ham `draft_generate` sayısı bu huninin paydası olamaz.
-   */
-  const turnsByContract = new Map<string, number>();
-  const draftedContracts = new Set<string>();
-  for (const row of funnelRows ?? []) {
-    if (!row.contract_id) continue;
-    if (row.reason === "interview_turn") {
-      turnsByContract.set(row.contract_id, (turnsByContract.get(row.contract_id) ?? 0) + 1);
-    } else {
-      draftedContracts.add(row.contract_id);
-    }
+  /* ---- Gider ---- */
+  let apiCostCurrent: number | null = null;
+  let apiCostPrevious: number | null = null;
+  if (usageBoth.error || usageCurrent.error) {
+    logAppError("admin/dal:getAdminFinancials:usage", usageBoth.error ?? usageCurrent.error);
+  } else {
+    const both = toTokenTotals(usageBoth.data ?? []);
+    const current = toTokenTotals(usageCurrent.data ?? []);
+    const previous = [...both.values()].map((row) => {
+      const cur = current.get(row.model);
+      return {
+        model: row.model,
+        inputTokens: row.inputTokens - (cur?.inputTokens ?? 0),
+        outputTokens: row.outputTokens - (cur?.outputTokens ?? 0),
+        cachedInputTokens: row.cachedInputTokens - (cur?.cachedInputTokens ?? 0),
+      };
+    });
+    apiCostCurrent = costUsdOf([...current.values()]);
+    apiCostPrevious = costUsdOf(previous);
   }
-  const startedIds = [...turnsByContract.keys()];
-  const completedIds = startedIds.filter((id) => draftedContracts.has(id));
-  const questionsOnCompleted = completedIds.reduce((sum, id) => sum + (turnsByContract.get(id) ?? 0), 0);
+
+  /* ---- Gelir ---- */
+  const dailyRevenue: number[] = Array.from({ length: windowDays }, () => 0);
+
+  function revenueOf(from: Date, to: Date | null, fillDaily: boolean) {
+    if (transactions === null) return { net: null, sales: null, customers: null };
+    const inWindow = transactions.filter((tx) => tx.createdAt >= from && (to === null || tx.createdAt < to));
+    let netCents = 0;
+    for (const tx of inWindow) {
+      const net = netOfCreemFee(tx.paidCents, tx.taxCents, tx.currency);
+      /* USD dışı tek bir işlem bile toplamı anlamsız kılar (kur tahmini
+         yapılmıyor) — o pencerenin geliri "hesaplanamadı" olur. */
+      if (net === null) return { net: null, sales: inWindow.length, customers: null };
+      netCents += net;
+      if (fillDaily) {
+        const day = Math.min(windowDays - 1, Math.floor((tx.createdAt.getTime() - from.getTime()) / DAY_MS));
+        dailyRevenue[day] += net / 100;
+      }
+    }
+    const customers = new Set(inWindow.map((tx) => tx.customer ?? tx.id)).size;
+    return { net: netCents / 100, sales: inWindow.length, customers };
+  }
+
+  const revCurrent = revenueOf(currentStart, null, true);
+  const revPrevious = revenueOf(previousStart, currentStart, false);
+
+  const window = (
+    rev: { net: number | null; sales: number | null; customers: number | null },
+    apiCost: number | null,
+  ): FinanceWindow => ({
+    netRevenue: rev.net,
+    sales: rev.sales,
+    payingCustomers: rev.customers,
+    apiCost,
+    profit: rev.net === null || apiCost === null ? null : rev.net - apiCost,
+  });
 
   return {
     windowDays,
-    started: startedIds.length,
-    completed: completedIds.length,
-    /**
-     * Terk edilen görüşme oranı — fiyatın EN DUYARLI olduğu girdi: kredi
-     * PDF'te düştüğü için yarıda bırakılan her görüşme saf zarar
-     * (CLAUDE.md "Ücretlendirme modeli", başabaş dönüşüm hesabı).
-     * Hiç görüşme yoksa `null`; 0/0'ı %0 diye göstermek yanlış olurdu.
-     */
-    abandonRate: startedIds.length === 0 ? null : 1 - completedIds.length / startedIds.length,
-    /** Spec §29'un ana KPI'ı: tamamlanan sözleşme başına ortalama tur. Hedef < 8. */
-    avgTurns: completedIds.length === 0 ? null : questionsOnCompleted / completedIds.length,
+    currency: CREEM_FEE.currency,
+    current: window(revCurrent, apiCostCurrent),
+    previous: window(revPrevious, apiCostPrevious),
+    /** Son pencerenin günlük net geliri, eskiden yeniye. Creem yoksa boş. */
+    dailyRevenue: transactions === null ? [] : dailyRevenue,
   };
 });

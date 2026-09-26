@@ -16,7 +16,7 @@ import { isPlatformAdmin } from "@/lib/admin/dal";
  * KAPSAM — yalnızca PDF. Sohbet, görüşme, taslak, risk kontrolü ve madde
  * önerisi zaten 0 kredi ve denetim sürekliliği için `amount = 0` defter satırı
  * yazıyorlar; o çağrılar muaf TUTULMAZ, yoksa `contract_operation_quota`nın
- * saydığı satırlar ile `getAdminInterviewFunnel`in beslendiği satırlar kaybolur.
+ * saydığı satırlar kaybolur ve sözleşme başına sınırlar sessizce boşalır.
  * PDF rotasındaki `can_afford` kapısı da muaf tutulur, yani muaf kullanıcıya
  * ödeme penceresi hiç açılmaz. (AI rotalarının bakiye kapısı 2026-09-26'da
  * herkes için kalktı.)

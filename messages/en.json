@@ -1527,21 +1527,23 @@
     },
     "overview": {
       "title": "Overview",
-      "description": "Current state of the platform.",
-      "recentActions": "Recent admin actions",
-      "allActions": "View all",
-      "lowBalance": "Workspaces out of credits",
-      "lowBalanceEmpty": "No workspace is out of credits."
+      "description": "Current state of the platform."
     },
-    "interviewFunnel": {
-      "title": "Interview funnel",
+    "finance": {
+      "title": "Financial overview",
       "windowNote": "Last {days} days",
-      "noData": "No interview started in this window.",
-      "started": "Interviews started",
-      "completed": "Reached a draft",
-      "abandonRate": "Abandonment rate",
-      "avgTurns": "{turns} turns on average per completed contract. The target is under 8; since credit is charged at the PDF, every abandoned interview is a pure loss.",
-      "noCompleted": "No interview reached a draft in this window, so the average turn count cannot be computed."
+      "vsPrevious": "vs previous {days} days",
+      "netRevenue": "Net revenue",
+      "netRevenueHint": "After tax and Creem fees",
+      "apiCost": "API cost",
+      "apiCostHint": "LLM provider spend, from token prices",
+      "netProfit": "Net profit",
+      "margin": "{margin}% margin",
+      "payingAccounts": "Paying accounts",
+      "pdfsSold": "PDFs sold: {count}",
+      "dailyRevenue": "Daily net revenue over the last {days} days",
+      "unavailable": "Could not reach Creem",
+      "noValue": "—"
     },
     "users": {
       "title": "Users",
@@ -1584,8 +1586,7 @@
         "totalVersions": "Total AI/manual versions",
         "totalMessages": "Total chat messages",
         "creditsConsumed": "Total credits consumed"
-      },
-      "statusBreakdown": "Contract statuses"
+      }
     },
     "auditLog": {
       "title": "Activity logs",

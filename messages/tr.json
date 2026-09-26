@@ -1527,21 +1527,23 @@
     },
     "overview": {
       "title": "Genel bakış",
-      "description": "Platformun güncel durumu.",
-      "recentActions": "Son admin işlemleri",
-      "allActions": "Tümünü gör",
-      "lowBalance": "Kredisi tükenen çalışma alanları",
-      "lowBalanceEmpty": "Kredisi tükenen çalışma alanı yok."
+      "description": "Platformun güncel durumu."
     },
-    "interviewFunnel": {
-      "title": "Görüşme hunisi",
+    "finance": {
+      "title": "Finansal genel bakış",
       "windowNote": "Son {days} gün",
-      "noData": "Bu pencerede hiç görüşme başlamadı.",
-      "started": "Başlayan görüşme",
-      "completed": "Taslağa ulaşan",
-      "abandonRate": "Terk edilme oranı",
-      "avgTurns": "Tamamlanan sözleşme başına ortalama {turns} tur. Hedef 8'in altı; ücret PDF'te düştüğü için yarıda bırakılan her görüşme saf zarardır.",
-      "noCompleted": "Bu pencerede hiçbir görüşme taslağa ulaşmadı; ortalama tur sayısı hesaplanamıyor."
+      "vsPrevious": "önceki {days} güne göre",
+      "netRevenue": "Net gelir",
+      "netRevenueHint": "Vergi ve Creem kesintisi düşülmüş",
+      "apiCost": "API maliyeti",
+      "apiCostHint": "LLM sağlayıcı harcaması, token fiyatından",
+      "netProfit": "Net kâr",
+      "margin": "%{margin} marj",
+      "payingAccounts": "Ödeme yapan hesap",
+      "pdfsSold": "{count} PDF satıldı",
+      "dailyRevenue": "Son {days} günün günlük net geliri",
+      "unavailable": "Creem’e ulaşılamadı",
+      "noValue": "—"
     },
     "users": {
       "title": "Kullanıcılar",
@@ -1584,8 +1586,7 @@
         "totalVersions": "Toplam AI/elle sürüm",
         "totalMessages": "Toplam sohbet mesajı",
         "creditsConsumed": "Harcanan toplam kredi"
-      },
-      "statusBreakdown": "Sözleşme durumları"
+      }
     },
     "auditLog": {
       "title": "İşlem günlükleri",

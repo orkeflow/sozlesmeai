@@ -1,41 +1,25 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 
-import { Link } from "@/i18n/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { MetricCard } from "@/components/dashboard/metric-card";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { actorLabel, isKnownAction } from "@/lib/admin/audit";
-import { workspaceLabel } from "@/lib/admin/workspace-label";
-import {
-  CONTRACT_STATUSES,
-  getAdminAuditLog,
-  getAdminContractStatusCounts,
-  getAdminInterviewFunnel,
-  getAdminUsageStats,
-  getAdminWorkspaces,
-} from "@/lib/admin/dal";
+import { FinanceKpiCard } from "@/components/admin/finance-kpi-card";
+import { getAdminFinancials, getAdminUsageStats } from "@/lib/admin/dal";
 
 /**
- * Admin panelinin iniş sayfası. Önceden burası yalnızca /admin/users'a
- * yönlendiriyordu; admin panele girince bir kullanıcı listesiyle karşılaşıyor,
- * "şu an ne oluyor" sorusunun cevabını hiçbir yerde bulamıyordu.
+ * Admin panelinin iniş sayfası.
  *
- * 2026-09-13: /admin/usage bu sayfaya TAŞINDI, route silindi. Bu dosyanın eski
- * yorumu "ham toplamlar /admin/usage'da KALIR, burada tekrar edilmez" diyordu
- * ve zaten tutmuyordu — dört sayı iki ekranda birden basılıyordu. Artık tek
- * yerdeler. Sıralama bilinçli, yukarıdan aşağı "ne kadar acil" ekseninde:
- *   1. Görüşme hunisi            — ürünün en duyarlı davranış ölçüsü
- *   2. Kullanım istatistikleri   — platformun ölçüsü + sözleşme durum dağılımı
- *   3. Kredisi tükenenler / son admin işlemleri — dikkat isteyenler
- * Referans sayılar tek bakışta tüketilir, en alttaki iki kart en sonda durur.
+ * 2026-09-26: sayfa FİNANS odaklı yeniden düzenlendi, iki blok kaldı:
+ *   1. Finansal genel bakış — net gelir, API maliyeti, net kâr, ödeme yapan hesap
+ *   2. Kullanım istatistikleri — platformun büyüklüğü
+ * Görüşme hunisi, sözleşme durum dağılımı, "kredisi tükenenler" ve "son admin
+ * işlemleri" kartları kullanıcı kararıyla kaldırıldı; işlem günlüğü
+ * /admin/audit-log'da, bakiyeler /admin/billing'de duruyor.
  *
- * 2026-09-19: en üstteki "Gelir ve gider" şeridi (tahakkuk eden hizmet bedeli
- * / API gideri / net) SİLİNDİ — admin paneli artık parayı ne gösteriyor ne de
- * hareket ettiriyor; gerekçe CLAUDE.md'de. Şeritle birlikte `money()`
- * biçimlendiricisi, `src/lib/billing/rates.ts` ve `admin_llm_usage_summary`
- * çağrısı da gitti. Ölçüm durmadı: `llm_usage` ham token yazmayı sürdürüyor,
- * duran şey o tokenların fiyatlandırılıp ekrana basılması.
+ * Bu, 2026-09-19'daki "admin paneli parayı göstermez" kararını BİLEREK geri
+ * alıyor (`90ef49f`). Farkı: gelir tahakkuk değil, Creem'in gerçek işlem
+ * listesi; repoda satış fiyatı yok. Gerekçe `getAdminFinancials`ta ve CLAUDE.md'de.
+ *
+ * Abonelik yok (tek seferlik PDF satışı), o yüzden "MRR" ya da "aktif abonelik"
+ * yazılmıyor: kartlar son pencereyi ve önceki pencereye göre değişimi gösterir.
  */
 export default async function AdminOverviewPage({ params }: PageProps<"/[locale]/admin">) {
   const { locale } = await params;
@@ -43,169 +27,105 @@ export default async function AdminOverviewPage({ params }: PageProps<"/[locale]
 
   const t = await getTranslations("admin.overview");
   const tUsage = await getTranslations("admin.usage");
-  const tStatus = await getTranslations("dashboard.status");
-  const tAudit = await getTranslations("admin.auditLog");
-  const tWorkspaces = await getTranslations("admin.workspaces");
-  const tFunnel = await getTranslations("admin.interviewFunnel");
+  const tFinance = await getTranslations("admin.finance");
 
-  const [stats, statusCounts, workspaces, recent, funnel] = await Promise.all([
-    getAdminUsageStats(),
-    getAdminContractStatusCounts(),
-    getAdminWorkspaces(),
-    getAdminAuditLog(5),
-    getAdminInterviewFunnel(),
-  ]);
+  const [stats, finance] = await Promise.all([getAdminUsageStats(), getAdminFinancials()]);
+  const { current, previous, windowDays } = finance;
 
-  /* Bakiyeyi artıran tek uygulama yolu Creem webhook'u; panelin kredi ekleme
-     aksiyonu 2026-09-19'da kaldırıldı. Yani bu liste artık bir EYLEM çağrısı
-     değil, bilgi: hangi çalışma alanı PDF alamıyor. Eşik dashboard'daki
-     lowBalance ile aynı. */
-  const lowBalance = workspaces.filter((ws) => ws.balance <= 1);
+  const money = new Intl.NumberFormat(locale, { style: "currency", currency: finance.currency });
+  const fmt = (value: number | null) => (value === null ? tFinance("noValue") : money.format(value));
+
+  /** Önceki pencereye göre oran. Önceki değer 0 ya da bilinmiyorsa `null` —
+   *  "∞%" ya da 0'dan bölme anlamlı bir sayı değil, rozet hiç çizilmez. */
+  const change = (cur: number | null, prev: number | null) =>
+    cur === null || prev === null || prev === 0 ? null : (cur - prev) / Math.abs(prev);
+
+  const margin =
+    current.profit !== null && current.netRevenue !== null && current.netRevenue > 0
+      ? Math.round((current.profit / current.netRevenue) * 100)
+      : null;
+
+  const vsPrevious = tFinance("vsPrevious", { days: windowDays });
+  const creemDown = current.netRevenue === null && current.sales === null;
+
+  const usage = [
+    { key: "totalUsers", value: stats.totalUsers },
+    { key: "totalWorkspaces", value: stats.totalWorkspaces },
+    { key: "totalContracts", value: stats.totalContracts },
+    { key: "totalVersions", value: stats.totalVersions },
+    { key: "totalMessages", value: stats.totalMessages },
+    { key: "creditsConsumed", value: stats.creditsConsumed },
+  ] as const;
 
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} />
 
-      {/* Görüşme hunisi (spec §29) — sayfanın tek türetilmiş göstergesi.
-          Ölçtüğü şey para değil DAVRANIŞ, ama fiyatın EN DUYARLI olduğu girdi:
-          kredi PDF'te düştüğü için yarıda bırakılan her görüşme saf zarar. Bu
-          yüzden gelir şeridi kalktığında o da gitmedi. Hiç görüşme
-          başlamadıysa bölüm "veri yok" der; 0/0'ı %0 diye göstermek yanlış
-          olurdu. */}
-      <section className="mb-6">
+      <section className="mb-8" aria-labelledby="finance-heading">
         <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="text-card-title font-heading text-ink-950">{tFunnel("title")}</h2>
-          <span className="text-helper text-stone-600">
-            {tFunnel("windowNote", { days: funnel.windowDays })}
-          </span>
+          <h2 id="finance-heading" className="text-card-title font-heading text-ink-950">
+            {tFinance("title")}
+          </h2>
+          <span className="text-helper text-stone-600">{tFinance("windowNote", { days: windowDays })}</span>
         </div>
 
-        {funnel.started === 0 ? (
-          <p className="text-body text-stone-600">{tFunnel("noData")}</p>
-        ) : (
-          <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <MetricCard
-                label={tFunnel("started")}
-                value={String(funnel.started)}
-              />
-              <MetricCard
-                label={tFunnel("completed")}
-                value={String(funnel.completed)}
-              />
-              <MetricCard
-                label={tFunnel("abandonRate")}
-                value={
-                  funnel.abandonRate === null
-                    ? "—"
-                    : `%${Math.round(funnel.abandonRate * 100)}`
-                }
-              />
-            </div>
-            <p className="mt-3 text-helper leading-relaxed text-stone-600">
-              {funnel.avgTurns === null
-                ? tFunnel("noCompleted")
-                : tFunnel("avgTurns", {
-                    turns: funnel.avgTurns.toFixed(1),
-                  })}
-            </p>
-          </>
-        )}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <FinanceKpiCard
+            label={tFinance("netRevenue")}
+            value={fmt(current.netRevenue)}
+            negative={current.netRevenue !== null && current.netRevenue < 0}
+            delta={change(current.netRevenue, previous.netRevenue)}
+            deltaLabel={vsPrevious}
+            sub={creemDown ? tFinance("unavailable") : tFinance("netRevenueHint")}
+            bars={finance.dailyRevenue}
+            barsLabel={tFinance("dailyRevenue", { days: windowDays })}
+          />
+          <FinanceKpiCard
+            label={tFinance("apiCost")}
+            value={fmt(current.apiCost)}
+            delta={change(current.apiCost, previous.apiCost)}
+            deltaLabel={vsPrevious}
+            goodDirection="down"
+            sub={tFinance("apiCostHint")}
+          />
+          <FinanceKpiCard
+            label={tFinance("netProfit")}
+            value={fmt(current.profit)}
+            negative={current.profit !== null && current.profit < 0}
+            delta={change(current.profit, previous.profit)}
+            deltaLabel={vsPrevious}
+            sub={margin === null ? undefined : tFinance("margin", { margin })}
+          />
+          <FinanceKpiCard
+            label={tFinance("payingAccounts")}
+            value={current.payingCustomers === null ? tFinance("noValue") : String(current.payingCustomers)}
+            delta={change(current.payingCustomers, previous.payingCustomers)}
+            deltaLabel={vsPrevious}
+            sub={
+              current.sales === null ? tFinance("unavailable") : tFinance("pdfsSold", { count: current.sales })
+            }
+          />
+        </div>
       </section>
 
-      {/* Eski /admin/usage. Altı kart 2×3 dizilir (lg:grid-cols-3): altısı yan
-          yana sıkıştırılırsa "Harcanan toplam kredi" gibi uzun etiketler sarar.
-          Durum dağılımı aynı bölümün içinde, h3 olarak kalır — ikisi de
-          "platform ne kadar büyük" sorusunun cevabı, ayrı bir h2 hak etmiyor. */}
-      <section>
-        <h2 className="mb-3 text-card-title font-heading text-ink-950">{tUsage("title")}</h2>
+      {/* Altı sayı tek bir kartın içinde, 1px çizgilerle bölünmüş bir ızgara:
+          altı ayrı kutudan sakin, border gölgeden baskın (design.md §5). */}
+      <section aria-labelledby="usage-heading">
+        <h2 id="usage-heading" className="mb-3 text-card-title font-heading text-ink-950">
+          {tUsage("title")}
+        </h2>
 
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-          <MetricCard label={tUsage("metrics.totalUsers")} value={stats.totalUsers} />
-          <MetricCard label={tUsage("metrics.totalWorkspaces")} value={stats.totalWorkspaces} />
-          <MetricCard label={tUsage("metrics.totalContracts")} value={stats.totalContracts} />
-          <MetricCard label={tUsage("metrics.totalVersions")} value={stats.totalVersions} />
-          <MetricCard label={tUsage("metrics.totalMessages")} value={stats.totalMessages} />
-          <MetricCard label={tUsage("metrics.creditsConsumed")} value={stats.creditsConsumed} />
-        </div>
-
-        <h3 className="mt-6 mb-3 text-body font-medium text-ink-950">{tUsage("statusBreakdown")}</h3>
-        <div className="flex flex-wrap gap-3">
-          {CONTRACT_STATUSES.map((status) => (
-            <div
-              key={status}
-              className="flex items-center gap-2 rounded-[var(--radius)] border border-stone-200 bg-paper-50 px-3 py-2"
-            >
-              <StatusBadge status={status}>{tStatus(status)}</StatusBadge>
-              <span className="text-body font-medium text-ink-950" data-numeric>
-                {statusCounts.get(status) ?? 0}
-              </span>
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius)] border border-stone-200 bg-stone-200 lg:grid-cols-3">
+          {usage.map((item) => (
+            <div key={item.key} className="bg-paper-50 px-5 py-4">
+              <dt className="text-helper text-stone-600">{tUsage(`metrics.${item.key}`)}</dt>
+              <dd className="mt-1 text-card-title font-heading text-ink-950" data-numeric>
+                {item.value.toLocaleString(locale)}
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
-
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("lowBalance")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {lowBalance.length === 0 ? (
-              <p className="text-body text-stone-600">{t("lowBalanceEmpty")}</p>
-            ) : (
-              <ul className="space-y-3">
-                {lowBalance.map((ws) => (
-                  <li key={ws.id} className="flex items-center justify-between gap-3">
-                    <span className="truncate text-body font-medium text-ink-950">
-                      {workspaceLabel(ws, tWorkspaces("personal"))}
-                    </span>
-                    <span className="shrink-0 text-helper text-stone-600" data-numeric>
-                      {ws.balance}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("recentActions")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {recent.length === 0 ? (
-              <p className="text-body text-stone-600">{tAudit("empty")}</p>
-            ) : (
-              <ul className="space-y-3">
-                {recent.map((entry) => (
-                  <li key={entry.id} className="flex items-start justify-between gap-3">
-                    <span className="text-body text-stone-800">
-                      {isKnownAction(entry.action) ? tAudit(`actions.${entry.action}`) : entry.action}
-                      <span className="ml-2 text-helper text-stone-600">
-                        {actorLabel(entry.actorName, entry.actor_id)}
-                      </span>
-                    </span>
-                    <time
-                      dateTime={entry.created_at}
-                      className="shrink-0 text-helper text-stone-600"
-                      data-numeric
-                    >
-                      {new Date(entry.created_at).toLocaleDateString()}
-                    </time>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <p className="mt-4 text-helper">
-              <Link href="/admin/audit-log" className="text-ink-950 underline underline-offset-2">
-                {t("allActions")}
-              </Link>
-            </p>
-          </CardContent>
-        </Card>
-      </div>
     </>
   );
 }
