@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Mail, ShieldCheck } from "lucide-react";
 
+import { ContactForm } from "@/components/contact/contact-form";
 import { Container } from "@/components/landing/container";
 import { Link } from "@/i18n/navigation";
 
@@ -25,13 +26,12 @@ const CHANNELS = [
  * belgenin künyesinde basılıyor; buraya ayrı bir sabit koymak, adresin üçüncü
  * kopyası ve ilk değişiklikte ayrışacak bir kaynak olurdu.
  *
- * FORM YOK: projede yapılandırılmış e-posta sağlayıcısı yok (CLAUDE.md —
- * paylaşım yalnızca link tabanlı), dolayısıyla bir form gönderdiğini hiçbir
- * yere teslim edemezdi. Bu deponun sildiği türden bir stub olurdu; tek dürüst
- * yüzey `mailto:`.
+ * FORM VAR (2026-09-26): Resend ile teslim edilecek bir yer oldu
+ * (contact-form.tsx, actions/contact.ts). `mailto:` adresi formun üstünde,
+ * kanal kartında yedek olarak duruyor — form kapalıyken de ulaşılabilir kalsın.
  *
- * KIRMIZI DAĞILIMI (design.md §3): sayfanın gerçek aksiyonu e-posta adresi,
- * kırmızı onda. Uyarı notundaki sol çizgi CTA değil önem işareti — aynı kalıp
+ * KIRMIZI DAĞILIMI (design.md §3): sayfanın tek kırmızı eylemi formun
+ * "Gönder"i; adres bu yüzden kırmızı değil, altı çizili koyu metin. Uyarı notundaki sol çizgi CTA değil önem işareti — aynı kalıp
  * `trust-section.tsx`te de bu iş için kullanılıyor. Ana sayfa dönüş linki
  * `/terms` ve `/privacy` ile aynı biçimde bırakıldı.
  *
@@ -74,7 +74,7 @@ export function ContactView() {
                 */
                 <a
                   href={`mailto:${email}`}
-                  className="mt-3 inline-block text-body font-medium text-brand-red-600 hover:text-brand-red-700"
+                  className="mt-3 inline-block text-body font-medium text-ink-950 underline decoration-stone-400 underline-offset-4 hover:decoration-ink-950"
                 >
                   {email}
                 </a>
@@ -92,6 +92,10 @@ export function ContactView() {
           </li>
         ))}
       </ul>
+
+      <div className="mt-8">
+        <ContactForm />
+      </div>
 
       {/* Kritik vurgu — kırmızı burada dekorasyon değil, sınır işareti. */}
       <div className="mt-8 rounded-[var(--radius)] border-l-2 border-brand-red-600 bg-paper-100 px-6 py-5">

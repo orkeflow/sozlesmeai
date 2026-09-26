@@ -21,6 +21,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import { buildContactEmail, buildPdfReadyEmail, buildShareEmail } from "@/lib/email/templates";
 
 /**
  * DAHİLİ GELİŞTİRİCİ REFERANSI — son kullanıcıya yönelik bir sayfa değildir.
@@ -140,7 +141,43 @@ function Swatches({
   );
 }
 
-export default function StyleGuidePage() {
+/**
+ * E-posta önizlemeleri (2026-09-26, Resend). Gerçek şablon fonksiyonlarıyla,
+ * örnek verilerle üretiliyor — gönderilen HTML'in aynısı, `iframe srcDoc` içinde.
+ * Hesap e-postaları (supabase/templates/*.html) Go şablonu taşıdığı için burada
+ * çizilmiyor; aynı kabuğu elle kopyalıyorlar.
+ */
+async function emailPreviews() {
+  const [pdfReady, share, contact] = await Promise.all([
+    buildPdfReadyEmail({
+      locale: "tr",
+      contractId: "00000000-0000-0000-0000-000000000000",
+      contractTitle: "Kira Sözleşmesi — Kadıköy",
+    }),
+    buildShareEmail({
+      locale: "tr",
+      senderName: "Ayşe Korkmaz",
+      senderEmail: "ayse@example.com",
+      contractTitle: "Gizlilik Sözleşmesi",
+      token: "ornek-token",
+      note: "Merhaba, 4. madde hakkındaki görüşünü bekliyorum.",
+    }),
+    buildContactEmail({
+      name: "Mehmet Yılmaz",
+      email: "mehmet@example.com",
+      message: "PDF'te tarih biçimi hakkında bir sorum var.",
+      visitorLocale: "tr",
+    }),
+  ]);
+  return [
+    { name: "Ödeme alındı", email: pdfReady },
+    { name: "E-postayla paylaşım", email: share },
+    { name: "İletişim formu (destek kutusuna)", email: contact },
+  ];
+}
+
+export default async function StyleGuidePage() {
+  const emails = await emailPreviews();
   return (
     <main className="bg-paper-100 py-14">
       <Container className="space-y-14">
@@ -495,6 +532,29 @@ export default function StyleGuidePage() {
             <code>cnType(&quot;text-helper&quot;, …)</code> ile <code>cn</code>&apos;in
             dışında tutun. Gerekçenin tamamı <code>src/lib/utils.ts</code> içinde.
           </p>
+        </section>
+
+        <section className="mt-16">
+          <h2 className="font-heading text-subsection text-ink-950">E-postalar</h2>
+          <p className="mt-2 max-w-[68ch] text-body leading-relaxed text-stone-600">
+            <code>src/lib/email/layout.ts</code> kabuğu, örnek verilerle. E-posta başına tek
+            kırmızı düğme; görsel yok, wordmark metin.
+          </p>
+          <div className="mt-6 grid gap-6 lg:grid-cols-3">
+            {emails.map(({ name, email }) => (
+              <figure key={name}>
+                <figcaption className="text-helper text-stone-600">
+                  {name} — <span className="text-ink-950">{email.subject}</span>
+                </figcaption>
+                <iframe
+                  title={name}
+                  srcDoc={email.html}
+                  sandbox=""
+                  className="mt-2 h-[640px] w-full rounded-[var(--radius)] border border-stone-200 bg-paper-100"
+                />
+              </figure>
+            ))}
+          </div>
         </section>
       </Container>
     </main>

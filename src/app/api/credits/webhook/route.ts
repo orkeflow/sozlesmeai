@@ -6,7 +6,13 @@
    çağrı yeri; birincisi s/[token] (paylaşım bağlantısının imzalı URL'i). */
 // eslint-disable-next-line no-restricted-imports -- gerekçe yukarıda
 import { createAdminClient } from "@/lib/supabase/admin";
+import { hasLocale } from "next-intl";
+
+import { routing } from "@/i18n/routing";
 import { creditsForProductId, creemWebhookSecret, CreemConfigError } from "@/lib/payments/creem/config";
+import { EmailConfigError } from "@/lib/email/config";
+import { sendEmail } from "@/lib/email/send";
+import { buildPdfReadyEmail } from "@/lib/email/templates";
 import { parseWebhookEvent, productIdOf, verifyWebhookSignature } from "@/lib/payments/creem/webhook";
 import { logAppError } from "@/lib/dev/error-log";
 
@@ -135,5 +141,56 @@ export async function POST(request: Request) {
     balance: data,
   });
 
+  await sendPdfReadyEmail(supabase, {
+    userId: object.metadata.user_id ?? null,
+    contractId: object.metadata.contract_id ?? null,
+    locale: object.metadata.locale ?? null,
+    orderId: object.order.id,
+  });
+
   return Response.json({ ok: true });
+}
+
+/**
+ * "Ödemen alındı" e-postası (2026-09-26, Resend). Kredi YAZILDIKTAN sonra
+ * çalışır ve HİÇBİR KOŞULDA fırlatmaz: e-posta bir bildirim, ödemenin parçası
+ * değil. Burada hata 500 dönseydi Creem yeniden denerdi — kredi zaten yazılmış
+ * olduğu için idempotency kısa devresiyle zararsız ama anlamsız bir tekrar.
+ *
+ * Tekrar teslimler çift e-posta üretmez: Resend `Idempotency-Key` aynı sipariş
+ * için 24 saat içinde ikinci gönderimi yutuyor.
+ *
+ * Alıcı, checkout'ta sunucunun yazdığı `metadata.user_id`nin profil e-postası —
+ * Creem formunda girilen e-posta değil: bildirim hesabın sahibine gider.
+ */
+async function sendPdfReadyEmail(
+  supabase: ReturnType<typeof createAdminClient>,
+  input: { userId: string | null; contractId: string | null; locale: string | null; orderId: string },
+): Promise<void> {
+  if (!input.userId || !input.contractId) return;
+  try {
+    const [{ data: profile }, { data: contract }] = await Promise.all([
+      supabase.from("profiles").select("email").eq("id", input.userId).maybeSingle(),
+      supabase.from("contracts").select("title").eq("id", input.contractId).maybeSingle(),
+    ]);
+    if (!profile?.email || !contract) return;
+
+    const locale =
+      input.locale && hasLocale(routing.locales, input.locale) ? input.locale : routing.defaultLocale;
+    const email = await buildPdfReadyEmail({
+      locale,
+      contractId: input.contractId,
+      contractTitle: contract.title,
+    });
+    await sendEmail({ to: profile.email, ...email, idempotencyKey: `pdf-ready:${input.orderId}` });
+  } catch (error) {
+    if (error instanceof EmailConfigError) {
+      console.info("[credits/webhook] e-posta yapılandırılmamış, bildirim atlandı");
+      return;
+    }
+    logAppError("credits/webhook: ödeme e-postası gönderilemedi", {
+      order_id: input.orderId,
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
 }

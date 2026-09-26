@@ -65,6 +65,9 @@ const checkoutCompletedSchema = z.object({
          döneminin `pack` alanı eski checkout'larda gelebilir; zod fazla
          alanı yok sayıyor. */
       contract_id: z.string().uuid().nullish(),
+      /* "Ödemen alındı" e-postasının dili (2026-09-26); checkout'ta
+         `hasLocale` ile doğrulanıp yazılıyor, burada yine de doğrulanır. */
+      locale: z.string().nullish(),
       /* Çapraz kontrol için; kredi adedinin KAYNAĞI değil (config.ts). */
       credits: z.string().nullish(),
     }),

@@ -356,7 +356,7 @@
   "contact": {
     "title": "Contact",
     "metaTitle": "Contact and personal data request channel",
-    "metaDescription": "SözleşmeAI support channel and the email address for personal data requests. There is no contact form; requests are received directly by email.",
+    "metaDescription": "SözleşmeAI support channel, contact form and the email address for personal data requests.",
     "description": "Questions, support requests and requests about your personal data all go to a single address.",
     "channels": {
       "support": {
@@ -370,7 +370,25 @@
       }
     },
     "noticeTitle": "Do not email your contract text",
-    "notice": "Email is not a secure channel. You do not need to send the whole contract to describe a problem; the reference code from an error page or a link to the contract is enough."
+    "notice": "Email is not a secure channel. You do not need to send the whole contract to describe a problem; the reference code from an error page or a link to the contract is enough.",
+    "form": {
+      "title": "Write to us",
+      "description": "Your message is forwarded to our support address; you will get the reply at your email address.",
+      "name": "Your name",
+      "email": "Your email address",
+      "message": "Your message",
+      "messageHint": "No need to include the full contract text; see the note below.",
+      "submit": "Send",
+      "submitting": "Sending…",
+      "success": "Your message was sent. The reply will come to the email address you entered.",
+      "privacy": "The name, email and message you send are processed only to answer your request. Details are in the Privacy Policy.",
+      "errors": {
+        "quota": "Too many messages were sent in a short time. Try again a little later or email us directly.",
+        "unavailable": "The form is currently unavailable. You can email the address above directly.",
+        "generic": "The message could not be sent. You can email the address above directly."
+      },
+      "privacyLink": "Privacy Policy"
+    }
   },
   "legal": {
     "backHome": "Back to home",
@@ -524,6 +542,7 @@
           "i5": "Transaction and usage records: credit entries, workspace activity records and audit logs of administrator actions.",
           "i6": "Preference data: interface language and the workspace you last used.",
           "i7": "Consent records: the time at which you accepted the Terms of Use and this Privacy Policy.",
+          "i8": "Contact form data: the name, email address and message you send through the contact form; an irreversible hash of your IP address is kept briefly to prevent abuse.",
           "p2": "The Service is not intended to collect special categories of personal data. We recommend not entering such data into contract texts; the content you enter remains under your control."
         },
         "collection": {
@@ -566,7 +585,7 @@
         "transfers": {
           "title": "Where data is held and international transfers",
           "p1": "The database, authentication and file storage infrastructure of the Service is hosted on servers located in the European Union (Ireland) region.",
-          "p2": "Transfers to AI model providers, together with application hosting, result in data being transferred outside Türkiye.",
+          "p2": "Transfers to AI model providers and to the email delivery provider, as well as application hosting, result in data being transferred outside Türkiye.",
           "p3": "Transfers abroad are made within the framework of article 9 of Act No. 6698, where the transfer is necessary in order to provide the service and appropriate safeguards are in place. Under the General Data Protection Regulation, transfers rely on the Regulation's provisions on international transfers."
         },
         "retention": {
@@ -580,7 +599,8 @@
           "title": "Share links and visibility",
           "p1": "When you create a share link for a contract, anyone holding that link can view the contract's title, the text of its most recent version and its PDF output without signing in.",
           "p2": "A share link does not expose the account holder's name or email address, the chat history, or the findings of the risk check.",
-          "p3": "Links have no expiry and can be revoked at any time; revocation cannot be undone. Controlling who the link is sent to remains with you."
+          "p3": "Links have no expiry and can be revoked at any time; revocation cannot be undone. Controlling who the link is sent to remains with you.",
+          "p4": "When you send a share link by email through the Service, the recipient address you enter, your name, your email address, the contract's title and any note you add are processed in order to deliver the email. You should only use the addresses of people you are entitled to contact."
         },
         "security": {
           "title": "Data security",
@@ -610,7 +630,7 @@
           "title": "Service providers",
           "p1": "The following service providers are used in order to deliver the Service. They process data only on the Company's instructions and only for the purpose for which it was given to them.",
           "r1Label": "Supabase",
-          "r1Value": "Authentication, database, file storage and delivery of transactional email. The infrastructure is in the European Union (Ireland) region.",
+          "r1Value": "Authentication, database and file storage. The infrastructure is in the European Union (Ireland) region.",
           "r2Label": "Anthropic PBC",
           "r2Value": "Large language model inference for contract drafting and risk checking.",
           "r3Label": "OpenAI, L.L.C.",
@@ -619,6 +639,8 @@
           "r4Value": "Running the web application and serving it to end users.",
           "r5Label": "Creem",
           "r5Value": "Collection of credit purchases, invoicing, and sales tax/VAT obligations. Creem acts as the merchant of record. Card details are processed directly by Creem; they never reach the Company's servers and are not stored by the Company.",
+          "r6Label": "Resend",
+          "r6Value": "Delivery of transactional email: account verification and password reset emails, payment notices, share links sent by email and contact form messages. For this purpose the recipient's email address and the content of the email are processed.",
           "p2": "PDF output is produced on the Company's own server without being sent to an external service. Interface fonts are served together with the application, so no request goes to a third-party server while a page is displayed.",
           "p3": "This section is updated whenever the list of providers changes."
         },
@@ -661,6 +683,7 @@
     "notFound": "The page you're looking for could not be found.",
     "unexpected": "An unexpected error occurred.",
     "dailyContractLimit": "You have reached the limit of new contracts for the last 24 hours (5). You can keep working on your existing contracts and open a new one a little later.",
+    "emailQuota": "Too many emails were sent in a short time. Please try again a little later.",
     "page": {
       "notFound": {
         "title": "This page isn't where we expected",
@@ -691,7 +714,8 @@
     "titleTooLong": "Title can be at most 140 characters.",
     "describeTooLong": "Your description is too long. Please shorten it.",
     "termsRequired": "You must accept the Terms of Use to continue.",
-    "privacyRequired": "You must accept the Privacy Policy to continue."
+    "privacyRequired": "You must accept the Privacy Policy to continue.",
+    "messageTooLong": "Your message is too long. It can be at most 4000 characters."
   },
   "auth": {
     "brandPanel": {
@@ -1373,7 +1397,23 @@
         "copied": "Copied",
         "revoke": "Revoke",
         "activeLinks": "Active links",
-        "noActiveLinks": "No active share links."
+        "noActiveLinks": "No active share links.",
+        "emailOpen": "Send by email",
+        "emailTitle": "Send the link by email",
+        "emailDescription": "The recipient gets an email containing this share link. If they reply, the reply comes to your email address.",
+        "emailTo": "Recipient's email address",
+        "emailNote": "Note (optional)",
+        "emailNoteHint": "Up to 500 characters.",
+        "emailSend": "Send",
+        "emailSending": "Sending…",
+        "emailSent": "Email sent.",
+        "emailBack": "Back",
+        "emailErrors": {
+          "invalid": "Enter a valid email address.",
+          "quota": "You have reached the limit of share emails for the last 24 hours (10). You can copy the link and send it yourself.",
+          "unavailable": "Sending email is currently unavailable. You can copy the link and send it yourself.",
+          "generic": "The email could not be sent. Please try again."
+        }
       },
       "pdf": {
         "download": "Download PDF",
@@ -1629,5 +1669,44 @@
     },
     "unauthorizedNote": "Only platform administrators can access this area.",
     "adminLink": "Admin panel"
+  },
+  "email": {
+    "common": {
+      "fallbackHint": "If the button does not work, paste this address into your browser:",
+      "automated": "This email was sent automatically by SözleşmeAI.",
+      "draftNotice": "Documents prepared with SözleşmeAI are drafts and carry no guarantee of legal validity; for important matters we recommend consulting a lawyer."
+    },
+    "pdfReady": {
+      "subject": "Payment received — {title}",
+      "preheader": "You can now download your contract's PDF.",
+      "heading": "Payment received",
+      "p1": "The PDF fee for this contract has been paid. Press Download PDF on the contract screen and your document will download.",
+      "p2": "You can download the PDF again at any time; you will not be asked to pay again for the same contract.",
+      "contractLabel": "Contract",
+      "cta": "Go to the contract",
+      "receipt": "Your payment receipt is sent separately by Creem, which handles the sale as merchant of record."
+    },
+    "share": {
+      "subject": "{sender} shared a contract with you: {title}",
+      "preheader": "{sender} shared a contract with you.",
+      "heading": "{sender} shared a contract with you",
+      "p1": "Use the link below to view the current text of the contract, no account needed.",
+      "p2": "The link stays valid until the person who shared it revokes it.",
+      "contractLabel": "Contract",
+      "noteLabel": "{sender} added a note:",
+      "cta": "View the contract",
+      "sentBy": "{sender} ({email}) sent this email through SözleşmeAI. If you reply, your reply goes straight to them."
+    },
+    "contact": {
+      "subject": "Contact form: {name}",
+      "preheader": "{name} wrote through the contact form.",
+      "heading": "New contact message",
+      "p1": "This message came from the sozlesmeai.com contact form. Replying goes straight to the sender.",
+      "nameLabel": "Name",
+      "emailLabel": "Email",
+      "localeLabel": "Interface language",
+      "messageLabel": "Message",
+      "footer": "Contact form — SözleşmeAI"
+    }
   }
 }

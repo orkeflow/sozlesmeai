@@ -719,6 +719,11 @@ export type Database = {
         Args: { p_operation: string; p_workspace_id: string }
         Returns: boolean
       }
+      // 20260926120000: e-posta gönderim kotası (share / contact).
+      claim_email_send: {
+        Args: { p_kind: string; p_key: string }
+        Returns: boolean
+      }
       // 20260908120000: dönüş tipi void → integer (yeni bakiye), dördüncü
       // parametre p_idempotency_key eklendi (B5 — çift harcama koruması).
       consume_credits: {

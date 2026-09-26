@@ -356,7 +356,7 @@
   "contact": {
     "title": "İletişim",
     "metaTitle": "İletişim ve kişisel veri başvuru kanalı",
-    "metaDescription": "SözleşmeAI destek kanalı ve kişisel veri başvuruları için e-posta adresi. Ayrı bir iletişim formu yok; başvurular doğrudan e-postayla alınır.",
+    "metaDescription": "SözleşmeAI destek kanalı, iletişim formu ve kişisel veri başvuruları için e-posta adresi.",
     "description": "Soruların, destek taleplerin ve kişisel verilerine ilişkin başvuruların tek bir adrese gidiyor.",
     "channels": {
       "support": {
@@ -370,7 +370,25 @@
       }
     },
     "noticeTitle": "Sözleşme metnini e-postayla gönderme",
-    "notice": "E-posta güvenli bir kanal değildir. Bir sorunu tarif etmek için sözleşmenin tamamını iletmen gerekmez; hata sayfasındaki referans kodu ya da sözleşmenin bağlantısı yeterlidir."
+    "notice": "E-posta güvenli bir kanal değildir. Bir sorunu tarif etmek için sözleşmenin tamamını iletmen gerekmez; hata sayfasındaki referans kodu ya da sözleşmenin bağlantısı yeterlidir.",
+    "form": {
+      "title": "Bize yaz",
+      "description": "Mesajın destek adresimize iletilir; yanıtı e-posta adresine alırsın.",
+      "name": "Adın",
+      "email": "E-posta adresin",
+      "message": "Mesajın",
+      "messageHint": "Sözleşme metninin tamamını eklemen gerekmez; aşağıdaki nota bak.",
+      "submit": "Gönder",
+      "submitting": "Gönderiliyor…",
+      "success": "Mesajın iletildi. Yanıt, yazdığın e-posta adresine gelecek.",
+      "privacy": "Gönderdiğin ad, e-posta ve mesaj yalnızca talebini yanıtlamak için işlenir. Ayrıntılar Gizlilik Politikası'nda.",
+      "errors": {
+        "quota": "Kısa sürede çok fazla mesaj gönderildi. Biraz sonra tekrar dene ya da doğrudan e-posta at.",
+        "unavailable": "Form şu anda kullanılamıyor. Yukarıdaki adrese doğrudan e-posta atabilirsin.",
+        "generic": "Mesaj gönderilemedi. Yukarıdaki adrese doğrudan e-posta atabilirsin."
+      },
+      "privacyLink": "Gizlilik Politikası"
+    }
   },
   "legal": {
     "backHome": "Ana sayfaya dön",
@@ -524,6 +542,7 @@
           "i5": "İşlem ve kullanım kayıtları: kredi hareketleri, çalışma alanı etkinlik kayıtları ve yönetici işlemlerine ilişkin denetim kayıtları.",
           "i6": "Tercih bilgisi: arayüz dili ve son kullanılan çalışma alanı.",
           "i7": "Onay kayıtları: Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul ettiğiniz ana ilişkin zaman bilgisi.",
+          "i8": "İletişim formu verileri: iletişim formu üzerinden gönderdiğiniz ad, e-posta adresi ve mesaj; kötüye kullanımı önlemek için IP adresinizin geri döndürülemez özeti kısa süreyle tutulur.",
           "p2": "Hizmet, özel nitelikli kişisel veri toplamayı amaçlamaz. Sözleşme metinlerine bu nitelikte veri girilmemesi önerilir; girilen içeriğin denetimi Kullanıcı'ya aittir."
         },
         "collection": {
@@ -566,7 +585,7 @@
         "transfers": {
           "title": "Verilerin saklandığı yer ve yurt dışına aktarım",
           "p1": "Hizmet'in veritabanı, kimlik doğrulama ve dosya depolama altyapısı, Avrupa Birliği (İrlanda) bölgesinde konumlandırılmış sunucularda barındırılır.",
-          "p2": "Yapay zekâ model sağlayıcılarına yapılan aktarımlar ile uygulama barındırma hizmetleri, verilerin Türkiye dışına aktarılması sonucunu doğurur.",
+          "p2": "Yapay zekâ model sağlayıcılarına ve e-posta gönderim sağlayıcısına yapılan aktarımlar ile uygulama barındırma hizmetleri, verilerin Türkiye dışına aktarılması sonucunu doğurur.",
           "p3": "Yurt dışına aktarım, 6698 sayılı Kanun'un 9. maddesi çerçevesinde, aktarımın hizmetin sunulması için zorunlu olduğu hâllerde ve uygun güvencelerin sağlanması kaydıyla gerçekleştirilir. Avrupa Birliği Genel Veri Koruma Tüzüğü bakımından aktarımlar, Tüzük'ün uluslararası aktarıma ilişkin hükümlerine dayanır."
         },
         "retention": {
@@ -580,7 +599,8 @@
           "title": "Paylaşım bağlantıları ve görünürlük",
           "p1": "Bir sözleşme için paylaşım bağlantısı oluşturduğunuzda, bağlantıya sahip olan herkes oturum açmaksızın sözleşmenin başlığına, en güncel sürümünün metnine ve PDF çıktısına erişebilir.",
           "p2": "Paylaşım bağlantısı üzerinden hesap sahibinin adı, e-posta adresi, sohbet geçmişi ve risk kontrolü bulguları görüntülenmez.",
-          "p3": "Bağlantı süresizdir ve dilediğiniz zaman iptal edilebilir; iptal geri alınamaz. Bağlantının kimlere iletildiğinin denetimi size aittir."
+          "p3": "Bağlantı süresizdir ve dilediğiniz zaman iptal edilebilir; iptal geri alınamaz. Bağlantının kimlere iletildiğinin denetimi size aittir.",
+          "p4": "Paylaşım bağlantısını Hizmet üzerinden e-postayla gönderdiğinizde, girdiğiniz alıcı adresi, adınız, e-posta adresiniz, sözleşmenin başlığı ve eklediğiniz not, e-postanın iletilmesi amacıyla işlenir. Alıcının adresini yalnızca iletişime geçme hakkınız olan kişiler için kullanmalısınız."
         },
         "security": {
           "title": "Veri güvenliği",
@@ -610,7 +630,7 @@
           "title": "Hizmet sağlayıcılar",
           "p1": "Hizmet'in sunulabilmesi için aşağıdaki hizmet sağlayıcılardan yararlanılır. Bu sağlayıcılar verileri yalnızca Şirket'in talimatları doğrultusunda ve kendilerine verilen amaçla sınırlı olarak işler.",
           "r1Label": "Supabase",
-          "r1Value": "Kimlik doğrulama, veritabanı, dosya depolama ve işlem e-postalarının gönderimi. Altyapı Avrupa Birliği (İrlanda) bölgesindedir.",
+          "r1Value": "Kimlik doğrulama, veritabanı ve dosya depolama. Altyapı Avrupa Birliği (İrlanda) bölgesindedir.",
           "r2Label": "Anthropic PBC",
           "r2Value": "Sözleşme taslağı üretimi ve risk kontrolü için büyük dil modeli çıkarımı.",
           "r3Label": "OpenAI, L.L.C.",
@@ -619,6 +639,8 @@
           "r4Value": "Web uygulamasının çalıştırılması ve son kullanıcıya sunulması.",
           "r5Label": "Creem",
           "r5Value": "Kredi satın alımlarının tahsili, faturalandırma ve satış vergisi/KDV yükümlülükleri. Creem kayıtlı satıcı (merchant of record) sıfatıyla hareket eder. Kart bilgileri doğrudan Creem tarafından işlenir; Şirket'in sunucularına hiçbir zaman ulaşmaz ve Şirket tarafından saklanmaz.",
+          "r6Label": "Resend",
+          "r6Value": "İşlem e-postalarının gönderimi: hesap doğrulama ve parola sıfırlama e-postaları, ödeme bildirimi, e-postayla gönderilen paylaşım bağlantıları ve iletişim formu mesajları. Bu kapsamda alıcının e-posta adresi ve e-postanın içeriği işlenir.",
           "p2": "PDF çıktıları dış bir hizmete gönderilmeden Şirket'in kendi sunucusunda oluşturulur. Arayüz yazı tipleri uygulama ile birlikte sunulur; sayfa görüntülenirken üçüncü taraf sunuculara istek gönderilmez.",
           "p3": "Sağlayıcı listesi değiştiğinde bu bölüm güncellenir."
         },
@@ -661,6 +683,7 @@
     "notFound": "Aradığın sayfa bulunamadı.",
     "unexpected": "Beklenmeyen bir hata oluştu.",
     "dailyContractLimit": "Son 24 saatte açılabilecek sözleşme sınırına ulaştın (5). Mevcut sözleşmelerinde çalışmaya devam edebilirsin; yenisini biraz sonra açabilirsin.",
+    "emailQuota": "Kısa sürede çok fazla e-posta gönderildi. Biraz sonra tekrar dene.",
     "page": {
       "notFound": {
         "title": "Bu sayfa yerinde görünmüyor",
@@ -691,7 +714,8 @@
     "titleTooLong": "Başlık en fazla 140 karakter olabilir.",
     "describeTooLong": "Anlatımın çok uzun. Lütfen kısalt.",
     "termsRequired": "Devam etmek için Kullanım Koşulları'nı kabul etmelisin.",
-    "privacyRequired": "Devam etmek için Gizlilik Politikası'nı kabul etmelisin."
+    "privacyRequired": "Devam etmek için Gizlilik Politikası'nı kabul etmelisin.",
+    "messageTooLong": "Mesajın çok uzun. En fazla 4000 karakter olabilir."
   },
   "auth": {
     "brandPanel": {
@@ -1373,7 +1397,23 @@
         "copied": "Kopyalandı",
         "revoke": "İptal et",
         "activeLinks": "Aktif bağlantılar",
-        "noActiveLinks": "Aktif paylaşım bağlantısı yok."
+        "noActiveLinks": "Aktif paylaşım bağlantısı yok.",
+        "emailOpen": "E-postayla gönder",
+        "emailTitle": "Bağlantıyı e-postayla gönder",
+        "emailDescription": "Alıcıya bu paylaşım bağlantısını içeren bir e-posta gider. Yanıtlarsa yanıt senin e-posta adresine gelir.",
+        "emailTo": "Alıcının e-posta adresi",
+        "emailNote": "Not (isteğe bağlı)",
+        "emailNoteHint": "En fazla 500 karakter.",
+        "emailSend": "Gönder",
+        "emailSending": "Gönderiliyor…",
+        "emailSent": "E-posta gönderildi.",
+        "emailBack": "Geri",
+        "emailErrors": {
+          "invalid": "Geçerli bir e-posta adresi gir.",
+          "quota": "Son 24 saatte gönderebileceğin paylaşım e-postası sınırına ulaştın (10). Bağlantıyı kopyalayıp kendin iletebilirsin.",
+          "unavailable": "E-posta gönderimi şu anda kullanılamıyor. Bağlantıyı kopyalayıp kendin iletebilirsin.",
+          "generic": "E-posta gönderilemedi. Lütfen tekrar dene."
+        }
       },
       "pdf": {
         "download": "PDF indir",
@@ -1629,5 +1669,44 @@
     },
     "unauthorizedNote": "Bu alana yalnızca platform yöneticileri erişebilir.",
     "adminLink": "Yönetici paneli"
+  },
+  "email": {
+    "common": {
+      "fallbackHint": "Düğme çalışmıyorsa bu adresi tarayıcına yapıştır:",
+      "automated": "Bu e-posta SözleşmeAI tarafından otomatik olarak gönderildi.",
+      "draftNotice": "SözleşmeAI ile hazırlanan belgeler taslaktır ve hukuki geçerlilik garantisi taşımaz; önemli işlemlerde bir hukukçuya danışman önerilir."
+    },
+    "pdfReady": {
+      "subject": "Ödemen alındı — {title}",
+      "preheader": "Sözleşmenin PDF'ini artık indirebilirsin.",
+      "heading": "Ödemen alındı",
+      "p1": "Bu sözleşmenin PDF ücreti ödendi. Sözleşme ekranında PDF indir'e bastığında belgen iner.",
+      "p2": "PDF'i istediğin zaman yeniden indirebilirsin; aynı sözleşme için tekrar ödeme istenmez.",
+      "contractLabel": "Sözleşme",
+      "cta": "Sözleşmeye git",
+      "receipt": "Ödeme belgen, satıcı sıfatıyla işlemi yürüten Creem tarafından ayrıca e-postayla gönderilir."
+    },
+    "share": {
+      "subject": "{sender} seninle bir sözleşme paylaştı: {title}",
+      "preheader": "{sender} bir sözleşmeyi seninle paylaştı.",
+      "heading": "{sender} seninle bir sözleşme paylaştı",
+      "p1": "Aşağıdaki bağlantıdan sözleşmenin güncel metnini hesap açmadan görüntüleyebilirsin.",
+      "p2": "Bağlantı, paylaşan kişi iptal edene kadar geçerlidir.",
+      "contractLabel": "Sözleşme",
+      "noteLabel": "{sender} şu notu ekledi:",
+      "cta": "Sözleşmeyi görüntüle",
+      "sentBy": "Bu e-postayı {sender} ({email}) SözleşmeAI üzerinden gönderdi. Yanıtladığında yanıtın doğrudan ona gider."
+    },
+    "contact": {
+      "subject": "İletişim formu: {name}",
+      "preheader": "{name} iletişim formundan yazdı.",
+      "heading": "Yeni iletişim mesajı",
+      "p1": "Bu mesaj sozlesmeai.com iletişim formundan geldi. Yanıtla dediğinde yanıt doğrudan gönderene gider.",
+      "nameLabel": "Ad",
+      "emailLabel": "E-posta",
+      "localeLabel": "Arayüz dili",
+      "messageLabel": "Mesaj",
+      "footer": "İletişim formu — SözleşmeAI"
+    }
   }
 }

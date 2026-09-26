@@ -427,7 +427,7 @@ function ContractWorkspace({
       const res = await fetch("/api/credits/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contractId }),
+        body: JSON.stringify({ contractId, locale }),
       });
       if (res.status === 409) {
         const retry = await requestPdf();

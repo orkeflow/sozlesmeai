@@ -1,5 +1,7 @@
+import { hasLocale } from "next-intl";
 import { z } from "zod";
 
+import { routing } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { uuidSchema } from "@/lib/db/schemas";
@@ -34,7 +36,7 @@ export const dynamic = "force-dynamic";
  * ücreti daha önce alındıysa ödeme BAŞLATILMAZ (409). İstemci bu durumda
  * PDF'i doğrudan yeniden ister.
  */
-const checkoutRequestSchema = z.object({ contractId: uuidSchema });
+const checkoutRequestSchema = z.object({ contractId: uuidSchema, locale: z.string().optional() });
 
 export const POST = withApiErrors("credits/checkout", async function POST(request: Request) {
   const supabase = await createClient();
@@ -56,6 +58,11 @@ export const POST = withApiErrors("credits/checkout", async function POST(reques
     return Response.json({ error: "invalid_input" }, { status: 400 });
   }
   const { contractId } = parsed.data;
+  // Yalnızca "ödemen alındı" e-postasının dili için; pdf/route.ts'teki desen.
+  const locale =
+    parsed.data.locale && hasLocale(routing.locales, parsed.data.locale)
+      ? parsed.data.locale
+      : routing.defaultLocale;
 
   // RLS sözleşmeyi yalnızca üyesi olunan workspace'lerde gösterir; workspace
   // kimliği İSTEMCİDEN değil, bu satırdan geliyor.
@@ -109,6 +116,7 @@ export const POST = withApiErrors("credits/checkout", async function POST(reques
     const checkout = await createPdfCheckout({
       workspaceId: contract.workspace_id,
       contractId,
+      locale,
       userId,
       email: profile?.email ?? undefined,
       requestId: crypto.randomUUID(),

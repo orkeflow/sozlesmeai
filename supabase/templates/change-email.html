@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="{{ if eq .Data.locale "en" }}en{{ else }}tr{{ end }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>{{ if eq .Data.locale "en" }}Confirm your new email{{ else }}Yeni e-posta adresini doğrula{{ end }}</title>
+</head>
+<body style="margin:0;padding:0;background:#f3f1ee;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f1ee;">
+<tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#faf9f7;border:1px solid #e5e1dc;border-radius:10px;">
+<tr><td style="background:#0d0d0f;padding:18px 28px;border-radius:10px 10px 0 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:18px;font-weight:700;color:#ffffff;">Sözleşme<span style="color:#d83a3a;">AI</span></td></tr>
+<tr><td style="padding:28px 28px 12px;">
+<h1 style="margin:0 0 16px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:20px;line-height:1.35;font-weight:700;color:#0d0d0f;">{{ if eq .Data.locale "en" }}Confirm your new email address{{ else }}Yeni e-posta adresini doğrula{{ end }}</h1>
+<p style="margin:0 0 16px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:15px;line-height:1.6;color:#393633;">{{ if eq .Data.locale "en" }}Press the button below to change your account's email address to {{ .NewEmail }}.{{ else }}Hesabının e-posta adresini {{ .NewEmail }} olarak değiştirmek için aşağıdaki düğmeye bas.{{ end }}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 12px;"><tr><td style="border-radius:8px;background:#c62828;"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next=/{{ if eq .Data.locale "en" }}en{{ else }}tr{{ end }}/settings" style="display:inline-block;padding:12px 22px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">{{ if eq .Data.locale "en" }}Confirm the change{{ else }}Değişikliği onayla{{ end }}</a></td></tr></table>
+<p style="margin:0 0 8px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:12px;line-height:1.5;color:#6d6862;">{{ if eq .Data.locale "en" }}If the button does not work, paste this address into your browser:{{ else }}Düğme çalışmıyorsa bu adresi tarayıcına yapıştır:{{ end }}<br><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next=/{{ if eq .Data.locale "en" }}en{{ else }}tr{{ end }}/settings" style="color:#6d6862;word-break:break-all;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next=/{{ if eq .Data.locale "en" }}en{{ else }}tr{{ end }}/settings</a></p>
+</td></tr>
+<tr><td style="padding:16px 28px 24px;border-top:1px solid #e5e1dc;">
+<p style="margin:0 0 6px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:12px;line-height:1.5;color:#6d6862;">{{ if eq .Data.locale "en" }}If you did not request this change, ignore this email and change your password.{{ else }}Bu değişikliği sen istemediysen bu e-postayı yok say ve parolanı değiştir.{{ end }}</p>
+<p style="margin:0 0 6px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:12px;line-height:1.5;color:#6d6862;">{{ if eq .Data.locale "en" }}This email was sent automatically by SözleşmeAI.{{ else }}Bu e-posta SözleşmeAI tarafından otomatik olarak gönderildi.{{ end }}</p>
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

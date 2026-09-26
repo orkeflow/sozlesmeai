@@ -35,6 +35,8 @@ export async function createPdfCheckout(input: {
   /** Hangi sözleşmenin PDF'i için ödendiği — iz amaçlı. Kredi workspace'e
    *  yazılır, PDF rotası onu `pdf:<contract_id>` anahtarıyla harcar. */
   contractId: string;
+  /** "Ödemen alındı" e-postasının dili — webhook'ta isteğin dili bilinmiyor. */
+  locale: string;
   /** Yalnızca iz amaçlı; kredi kullanıcıya değil workspace'e yazılır. */
   userId: string;
   /** Creem ödeme formunu bu adresle ön-doldurur; kullanıcı değiştirebilir. */
@@ -68,6 +70,7 @@ export async function createPdfCheckout(input: {
         workspace_id: input.workspaceId,
         user_id: input.userId,
         contract_id: input.contractId,
+        locale: input.locale,
         /* Yalnızca ÇAPRAZ KONTROL ve iz için. Webhook kredi adedini buradan
            DEĞİL, Creem'in bildirdiği product_id'den çözüyor — gerekçe
            config.ts → creditsForProductId. */

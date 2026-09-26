@@ -262,6 +262,7 @@ export const PRIVACY_ARTICLES: readonly LegalArticle[] = [
           "legal.privacy.articles.dataCategories.i5",
           "legal.privacy.articles.dataCategories.i6",
           "legal.privacy.articles.dataCategories.i7",
+          "legal.privacy.articles.dataCategories.i8",
         ],
       },
       { kind: "p", key: "legal.privacy.articles.dataCategories.p2" },
@@ -362,6 +363,7 @@ export const PRIVACY_ARTICLES: readonly LegalArticle[] = [
       { kind: "p", key: "legal.privacy.articles.sharing.p1" },
       { kind: "p", key: "legal.privacy.articles.sharing.p2" },
       { kind: "p", key: "legal.privacy.articles.sharing.p3" },
+      { kind: "p", key: "legal.privacy.articles.sharing.p4" },
     ],
   },
   {
@@ -427,6 +429,10 @@ export const PRIVACY_ARTICLES: readonly LegalArticle[] = [
           {
             label: "legal.privacy.articles.processors.r5Label",
             value: "legal.privacy.articles.processors.r5Value",
+          },
+          {
+            label: "legal.privacy.articles.processors.r6Label",
+            value: "legal.privacy.articles.processors.r6Value",
           },
         ],
       },
