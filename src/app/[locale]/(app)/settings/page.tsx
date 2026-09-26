@@ -5,8 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BuyCreditsButton } from "@/components/billing/buy-credits-button";
-import { getCurrentUser, getMembershipRole, getOperationCredits, getWorkspaceContext } from "@/lib/dal";
+import { getCurrentUser, getOperationCredits, getWorkspaceContext } from "@/lib/dal";
 import { isPlatformAdmin } from "@/lib/admin/dal";
 import { isBillingExempt } from "@/lib/credits/billing-exempt";
 import { contractEquivalents, equivalentMessageKind } from "@/lib/credits/contract-equivalents";
@@ -16,11 +15,10 @@ export default async function SettingsPage({ params }: PageProps<"/[locale]/sett
   const { locale } = await params;
   setRequestLocale(locale);
 
-  /* `searchParams` OKUNMUYOR ve `?checkout_id` dönüş metni SİLİNDİ
-     (2026-09-23): ödeme artık bu sayfadan ayrılmadan, gömülü çerçevede
-     yapılıyor, Creem'e `success_url` gönderilmiyor ve dolayısıyla "ödeme
-     sayfasından döndün" diye bir hâl kalmadı. Gerekçenin tamamı
-     lib/payments/creem/checkout.ts'te. */
+  /* Bu sayfada ÖDEME YOK (2026-09-26): kredi paketleri kaldırıldı, ödeme
+     her sözleşmenin PDF'inde, sözleşme ekranındaki gömülü pencerede alınıyor
+     (components/billing/pdf-checkout-dialog.tsx). Kart yalnızca bakiyeyi
+     gösteriyor — paket döneminden kalan bakiyeler hâlâ harcanabiliyor. */
 
   const t = await getTranslations("dashboard");
   const tCredits = await getTranslations("dashboard.credits");
@@ -44,17 +42,11 @@ export default async function SettingsPage({ params }: PageProps<"/[locale]/sett
 
      Değilse: bakiye önce SÖZLEŞME cinsinden okunuyor, kredi altına iniyor;
      maliyet okunamazsa (null) karşılık satırı hiç çıkmaz — eksik bir cümle,
-     yanlış bir rakamdan iyidir. Satın alma düğmesi cüzdanı değiştirdiği için
-     yalnızca workspace admininde görünür (route de 403 ile aynı kontrolü
-     yapıyor; buradaki gizleme çalışmayacak bir düğme göstermemek için). */
+     yanlış bir rakamdan iyidir. */
   const wallet = billingExempt
     ? null
-    : await Promise.all([
-        getOperationCredits(PDF_OPERATION),
-        getMembershipRole(workspace.id),
-      ]).then(([pdfCredits, role]) => ({
+    : await getOperationCredits(PDF_OPERATION).then((pdfCredits) => ({
         equivalents: contractEquivalents(credits.balance, pdfCredits),
-        canBuy: role === "admin",
       }));
 
   return (
@@ -96,9 +88,7 @@ export default async function SettingsPage({ params }: PageProps<"/[locale]/sett
               >
                 {tCredits("balanceValue", { count: credits.balance })}
               </p>
-              {/* `initialBalance`: ödeme bittiğinde düğme bakiyeyi yokluyor ve
-                  ARTTIĞINI görmek için başlangıç değerini bilmesi gerekiyor. */}
-              {wallet.canBuy && <BuyCreditsButton initialBalance={credits.balance} />}
+              <p className="text-helper text-stone-600">{tCredits("chargeNote")}</p>
             </CardContent>
           </Card>
         )}

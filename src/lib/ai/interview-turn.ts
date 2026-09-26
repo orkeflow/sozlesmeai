@@ -19,9 +19,7 @@ import {
   type InterviewState,
 } from "@/lib/contracts/interview";
 import { consumeCreditsResultSchema, contractOperationQuotaResultSchema } from "@/lib/db/schemas";
-import { PDF_OPERATION } from "@/lib/credits/operations";
 import { dbRpc } from "@/lib/db/safe";
-import { isBillingExempt } from "@/lib/credits/billing-exempt";
 import { logAppError } from "@/lib/dev/error-log";
 import type { AppLocale } from "@/i18n/routing";
 
@@ -113,7 +111,6 @@ export async function runInterviewTurn({
     return { ok: false, error: "unauthorized", status: 403 };
   }
 
-
   const { data: row } = await supabase
     .from("contract_interviews")
     .select("state, revision")
@@ -159,31 +156,10 @@ export async function runInterviewTurn({
     };
   }
 
-  // Görüşme turu 0 kredi, o yüzden kapı PDF'in işlemini sorar: "kullanıcı
-  // sonunda çıktının parasını ödeyebilir mi". turn/review/suggest ile aynı
-  // gerekçe — sıfır bakiyeli bir hesap sınırsız sağlayıcı token'ı yakmasın.
-  //
-  // Eşik 1 değil 5 KREDİ, yani PDF'in tam fiyatı: bakiyesi 4 olan bir kullanıcı
-  // görüşmeyi hiç başlatamaz — doğru davranış, çünkü sonunda PDF'i alamayacak
-  // bir görüşmede yanan token saf zarar.
-  /* Platform yöneticisi ücret ödemediği için bu ön kapı ona kapanmaz
-     (bkz. lib/credits/billing-exempt.ts). Kapının sorusu "kullanıcı PDF'in
-     bedelini ödeyebilecek mi" — muaf kullanıcı için cevabı her zaman evet. */
-  if (!(await isBillingExempt())) {
-    const affordResult = await dbRpc(
-      "contracts/interview:can_afford",
-      () =>
-        supabase.rpc("can_afford", {
-          p_workspace_id: contract.workspace_id,
-          p_operation: PDF_OPERATION,
-        }),
-      z.boolean(),
-    );
-    if (!affordResult.ok) return dbFailure(affordResult);
-    if (!affordResult.data) {
-      return { ok: false, error: "insufficient_credits", status: 402 };
-    }
-  }
+  /* Bakiye kapısı YOK (2026-09-26, PDF'te ödeme): bu işlem ücretsiz ve
+     sıfır bakiyeli bir hesap da kullanabiliyor — ödeme yalnızca PDF'te,
+     Creem üzerinden alınıyor. Sağlayıcı harcamasının tek sınırı yukarıdaki
+     sözleşme başına kota (operation_costs.per_contract_limit). */
 
   const code = toContractTypeCode(state.contractType ?? contract.contract_type);
   const readiness = computeReadiness(code, state);

@@ -4,7 +4,6 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 
 import { createContractAction } from "@/actions/contracts";
-import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -77,14 +76,6 @@ function DescribePanel() {
       )}
       {state?.startError === "limit" && (
         <p className="text-helper text-state-error">{tInterview("errors.limit")}</p>
-      )}
-      {state?.startError === "credits" && (
-        <p className="text-helper text-state-error">
-          {tInterview("errors.credits")}{" "}
-          <Link href="/settings" className="text-ink-950 underline underline-offset-2">
-            {tInterview("errors.creditsLink")}
-          </Link>
-        </p>
       )}
 
       {/* Ekrandaki tek kırmızı. Şablon sekmesinin kartları `secondary`. */}

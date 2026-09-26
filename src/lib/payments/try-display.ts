@@ -12,7 +12,7 @@
  * SAF: React yok, `server-only` yok, next-intl yok — `contract-equivalents.ts` ve
  * `document-model.ts` ile aynı disiplin, aynı sebeple: aynı hesabı bir sunucu
  * bileşeni (landing/pricing-section.tsx) ve bir istemci bileşeni
- * (billing/buy-credits-button.tsx) yapıyor; ikisinin farklı rakam göstermesi bu
+ * (billing/pdf-checkout-dialog.tsx) yapıyor; ikisinin farklı rakam göstermesi bu
  * modülün var olma sebebini ortadan kaldırırdı.
  */
 

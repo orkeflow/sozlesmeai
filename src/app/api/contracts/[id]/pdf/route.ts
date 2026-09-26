@@ -147,8 +147,28 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
      Muafiyet hem ön kapıyı hem tahsilatı atlar: kapının sorusu "çıktının
      bedelini ödeyebilecek mi", muaf kullanıcı zaten ödemiyor. */
   const billingExempt = await isBillingExempt();
+  const idempotencyKey = `pdf:${contractId}`;
 
+  /* Bu sözleşmenin ücreti daha önce alındıysa ön kapı SORULMAZ (2026-09-26).
+     PDF'te ödeme modelinde bakiye ödemeden hemen sonra yine 0'a iner; kapı
+     sorulsaydı parası ödenmiş sözleşmenin ikinci indirmesi 402 alır ve
+     kullanıcıdan AYNI sözleşme için ikinci kez para istenirdi. consume_credits
+     zaten aynı anahtarda kısa devre yapıyor; bu okuma yalnızca kapıyı ona
+     hizalıyor. credit_ledger_select RLS'i satırları üyenin workspace'lerine
+     kapsıyor. */
+  let alreadyCharged = false;
   if (!billingExempt) {
+    const { data: chargeRow } = await supabase
+      .from("credit_ledger")
+      .select("id")
+      .eq("workspace_id", contract.workspace_id)
+      .eq("idempotency_key", idempotencyKey)
+      .limit(1)
+      .maybeSingle();
+    alreadyCharged = chargeRow !== null;
+  }
+
+  if (!billingExempt && !alreadyCharged) {
     const affordResult = await dbRpc(
       "contracts/pdf:can_afford",
       () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: PDF_OPERATION }),
@@ -238,7 +258,6 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
   // Muaf kullanıcıda bu çağrı hiç yapılmaz — "0 kredi" değil, defter satırı
   // YOK. Sonucu billing-exempt.ts'te yazılı: anahtar yanmadığı için aynı
   // sözleşmenin PDF'ini sonra muaf olmayan bir üye alırsa ondan ücret alınır.
-  const idempotencyKey = `pdf:${contractId}`;
   if (!billingExempt) {
     const consumeResult = await dbRpc(
       "contracts/pdf:consume_credits",

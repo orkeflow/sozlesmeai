@@ -3,6 +3,13 @@
 The rules live in `CLAUDE.md` → "Payments — Creem, merchant of record". This file holds
 the mechanism behind the embedded payment form and the record of the one live run.
 
+**Since 2026-09-26 the form opens from the contract screen, not from `/settings`**: the
+packs are gone, the one product is a contract's PDF, and `PdfCheckoutDialog`
+(`src/components/billing/pdf-checkout-dialog.tsx`) opens when `POST /api/contracts/[id]/pdf`
+answers 402. `POST /api/credits/checkout` takes `{ contractId }`, gates on admin/editor of
+that contract's workspace (the PDF route's own gate) and answers 409 `already_paid` when the
+balance or an earlier `pdf:<contract_id>` charge already covers it.
+
 ⚠️ **The embedded form is NOT deployed and must not be.** The exit condition below is the
 gate; until it is met, the shipped path is Creem's own redirect flow, one `git revert`
 away.
@@ -24,17 +31,16 @@ from `useLocale()` client-side.
 
 Creem is merchant of record and exposes no card-element API (`POST /v1/checkouts` takes
 `product_id`/`customer`/`custom_fields`/`metadata`, no PAN), so the embed is Creem's own
-origin in an iframe. `topUp.note` ("your card details never reach this application")
+origin in an iframe. `currency.note` and the dialog description (card details never reach this application)
 matters *more* now that the form looks like ours, not less.
 
 ## `onComplete` grants nothing
 
 Creem's own docs call it UX-only. It sets the phase to `confirming`;
-`readCreditBalanceAction` (`src/actions/workspace.ts`) then polls the balance every 2s,
-five times, and the screen says "received, still landing" rather than "credited" if the
-webhook hasn't arrived. It is a server action rather than a `GET /api/credits/balance`
-because `src/proxy.ts` excludes `/api`, so a route would have to rebuild the session for a
-query `getWorkspaceContext` already makes.
+`contract-workspace.tsx` then re-requests the PDF every 2s, eight times — a 402 means "the
+webhook has not landed yet", anything else ends the loop, and a 200 downloads the file. If
+the window runs out the screen says the payment has not reached us yet, never "credited".
+The balance-polling server action the `/settings` version used was deleted with it.
 
 **`CreemCheckoutInline`'s effect deps are `[checkoutUrl, theme, locale]` and `onComplete`
 is not among them**, so the mounted frame keeps the first closure it was given — the

@@ -32,7 +32,7 @@ type TaskModel = { model: AnthropicModel; effort: AnthropicEffort };
  *   yazıyor, yani `turn` ile aynı cinsten.
  * - `review`  → tek çağrılık, şablonlu, deterministik denetim. Çıktısı
  *   kullanıcıya "risk" diye sunulduğu için yanılma maliyeti yüksek: opus.
- * - `draft`   → TASLAK motoru: sözleşme başına TEK çağrı, ürünün $4.99'unun
+ * - `draft`   → TASLAK motoru: sözleşme başına TEK çağrı, ürünün fiyatının
  *   dayandığı asıl metin. Opus, çünkü tek çağrıda fiyat farkı amortize oluyor.
  *
  * Dağılımın maliyet tarafında kasıtlı bir yan etkisi var: pahalı model

@@ -1,32 +1,41 @@
+import { z } from "zod";
+
 import { createClient } from "@/lib/supabase/server";
-import { getMembershipRole, getWorkspaceContext } from "@/lib/dal";
-import { withApiErrors } from "@/lib/db/safe";
-import { CreemConfigError, isCreditPackId, type CreditPackId } from "@/lib/payments/creem/config";
-import { createCreditCheckout } from "@/lib/payments/creem/checkout";
+import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
+import { uuidSchema } from "@/lib/db/schemas";
+import { PDF_OPERATION } from "@/lib/credits/operations";
+import { CreemConfigError } from "@/lib/payments/creem/config";
+import { createPdfCheckout } from "@/lib/payments/creem/checkout";
 import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
 
 /**
- * POST /api/credits/checkout — kredi satın alma akışını başlatır.
+ * POST /api/credits/checkout — bir sözleşmenin PDF'i için ödeme başlatır.
+ *
+ * PDF'TE ÖDEME (2026-09-26). Paket seçimi yok; tek ürün, tek sözleşme.
+ * İstemci bunu yalnızca PDF rotası 402 döndüğünde çağırıyor
+ * (contract-workspace.tsx → handleDownloadPdf) ve gövdede o sözleşmenin
+ * kimliğini gönderiyor.
  *
  * Krediyi BU ROUTE YAZMAZ. Buradan dönen tek şey bir Creem checkout oturumunun
  * adresi; bakiye yalnızca `checkout.completed` webhook'u geldiğinde
- * (src/app/api/credits/webhook) değişir. Ayrım bilinçli: kullanıcı ödeme
- * formunu kapatabilir, kartı reddedilebilir, ya da ödeyip ekranı terk
- * edebilir — üçünde de doğru davranış "istemcinin dediğine göre kredi
- * yazmamak"tır. Gömülü çerçeve (aşağı bkz.) bunu değiştirmiyor: Creem'in
- * kendi dokümanı da `onComplete`i "yalnızca ekran içindir" diye işaretliyor.
+ * (src/app/api/credits/webhook) değişir. Kullanıcı formu kapatabilir, kartı
+ * reddedilebilir, ya da ödeyip ekranı terk edebilir — üçünde de doğru
+ * davranış "istemcinin dediğine göre kredi yazmamak"tır. Creem'in kendi
+ * dokümanı da `onComplete`i "yalnızca ekran içindir" diye işaretliyor.
  *
- * Dönen adres ARTIK BİR YÖNLENDİRME HEDEFİ DEĞİL — `buy-credits-button.tsx`
- * onu `@creem_io/react`'in gömülü çerçevesine veriyor, kullanıcı creem.io'ya
- * çıkmıyor. Bu yüzden burada `locale` de okunmuyor: tek kullanıcısı dönüş
- * adresiydi, o da artık üretilmiyor (gerekçe: creem/checkout.ts'te
- * `success_url` yorumu). Çerçevenin dili istemcide `useLocale()`ten geliyor.
+ * YETKİ PDF rotasıyla AYNI: sözleşmenin workspace'inde admin ya da editor.
+ * Ödemenin tek amacı o PDF'i almak; PDF'i alabilen herkes onun parasını
+ * ödeyebilmeli, yoksa ekip alanındaki bir editor PDF düğmesine basıp
+ * açılamayan bir ödeme ekranıyla karşılaşırdı.
  *
- * `src/proxy.ts` matcher'ı `/api`'yi dışlıyor (proxy.ts:109), yani bu yol
- * locale ön ekine uğramaz; oturum kontrolü route'un kendi işidir.
+ * ÇİFT ÖDEME KAPISI: bakiye bu PDF'e zaten yetiyorsa ya da sözleşmenin
+ * ücreti daha önce alındıysa ödeme BAŞLATILMAZ (409). İstemci bu durumda
+ * PDF'i doğrudan yeniden ister.
  */
+const checkoutRequestSchema = z.object({ contractId: uuidSchema });
+
 export const POST = withApiErrors("credits/checkout", async function POST(request: Request) {
   const supabase = await createClient();
 
@@ -36,35 +45,58 @@ export const POST = withApiErrors("credits/checkout", async function POST(reques
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  let pack: CreditPackId | null = null;
+  let body: unknown = null;
   try {
-    const body: unknown = await request.json();
-    const requestedPack = (body as { pack?: unknown } | null)?.pack;
-    if (isCreditPackId(requestedPack)) {
-      pack = requestedPack;
-    }
+    body = await request.json();
   } catch {
-    // Gövdesiz/bozuk istek: `pack` okunamadı, aşağıdaki kapı 400 döndürecek.
+    // Gövdesiz/bozuk istek: aşağıdaki şema 400 döndürecek.
   }
-
-  /* Paket ZORUNLU ve varsayılanı YOK (2026-09-15). Sessizce bir varsayılana
-     düşmek, kullanıcının SEÇMEDİĞİ bir tutarı ödeme formuna taşımak olurdu.
-     Tanınmayan değer de aynı kapıdan döner:
-     `isCreditPackId` bir izin listesi, ürün kimliği istemciden gelmiyor. */
-  if (pack === null) {
+  const parsed = checkoutRequestSchema.safeParse(body);
+  if (!parsed.success) {
     return Response.json({ error: "invalid_input" }, { status: 400 });
   }
+  const { contractId } = parsed.data;
 
-  const { workspace } = await getWorkspaceContext();
+  // RLS sözleşmeyi yalnızca üyesi olunan workspace'lerde gösterir; workspace
+  // kimliği İSTEMCİDEN değil, bu satırdan geliyor.
+  const { data: contract } = await supabase
+    .from("contracts")
+    .select("id, workspace_id")
+    .eq("id", contractId)
+    .maybeSingle();
+  if (!contract) {
+    return Response.json({ error: "not_found" }, { status: 404 });
+  }
 
-  /* Satın alma cüzdanı DEĞİŞTİRDİĞİ için yalnızca workspace admini yapabilir —
-     `admin_add_credits`'in platform admini araması ile aynı mantık, bir
-     seviye aşağıda. Ekip workspace'inde editor/viewer, bedeli tüm ekibe
-     yansıyan bir ödeme başlatamaz. Kişisel workspace'te sahip zaten admin
-     (tg_workspace_add_owner_membership). */
-  const role = await getMembershipRole(workspace.id);
-  if (role !== "admin") {
+  const { data: membership } = await supabase
+    .from("workspace_members")
+    .select("role")
+    .eq("workspace_id", contract.workspace_id)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!membership || !["admin", "editor"].includes(membership.role)) {
     return Response.json({ error: "forbidden" }, { status: 403 });
+  }
+
+  const { data: chargeRow } = await supabase
+    .from("credit_ledger")
+    .select("id")
+    .eq("workspace_id", contract.workspace_id)
+    .eq("idempotency_key", `pdf:${contractId}`)
+    .limit(1)
+    .maybeSingle();
+  if (chargeRow) {
+    return Response.json({ error: "already_paid" }, { status: 409 });
+  }
+
+  const affordResult = await dbRpc(
+    "credits/checkout:can_afford",
+    () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: PDF_OPERATION }),
+    z.boolean(),
+  );
+  if (!affordResult.ok) return dbResultToResponse(affordResult);
+  if (affordResult.data) {
+    return Response.json({ error: "already_paid" }, { status: 409 });
   }
 
   const { data: profile } = await supabase
@@ -74,9 +106,9 @@ export const POST = withApiErrors("credits/checkout", async function POST(reques
     .maybeSingle();
 
   try {
-    const checkout = await createCreditCheckout({
-      pack,
-      workspaceId: workspace.id,
+    const checkout = await createPdfCheckout({
+      workspaceId: contract.workspace_id,
+      contractId,
       userId,
       email: profile?.email ?? undefined,
       requestId: crypto.randomUUID(),

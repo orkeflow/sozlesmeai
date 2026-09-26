@@ -1,4 +1,3 @@
-import { z } from "zod";
 
 import { createClient } from "@/lib/supabase/server";
 import { getLlmProvider } from "@/lib/ai/provider";
@@ -10,9 +9,7 @@ import {
   consumeCreditsResultSchema,
   contractOperationQuotaResultSchema,
 } from "@/lib/db/schemas";
-import { PDF_OPERATION } from "@/lib/credits/operations";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
-import { isBillingExempt } from "@/lib/credits/billing-exempt";
 import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +22,6 @@ export const dynamic = "force-dynamic";
  */
 export const maxDuration = 60;
 
-
 /**
  * POST /api/contracts/[id]/review — FR-07 risk/tutarlılık kontrolü.
  * Akış GEREKTİRMEZ (plan B3): tek, sınırlı büyüklükte bir tool çağrısı.
@@ -34,8 +30,8 @@ export const maxDuration = 60;
  * BAŞARIYLA sonuçlandıktan SONRA düşülür (B7'nin bu rotadaki karşılığı —
  * başarısız bir LLM çağrısı için kredi harcanmaz). `contract_findings`
  * yazımı kredi düşümünden SONRAKİ adımda başarısız olursa `refund_credits`
- * ile telafi edilir (B6). `can_afford` ile ucuz bir ön kapı, gerçek düşüm
- * hâlâ `consume_credits`'te — idempotency anahtarı çift harcamayı önler (B5).
+ * ile telafi edilir (B6). Düşüm `consume_credits`'te — idempotency anahtarı
+ * çift harcamayı önler (B5). Bakiye ön kapısı yok (2026-09-26, ödeme PDF'te).
  */
 export const POST = withApiErrors("contracts/review", async function POST(
   _request: Request,
@@ -75,7 +71,6 @@ export const POST = withApiErrors("contracts/review", async function POST(
     return Response.json({ error: "unauthorized" }, { status: 403 });
   }
 
-
   const { data: latestVersion } = await supabase
     .from("contract_versions")
     .select("id, sections")
@@ -89,12 +84,8 @@ export const POST = withApiErrors("contracts/review", async function POST(
     return Response.json({ error: "no_draft" }, { status: 400 });
   }
 
-  // Risk kontrolünün kendisi 0 kredi (ücret PDF'te düşüyor), o yüzden kapı
-  // PDF'in işlemini sorar — turn rotasındakiyle aynı gerekçe: sıfır bakiyeli
-  // bir hesabın sınırsız LLM token'ı yakmasını engellemek. Tek fiyatta sorulan
-  // işlem `pdf_generate` (5 kredi).
-  /* Sözleşme başına çalıştırma sınırı (20260913170000). can_afford ile aynı
-     yerde ve aynı nedenle: sağlayıcı token'ı yanmadan ÖNCE. Fark şu — bu
+  /* Sözleşme başına çalıştırma sınırı (20260913170000). Sağlayıcı
+     token'ı yanmadan ÖNCE. Fark şu — bu
      işlem 0 kredi olduğu için arkada telafi edici bir düşüm yok, yani bu
      kapı bir ön kontrol değil, sınırın KENDİSİ. */
   const quotaResult = await dbRpc(
@@ -115,20 +106,10 @@ export const POST = withApiErrors("contracts/review", async function POST(
     );
   }
 
-  /* Platform yöneticisi ücret ödemediği için bu ön kapı ona kapanmaz
-     (bkz. lib/credits/billing-exempt.ts). Kapının sorusu "kullanıcı PDF'in
-     bedelini ödeyebilecek mi" — muaf kullanıcı için cevabı her zaman evet. */
-  if (!(await isBillingExempt())) {
-    const affordResult = await dbRpc(
-      "contracts/review:can_afford",
-      () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: PDF_OPERATION }),
-      z.boolean(),
-    );
-    if (!affordResult.ok) return dbResultToResponse(affordResult);
-    if (!affordResult.data) {
-      return Response.json({ error: "insufficient_credits" }, { status: 402 });
-    }
-  }
+  /* Bakiye kapısı YOK (2026-09-26, PDF'te ödeme): bu işlem ücretsiz ve
+     sıfır bakiyeli bir hesap da kullanabiliyor — ödeme yalnızca PDF'te,
+     Creem üzerinden alınıyor. Sağlayıcı harcamasının tek sınırı yukarıdaki
+     sözleşme başına kota (operation_costs.per_contract_limit). */
 
   let findings: { code: string; severity: string; sectionKey: string | null; detail: string }[] = [];
   try {

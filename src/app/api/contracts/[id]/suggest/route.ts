@@ -17,9 +17,7 @@ import {
   consumeCreditsResultSchema,
   contractOperationQuotaResultSchema,
 } from "@/lib/db/schemas";
-import { PDF_OPERATION } from "@/lib/credits/operations";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
-import { isBillingExempt } from "@/lib/credits/billing-exempt";
 import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +29,6 @@ export const dynamic = "force-dynamic";
  * Vercel dışı bir ortamda (VPS/Docker) bu satırın hiçbir etkisi yoktur.
  */
 export const maxDuration = 60;
-
 
 const suggestRequestSchema = z.object({
   locale: z.enum(routing.locales).default(routing.defaultLocale),
@@ -104,7 +101,6 @@ export const POST = withApiErrors("contracts/suggest", async function POST(
     return Response.json({ error: "unauthorized" }, { status: 403 });
   }
 
-
   const { data: latestVersion } = await supabase
     .from("contract_versions")
     .select("id, sections")
@@ -156,20 +152,10 @@ export const POST = withApiErrors("contracts/suggest", async function POST(
     );
   }
 
-  /* Platform yöneticisi ücret ödemediği için bu ön kapı ona kapanmaz
-     (bkz. lib/credits/billing-exempt.ts). Kapının sorusu "kullanıcı PDF'in
-     bedelini ödeyebilecek mi" — muaf kullanıcı için cevabı her zaman evet. */
-  if (!(await isBillingExempt())) {
-    const affordResult = await dbRpc(
-      "contracts/suggest:can_afford",
-      () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: PDF_OPERATION }),
-      z.boolean(),
-    );
-    if (!affordResult.ok) return dbResultToResponse(affordResult);
-    if (!affordResult.data) {
-      return Response.json({ error: "insufficient_credits" }, { status: 402 });
-    }
-  }
+  /* Bakiye kapısı YOK (2026-09-26, PDF'te ödeme): bu işlem ücretsiz ve
+     sıfır bakiyeli bir hesap da kullanabiliyor — ödeme yalnızca PDF'te,
+     Creem üzerinden alınıyor. Sağlayıcı harcamasının tek sınırı yukarıdaki
+     sözleşme başına kota (operation_costs.per_contract_limit). */
 
   let suggestions: SuggestionInput[] = [];
   try {

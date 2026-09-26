@@ -42,13 +42,10 @@ try {
 const TEST_BASE_URL = "https://test-api.creem.io/v1";
 const LIVE_BASE_URL = "https://api.creem.io/v1";
 
-/** config.ts → CREDIT_PACKS ile AYNI olmak zorunda: hangi env kaç kredi yazar. */
-const CREDIT_PACKS = [
-  { id: "p5", credits: 5, env: "CREEM_PRODUCT_ID_CREDITS_5" },
-  { id: "p15", credits: 15, env: "CREEM_PRODUCT_ID_CREDITS_15" },
-  { id: "p50", credits: 50, env: "CREEM_PRODUCT_ID_CREDITS_50" },
-  { id: "p150", credits: 150, env: "CREEM_PRODUCT_ID_CREDITS_150" },
-];
+/** config.ts → PDF_PRODUCT ile AYNI olmak zorunda: hangi env kaç kredi yazar.
+ *  Tek ürün (2026-09-26, PDF'te ödeme); paketler kaldırıldı. Liste biçimi
+ *  korunuyor ki bir ürün daha eklenirse döngü olduğu gibi çalışsın. */
+const CREDIT_PACKS = [{ id: "pdf", credits: 5, env: "CREEM_PRODUCT_ID_CREDITS_5" }];
 
 const isLive = process.env.CREEM_MODE?.trim() === "live";
 const baseUrl = isLive ? LIVE_BASE_URL : TEST_BASE_URL;
@@ -68,7 +65,7 @@ if (!apiKey) fail("CREEM_API_KEY tanımlı değil. Creem panelinde Developers > 
 
 let problems = 0;
 
-/* 1) Dört paket: ürün var mı, fiyatı ekrandaki etiketle aynı mı?
+/* 1) Ürün: var mı, fiyatı ekrandaki etiketle aynı mı?
       AYRI BİR KİMLİK DOĞRULAMA ÇAĞRISI YOK. `/v1/products` bir liste uç noktası
       DEĞİL — `product_id` olmadan 400 veriyor ("product_id should not be empty",
       2026-09-23'te canlı gözlendi), yani "anahtar geçerli mi" sorusunu soran ucuz
@@ -76,7 +73,7 @@ let problems = 0;
       olarak çıkıyor ve `fetchProduct` orada durduruyor. */
 const labels = readPriceLabels();
 
-console.log("Paketler");
+console.log("Ürün");
 
 for (const pack of CREDIT_PACKS) {
   const productId = process.env[pack.env]?.trim() ?? "";
@@ -84,7 +81,7 @@ for (const pack of CREDIT_PACKS) {
   const expectedCents = label === undefined ? null : centsFromLabel(label);
 
   if (!productId) {
-    console.log(`  ${pack.id.padEnd(4)} ! ${pack.env} boş — bu paket checkout'ta 503 verir.`);
+    console.log(`  ${pack.id.padEnd(4)} ! ${pack.env} boş — PDF ödemesi 503 verir.`);
     problems += 1;
     continue;
   }
@@ -156,7 +153,7 @@ if (problems > 0) {
   console.log(`SORUNLU — ${problems} bulgu. Yukarıdaki "!" satırlarına bak.`);
   process.exit(1);
 }
-console.log("TAMAM — anahtar, dört ürün ve fiyat senkronu yerinde.");
+console.log("TAMAM — anahtar, ürün ve fiyat senkronu yerinde.");
 
 /* --- yardımcılar --- */
 
@@ -178,7 +175,7 @@ async function fetchProduct(productId) {
 }
 
 /** Anahtarın reddi "ürün yok"tan ayrı bir arıza: hemen ve adıyla durdurulur,
- *  yoksa dört satırlık "bulunamadı" listesi yanlış yere baktırır. */
+ *  yoksa "bulunamadı" satırı yanlış yere baktırır. */
 function rejectIfUnauthorized({ res, body }) {
   if (res.status !== 401 && res.status !== 403) return;
   fail(
@@ -211,10 +208,8 @@ function readPriceLabels() {
   } catch (error) {
     fail(`messages/tr.json okunamadı: ${error.message}`);
   }
-  const packs = messages?.dashboard?.credits?.topUp?.packs ?? {};
-  const out = {};
-  for (const pack of CREDIT_PACKS) out[pack.id] = packs?.[pack.id]?.price;
-  return out;
+  // Tek etiket: landing'in fiyat kartı. Ödeme penceresi de aynı anahtarı okuyor.
+  return { pdf: messages?.pricing?.tier?.price };
 }
 
 /** "$4.99" -> 499. Biçim tanınmazsa null döner; uydurmaz. */

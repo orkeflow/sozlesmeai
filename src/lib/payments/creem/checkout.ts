@@ -2,12 +2,12 @@ import "server-only";
 
 import { z } from "zod";
 
-import { CREDIT_PACKS, creemApiKey, creemBaseUrl, creemProductIdFor, type CreditPackId } from "./config";
+import { PDF_PRODUCT, creemApiKey, creemBaseUrl, creemProductId } from "./config";
 
 /**
  * Creem checkout oturumu oluşturur ve ödeme formunun adresini döndürür.
  *
- * Bu adres artık BİR YERE YÖNLENDİRME DEĞİL: `buy-credits-button.tsx` onu
+ * Bu adres artık BİR YERE YÖNLENDİRME DEĞİL: `pdf-checkout-dialog.tsx` onu
  * Creem'in gömülü çerçevesine (`@creem_io/react`) veriyor ve form bizim
  * modalımızın içinde çiziliyor. Sunucu tarafı yine de değişmiyor — oturumu
  * gizli anahtarla burada üretmek, fiyat bütünlüğünü sunucuda tutan şey.
@@ -28,14 +28,13 @@ const checkoutResponseSchema = z.object({
 
 export type CreemCheckout = { checkoutId: string; checkoutUrl: string };
 
-export async function createCreditCheckout(input: {
-  /** Satın alınan kredi paketi. İSTEMCİDEN gelebilir ve bu bir açık değil:
-   *  bu bir ÜRÜN SEÇİMİ, tutarı o ürün için Creem tahsil ediyor — kullanıcı
-   *  "150'lik seçip 3'lük ödeyemez". İstemciden gelemeyecek olan `workspaceId`
-   *  ve o aşağıda, sunucuda okunuyor. */
-  pack: CreditPackId;
-  /** Webhook'ta geri gelecek — krediyi bu workspace'e yazacağız. */
+export async function createPdfCheckout(input: {
+  /** Webhook'ta geri gelecek — krediyi bu workspace'e yazacağız. Sunucuda,
+   *  sözleşmenin kendi satırından okunuyor; istemciden gelmiyor. */
   workspaceId: string;
+  /** Hangi sözleşmenin PDF'i için ödendiği — iz amaçlı. Kredi workspace'e
+   *  yazılır, PDF rotası onu `pdf:<contract_id>` anahtarıyla harcar. */
+  contractId: string;
   /** Yalnızca iz amaçlı; kredi kullanıcıya değil workspace'e yazılır. */
   userId: string;
   /** Creem ödeme formunu bu adresle ön-doldurur; kullanıcı değiştirebilir. */
@@ -52,7 +51,7 @@ export async function createCreditCheckout(input: {
       "content-type": "application/json",
     },
     body: JSON.stringify({
-      product_id: creemProductIdFor(input.pack),
+      product_id: creemProductId(),
       request_id: input.requestId,
       // Adet hep 1: kaç kredi verileceğini ÜRÜN belirliyor, `units` değil.
       units: 1,
@@ -68,11 +67,11 @@ export async function createCreditCheckout(input: {
       metadata: {
         workspace_id: input.workspaceId,
         user_id: input.userId,
+        contract_id: input.contractId,
         /* Yalnızca ÇAPRAZ KONTROL ve iz için. Webhook kredi adedini buradan
            DEĞİL, Creem'in bildirdiği product_id'den çözüyor — gerekçe
            config.ts → creditsForProductId. */
-        pack: input.pack,
-        credits: String(CREDIT_PACKS[input.pack].credits),
+        credits: String(PDF_PRODUCT.credits),
       },
     }),
     // Ödeme oluşturma asla önbelleğe alınmaz.

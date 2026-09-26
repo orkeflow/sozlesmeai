@@ -195,12 +195,11 @@
   },
   "pricing": {
     "title": "Pricing",
-    "description": "No subscription, no monthly fee. Load credit up front and spend it only on the contract whose PDF you take away.",
+    "description": "No subscription, no upfront payment. Prepare your contract for free and pay only for the contract whose PDF you download.",
     "perContract": "/ contract",
     "tier": {
       "name": "One contract",
-      "price": "$4.99",
-      "credits": "5 credits",
+      "price": "$6.49",
       "tagline": "Describe what you need or fill in a ready template — both routes cost the same and include the same features.",
       "features": {
         "f1": "Draft a contract in plain language",
@@ -212,32 +211,7 @@
       }
     },
     "cta": "Try it free",
-    "ctaNote": "Sign up and get 5 credits: enough to take your first contract, AI included, all the way to its PDF for free. You can also try the product in the demo above, without an account.",
-    "packs": {
-      "title": "Contract packs",
-      "description": "Packs are loaded as credit. Each pack is a whole number of contracts, and you spend the credit on whichever route you take.",
-      "p5": {
-        "contracts": "1 contract",
-        "credits": "5 credits",
-        "price": "$4.99"
-      },
-      "p15": {
-        "contracts": "3 contracts",
-        "credits": "15 credits",
-        "price": "$13.99"
-      },
-      "p50": {
-        "contracts": "10 contracts",
-        "credits": "50 credits · 20% off",
-        "price": "$39.99"
-      },
-      "p150": {
-        "contracts": "30 contracts",
-        "credits": "150 credits · 33% off",
-        "price": "$99.99"
-      },
-      "footnote": "You are charged only when you generate a PDF. Further PDFs of the same contract are free."
-    }
+    "ctaNote": "Signing up, the interview, drafting, editing and the risk check are free. You pay only when you download the PDF, and later PDFs of the same contract are free. You can also try the product in the demo above, without an account."
   },
   "trust": {
     "title": "Control stays with you",
@@ -280,7 +254,7 @@
       },
       "credits": {
         "question": "When am I charged?",
-        "answer": "Chatting, generating a draft, editing and the risk check are all free. Credit leaves your balance only when you generate the contract's PDF: 5 credits per contract, whichever way it was prepared. Further PDFs of the same contract are not charged again."
+        "answer": "Chatting, generating a draft, editing and the risk check are all free. You pay only when you download the contract's PDF: one price per contract, whichever way it was prepared. Further PDFs of the same contract are not charged again."
       },
       "team": {
         "question": "Can I use this with my team?",
@@ -343,7 +317,7 @@
         },
         "payAtPdf": {
           "title": "You are charged only at the PDF",
-          "body": "Chatting, the questions about missing details, generating the draft, editing and the checks do not touch your balance. Credit is deducted only when a contract's PDF is produced, and once per contract; later PDFs of the same contract cost nothing."
+          "body": "Chatting, the questions about missing details, generating the draft, editing and the checks are free. Payment is taken only when a contract's PDF is downloaded, and once per contract; later PDFs of the same contract cost nothing."
         }
       },
       "pricingNote": "The figures are not repeated on this page; pricing is their single source.",
@@ -474,7 +448,7 @@
         "plans": {
           "title": "Credits and fees",
           "p1": "The Service is charged per use rather than by subscription. A single unit fee applies regardless of how the contract was prepared. The applicable unit fee is published on the Service's pricing page, which forms an annex to these Terms. Fees are denominated in US dollars.",
-          "p2": "Credits are loaded in advance and may be sold in packs. Creating, editing and risk-checking a contract draft consumes no credits; a deduction is made from the balance only when the contract's PDF document is generated, and only in the amount of the unit fee. Further PDF generations of the same contract are not charged again. Where the balance is insufficient, the operation is not started.",
+          "p2": "Creating, editing and risk-checking a contract draft is not charged. The fee is collected when the contract's PDF document is generated, once per contract; later PDF generations of the same contract are not charged again. The PDF is not generated until payment is complete. The fee collected is recorded to the Workspace as credit and deducted in the same transaction.",
           "p3": "On account creation a one-off trial credit may be granted to the User's personal workspace. This credit does not constitute a commitment and its scope is determined by the Company.",
           "p4": "Credits are assigned to a Workspace; they are non-transferable and cannot be exchanged for money. Credits do not expire.",
           "p5": "The Company reserves the right to change the unit fee; such a change does not affect the validity of credits already loaded. For Users who qualify as consumers, the rights of withdrawal and refund arising under the Turkish Consumer Protection Act No. 6502 and related legislation are reserved.",
@@ -896,45 +870,6 @@
         "findings_delete_failed": "Risk check failed: refund",
         "findings_insert_failed": "Risk check failed: refund",
         "other": "Other"
-      },
-      "topUp": {
-        "choosePack": "Choose a pack",
-        "packs": {
-          "p5": {
-            "contracts": "1 contract",
-            "credits": "5 credits",
-            "price": "$4.99"
-          },
-          "p15": {
-            "contracts": "3 contracts",
-            "credits": "15 credits",
-            "price": "$13.99"
-          },
-          "p50": {
-            "contracts": "10 contracts",
-            "credits": "50 credits · 20% off",
-            "price": "$39.99"
-          },
-          "p150": {
-            "contracts": "30 contracts",
-            "credits": "150 credits · 33% off",
-            "price": "$99.99"
-          }
-        },
-        "cta": "Add credits",
-        "pending": "Preparing the payment window…",
-        "note": "Payment is handled by Creem; your card details never reach this application.",
-        "dialogTitle": "Payment",
-        "dialogDescription": "Enter your card details here — you are not leaving this page.",
-        "frameFallback": "Open in a new tab if the payment window does not load",
-        "confirming": "Payment received, updating your balance…",
-        "settled": "Payment received and added to your balance.",
-        "slow": "Payment received. Your balance will update within a few seconds; you can close this window.",
-        "errors": {
-          "forbidden": "You need to be a workspace admin to buy credits.",
-          "unavailable": "Payments are currently unavailable. Please try again shortly.",
-          "generic": "Could not start the payment. Please try again."
-        }
       }
     },
     "chart": {
@@ -1317,9 +1252,7 @@
         "empty": "Describe your need and the draft will take shape here.",
         "thinking": "Thinking…",
         "error": "Couldn't send the message. Please try again.",
-        "errorLimit": "You have reached the chat turn limit for this contract. You can keep editing the document by hand, then approve it and download the PDF.",
-        "errorCredits": "Your balance is too low. Credit is only spent when you generate the PDF, but AI actions cannot start until the PDF's cost can be set aside.",
-        "errorCreditsLink": "Add credit"
+        "errorLimit": "You have reached the chat turn limit for this contract. You can keep editing the document by hand, then approve it and download the PDF."
       },
       "draft": {
         "title": "Preview",
@@ -1379,7 +1312,7 @@
         },
         "confirm": {
           "title": "Download the PDF?",
-          "charge": "This uses {credits} credits; later PDFs of the same contract are free.",
+          "charge": "The PDF is paid for at this step; later PDFs of the same contract are free.",
           "action": "Download anyway",
           "cancel": "Cancel"
         }
@@ -1445,9 +1378,17 @@
         "download": "Download PDF",
         "preparing": "Preparing…",
         "error": "Couldn't prepare the PDF. Please try again.",
-        "errorCredits": "Your balance is too low. Downloading the PDF spends this contract's credits; the contract text and your edits stay where they are.",
-        "errorCreditsLink": "Add credit",
-        "errorBusy": "The server is generating another PDF right now. Try again in a few seconds; no credit was spent."
+        "errorBusy": "The server is generating another PDF right now. Try again in a few seconds; you have not been charged.",
+        "errorPaymentForbidden": "You are not allowed to pay for this contract's PDF. You need to be an editor or admin in the workspace.",
+        "errorPaymentUnavailable": "Payments are currently unavailable. Please try again shortly; your contract stays exactly as it is.",
+        "checkout": {
+          "title": "Pay for the PDF",
+          "description": "Enter your card details here — you are not leaving this page. The PDF downloads by itself once the payment is confirmed.",
+          "item": "This contract's PDF",
+          "frameFallback": "Open in a new tab if the payment window does not load",
+          "confirming": "Payment received, preparing your PDF…",
+          "slow": "Your payment has not reached us yet. Press Download PDF again in a few minutes; if the payment arrived you will not be charged twice."
+        }
       }
     },
     "interview": {
@@ -1485,8 +1426,6 @@
       "disclaimer": "This interview is not legal advice; the resulting draft carries no guarantee of validity.",
       "errors": {
         "generic": "Your answer could not be processed. Please try again.",
-        "credits": "Your balance is 0. The interview and the draft are free, but since credit is spent at the PDF, they cannot start at zero balance.",
-        "creditsLink": "Add credit",
         "limit": "You have used up the interview turns for this contract. You can generate the draft with what you have.",
         "stale": "This interview was updated elsewhere. Refresh the page.",
         "notReady": "The draft cannot be generated until the required information is complete.",
@@ -1563,9 +1502,6 @@
           "joint": "Joint and several suretyship"
         }
       }
-    },
-    "lowBalance": {
-      "link": "Add credits"
     }
   },
   "sharedContract": {

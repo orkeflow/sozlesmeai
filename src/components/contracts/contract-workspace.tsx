@@ -7,10 +7,19 @@ import { saveManualSectionsAction, approveContractAction, applySuggestionAction 
 import { ChatPanel, type ChatErrorKind, type ChatMessage } from "@/components/contracts/chat-panel";
 import { DraftPanel, type Finding, type PdfErrorKind, type VersionEntry } from "@/components/contracts/draft-panel";
 import { SharePanel, type ShareEntry } from "@/components/contracts/share-panel";
+import { PdfCheckoutDialog, type PdfCheckoutPhase } from "@/components/billing/pdf-checkout-dialog";
 import type { Suggestion } from "@/components/contracts/suggestion-panel";
 import type { ContractSection } from "@/lib/contracts/schema";
 import type { AppLocale } from "@/i18n/routing";
 import type { FormRequirement } from "@/lib/contracts/form-requirement";
+
+/**
+ * Ödeme sonrası PDF'i yeniden isteme penceresi: 2 sn arayla en çok 8 kez,
+ * ~16 sn. Webhook tipik olarak bir saniyenin altında geliyor (2026-09-23
+ * canlı doğrulaması); bu pencere gecikmeli teslimata tolerans, garanti değil.
+ */
+const PAYMENT_POLL_INTERVAL_MS = 2000;
+const PAYMENT_POLL_ATTEMPTS = 8;
 
 type ContractStatus = "draft" | "review" | "ready" | "shared" | "error";
 
@@ -56,12 +65,9 @@ function toOperationError(error: unknown): OperationError {
 }
 
 /**
- * Sohbetin ayırt edilebilir başarısızlıkları. Bu da boolean DEĞİL, ve aynı
- * gerekçeyle: `/turn` sıfır bakiyeli bir workspace'i 402 `insufficient_credits`
- * ile kapıda durduruyor (LLM token'ı yakmamak için, bkz. route yorumu) ama
- * kullanıcı bugüne dek "Mesaj gönderilemedi. Lütfen tekrar dene." görüyordu —
- * tekrar denemenin hiçbir işe yaramadığı tek durumda. Kredi yükleme yolu artık
- * var (/settings), dolayısıyla mesaj kullanıcıyı oraya götürebilir.
+ * Sohbetin ayırt edilebilir başarısızlıkları. Bu da boolean DEĞİL: 429
+ * (sözleşme başına tur sınırı) "tekrar dene" ile çözülmez. 402 artık yok —
+ * bakiye kapısı 2026-09-26'da kalktı (ödeme PDF'te).
  */
 type ChatError = ChatErrorKind;
 
@@ -151,6 +157,8 @@ function ContractWorkspace({
 
   const [downloadingPdf, setDownloadingPdf] = React.useState(false);
   const [pdfError, setPdfError] = React.useState<PdfErrorKind>(null);
+  const [checkoutUrl, setCheckoutUrl] = React.useState<string | null>(null);
+  const [checkoutPhase, setCheckoutPhase] = React.useState<PdfCheckoutPhase | null>(null);
 
   const latestSections = versions[0]?.sections ?? [];
   const viewingVersion = versions.find((v) => v.id === viewingVersionId) ?? null;
@@ -189,7 +197,7 @@ function ContractWorkspace({
            olduğu gibi burada da tekrar denemek işe yaramaz (20260919120000). */
         const code = body?.error;
         throw new Error(
-          code === "insufficient_credits" || code === "operation_limit_reached" ? code : "no_stream",
+          code === "operation_limit_reached" ? code : "no_stream",
         );
       }
       if (!res.body) throw new Error("no_stream");
@@ -237,8 +245,7 @@ function ContractWorkspace({
     } catch (error) {
       const code = error instanceof Error ? error.message : "";
       failure =
-        code === "insufficient_credits" ? "credits"
-        : code === "operation_limit_reached" ? "limit"
+        code === "operation_limit_reached" ? "limit"
         : "generic";
     }
 
@@ -371,9 +378,9 @@ function ContractWorkspace({
    * dolmuş bir bağlantı kullanıcıya PDF yerine Supabase'in hata gövdesini
    * indirirdi. Karşılığında ödenen: aynı sözleşme için ikinci bir render.
    */
-  const handleDownloadPdf = async () => {
-    setDownloadingPdf(true);
-    setPdfError(null);
+  /** Tek PDF isteği. Sonucu, çağıranın ne yapacağını seçebileceği biçimde
+   *  döner: 402 artık bir hata değil, ödeme penceresini açma işareti. */
+  const requestPdf = React.useCallback(async (): Promise<"ok" | "payment" | "busy" | "generic"> => {
     try {
       // Dil gövdeden gider: bu rota `[locale]` segmentinin dışında, sunucu
       // `hasLocale` ile doğruluyor (bkz. pdf/route.ts). Belge, kullanıcının o
@@ -384,15 +391,10 @@ function ContractWorkspace({
         body: JSON.stringify({ locale }),
       });
       const data = await res.json();
-      /* Hata SEBEBİ korunuyor: 402'de "tekrar deneyin" demek yanlış (bakiye
-         sıfır, tekrar denemek hiçbir zaman işe yaramaz) ve 503 geçici bir
-         kapasite durumu. Sohbet tarafında `ChatErrorKind` ile kapatılan aynı
-         eksik. Sunucu KODU değil, HTTP DURUMU okunuyor: rota 503'ü
-         `unavailable`, 402'yi `insufficient_credits` olarak işaretliyor ama
-         asıl ayrımı taşıyan durum kodu. */
+      /* Sunucu KODU değil, HTTP DURUMU okunuyor: 402 → bu sözleşmenin bedeli
+         henüz ödenmedi (PDF'te ödeme, 2026-09-26); 503 geçici kapasite. */
       if (!res.ok || !data.url) {
-        setPdfError(res.status === 402 ? "credits" : res.status === 503 ? "busy" : "generic");
-        return;
+        return res.status === 402 ? "payment" : res.status === 503 ? "busy" : "generic";
       }
       /* İmzalı URL zaten `Content-Disposition: attachment` taşıyor (rota
          `createSignedUrl`e `download` seçeneğini geçiyor), bu yüzden aynı
@@ -409,12 +411,103 @@ function ContractWorkspace({
       document.body.appendChild(link);
       link.click();
       link.remove();
+      return "ok";
+    } catch {
+      return "generic";
+    }
+  }, [contractId, locale]);
+
+  /**
+   * Ödeme penceresini açar: sunucudan bu sözleşme için bir Creem checkout
+   * adresi ister. 409 `already_paid`, bakiyenin ya da önceki bir tahsilatın
+   * bu PDF'i zaten karşıladığı demek — o durumda PDF doğrudan yeniden istenir.
+   */
+  const startCheckout = async () => {
+    try {
+      const res = await fetch("/api/credits/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contractId }),
+      });
+      if (res.status === 409) {
+        const retry = await requestPdf();
+        if (retry !== "ok") setPdfError(retry === "busy" ? "busy" : "generic");
+        return;
+      }
+      const data = (await res.json().catch(() => null)) as { url?: string } | null;
+      if (!res.ok || !data?.url) {
+        setPdfError(
+          res.status === 403 ? "paymentForbidden" : res.status === 503 ? "paymentUnavailable" : "generic",
+        );
+        return;
+      }
+      setCheckoutUrl(data.url);
+      setCheckoutPhase("paying");
     } catch {
       setPdfError("generic");
+    }
+  };
+
+  /**
+   * TEK ADIM: istek at, dönen imzalı URL ile dosyayı indir. Bu sözleşmenin
+   * bedeli henüz ödenmediyse (402) aynı tıklama ödeme penceresini açar;
+   * ödeme bitince PDF kendiliğinden iner.
+   *
+   * URL BİLEREK ÖNBELLEĞE ALINMIYOR. İkinci tıklama rotaya yeniden gider;
+   * ücret açısından güvenli, çünkü idempotency anahtarı sözleşmeye sabit
+   * (`pdf:<id>`) ve rota ücreti alınmış sözleşmede ödeme istemiyor. URL'i
+   * tutmanın bedeli sessiz bir bozulma olurdu: imzalı URL 300 sn sonra ölüyor.
+   */
+  const handleDownloadPdf = async () => {
+    setDownloadingPdf(true);
+    setPdfError(null);
+    try {
+      const result = await requestPdf();
+      if (result === "payment") {
+        await startCheckout();
+      } else if (result !== "ok") {
+        setPdfError(result);
+      }
     } finally {
       setDownloadingPdf(false);
     }
   };
+
+  /* Boş bağımlılık ZORUNLU: CreemCheckoutInline ilk verilen kapanışı ömrü
+     boyunca tutuyor (bkz. pdf-checkout-dialog.tsx). Yalnızca fazı ilerletir. */
+  const handleCheckoutComplete = React.useCallback(() => {
+    setCheckoutPhase("confirming");
+  }, []);
+
+  const closeCheckout = () => {
+    setCheckoutPhase(null);
+    setCheckoutUrl(null);
+  };
+
+  /* Ödeme sonrası: webhook krediyi yazana kadar PDF'i yeniden iste. 402
+     "henüz yazılmadı" demek; başka bir sonuç döngüyü bitirir. Pencere
+     kapatılırsa ya da bileşen sökülürse `cancelled` döngüyü durdurur. */
+  React.useEffect(() => {
+    if (checkoutPhase !== "confirming") return;
+    let cancelled = false;
+    (async () => {
+      for (let attempt = 0; attempt < PAYMENT_POLL_ATTEMPTS; attempt++) {
+        await new Promise((resolve) => setTimeout(resolve, PAYMENT_POLL_INTERVAL_MS));
+        if (cancelled) return;
+        const result = await requestPdf();
+        if (cancelled) return;
+        if (result === "payment") continue;
+        setCheckoutPhase(null);
+        setCheckoutUrl(null);
+        if (result !== "ok") setPdfError(result);
+        return;
+      }
+      if (!cancelled) setCheckoutPhase("slow");
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [checkoutPhase, requestPdf]);
 
   return (
     <div className="flex h-[70dvh] min-h-[520px] flex-col overflow-hidden rounded-[var(--radius)] border border-stone-200 lg:h-[78dvh] lg:flex-row">
@@ -493,6 +586,12 @@ function ContractWorkspace({
           pdfError={pdfError}
         />
       </div>
+      <PdfCheckoutDialog
+        checkoutUrl={checkoutUrl}
+        phase={checkoutPhase}
+        onComplete={handleCheckoutComplete}
+        onClose={closeCheckout}
+      />
     </div>
   );
 }

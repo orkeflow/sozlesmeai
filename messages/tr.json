@@ -195,12 +195,11 @@
   },
   "pricing": {
     "title": "Fiyatlandırma",
-    "description": "Abonelik yok, aylık ücret yok. Krediyi önceden yükler, yalnızca PDF'ini aldığın sözleşme için harcarsın.",
+    "description": "Abonelik yok, önceden ödeme yok. Sözleşmeni ücretsiz hazırlarsın; yalnızca PDF'ini indirdiğin sözleşme için ödersin.",
     "perContract": "/ sözleşme",
     "tier": {
       "name": "Bir sözleşme",
-      "price": "$4.99",
-      "credits": "5 kredi",
+      "price": "$6.49",
       "tagline": "İhtiyacını anlat ya da hazır bir şablonu doldur; iki yol da aynı ücrete tabi ve aynı özellikleri kapsıyor.",
       "features": {
         "f1": "Doğal dille sözleşme hazırlama",
@@ -212,32 +211,7 @@
       }
     },
     "cta": "Ücretsiz dene",
-    "ctaNote": "Kayıt olduğunda 5 kredi hediye: ilk sözleşmeni AI dahil, PDF'ine kadar ücretsiz hazırla. Ürünü hesap açmadan yukarıdaki demoda da deneyebilirsin.",
-    "packs": {
-      "title": "Sözleşme paketleri",
-      "description": "Paketler kredi olarak yüklenir; her paket tam sayıda sözleşmeye denk gelir ve krediler hangi yolu seçersen orada harcanır.",
-      "p5": {
-        "contracts": "1 sözleşme",
-        "credits": "5 kredi",
-        "price": "$4.99"
-      },
-      "p15": {
-        "contracts": "3 sözleşme",
-        "credits": "15 kredi",
-        "price": "$13.99"
-      },
-      "p50": {
-        "contracts": "10 sözleşme",
-        "credits": "50 kredi · %20 indirim",
-        "price": "$39.99"
-      },
-      "p150": {
-        "contracts": "30 sözleşme",
-        "credits": "150 kredi · %33 indirim",
-        "price": "$99.99"
-      },
-      "footnote": "Ücret yalnızca PDF oluşturduğunda düşer. Aynı sözleşmenin sonraki PDF'leri ücretsizdir."
-    }
+    "ctaNote": "Hesap açmak, görüşme, taslak, düzenleme ve risk kontrolü ücretsiz. Ödeme yalnızca PDF'i indirirken alınır ve aynı sözleşmenin sonraki PDF'leri ücretsizdir. Ürünü hesap açmadan yukarıdaki demoda da deneyebilirsin."
   },
   "trust": {
     "title": "Kontrol sende kalır",
@@ -280,7 +254,7 @@
       },
       "credits": {
         "question": "Ücret ne zaman alınır?",
-        "answer": "Sohbet, taslak üretimi, düzenleme ve risk kontrolü ücretsizdir. Bakiyenden kredi yalnızca sözleşmenin PDF'ini oluşturduğunda düşer: nasıl hazırlandığından bağımsız olarak sözleşme başına 5 kredi. Aynı sözleşmenin sonraki PDF'leri için tekrar ücret alınmaz."
+        "answer": "Sohbet, taslak üretimi, düzenleme ve risk kontrolü ücretsizdir. Ödeme yalnızca sözleşmenin PDF'ini indirdiğinde alınır: nasıl hazırlandığından bağımsız olarak sözleşme başına tek bir ücret. Aynı sözleşmenin sonraki PDF'leri için tekrar ücret alınmaz."
       },
       "team": {
         "question": "Ekibimle birlikte kullanabilir miyim?",
@@ -343,7 +317,7 @@
         },
         "payAtPdf": {
           "title": "Ücret yalnızca PDF'te",
-          "body": "Sohbet, eksik bilgi soruları, taslak üretimi, düzenleme ve kontroller bakiyeni etkilemez. Kredi yalnızca sözleşmenin PDF'i üretildiğinde ve her sözleşme için bir kez düşer; aynı sözleşmenin sonraki PDF'leri ücretsizdir."
+          "body": "Sohbet, eksik bilgi soruları, taslak üretimi, düzenleme ve kontroller ücretsizdir. Ödeme yalnızca sözleşmenin PDF'i indirilirken ve her sözleşme için bir kez alınır; aynı sözleşmenin sonraki PDF'leri ücretsizdir."
         }
       },
       "pricingNote": "Rakamlar bu sayfada tekrarlanmıyor; tek kaynağı fiyatlandırma bölümü.",
@@ -474,7 +448,7 @@
         "plans": {
           "title": "Krediler ve ücretler",
           "p1": "Hizmet, abonelik yerine kullanım başına ücretlendirilir. Sözleşmenin hangi yolla hazırlandığına bakılmaksızın tek bir birim ücret uygulanır. Geçerli birim ücret Hizmet'in fiyatlandırma sayfasında yayımlanır ve bu Koşullar'ın eki niteliğindedir. Ücretler ABD doları cinsinden belirlenir.",
-          "p2": "Krediler önceden yüklenir ve paketler hâlinde satılabilir. Sözleşme taslağının oluşturulması, düzenlenmesi ve risk kontrolü kredi tüketmez; bakiyeden düşüm yalnızca sözleşmenin PDF belgesi oluşturulduğunda ve birim ücret kadar yapılır. Aynı sözleşmenin sonraki PDF üretimleri için yeniden düşüm yapılmaz. Bakiyenin yetersiz olması hâlinde ilgili işlem başlatılmaz.",
+          "p2": "Sözleşme taslağının oluşturulması, düzenlenmesi ve risk kontrolü ücrete tabi değildir. Ücret, sözleşmenin PDF belgesi oluşturulurken ve her sözleşme için bir kez tahsil edilir; aynı sözleşmenin sonraki PDF üretimleri için yeniden ücret alınmaz. Ödeme tamamlanmadan ilgili PDF oluşturulmaz. Tahsil edilen ücret, Çalışma Alanı'na kredi olarak tanımlanır ve aynı işlemde düşülür.",
           "p3": "Hesap oluşturulurken Kullanıcı'nın kişisel çalışma alanına tek seferlik deneme kredisi tanımlanabilir. Bu kredi bir taahhüt niteliğinde değildir ve kapsamı Şirket tarafından belirlenir.",
           "p4": "Krediler Çalışma Alanı'na tanımlıdır; devredilemez ve nakde çevrilemez. Kredilerin kullanım süresi sınırlı değildir.",
           "p5": "Şirket, birim ücreti değiştirme hakkını saklı tutar; değişiklik önceden yüklenmiş kredilerin geçerliliğini etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır.",
@@ -869,7 +843,7 @@
         "some": "{count} sözleşmeye yetiyor",
         "none": "Bir sözleşmenin PDF'ine yetmiyor"
       },
-      "chargeNote": "Ücret yalnızca PDF oluşturduğunda düşer; aynı sözleşmenin sonraki PDF'leri ücretsizdir.",
+      "chargeNote": "Ücret yalnızca PDF oluşturduğunda alınır; aynı sözleşmenin sonraki PDF'leri ücretsizdir.",
       "ledger": {
         "date": "Tarih",
         "description": "İşlem",
@@ -896,45 +870,6 @@
         "findings_delete_failed": "Risk kontrolü başarısız: iade",
         "findings_insert_failed": "Risk kontrolü başarısız: iade",
         "other": "Diğer işlem"
-      },
-      "topUp": {
-        "choosePack": "Paket seç",
-        "packs": {
-          "p5": {
-            "contracts": "1 sözleşme",
-            "credits": "5 kredi",
-            "price": "$4.99"
-          },
-          "p15": {
-            "contracts": "3 sözleşme",
-            "credits": "15 kredi",
-            "price": "$13.99"
-          },
-          "p50": {
-            "contracts": "10 sözleşme",
-            "credits": "50 kredi · %20 indirim",
-            "price": "$39.99"
-          },
-          "p150": {
-            "contracts": "30 sözleşme",
-            "credits": "150 kredi · %33 indirim",
-            "price": "$99.99"
-          }
-        },
-        "cta": "Kredi yükle",
-        "pending": "Ödeme penceresi hazırlanıyor…",
-        "note": "Ödeme Creem üzerinden alınır; kart bilgilerin bu uygulamaya ulaşmaz.",
-        "dialogTitle": "Ödeme",
-        "dialogDescription": "Kart bilgilerini bu pencerede gir; sayfadan ayrılmıyorsun.",
-        "frameFallback": "Ödeme penceresi açılmadıysa yeni sekmede aç",
-        "confirming": "Ödemen alındı, bakiyen güncelleniyor…",
-        "settled": "Ödemen alındı ve bakiyene işlendi.",
-        "slow": "Ödemen alındı. Bakiyene birkaç saniye içinde yansıyacak; pencereyi kapatabilirsin.",
-        "errors": {
-          "forbidden": "Kredi satın almak için çalışma alanı yöneticisi olmalısın.",
-          "unavailable": "Ödeme şu anda kullanılamıyor. Kısa süre sonra tekrar dene.",
-          "generic": "Ödeme başlatılamadı. Lütfen tekrar dene."
-        }
       }
     },
     "chart": {
@@ -1317,9 +1252,7 @@
         "empty": "İhtiyacını anlat, taslağın burada şekillensin.",
         "thinking": "Düşünüyor…",
         "error": "Mesaj gönderilemedi. Lütfen tekrar dene.",
-        "errorLimit": "Bu sözleşme için sohbet turu sınırına ulaşıldı. Belgeyi elle düzenlemeye devam edebilir, onaylayıp PDF'ini alabilirsin.",
-        "errorCredits": "Bakiyen yetersiz. Ücret yalnızca PDF oluştururken düşüyor, ama PDF'in bedeli ayrılamadan AI işlemleri başlatılamıyor.",
-        "errorCreditsLink": "Kredi yükle"
+        "errorLimit": "Bu sözleşme için sohbet turu sınırına ulaşıldı. Belgeyi elle düzenlemeye devam edebilir, onaylayıp PDF'ini alabilirsin."
       },
       "draft": {
         "title": "Önizleme",
@@ -1379,7 +1312,7 @@
         },
         "confirm": {
           "title": "PDF indirilsin mi?",
-          "charge": "Bu işlem {credits} kredi düşer; aynı sözleşme için sonraki PDF'ler ücretsizdir.",
+          "charge": "PDF'in ücreti bu adımda alınır; aynı sözleşmenin sonraki PDF'leri ücretsizdir.",
           "action": "Yine de indir",
           "cancel": "Vazgeç"
         }
@@ -1445,9 +1378,17 @@
         "download": "PDF indir",
         "preparing": "Hazırlanıyor…",
         "error": "PDF hazırlanamadı. Lütfen tekrar dene.",
-        "errorCredits": "Bakiyen yetersiz. PDF indirmek bu sözleşme için gereken krediyi düşürüyor; sözleşmenin metni ve düzenlemeleri duruyor.",
-        "errorCreditsLink": "Kredi yükle",
-        "errorBusy": "Sunucu şu anda başka bir PDF üretiyor. Birkaç saniye sonra tekrar dene; kredin düşmedi."
+        "errorBusy": "Sunucu şu anda başka bir PDF üretiyor. Birkaç saniye sonra tekrar dene; ücret alınmadı.",
+        "errorPaymentForbidden": "Bu sözleşmenin PDF'i için ödeme yapma yetkin yok. Çalışma alanında düzenleyici ya da yönetici olmalısın.",
+        "errorPaymentUnavailable": "Ödeme şu anda kullanılamıyor. Kısa süre sonra tekrar dene; sözleşmen olduğu gibi duruyor.",
+        "checkout": {
+          "title": "PDF için ödeme",
+          "description": "Kart bilgilerini bu pencerede gir; sayfadan ayrılmıyorsun. Ödeme onaylanınca PDF kendiliğinden iner.",
+          "item": "Bu sözleşmenin PDF'i",
+          "frameFallback": "Ödeme penceresi açılmadıysa yeni sekmede aç",
+          "confirming": "Ödemen alındı, PDF'in hazırlanıyor…",
+          "slow": "Ödemen henüz bize ulaşmadı. Birkaç dakika sonra PDF indir düğmesine tekrar bas; ödemen geldiyse ikinci kez ücret alınmaz."
+        }
       }
     },
     "interview": {
@@ -1485,8 +1426,6 @@
       "disclaimer": "Bu görüşme hukuki danışmanlık değildir; oluşturulan taslak bir geçerlilik garantisi taşımaz.",
       "errors": {
         "generic": "Cevabın işlenemedi. Lütfen tekrar dene.",
-        "credits": "Bakiyen 0. Görüşme ve taslak ücretsiz, ama ücret PDF'te düştüğü için sıfır bakiyeyle başlatılamıyor.",
-        "creditsLink": "Kredi yükle",
         "limit": "Bu sözleşme için görüşme hakkın doldu. Taslağı mevcut bilgilerle oluşturabilirsin.",
         "stale": "Görüşme başka bir yerden güncellendi. Sayfayı yenile.",
         "notReady": "Zorunlu bilgiler tamamlanmadan taslak oluşturulamaz.",
@@ -1563,9 +1502,6 @@
           "joint": "Müteselsil kefalet"
         }
       }
-    },
-    "lowBalance": {
-      "link": "Kredi yükle"
     }
   },
   "sharedContract": {

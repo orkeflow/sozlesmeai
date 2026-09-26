@@ -41,8 +41,8 @@ import type { AppLocale } from "@/i18n/routing";
  * başarısız olup yine de yaratılmış olanlar. Silinmesi onları çıkmaza sokardı.
  *
  * `contract-workspace.tsx`teki `chatError` boolean'ı BURADA TEKRARLANMIYOR:
- * hata durumu baştan bir union (`InterviewError`), çünkü 402 (kredi bitti),
- * 429 (tur hakkı doldu) ve 409 (state eskidi) kullanıcının yapacağı şey
+ * hata durumu baştan bir union (`InterviewError`), çünkü 429 (tur hakkı
+ * doldu) ve 409 (state eskidi) kullanıcının yapacağı şey
  * bakımından birbirinden farklı ve hiçbirinde "tekrar dene" doğru cevap değil.
  */
 
@@ -198,9 +198,7 @@ function InterviewWorkspace({
         // Her non-2xx'i tek boolean'a indirme hatası BURADA TEKRARLANMIYOR.
         const code = data?.error;
         setError(
-          code === "insufficient_credits"
-            ? "credits"
-            : code === "operation_limit_reached"
+          code === "operation_limit_reached"
               ? "limit"
               : code === "stale_state" || code === "state_unreadable"
                 ? "stale"
@@ -254,8 +252,7 @@ function InterviewWorkspace({
       });
       const data = (await res.json()) as { error?: string; sections?: ContractSection[] };
       if (!res.ok) {
-        if (data?.error === "insufficient_credits") setError("credits");
-        else setDraftError(true);
+        setDraftError(true);
         setPhase("interview");
         return;
       }

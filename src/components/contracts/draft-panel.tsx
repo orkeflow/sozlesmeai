@@ -5,7 +5,6 @@ import { ArrowDown, ArrowUp, Minus, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
-import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -18,7 +17,10 @@ import { requiresExternalForm, type FormRequirement } from "@/lib/contracts/form
 import type { ContractSection } from "@/lib/contracts/schema";
 
 /** PDF üretiminin üç ayrı başarısızlık sebebi — bkz. aşağıdaki render. */
-export type PdfErrorKind = "credits" | "busy" | "generic" | null;
+/** 402 burada YOK: PDF'te ödeme modelinde (2026-09-26) o durum bir hata
+ *  değil, ödeme penceresini açıyor (contract-workspace.tsx). Kalanlar ödeme
+ *  başlatılamadığında: yetki yok ya da ödeme yapılandırılmamış. */
+export type PdfErrorKind = "paymentForbidden" | "paymentUnavailable" | "busy" | "generic" | null;
 
 export type VersionEntry = {
   id: string;
@@ -487,7 +489,7 @@ function DraftPanel({
                       description={
                         pdfCredits === null
                           ? t(`formRequirement.kinds.${formRequirement}`)
-                          : `${t(`formRequirement.kinds.${formRequirement}`)} ${t("formRequirement.confirm.charge", { credits: pdfCredits })}`
+                          : `${t(`formRequirement.kinds.${formRequirement}`)} ${t("formRequirement.confirm.charge")}`
                       }
                       confirmLabel={t("formRequirement.confirm.action")}
                       cancelLabel={t("formRequirement.confirm.cancel")}
@@ -505,17 +507,14 @@ function DraftPanel({
               )}
             </div>
           )}
-          {/* Üç ayrı sebep, üç ayrı mesaj: "tekrar deneyin" sıfır bakiyede
-              ASLA işe yaramaz (sohbet tarafında aynı hata 2026-09-14'te
-              kapatılmıştı), 503 ise sunucunun o anki kapasitesi — kullanıcının
-              düzeltebileceği bir şey yok ama beklemesi işe yarar. */}
-          {status === "ready" && pdfError === "credits" && (
-            <p className="w-full text-helper text-state-error">
-              {t("pdf.errorCredits")}{" "}
-              <Link href="/settings" className="underline underline-offset-2">
-                {t("pdf.errorCreditsLink")}
-              </Link>
-            </p>
+          {/* Ayrı sebep, ayrı mesaj: "tekrar deneyin" yetkisi olmayana ya da
+              ödemesi kapalı bir ortamda ASLA işe yaramaz; 503 ise sunucunun o
+              anki kapasitesi — beklemek işe yarar. */}
+          {status === "ready" && pdfError === "paymentForbidden" && (
+            <p className="w-full text-helper text-state-error">{t("pdf.errorPaymentForbidden")}</p>
+          )}
+          {status === "ready" && pdfError === "paymentUnavailable" && (
+            <p className="w-full text-helper text-state-error">{t("pdf.errorPaymentUnavailable")}</p>
           )}
           {status === "ready" && pdfError === "busy" && (
             <p className="w-full text-helper text-state-error">{t("pdf.errorBusy")}</p>

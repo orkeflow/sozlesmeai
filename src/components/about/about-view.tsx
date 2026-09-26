@@ -52,8 +52,7 @@ const BOUNDARY_ITEMS = ["signature", "legalAdvice", "compliance"] as const;
  *
  * RAKAM YOK. `payAtPdf` ücretin PDF'te ve sözleşme başına bir kez alındığını
  * söylüyor ama kaç kredi/kaç dolar olduğunu yazmıyor; bu rakamlar zaten iki
- * yerde elle senkron (Creem ürünü ile `pricing.tiers.*` +
- * `credits.topUp.packs.*`). Üçüncü bir kopya, bir migration'dan sonra arayüzün
+ * yerde elle senkron (Creem ürünü ile `pricing.tier.price`). Üçüncü bir kopya, bir migration'dan sonra arayüzün
  * yalan söyleyeceği yer olurdu; bunun yerine `/#pricing`e bağlanıyor.
  *
  * AVUKATA GÖNDERME BURADA GEÇMİYOR. Ertelenmiş tek özelliğin tek yüzeyi

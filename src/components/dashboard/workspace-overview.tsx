@@ -1,6 +1,5 @@
 import { useTranslations } from "next-intl";
 
-import { Link } from "@/i18n/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ContractsTable } from "@/components/dashboard/contracts-table";
@@ -157,10 +156,7 @@ function WorkspaceOverview({
                   taşımıyor — kredi maliyeti metne sabit yazılmış son kopya olan
                   perContractNote bu yüzden silindi. */}
               <p className="mt-4 text-helper leading-relaxed text-stone-400">
-                {tCredits("chargeNote")}{" "}
-                <Link href="/settings" className="text-paper-50 underline underline-offset-2">
-                  {t("lowBalance.link")}
-                </Link>
+                {tCredits("chargeNote")}
               </p>
             </CardContent>
           </Card>

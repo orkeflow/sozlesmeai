@@ -19,9 +19,7 @@ import {
   consumeCreditsResultSchema,
   contractOperationQuotaResultSchema,
 } from "@/lib/db/schemas";
-import { PDF_OPERATION } from "@/lib/credits/operations";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
-import { isBillingExempt } from "@/lib/credits/billing-exempt";
 import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +32,6 @@ export const dynamic = "force-dynamic";
  * Vercel dışı bir ortamda (VPS/Docker) bu satırın hiçbir etkisi yoktur.
  */
 export const maxDuration = 60;
-
 
 const MAX_MESSAGE_LENGTH = 4000;
 const MAX_TOOL_ITERATIONS = 4;
@@ -67,9 +64,9 @@ type TurnEvent =
  *
  * Güvenlik sertleştirmesi: kredi düşümü + sürüm yazımı artık TEK
  * `create_contract_version` RPC'sinde (B6 — telafisiz kredi kaybı kapatıldı,
- * B5 — idempotency anahtarı ile çift harcama önlendi). LLM çağrısından
- * ÖNCE bir `can_afford` ön kapısı var (B7 — bakiyesi sıfır bir workspace
- * artık ücretsiz LLM token'ı yakamaz).
+ * B5 — idempotency anahtarı ile çift harcama önlendi). Bakiye kapısı
+ * 2026-09-26'da kaldırıldı (ödeme PDF'te); LLM harcamasının sınırı aşağıdaki
+ * sözleşme başına tur kotası.
  */
 export const POST = withApiErrors("contracts/turn", async function POST(
   request: Request,
@@ -114,7 +111,6 @@ export const POST = withApiErrors("contracts/turn", async function POST(
     return Response.json({ error: "unauthorized" }, { status: 403 });
   }
 
-
   let rawBody: unknown;
   try {
     rawBody = await request.json();
@@ -150,9 +146,8 @@ export const POST = withApiErrors("contracts/turn", async function POST(
 
   /* Sözleşme başına tur sınırı (20260919120000). /interview, /draft, /review ve
      /suggest bu kapıdan geçiyordu; /turn geçmiyordu ve beş rotanın en pahalı
-     şekline sahip olan oydu. Kapı can_afford'dan ÖNCE, çünkü ikisi farklı soru
-     soruyor: bu "bu sözleşmede daha kaç tur kaldı", aşağıdaki "kullanıcı sonunda
-     çıktının parasını ödeyebilir mi". Sayaç credit_ledger — aşağıdaki 0 kredilik
+     şekline sahip olan oydu. Bakiye kapısı kalktığından beri (2026-09-26)
+     sağlayıcı harcamasının tek sınırı bu. Sayaç credit_ledger — aşağıdaki 0 kredilik
      'ai_turn' satırı o sayacın kendisi. */
   const quotaResult = await dbRpc(
     "contracts/turn:quota",
@@ -172,31 +167,10 @@ export const POST = withApiErrors("contracts/turn", async function POST(
     );
   }
 
-  // Ön uçuş kredi kapısı — LLM çağrılmadan ÖNCE.
-  //
-  // DİKKAT, kontrol edilen işlem bu turun işlemi DEĞİL: taslak üretimi ve
-  // düzenleme 0 kredi (ücret PDF'te düşüyor, 20260910120000_pay_as_you_go.sql),
-  // dolayısıyla `draft_generate`/`ai_edit` sorulsaydı kapı her zaman açık
-  // olurdu ve sıfır bakiyeli bir hesap sınırsız OpenAI token'ı
-  // yakabilirdi. Kapı "bu tur kaça mal olur"u değil, "kullanıcı sonunda
-  // çıktının parasını ödeyebilir mi"yi sorar.
-  //
-  // 2026-09-20'den beri tek fiyat: sözleşme nasıl doğmuş olursa olsun sorulan
-  // işlem `pdf_generate` ve eşik 5 kredi.
-  /* Platform yöneticisi ücret ödemediği için bu ön kapı ona kapanmaz
-     (bkz. lib/credits/billing-exempt.ts). Kapının sorusu "kullanıcı PDF'in
-     bedelini ödeyebilecek mi" — muaf kullanıcı için cevabı her zaman evet. */
-  if (!(await isBillingExempt())) {
-    const affordResult = await dbRpc(
-      "contracts/turn:can_afford",
-      () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: PDF_OPERATION }),
-      z.boolean(),
-    );
-    if (!affordResult.ok) return dbResultToResponse(affordResult);
-    if (!affordResult.data) {
-      return Response.json({ error: "insufficient_credits" }, { status: 402 });
-    }
-  }
+  /* Bakiye kapısı YOK (2026-09-26, PDF'te ödeme): bu işlem ücretsiz ve
+     sıfır bakiyeli bir hesap da kullanabiliyor — ödeme yalnızca PDF'te,
+     Creem üzerinden alınıyor. Sağlayıcı harcamasının tek sınırı yukarıdaki
+     sözleşme başına kota (operation_costs.per_contract_limit). */
 
   const { error: insertUserMessageError } = await supabase
     .from("contract_messages")

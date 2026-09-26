@@ -28,7 +28,7 @@ import { logAppError } from "@/lib/dev/error-log";
  * doğru yeri orası değil: bunlar görüşmenin hataları, `dashboard.interview.errors.*`
  * altında iki dilde yazılı duruyorlar.
  */
-export type DescribeStartError = "credits" | "limit" | "generic";
+export type DescribeStartError = "limit" | "generic";
 
 export type ContractFormState =
   | {
@@ -190,7 +190,6 @@ async function startInterview({
 }
 
 function toStartError(error: string): DescribeStartError {
-  if (error === "insufficient_credits") return "credits";
   if (error === "operation_limit_reached") return "limit";
   return "generic";
 }

@@ -68,10 +68,8 @@ function buildValuesSchema(template: ContractTemplate) {
  *
  * Kredi notu: bu yol LLM çağırmaz ve `create_contract_version`ın 'manual'
  * kaynağı `manual_edit` işlemine eşlenir (maliyet 0, bkz.
- * 20260910120000_pay_as_you_go.sql). Bu yüzden `/turn` ve `/review`daki
- * `can_afford` ön kapısının buradaki karşılığı YOKTUR: orada kapı "sağlayıcı
- * token'ı yakmadan önce kullanıcı çıktının parasını ödeyebilir mi" sorusuydu,
- * burada yakılacak token yok. Ücret, her zamanki gibi, PDF adımında düşer.
+ * 20260910120000_pay_as_you_go.sql). Bakiye kapısı yok; ücret, her zamanki
+ * gibi, PDF adımında alınır.
  */
 export async function createFromTemplateAction(
   templateId: string,

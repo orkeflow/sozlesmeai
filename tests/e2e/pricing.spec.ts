@@ -11,8 +11,9 @@ test.describe("Fiyatlandırma", () => {
     await pricing.scrollIntoViewIfNeeded();
 
     await expect(pricing.getByText("Bir sözleşme")).toBeVisible();
-    // Etiket iki yerde geçiyor: kartın büyük fiyatı ve paket satırı.
-    await expect(pricing.getByText("$4.99").first()).toBeVisible();
+    // Paketler kaldırıldı (2026-09-26): etiket yalnızca kartta.
+    await expect(pricing.getByText("$6.49")).toHaveCount(1);
+    await expect(pricing.getByText("$6.49")).toBeVisible();
 
     // `try-display.ts` dolar etiketini ayrıştırır; ayrıştıramazsa satırı hiç
     // basmaz — burada basılıyor olması ayrıştırmanın çalıştığının kanıtı.
@@ -23,11 +24,13 @@ test.describe("Fiyatlandırma", () => {
     expect(text.toLowerCase()).not.toContain("aylık abonelik");
   });
 
-  test("kredi paketleri sözleşme sayısıyla okunuyor", async ({ page }) => {
+  test("ödeme PDF'te, paket ve hediye kredi yok", async ({ page }) => {
     await page.goto("/tr");
     const pricing = page.locator("#pricing");
     await pricing.scrollIntoViewIfNeeded();
-    // Her paket satırı bir sözleşme sayısı taşır (tek fiyat 5 kredinin katı).
-    await expect(pricing.getByText(/sözleşme/).first()).toBeVisible();
+    const text = await pricing.innerText();
+    expect(text).toContain("PDF");
+    expect(text).not.toContain("Sözleşme paketleri");
+    expect(text).not.toContain("hediye");
   });
 });

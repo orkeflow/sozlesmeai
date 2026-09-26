@@ -61,8 +61,11 @@ const checkoutCompletedSchema = z.object({
     metadata: z.object({
       workspace_id: z.string().uuid(),
       user_id: z.string().uuid().nullish(),
+      /* İz için: hangi sözleşmenin PDF'i ödendi (2026-09-26). Paket
+         döneminin `pack` alanı eski checkout'larda gelebilir; zod fazla
+         alanı yok sayıyor. */
+      contract_id: z.string().uuid().nullish(),
       /* Çapraz kontrol için; kredi adedinin KAYNAĞI değil (config.ts). */
-      pack: z.string().nullish(),
       credits: z.string().nullish(),
     }),
   }),

@@ -42,7 +42,7 @@ export type InterviewQuestion = {
 };
 
 /** Boolean DEĞİL — `/review` ve `/suggest`in `OperationError`ünün genişletilmişi. */
-export type InterviewError = "credits" | "limit" | "stale" | "generic" | null;
+export type InterviewError = "limit" | "stale" | "generic" | null;
 
 export type ReadinessField = { id: string; labelKey: string };
 
@@ -332,14 +332,6 @@ function InterviewPanel({
         {error === "generic" && <p className="text-helper text-brand-red-500">{t("errors.generic")}</p>}
         {error === "limit" && <p className="text-helper text-brand-red-500">{t("errors.limit")}</p>}
         {error === "stale" && <p className="text-helper text-brand-red-500">{t("errors.stale")}</p>}
-        {error === "credits" && (
-          <p className="text-helper text-brand-red-500">
-            {t("errors.credits")}{" "}
-            <Link href="/settings" className="text-paper-50 underline underline-offset-2">
-              {t("errors.creditsLink")}
-            </Link>
-          </p>
-        )}
 
         {capped && !requiredComplete && (
           <div className="rounded-[var(--radius)] bg-state-warning-surface px-3.5 py-3">

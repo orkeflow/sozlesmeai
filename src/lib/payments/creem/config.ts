@@ -55,66 +55,42 @@ export function creemWebhookSecret(): string {
 }
 
 /**
- * SATILAN KREDİ PAKETLERİ (2026-09-15; ölçüler 2026-09-20'de tek fiyata göre
- * yeniden kesildi).
+ * SATILAN TEK ÜRÜN (2026-09-26): bir sözleşmenin PDF'i.
  *
- * Her paket TAM SAYIDA SÖZLEŞME: sözleşme 5 kredi, paketler 5'in katı — 1, 3,
- * 10 ve 30 sözleşme. Harcanamayan artık bakiye bırakan bir ölçü (ör. 3'lük bir
- * paket) satılmıyor; bakiyede takılı kalan kredi, kullanıcıya gösterilen ama
- * hiçbir şey almayan bir rakamdır.
+ * Paketler (5/15/50/150) kaldırıldı. Kullanıcı önceden kredi yüklemiyor;
+ * PDF'e bastığında ve bakiyesi yetmediğinde bu ürünün ödeme formu açılıyor,
+ * webhook sözleşmenin bedeli kadar krediyi workspace'e yazıyor ve PDF rotası
+ * onu aynı anda harcıyor. Kredi defteri iç muhasebe birimi olarak kalıyor:
+ * "sözleşme başına bir kez" kuralı (`pdf:<contract_id>` idempotency anahtarı)
+ * ve iade/denetim izi onun üzerinde duruyor.
  *
- * Sebep tek başına iskonto değil, Creem'in ÜCRET YAPISI: 3.9% + $0.40. Sabit
- * $0.40, $4.99'luk tek bir satışta etiketin %8'i, 150'lik pakette ise binde
- * dördü. Yani paket satmak burada bir pazarlama tercihi değil, birim
- * ekonomisinin gereği.
+ * Env adı `CREEM_PRODUCT_ID_CREDITS_5` BİLEREK korunuyor: test ortamındaki
+ * ürün aynı ürün, yalnızca kardeşleri gitti.
  *
- * FİYAT BURADA YOK ve olmamalı — her paketin tutarı ve para birimi Creem
- * panelindeki ürününde yaşıyor. Bu dosyanın tuttuğu tek gerçek: "hangi ürün
- * kimliği kaç kredi yazar".
- *
- * Kredi adedi KODDAN geliyor, sağlayıcıdan okunmuyor (eski CREDITS_PER_UNIT'in
- * gerekçesi aynen geçerli): Creem tarafındaki bir `units`/`amount` değişikliği
- * doğrudan bakiyeyi hareket ettirmemeli.
+ * FİYAT BURADA YOK ve olmamalı — tutar ve para birimi Creem panelindeki
+ * ürünün üstünde. Bu dosyanın tuttuğu tek gerçek: "hangi ürün kimliği kaç
+ * kredi yazar". 5, `operation_costs.pdf_generate` ile aynı olmak zorunda;
+ * ayrışırsa ödeme bir PDF'e yetmeyen bakiye bırakır.
  */
-export const CREDIT_PACKS = {
-  p5: { credits: 5, env: "CREEM_PRODUCT_ID_CREDITS_5" },
-  p15: { credits: 15, env: "CREEM_PRODUCT_ID_CREDITS_15" },
-  p50: { credits: 50, env: "CREEM_PRODUCT_ID_CREDITS_50" },
-  p150: { credits: 150, env: "CREEM_PRODUCT_ID_CREDITS_150" },
-} as const;
+export const PDF_PRODUCT = { credits: 5, env: "CREEM_PRODUCT_ID_CREDITS_5" } as const;
 
-export type CreditPackId = keyof typeof CREDIT_PACKS;
-
-export const CREDIT_PACK_IDS = Object.keys(CREDIT_PACKS) as CreditPackId[];
-
-export function isCreditPackId(value: unknown): value is CreditPackId {
-  return typeof value === "string" && value in CREDIT_PACKS;
-}
-
-/** Checkout tarafı: seçilen paketin Creem ürün kimliği. Env eksikse
- *  CreemConfigError → route 503. */
-export function creemProductIdFor(pack: CreditPackId): string {
-  return required(CREDIT_PACKS[pack].env);
+/** Checkout tarafı: ürünün Creem kimliği. Env eksikse CreemConfigError → 503. */
+export function creemProductId(): string {
+  return required(PDF_PRODUCT.env);
 }
 
 /**
  * Webhook tarafı: Creem'in bildirdiği ürün kimliğinden kredi adedi.
  *
- * TERS YÖNDE ÇALIŞIYOR ve bu bilinçli. Kredi adedini `metadata`dan okumak daha
- * kolay olurdu — o alanı checkout'ta biz yazıyoruz — ama metadata BİZİM
- * İDDİAMIZ, `product_id` ise Creem'in imzalı olayında taşıdığı, paranın
- * fiilen hangi ürün için tahsil edildiğini söyleyen alan. Tutarı kendi
- * iddiamızdan okumak, ödenen parayla verilen krediyi birbirinden koparırdı.
+ * Kredi adedini `metadata`dan okumak daha kolay olurdu — o alanı checkout'ta
+ * biz yazıyoruz — ama metadata BİZİM İDDİAMIZ, `product_id` ise Creem'in
+ * imzalı olayında taşıdığı, paranın fiilen hangi ürün için tahsil edildiğini
+ * söyleyen alan.
  *
- * Eşleşme yoksa `null` — çağıran bunu "kredi YAZMA" olarak işler. Env'i
- * tanımlanmamış paketler sessizce atlanır: yapılandırılmış paketlerin
- * webhook'u, yapılandırılmamış bir paket yüzünden düşmemeli.
+ * Eşleşme yoksa `null` — çağıran bunu "kredi YAZMA" olarak işler.
  */
 export function creditsForProductId(productId: string): number | null {
   const needle = productId.trim();
   if (!needle) return null;
-  for (const pack of Object.values(CREDIT_PACKS)) {
-    if (process.env[pack.env]?.trim() === needle) return pack.credits;
-  }
-  return null;
+  return process.env[PDF_PRODUCT.env]?.trim() === needle ? PDF_PRODUCT.credits : null;
 }
