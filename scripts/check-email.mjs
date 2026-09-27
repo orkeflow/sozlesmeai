@@ -28,7 +28,7 @@ console.log(`  from    : ${from || "(boş)"}`);
 console.log("");
 
 if (!apiKey) fail("RESEND_API_KEY tanımlı değil. Resend → API Keys.");
-if (!from) fail('EMAIL_FROM tanımlı değil. Ör: EMAIL_FROM="SözleşmeAI <bildirim@sozlesmeai.com>"');
+if (!from) fail('EMAIL_FROM tanımlı değil. Ör: EMAIL_FROM="SözleşmeAI <destek@sozlesmeai.com>"');
 
 const fromDomain = from.match(/@([^>\s]+)>?\s*$/)?.[1]?.toLowerCase();
 if (!fromDomain) fail(`EMAIL_FROM'dan alan adı okunamadı: ${from}`);

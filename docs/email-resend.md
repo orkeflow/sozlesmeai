@@ -15,18 +15,25 @@ to create at the registrar; they are account-specific, so copy them from that sc
 | `TXT` | `resend._domainkey` | DKIM public key |
 | `MX` | `send` | bounce handling for the sending subdomain |
 | `TXT` | `send` | SPF (`v=spf1 include:amazonses.com ~all`) |
-| `TXT` | `_dmarc` | recommended: start with `v=DMARC1; p=none;` |
+| `TXT` | `_dmarc` | recommended: start with `v=DMARC1; p=none; rua=mailto:admin@sozlesmeai.com` |
 
-The domain's **root MX** (where `destek@sozlesmeai.com` is received) is not touched: Resend
-sends, it does not host the mailbox. `destek@` must be a real mailbox or a forward at the
-registrar — the contact form and every `reply_to` depend on it.
+**Two addresses, two jobs:**
+
+| Address | Used for | In the app? |
+| --- | --- | --- |
+| `destek@sozlesmeai.com` | sender (`EMAIL_FROM`, Supabase SMTP) **and** the public contact address (`legal.entity.email`, contact form recipient). A reply to any email we send without a `reply_to` (payment received, auth mails) lands here. | yes |
+| `admin@sozlesmeai.com` | internal only: owner of the Resend / Supabase / Creem / Vercel accounts, DMARC aggregate reports | **no** — never in code, copy or env |
+
+The domain's **root MX** (where both are received) is not touched: Resend sends, it does not
+host the mailbox. Both must be real mailboxes or forwards at the registrar — `destek@` in
+particular, since it is both the sender and the contact form's recipient.
 
 When Resend shows **Verified**, create an **API key** (Sending access is enough for the app;
 Full access lets `npm run check:email` read the domain status) and put it in `.env` and Vercel:
 
 ```
 RESEND_API_KEY=re_...
-EMAIL_FROM="SözleşmeAI <bildirim@sozlesmeai.com>"
+EMAIL_FROM="SözleşmeAI <destek@sozlesmeai.com>"
 ```
 
 `npm run check:email` → `TAMAM — sozlesmeai.com doğrulanmış`.
@@ -41,7 +48,7 @@ Project `oiwhiabqcfjelawnuivc` → **Authentication → Emails → SMTP Settings
 | Port | `465` |
 | Username | `resend` |
 | Password | the Resend API key |
-| Sender email | `bildirim@sozlesmeai.com` |
+| Sender email | `destek@sozlesmeai.com` |
 | Sender name | `SözleşmeAI` |
 
 Then **Authentication → Rate Limits → "Rate limit for sending emails"**: the default applies
@@ -72,7 +79,7 @@ A user created some other way (dashboard invite) has no `locale` and gets Turkis
 ## 4. Verifying the whole chain
 
 1. Sign up with a fresh address (a Gmail `+tag` works) → the confirmation arrives from
-   `bildirim@sozlesmeai.com`, in the signup locale, and the link works when opened **on a
+   `destek@sozlesmeai.com`, in the signup locale, and the link works when opened **on a
    phone**.
 2. Forgot password → reset link → `/<locale>/reset-password`.
 3. Contract screen → Share → "Send by email" to yourself.

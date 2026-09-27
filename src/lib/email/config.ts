@@ -31,7 +31,7 @@ export function resendApiKey(): string {
   return required("RESEND_API_KEY");
 }
 
-/** Gönderen: `SözleşmeAI <bildirim@sozlesmeai.com>` biçiminde. Alan adı
+/** Gönderen: `SözleşmeAI <destek@sozlesmeai.com>` biçiminde. Alan adı
  *  Resend'de doğrulanmış olmalı (npm run check:email). */
 export function emailFrom(): string {
   return required("EMAIL_FROM");
