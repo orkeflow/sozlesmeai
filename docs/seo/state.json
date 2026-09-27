@@ -1,12 +1,15 @@
 {
-  "lastRun": "2026-09-24",
+  "lastRun": "2026-09-27",
   "target": "https://sozlesmeai.com",
-  "lastAuditResult": "yesil (CANLI, https://sozlesmeai.com — 2026-09-24 dagitimi)",
+  "lastAuditResult": "yesil (CANLI, https://sozlesmeai.com — 2026-09-24 dagitimi). 2026-09-27 kosusu koda 5 rehber sayfasi ekledi; yerelde (npm run build + npm run start, NEXT_PUBLIC_SITE_URL yerel porta esitlenerek) check:seo 22 sayfa uzerinde yesil ve e2e 34/34 — ama bu degisiklik HENUZ DEPLOY EDILMEDI, canli site hala eski derlemeyi sunuyor (llms.txt/robots.txt canlida rehber icermiyor, dogrulandi).",
   "openItems": [
-    "Google Search Console ve Bing Webmaster dogrulamasi yapilmadi (GOOGLE_SITE_VERIFICATION / BING_SITE_VERIFICATION bos)",
+    "5 rehber sayfasi (docs/seo/keywords.md B grubu, ilk parti) kodda hazir ama CANLIYA DAGITILMADI — bir sonraki oturumda vercel deploy --prod + production check:seo + E2E_BASE_URL=https://sozlesmeai.com npm run test:e2e ile dogrulanmali.",
+    "contract-lawyer (/lawyer) ajaninin rehber metinlerini (tr+en, 5 sayfa) denetlemesi bekleniyor — kullanilan atiflarin hepsi docs/legal/statutes.md'de repo-asserted (TBK m.12, HMK m.200, Is K. m.8/1-8/2-11/1, 2918 SK m.20/d); yeni bir iddia yazilmadi ama bagimsiz gozden gecirme yapilmadi.",
+    "Google Search Console ve Bing Webmaster dogrulamasi yapilmadi (GOOGLE_SITE_VERIFICATION / BING_SITE_VERIFICATION bos) — deploy sonrasi yeni /guides URL'lerinin gonderimi de bu ise bagli.",
     "Eski GoDaddy park sayfasinin indeksten temizlenmesi — ayri oturuma birakildi",
-    "Rehber/blog icerik bolumu yok; keywords.md B grubunun tamami buna bagli",
-    "Supabase Auth URL allow-list'ine https://sozlesmeai.com/** eklenmesi dogrulanmadi"
+    "keywords.md B grubunun ikinci partisi (tasinmaz satis vaadi/satis farki, vb.) henuz sayfaya donusmedi",
+    "Supabase Auth URL allow-list'ine https://sozlesmeai.com/** eklenmesi dogrulanmadi",
+    "docs/legal/state.json -> liveDefects: rental sablonunun deposit maddesi TBK m.342'ye aykiri oldugu surece 'depozito kac kira bedeli olabilir' rehberi kasitli olarak hedeflenmiyor (keywords.md B grubu)"
   ],
   "watchedQueries": [
     "sozlesmeai",
@@ -14,5 +17,19 @@
     "yapay zeka ile sozlesme hazirlama",
     "site:sozlesmeai.com"
   ],
-  "observedCompetitors": ["LegalEngine", "Lextum", "SonKarar", "Attornaid", "Jotform AI"]
+  "observedCompetitors": [
+    "LegalEngine",
+    "Lextum",
+    "SonKarar",
+    "Attornaid",
+    "Jotform AI",
+    "Korunum"
+  ],
+  "nicheCompetitorsByGuide": {
+    "gizlilik-sozlesmesi-nda-nedir": [
+      "birsozlesme.com",
+      "evrakai.com",
+      "sozlesmatik.com"
+    ]
+  }
 }

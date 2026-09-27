@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 
 const COLUMNS = [
   { title: "productTitle", links: ["how", "pricing", "faq"] },
-  { title: "companyTitle", links: ["about", "contact"] },
+  { title: "companyTitle", links: ["guides", "about", "contact"] },
   { title: "legalTitle", links: ["privacy", "terms"] },
 ] as const;
 
@@ -14,6 +14,7 @@ const HREFS: Record<string, string> = {
   how: "#how-it-works",
   pricing: "#pricing",
   faq: "#faq",
+  guides: "/guides",
   about: "/about",
   contact: "/contact",
   privacy: "/privacy",

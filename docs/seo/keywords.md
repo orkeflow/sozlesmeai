@@ -40,19 +40,27 @@ veriyoruz" demek, ücretsizle ücretli karşılaştırmasına girmek olur.
 söyleyecek gerçek bir şeyi var: eksik bilgiyi sorması, uydurmaması, şekil
 şartlarını bilmesi.
 
-| Kelime | Niyet | Neden uygun | Durum |
-| --- | --- | --- | --- |
-| kira sözleşmesi kaç nüsha olmalı | bilgi | Her şablonun `final_provisions` maddesi tam olarak bunu düzenliyor (HMK m. 200) | aday |
-| kira sözleşmesinde neler olmalı | bilgi | Görüşme motorunun zorunlu alan listesiyle birebir örtüşüyor | aday |
-| belirli süreli iş sözleşmesi ne zaman yazılı olmalı | bilgi | `written_mandatory` uyarısının dayanağı (İş K. m. 8/2, 11/1) | aday |
-| gizlilik sözleşmesi nedir ne işe yarar | bilgi | NDA şablonu var | aday |
-| serbest çalışan sözleşmesi nasıl yapılır | bilgi + çözüm | Hizmet sözleşmesi şablonu; ticari niyet yüksek | aday |
-| araç satış sözleşmesi noterde mi yapılır | bilgi | Ürün bunu **üretmiyor**, bilgilendiriyor — dürüst ve alıntılanabilir cevap | aday |
-| taşınmaz satış vaadi ile satış arasındaki fark | bilgi | Aynı gerekçe (TBK m. 237, tapuda resmî senet) | aday |
-| depozito kaç kira bedeli olabilir | bilgi | Kira şablonunun `deposit_amount` alanı | aday |
+**2026-09-27 — ilk beş rehber sayfası yayında** (`/guides`,
+`src/components/guides/guides.ts`). Aşağıdaki tablo WebSearch ile SERP niyeti
+ölçülerek güncellendi; hiçbiri "hedef sayfa" sütununda `/guides/...` yoksa
+hâlâ `aday`.
 
-**Bu grup Faz 4'e (rehber sayfaları) bağlı.** Bugün koyacak sayfa yok; landing
-SSS'si yalnızca beş soru taşıyor.
+| Kelime | Niyet | SERP gözlemi (2026-09-27) | Hedef sayfa | Durum |
+| --- | --- | --- | --- | --- |
+| kira sözleşmesinde neler olmalı / kaç nüsha olmalı | bilgi | İlk 10: sigorta şirketi blogları (turkiyesigorta, fibasigorta), emlak portalları (hepsiemlak, ekonomist), bir avukatlık bürosu (kultavukatlik). Hiçbiri SaaS/ürün değil — saf bilgi niyeti, ücretsiz dosya indirme değil. Cevap ortak: iki nüsha, biri her tarafa. | `/tr/guides/kira-sozlesmesinde-neler-olmali` | hedefleniyor |
+| belirli süreli iş sözleşmesi ne zaman yazılı olmalı | bilgi | İlk 10 tamamı avukatlık bürosu blogu (mihci, ozdipi, esyhukuk, cukurpartners) + bir dergipark akademik makalesi. Rakip SaaS YOK bu sorguda — niş, düşük rekabetli, ürünün "şekil şartını bilme" farkının tam oturduğu yer. | `/tr/guides/belirli-sureli-is-sozlesmesi-ne-zaman-yazili-olmali` | hedefleniyor |
+| gizlilik sözleşmesi (NDA) nedir, neler içerir | bilgi | İlk 10'da ÜÇ doğrudan rakip SaaS/şablon sitesi çıktı: birsozlesme.com, evrakai.com, sozlesmatik.com — bu tek sorguda "aday" listesindeki diğer dördünden farklı olarak SaaS rekabeti gerçek. Kalan sonuçlar avukatlık bürosu ve Vikipedi. | `/tr/guides/gizlilik-sozlesmesi-nda-nedir` | hedefleniyor |
+| serbest çalışan hizmet sözleşmesi nasıl yapılır | bilgi + çözüm | Jotform (şablon indirme), muhasebe/hukuk blogları (figopara, mukellef, gurses.av.tr), bir İngilizce hukuk terimi sitesi. Ticari niyet karışık: hem "örnek indir" hem "nasıl yazılır" isteyen sorgu — rehberin sonunda demo CTA'sı bu yüzden uygun. | `/tr/guides/serbest-calisan-hizmet-sozlesmesi-nasil-yapilir` | hedefleniyor |
+| araç satış sözleşmesi noterde mi yapılmalı | bilgi | İlk 10: ikinci el araç platformları (otokoç, birarabam), sigorta şirketleri (allianz, sigortam.net), bir noterlik rehberi sitesi. Tamamı "evet, noterde zorunlu" diyor — ürünün **üretmediği** bir türde dürüst, alıntılanabilir bir cevap; rehberin CTA'sı bu yüzden `/#templates`e (ürünün gerçekten yaptığı türlere) yönleniyor. | `/tr/guides/arac-satis-sozlesmesi-noterde-mi-yapilmali` | hedefleniyor |
+| taşınmaz satış vaadi ile satış arasındaki fark | bilgi | Ölçülmedi bu koşuda. Aynı gerekçe geçerli (TBK m. 237, tapuda resmî senet) — ikinci parti adayı. | — | aday |
+| depozito kaç kira bedeli olabilir | bilgi | **Bilerek dışlandı** (bu koşu). Canlı `rental` şablonunun `deposit` maddesi TBK m.342'ye aykırı (`docs/legal/state.json` → `liveDefects`, CLAUDE.md "Open items") — bu soruyu doğru cevaplayan bir rehber, ürünün kendi şablonuyla çelişirdi. Şablon `clause`-modda düzeltilene kadar hedeflenmez. | — | elendi (geçici) |
+
+**İkinci parti adayları** (bu koşuda seçilmedi, sıradaki parti için not
+düşüldü): taşınmaz satış vaadi/satış farkı (yukarıda), iş sözleşmesi
+feshinde ihbar süresi (yalnızca genel bilgi — rental'daki TBK 347/1
+defektiyle karışmasın diye ayrı, kira dışı bir tür), NDA süresi ne kadar
+olmalı (bu koşuda `ndaBasics` rehberinin S/C bloğuna zaten bir soru olarak
+girdi, ayrı sayfa gerekmiyor).
 
 ---
 

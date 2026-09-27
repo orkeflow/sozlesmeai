@@ -277,6 +277,7 @@
       "how": "Nasıl çalışır",
       "pricing": "Fiyatlandırma",
       "faq": "SSS",
+      "guides": "Rehber",
       "about": "Hakkımızda",
       "contact": "İletişim",
       "privacy": "Gizlilik",
@@ -388,6 +389,216 @@
         "generic": "Mesaj gönderilemedi. Yukarıdaki adrese doğrudan e-posta atabilirsin."
       },
       "privacyLink": "Gizlilik Politikası"
+    }
+  },
+  "guides": {
+    "index": {
+      "title": "Sözleşme rehberi",
+      "metaTitle": "Sözleşme rehberi: sık sorulan sorular",
+      "metaDescription": "Kira, iş, gizlilik ve hizmet sözleşmeleriyle ilgili sık sorulan sorulara kısa ve doğrudan cevaplar. SözleşmeAI'ın hazır şablon sunduğu ve sunmadığı sözleşme türleri.",
+      "intro": "Sözleşme hazırlarken en çok sorulan sorulara kısa ve doğrudan cevaplar. Her rehber, SözleşmeAI'ın gerçekten yapabildiği ya da bilerek yapmadığı bir şeyle ilgilidir."
+    },
+    "disclaimer": "Bu rehber genel bilgilendirme amaçlıdır, hukuki danışmanlık değildir ve hiçbir sözleşmenin geçerliliğini garanti etmez. Somut durumuna özgü sorularda bir hukuk profesyoneline danışmanın önerilir.",
+    "detail": {
+      "faqTitle": "Sık sorulan sorular",
+      "backToIndex": "Tüm rehberlere dön"
+    },
+    "items": {
+      "leaseEssentials": {
+        "title": "Kira sözleşmesinde neler olmalı, kaç nüsha olmalı?",
+        "metaTitle": "Kira sözleşmesinde neler olmalı, kaç nüsha?",
+        "metaDescription": "Kira sözleşmesinde bulunması gereken bilgiler, uygulamada kaç nüsha düzenlendiği ve imzalı nüshanın ispat bakımından önemi (HMK m.200) — SözleşmeAI rehberi.",
+        "teaser": "Taraflar, konu, bedel, süre ve nüsha sayısı — kira sözleşmesinin temel maddeleri.",
+        "answer": "Bir kira sözleşmesinde tarafların kimliği, kiralanan taşınmazın adresi ve kullanım amacı, kira bedeli ile ödeme günü, sözleşme süresi ve teslim koşullarının açıkça yazılması, ileride çıkabilecek tartışmaları önler. Uygulamada sözleşme iki nüsha düzenlenir ve imzalı nüshalardan biri kiracıda, biri kiraya verende kalır; değeri kanundaki sınırı aşan hukuki işlemler kural olarak senetle ispat edildiğinden (HMK m.200) her tarafın kendi imzalı nüshasını saklaması önemlidir.",
+        "sections": {
+          "s1": {
+            "heading": "Sözleşmede bulunması gereken temel maddeler",
+            "body": "Taraflar maddesinde kiraya verenin ve kiracının ad soyad ya da unvanı, kimlik ya da vergi numarası yer alır. Konu maddesinde taşınmazın adresi, niteliği ve kullanım amacı (konut ya da iş yeri) belirtilir. Bedel maddesinde kira tutarı, ödeme günü ve ödeme yöntemi açıkça yazılır; süre maddesinde başlangıç tarihi ve kira süresi belirlenir."
+          },
+          "s2": {
+            "heading": "Kaç nüsha düzenlenmeli, kim saklamalı",
+            "body": "Uygulamada kira sözleşmesi iki nüsha düzenlenir ve taraflardan her biri kendi imzalı nüshasını saklar. Bunun pratik önemi ispattır: değeri kanundaki sınırı aşan hukuki işlemler kural olarak senetle ispat edilir, tanıkla ispat edilemez (HMK m.200). İmzalı nüshası elinde olmayan taraf, bir uyuşmazlıkta sözleşmenin içeriğini kanıtlamakta zorlanabilir. Daha fazla tarafın imzaladığı sözleşmelerde nüsha sayısı taraf sayısı kadar artırılabilir."
+          },
+          "s3": {
+            "heading": "SözleşmeAI ile kira sözleşmesi nasıl hazırlanır",
+            "body": "SözleşmeAI'ın hazır kira şablonu tarafların adını ve kimlik ya da vergi numarasını, taşınmazın adresini, kira bedelini, ödeme gününü ve yöntemini, başlangıç tarihini ve süreyi bir form üzerinden ister; boş bıraktığın zorunlu bir alan uydurulmuş bir bilgiyle değil açık bir eksik işaretiyle belgede görünür. Taşınmazın niteliği ve kullanım amacı için şablonda ayrı bir alan yoktur; bunları taslağı düzenlerken eklemelisin. Taslak PDF'e dönüşmeden önce dilediğin gibi düzenleyebilirsin."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "Kira sözleşmesi kaç nüsha olmalı?",
+            "answer": "Uygulamada iki nüsha düzenlenir; imzalı nüshalardan biri kiracıya, biri kiraya verene verilir. Değeri kanundaki sınırı aşan hukuki işlemler kural olarak senetle ispat edildiğinden (HMK m.200), her tarafın kendi imzalı nüshasını saklaması bir uyuşmazlıkta işini kolaylaştırır."
+          },
+          "q2": {
+            "question": "Kira sözleşmesi noterde yapılmak zorunda mı?",
+            "answer": "Hayır. Kira sözleşmeleri kural olarak şekil serbestisine tabidir (TBK m.12); yazılı olarak taraflarca imzalanması yeterlidir, noter onayı aranmaz."
+          },
+          "q3": {
+            "question": "Kira sözleşmesinde hangi bilgiler eksik kalmamalı?",
+            "answer": "Tarafların kimliği, taşınmazın adresi ve kullanım amacı, kira bedeli ve ödeme günü, sözleşme süresi ve başlangıç tarihi — bu bilgilerden biri eksikse sözleşmenin uygulanması güçleşir."
+          }
+        },
+        "cta": {
+          "note": "Kira sözleşmeni SözleşmeAI'ın demosunda hesap açmadan, gerçek bir A4 belge üzerinde deneyebilirsin.",
+          "label": "Kira sözleşmesi demosunu dene"
+        }
+      },
+      "fixedTermEmploymentWrittenForm": {
+        "title": "Belirli süreli iş sözleşmesi ne zaman yazılı olmalı?",
+        "metaTitle": "Belirli süreli iş sözleşmesi yazılı şekil şartı",
+        "metaDescription": "Belirli süreli ve bir yıl ya da daha uzun süreli iş sözleşmelerinde yazılı şekil şartı, İş Kanunu m.8 ve m.11 uyarınca ne zaman zorunlu hâle gelir — SözleşmeAI rehberi.",
+        "teaser": "Hangi iş sözleşmesi türlerinde yazılı şekil kanunen arandığını, hangilerinde aranmadığını özetliyoruz.",
+        "answer": "İş Kanunu'na göre iş sözleşmesi, kanunda aksi belirtilmedikçe özel bir şekle tabi değildir; sözlü anlaşma da hüküm doğurur (İş K. m.8/1). Kanun iki durumda yazılı şekil arar: süresi bir yıl ve daha fazla olan sözleşmeler (İş K. m.8/2) ve belirli süreli iş sözleşmeleri (İş K. m.11/1). Senin sözleşmenin bu durumlardan birine girip girmediğini süresi ve türü belirler.",
+        "sections": {
+          "s1": {
+            "heading": "Kural: iş sözleşmeleri şekil serbestisine tabidir",
+            "body": "İş Kanunu, iş sözleşmesinin kanunda aksi belirtilmedikçe özel bir şekle tabi olmadığını söyler (İş K. m.8/1); sözlü anlaşma da hüküm doğurur. Yazılı sözleşme yapılmayan hâllerde işveren, işçiye en geç iki ay içinde çalışma koşullarını, temel ücreti ve fesih hâlinde uyulacak hükümleri gösteren yazılı bir belge vermekle yükümlüdür; süresi bir ayı geçmeyen belirli süreli sözleşmeler bunun dışındadır (İş K. m.8/3). Yazılı bir sözleşme ayrıca ücret, çalışma süresi ve görev tanımı konusunda çıkabilecek uyuşmazlıklarda ispatı kolaylaştırır."
+          },
+          "s2": {
+            "heading": "Yazılı şekil ne zaman zorunlu hâle gelir",
+            "body": "Süresi bir yıl ve daha fazla olan iş sözleşmelerinin yazılı şekilde yapılması zorunludur (İş K. m.8/2). Kanun ayrıca belirli süreli iş sözleşmesini; belirli süreli işlerde ya da belli bir işin tamamlanması, belirli bir olgunun ortaya çıkması gibi objektif koşullara bağlı olarak yazılı şekilde yapılan sözleşme olarak tanımlar (İş K. m.11/1). Yani süresi ne kadar kısa olursa olsun belirli süreli bir iş sözleşmesi yazılı yapılmalı ve objektif bir koşula dayanmalıdır. Bu iki durumun dışındaki sözleşmelerde kanun yazılı şekil aramaz; yine de uzun soluklu bir çalışma ilişkisinde sözleşmeyi yazılı yapmak ve imzalı nüshaları saklamak en sağlıklı yoldur."
+          },
+          "s3": {
+            "heading": "SözleşmeAI bu uyarıyı nasıl gösterir",
+            "body": "SözleşmeAI'da iş sözleşmesi türündeki her belgenin üzerinde, yazılı şeklin hangi durumlarda zorunlu olduğunu hatırlatan bir uyarı görünür; sözleşmenin bu durumlardan birine girip girmediğini sen değerlendirirsin. Bu uyarı bilgilendiricidir; sözleşmenin geçerliliğini garanti etmez."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "Belirsiz süreli iş sözleşmesi de yazılı olmak zorunda mı?",
+            "answer": "Kural olarak hayır (İş K. m.8/1). Ancak kanun süresi bir yıl ve daha fazla olan sözleşmeler için yazılı şekil arar (İş K. m.8/2); bu yüzden uzun sürmesi beklenen bir çalışma ilişkisinde sözleşmeyi yazılı yapmak en güvenli yoldur. Yazılı sözleşme yoksa işveren, çalışma koşullarını gösteren yazılı belgeyi en geç iki ay içinde vermekle yükümlüdür (İş K. m.8/3)."
+          },
+          "q2": {
+            "question": "Belirli süreli iş sözleşmesi kısa süreli olsa da yazılı mı olmalı?",
+            "answer": "Evet. İş Kanunu belirli süreli iş sözleşmesini, objektif koşullara bağlı olarak yazılı şekilde yapılan sözleşme olarak tanımlar (İş K. m.11/1); sürenin kısa olması bunu değiştirmez."
+          },
+          "q3": {
+            "question": "SözleşmeAI iş sözleşmesi hazırlayabilir mi?",
+            "answer": "Evet, hazır iş sözleşmesi şablonuyla ya da anlatarak. İş sözleşmesi türündeki her belgede, yazılı şeklin hangi durumlarda zorunlu olduğunu hatırlatan bir uyarı gösterilir."
+          }
+        },
+        "cta": {
+          "note": "İş sözleşmeni SözleşmeAI'ın hazır şablonuyla birkaç dakikada taslak hâline getirebilirsin.",
+          "label": "İş sözleşmesi şablonunu incele"
+        }
+      },
+      "ndaBasics": {
+        "title": "Gizlilik sözleşmesi (NDA) nedir, neler içerir?",
+        "metaTitle": "Gizlilik sözleşmesi (NDA) nedir, neler içerir?",
+        "metaDescription": "Gizlilik sözleşmesinin (NDA) ne işe yaradığı, hangi maddeleri içermesi gerektiği ve ne zaman imzalanması gerektiği — SözleşmeAI rehberi.",
+        "teaser": "Gizli bilginin tanımı, istisnalar, süre — bir NDA'da bulunması gereken temel maddeler.",
+        "answer": "Gizlilik sözleşmesi (NDA), taraflardan birinin diğerine açıkladığı ticari, teknik veya kişisel bilgilerin üçüncü kişilerle paylaşılmamasını ve yalnızca belirlenen amaçla kullanılmasını taahhüt eden sözleşmedir. Genellikle gizli bilginin tanımını, istisnaları, sözleşmenin süresini ve ihlal hâlinde uygulanacak sonuçları düzenler; iş görüşmeleri, yatırımcı sunumları ve tedarikçi ilişkilerinde sık kullanılır.",
+        "sections": {
+          "s1": {
+            "heading": "NDA'da hangi maddeler bulunur",
+            "body": "Bir gizlilik sözleşmesinde taraflar, gizli bilginin tanımı, gizliliğin süresi, bilgiyi kimlerle paylaşabileceği ve hangi bilgilerin gizlilik kapsamı dışında kaldığı (örneğin zaten kamuya açık bilgiler) düzenlenir. İhlal hâlinde uygulanacak yaptırım da genellikle ayrı bir maddede yer alır."
+          },
+          "s2": {
+            "heading": "Tek taraflı mı, karşılıklı mı olur",
+            "body": "Yalnızca bir tarafın bilgi paylaştığı ilişkilerde tek taraflı NDA yeterli olabilir; her iki tarafın da birbirine bilgi açıkladığı ortaklık ya da yatırım görüşmelerinde karşılıklı (iki taraflı) NDA tercih edilir. Hangi tarafın yükümlü olduğu sözleşmenin başında netleştirilmelidir. SözleşmeAI'ın hazır NDA şablonu tek taraflıdır (Açıklayan Taraf ve Alan Taraf); karşılıklı bir NDA için taslağı buna göre düzenlemen gerekir."
+          },
+          "s3": {
+            "heading": "NDA ne zaman gerekir",
+            "body": "Gizlilik sözleşmesi, iş görüşmesi öncesinde, yatırımcı sunumlarında, bir tedarikçi ya da danışmanla çalışmaya başlamadan önce ve çalışan sözleşmelerinin ekinde sıkça kullanılır. Türk hukukunda sözleşmeler kural olarak şekil serbestisine tabidir (TBK m.12); NDA'nın yazılı yapılması zorunlu değildir ama ispat kolaylığı için önerilir."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "NDA imzalamak zorunlu mu?",
+            "answer": "Hayır, ama gizli bilgi paylaşmadan önce yazılı bir NDA imzalanması, hangi bilginin gizli sayıldığını ve ihlal hâlinde ne olacağını netleştirir."
+          },
+          "q2": {
+            "question": "NDA'nın süresi ne kadar olmalı?",
+            "answer": "Bu, paylaşılan bilginin niteliğine göre değişir; birçok NDA gizlilik yükümlülüğünü sözleşme sona erdikten sonra da belirli bir süre (örneğin iki ila beş yıl) devam ettirir."
+          },
+          "q3": {
+            "question": "Tek taraflı ve karşılıklı NDA arasındaki fark nedir?",
+            "answer": "Tek taraflı NDA'da yalnızca bir taraf bilgi paylaşır ve yalnızca o tarafı korur; karşılıklı NDA'da her iki taraf da bilgi paylaşır ve ikisi de aynı yükümlülük altındadır."
+          }
+        },
+        "cta": {
+          "note": "Gizlilik sözleşmeni SözleşmeAI'ın hazır NDA şablonuyla birkaç dakikada taslak hâline getirebilirsin.",
+          "label": "Gizlilik sözleşmesi (NDA) şablonunu incele"
+        }
+      },
+      "freelanceServiceAgreement": {
+        "title": "Serbest çalışan hizmet sözleşmesi nasıl yapılır?",
+        "metaTitle": "Serbest çalışan hizmet sözleşmesi nasıl yapılır?",
+        "metaDescription": "Serbest çalışan (freelancer) ile iş sahibi arasındaki hizmet sözleşmesinde bulunması gereken maddeler ve iş sözleşmesinden farkı — SözleşmeAI rehberi.",
+        "teaser": "İşin tanımı, bedel, teslim koşulları ve fikri mülkiyet — freelancer sözleşmesinin temel maddeleri.",
+        "answer": "Serbest çalışan (freelancer) ile iş sahibi arasındaki sözleşme, bağımsız bir çalışma ilişkisini düzenler ve işin tanımı, bedeli, ödeme takvimi, teslim koşulları ile ortaya çıkan çalışmanın fikri haklarının kime ait olacağı gibi maddeleri içermelidir. Kanun bu sözleşme için kural olarak özel bir şekil aramaz (TBK m.12); ancak eser üzerindeki mali hakların devri yazılı şekle bağlı olduğundan yazılı bir sözleşme önerilir.",
+        "sections": {
+          "s1": {
+            "heading": "Hizmet sözleşmesinde bulunması gereken maddeler",
+            "body": "İşin ne olduğu (kapsam ve teslim edilecekler), bedel ve ödeme takvimi, işin ne zaman tamamlanacağı, revizyon ve gecikme koşulları ile ortaya çıkan çalışmanın (kod, tasarım, metin) fikri mülkiyet haklarının kime ait olacağı sözleşmede açıkça yazılmalıdır."
+          },
+          "s2": {
+            "heading": "Hizmet sözleşmesi ile iş sözleşmesi arasındaki fark",
+            "body": "Türk Borçlar Kanunu'nda \"hizmet sözleşmesi\" adı, işçinin işverene bağımlı olarak çalıştığı ilişkiyi, yani iş sözleşmesini anlatır. Günlük dilde \"hizmet sözleşmesi\" denen serbest çalışan sözleşmesi ise çoğunlukla ya bir sonucun teslim edildiği eser sözleşmesi ya da bir işin özenle görüldüğü vekâlet sözleşmesi niteliğindedir. Belirleyici olan sözleşmenin adı değil fiilî ilişkidir: serbest çalışan iş sahibinin talimatına bağlı olarak ve onun belirlediği saatlerde çalışıyorsa, ilişki iş sözleşmesi sayılabilir."
+          },
+          "s3": {
+            "heading": "SözleşmeAI ile nasıl hazırlanır",
+            "body": "SözleşmeAI'ın hazır hizmet sözleşmesi şablonu işin tanımını, bedeli, ödeme takvimini, başlangıç ve bitiş tarihlerini bir form üzerinden ister; kendi cümlelerinle anlatarak da aynı bilgiler yapılandırılmış bir görüşmeyle toplanır. Eksik bıraktığın bir alan uydurulmaz, belgede açıkça işaretlenir. Hazır şablonda fikri haklar için ayrı bir madde yoktur; bu konuyu taslağı düzenlerken eklemelisin."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "Serbest çalışan sözleşmesi ile iş sözleşmesi aynı mı?",
+            "answer": "Hayır. Temel fark bağımlılık ilişkisidir: iş sözleşmesinde işçi işverenin talimatına bağlıdır, serbest çalışan sözleşmesinde ise serbest çalışan çalışma yöntemini ve zamanını kendisi belirler. Sözleşmenin adı ne olursa olsun, fiilen bağımlı bir çalışma varsa ilişki iş sözleşmesi sayılabilir."
+          },
+          "q2": {
+            "question": "Hizmet bedeli sözleşmede nasıl belirtilmeli?",
+            "answer": "Bedel, para birimi, ödeme takvimi (örneğin proje tesliminde ya da aylık) ve gecikme hâlinde uygulanacak koşullarla birlikte açıkça yazılmalıdır."
+          },
+          "q3": {
+            "question": "Fikri mülkiyet hakları sözleşmede nasıl düzenlenir?",
+            "answer": "Ortaya çıkan çalışmanın (kod, tasarım, metin) hangi tarafa ait olacağı ve devrin hangi andan itibaren geçerli olacağı (örneğin ödemenin tamamlanmasıyla) sözleşmede ayrıca belirtilmelidir. Eser üzerindeki mali hakların devri yazılı yapılmalı ve devredilen haklar (örneğin çoğaltma, yayma, işleme) tek tek sayılmalıdır; genel bir \"tüm haklar devredilmiştir\" cümlesi bu şartı karşılamayabilir."
+          }
+        },
+        "cta": {
+          "note": "Hizmet sözleşmeni SözleşmeAI'ın demosunda hesap açmadan, gerçek bir A4 belge üzerinde deneyebilirsin.",
+          "label": "Hizmet sözleşmesi demosunu dene"
+        }
+      },
+      "vehicleSaleNotary": {
+        "title": "Araç satış sözleşmesi noterde mi yapılmalı?",
+        "metaTitle": "Araç satış sözleşmesi noterde mi yapılmalı?",
+        "metaDescription": "Araç satışında noter şartı, 2918 sayılı Karayolları Trafik Kanunu m.20/d uyarınca neden zorunlu olduğu ve SözleşmeAI'da bu tür için neden hazır şablon bulunmadığı.",
+        "teaser": "Araç satışında neden noter şartı arandığını ve SözleşmeAI'da bu tür için neden hazır şablon olmadığını anlatıyoruz.",
+        "answer": "Evet. 2918 sayılı Karayolları Trafik Kanunu'nun 20/d maddesi uyarınca tescilli araçların her çeşit satış ve devri noterler tarafından yapılır; noterler tarafından yapılmayan satış ve devirler geçersizdir. SözleşmeAI'da bu tür için hazır şablon yoktur ve SözleşmeAI'dan çıkan hiçbir metin noterde yapılan satışın yerini tutmaz.",
+        "sections": {
+          "s1": {
+            "heading": "Neden noter şartı var",
+            "body": "2918 sayılı Karayolları Trafik Kanunu'nun 20/d maddesine göre tescil edilmiş araçların satış ve devirleri noterler tarafından yapılır ve kanun, noterler tarafından yapılmayan her çeşit satış ve devrin geçersiz olduğunu açıkça söyler. Bu, araç satışını kanunun özel bir şekle bağladığı istisnai sözleşme türlerinden biri yapar; kira ya da hizmet sözleşmesi gibi kural olarak şekil serbestisine tabi değildir."
+          },
+          "s2": {
+            "heading": "Noter dışında imzalanan satış sözleşmesinin durumu",
+            "body": "Kanun noter dışında yapılan satışı geçersiz saydığı için, taraflar arasında elle ya da bilgisayarda hazırlanıp imzalanan bir satış sözleşmesi geçerli bir satış ya da devir yerine geçmez ve mülkiyeti devretmez. Böyle bir metin en fazla, noterdeki işlemden önce tarafların konuştuğu koşulları (bedel, teslim tarihi, aracın durumu) not etmeye yarar; satış ve devrin kendisi noterde yapılmalıdır."
+          },
+          "s3": {
+            "heading": "SözleşmeAI araç satışında ne yapar, ne yapmaz",
+            "body": "SözleşmeAI'da araç satışı, taşınmaz satışı, limited şirket pay devri ve kefalet için hazır şablon yoktur; bu türlerin her biri kanunun aradığı özel bir şekle bağlıdır. Bu türlerden birini anlatarak tarif edersen sözleşme ekranında hangi şeklin gerektiğini söyleyen bir uyarı gösterilir; oradan çıkan bir metin o şeklin yerini tutmaz. Hazır şablonlar kira, iş, gizlilik ve hizmet sözleşmeleri içindir; bu türler noter ya da tapu gibi resmî bir makam önünde yapılmayı gerektirmez."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "Noter dışında yapılan araç satış sözleşmesi geçerli mi?",
+            "answer": "Hayır. 2918 sayılı Kanun m.20/d, noterler tarafından yapılmayan her çeşit satış ve devrin geçersiz olduğunu söyler; geçerli bir satış ve devir için işlemin noterde yapılması gerekir."
+          },
+          "q2": {
+            "question": "SözleşmeAI araç satış sözleşmesi hazırlayabilir mi?",
+            "answer": "SözleşmeAI'da araç satışı için hazır şablon yoktur. Bu türü anlatarak tarif edersen sözleşme ekranında noter şartını hatırlatan bir uyarı gösterilir; SözleşmeAI'dan çıkan bir metin noterde yapılan satışın yerini tutmaz."
+          },
+          "q3": {
+            "question": "Araç satışında sözlü anlaşma yeterli mi?",
+            "answer": "Hayır. Sözlü ya da noter dışında yazılı bir anlaşma geçerli bir satış ve devir sağlamaz; kanun noterde yapılmayan satış ve devirleri geçersiz sayar."
+          }
+        },
+        "cta": {
+          "note": "SözleşmeAI'da araç satışı için hazır şablon yok; kira, iş, gizlilik ve hizmet sözleşmelerini ise birkaç dakikada taslak hâline getirebilirsin.",
+          "label": "SözleşmeAI'ın hazırladığı sözleşme türlerine göz at"
+        }
+      }
     }
   },
   "legal": {

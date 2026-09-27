@@ -20,6 +20,8 @@ const ROUTES = [
   "/tr/contact",
   "/tr/terms",
   "/tr/privacy",
+  "/tr/guides",
+  "/tr/guides/kira-sozlesmesinde-neler-olmali",
   "/tr/login",
   "/tr/signup",
   "/tr/dashboard",

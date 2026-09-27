@@ -1,7 +1,14 @@
 import type { MetadataRoute } from "next";
 
 import { routing } from "@/i18n/routing";
-import { INDEXABLE_ROUTES, localeLanguages, localeUrl, type IndexableRoute } from "@/lib/seo/alternates";
+import {
+  INDEXABLE_ROUTES,
+  localeLanguages,
+  localeUrl,
+  type IndexableRoute,
+  type StaticRoute,
+} from "@/lib/seo/alternates";
+import { GUIDES } from "@/components/guides/guides";
 
 /**
  * `/sitemap.xml`.
@@ -16,36 +23,69 @@ import { INDEXABLE_ROUTES, localeLanguages, localeUrl, type IndexableRoute } fro
  * `metadataBase` burada erişilebilir değil, Next `<loc>` ve her `hreflang`
  * href'ini HAM basıyor. `localeUrl()` zaten mutlak dönüyor.
  *
- * `lastModified` BİLEREK YOK. Elde yalnızca "son dağıtım zamanı" var; içeriği
- * değişmemiş bir sayfaya her derlemede yeni bir tarih basmak Google'a yanlış
- * bilgi vermek olur ve alanın tamamen yok sayılmasına yol açar. Rehber
- * sayfaları (kendi `updatedAt` alanını taşıyacak) eklendiğinde geri gelir.
+ * `lastModified` yalnızca rehber sayfalarında basılır, kendi `updatedAt`
+ * alanlarından (`GUIDES`) — diğer her rota için hâlâ BİLEREK YOK: elde
+ * yalnızca "son dağıtım zamanı" var, içeriği değişmemiş bir sayfaya her
+ * derlemede yeni bir tarih basmak Google'a yanlış bilgi vermek olur ve
+ * alanın tamamen yok sayılmasına yol açar.
  */
 
-/** Tarayıcıya "bu sayfa ne kadar önemli" sinyali; landing 1, yasal metinler en düşük. */
-const PRIORITY: Record<IndexableRoute, number> = {
+/**
+ * Tarayıcıya "bu sayfa ne kadar önemli" sinyali; landing 1, yasal metinler en
+ * düşük. Yalnızca SABİT rotalar için tam bir `Record` — rehber detay
+ * sayfalarının hepsi aynı varsayılanı paylaşır (`GUIDE_PRIORITY`/
+ * `GUIDE_CHANGE_FREQUENCY`), böylece yeni bir rehber `guides.ts`teki listeye
+ * bir slug eklemekle sitemap'e otomatik doğru değerle girer — bu dosyaya
+ * dokunmaya gerek kalmaz.
+ */
+const STATIC_PRIORITY: Record<StaticRoute, number> = {
   "": 1,
   "/about": 0.6,
   "/contact": 0.5,
   "/terms": 0.3,
   "/privacy": 0.3,
+  "/guides": 0.6,
 };
+const GUIDE_PRIORITY = 0.6;
 
-const CHANGE_FREQUENCY: Record<IndexableRoute, MetadataRoute.Sitemap[number]["changeFrequency"]> = {
+const STATIC_CHANGE_FREQUENCY: Record<StaticRoute, MetadataRoute.Sitemap[number]["changeFrequency"]> = {
   "": "weekly",
   "/about": "monthly",
   "/contact": "yearly",
   "/terms": "yearly",
   "/privacy": "yearly",
+  "/guides": "weekly",
 };
+const GUIDE_CHANGE_FREQUENCY: MetadataRoute.Sitemap[number]["changeFrequency"] = "monthly";
+
+function isStaticRoute(path: IndexableRoute): path is StaticRoute {
+  return path in STATIC_PRIORITY;
+}
+
+function priorityFor(path: IndexableRoute): number {
+  return isStaticRoute(path) ? STATIC_PRIORITY[path] : GUIDE_PRIORITY;
+}
+
+function changeFrequencyFor(path: IndexableRoute): MetadataRoute.Sitemap[number]["changeFrequency"] {
+  return isStaticRoute(path) ? STATIC_CHANGE_FREQUENCY[path] : GUIDE_CHANGE_FREQUENCY;
+}
+
+/** Rehber yolu -> o rehberin kendi `updatedAt`i. Sabit rotalarda anahtar yok. */
+const GUIDE_UPDATED_AT: Partial<Record<IndexableRoute, string>> = Object.fromEntries(
+  GUIDES.map((guide) => [`/guides/${guide.slug}`, guide.updatedAt]),
+);
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return INDEXABLE_ROUTES.flatMap((path) =>
-    routing.locales.map((locale) => ({
-      url: localeUrl(locale, path),
-      changeFrequency: CHANGE_FREQUENCY[path],
-      priority: PRIORITY[path],
-      alternates: { languages: localeLanguages(path) },
-    })),
+    routing.locales.map((locale) => {
+      const lastModified = GUIDE_UPDATED_AT[path];
+      return {
+        url: localeUrl(locale, path),
+        changeFrequency: changeFrequencyFor(path),
+        priority: priorityFor(path),
+        ...(lastModified ? { lastModified } : {}),
+        alternates: { languages: localeLanguages(path) },
+      };
+    }),
   );
 }

@@ -63,10 +63,22 @@ Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
 - [Home (EN)](${origin}/en): aynı sayfanın İngilizcesi.
 - [Hakkında](${origin}/tr/about): ürünün hangi yaklaşımı seçtiği ve neyi
   bilerek yapmadığı.
+- [Rehber](${origin}/tr/guides): sözleşme türleri hakkında sık sorulan
+  sorulara kısa, doğrudan cevaplar.
 - [Fiyatlandırma](${origin}/tr#pricing): güncel fiyat yalnızca burada yazar.
 - [Kullanım koşulları](${origin}/tr/terms)
 - [Gizlilik](${origin}/tr/privacy)
 - [İletişim](${origin}/tr/contact)
+
+## Rehber
+
+- [Kira sözleşmesinde neler olmalı, kaç nüsha?](${origin}/tr/guides/kira-sozlesmesinde-neler-olmali)
+- [Belirli süreli iş sözleşmesi ne zaman yazılı olmalı?](${origin}/tr/guides/belirli-sureli-is-sozlesmesi-ne-zaman-yazili-olmali)
+- [Gizlilik sözleşmesi (NDA) nedir, neler içerir?](${origin}/tr/guides/gizlilik-sozlesmesi-nda-nedir)
+- [Serbest çalışan hizmet sözleşmesi nasıl yapılır?](${origin}/tr/guides/serbest-calisan-hizmet-sozlesmesi-nasil-yapilir)
+- [Araç satış sözleşmesi noterde mi yapılmalı?](${origin}/tr/guides/arac-satis-sozlesmesi-noterde-mi-yapilmali):
+  hazır şablonu yoktur; noter şartını ve hiçbir metnin notere
+  gitmenin yerini tutmadığını anlatır.
 
 ## Nasıl çalışır
 

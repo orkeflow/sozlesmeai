@@ -1,17 +1,26 @@
 {
-  "lastRun": "2026-09-24",
-  "lastRunMode": "setup",
+  "lastRun": "2026-09-27",
+  "lastRunMode": "audit (guides.* public pages, both locales)",
   "draftingFlow": "docs/legal/drafting-flow.md",
   "engineSpec": "ai-contract-interview-engine.md (restored 2026-09-24 from cb8a260; deleted in 134eb0a; cited by section number from src/lib/contracts/interview/*)",
-  "lastGateResult": "check:templates green (4 templates, tr/en parallel); check:i18n green; section_keys verified against the DB for all four codes, exact match",
+  "lastGateResult": "check:templates green (4 templates); check:i18n green (1239 keys) before and after; tsc --noEmit exit 0 after rm tsconfig.tsbuildinfo; eslint clean on guides.ts",
   "sectionKeysVerifiedAt": "2026-09-24",
   "jurisdiction": "TR",
   "templates": {
     "rental": {
       "contractTypeCode": "rental",
       "lastAudited": null,
-      "openProposals": ["subject", "rent", "deposit", "term", "increase", "payment"],
-      "newArticlesProposed": ["increase"],
+      "openProposals": [
+        "subject",
+        "rent",
+        "deposit",
+        "term",
+        "increase",
+        "payment"
+      ],
+      "newArticlesProposed": [
+        "increase"
+      ],
       "liveDefects": [
         "deposit article states the deposit is paid directly to the landlord; TBK 342 requires a blocked time-deposit account and caps it at three months' rent",
         "term article says either party may end the contract at expiry and sets 30 days' notice; TBK 347/1 denies the landlord that ground and sets a 15-day floor for the tenant"
@@ -20,15 +29,30 @@
     "employment": {
       "contractTypeCode": "employment",
       "lastAudited": null,
-      "openProposals": ["start_date", "salary", "working_hours", "leave", "workplace"],
+      "openProposals": [
+        "start_date",
+        "salary",
+        "working_hours",
+        "leave",
+        "workplace"
+      ],
       "newArticlesProposed": [],
       "liveDefects": []
     },
     "nda": {
       "contractTypeCode": "nda",
       "lastAudited": null,
-      "openProposals": ["confidential_information", "remedies", "return_destruction", "term", "mutual"],
-      "newArticlesProposed": ["return_destruction", "mutual"],
+      "openProposals": [
+        "confidential_information",
+        "remedies",
+        "return_destruction",
+        "term",
+        "mutual"
+      ],
+      "newArticlesProposed": [
+        "return_destruction",
+        "mutual"
+      ],
       "liveDefects": []
     },
     "service": {
@@ -43,19 +67,53 @@
         "confidentiality",
         "liability"
       ],
-      "newArticlesProposed": ["independence", "term_end", "intellectual_property", "confidentiality"],
+      "newArticlesProposed": [
+        "independence",
+        "term_end",
+        "intellectual_property",
+        "confidentiality"
+      ],
       "liveDefects": []
     }
   },
   "openItems": [
-    "Every row in statutes.md is still repo-asserted — none has been verified against the current text of the legislation. New clause text may not be written on an unverified row.",
+    "statutes.md: form/validity/venue rows used by the guides are verified 2026-09-27 (see statutesVerified); TBK 237, 583, 584, TTK 595, HMK 12, HMK 17, İş Mah. K. 6, the lease core (TBK 339 ff., 342, 344, 347, 352), 6502 SK and KVKK rows are still repo-asserted. The lease core gates the two rental live-defect fixes.",
     "23 hand-written revision proposals sit unapplied in Hazir Sablonlar/_oneriler/ (rental 6, service 7, employment 5, nda 5), dated 2026-09-18 and never triaged.",
     "Seven proposed articles do not exist yet and each needs a section_keys migration: rental.increase, nda.return_destruction, nda.mutual, service.independence, service.term_end, service.intellectual_property, service.confidentiality.",
     "legal.entity.address is empty — KVKK art. 10 disclosure is incomplete. Launch blocker, not a polish item.",
     "TYPE_RULES_TR/EN in interview-prompts.ts carry one sentence of substantive law per contract type and have never been reviewed against statutes.md.",
     "TYPE_RULES_TR.rental tells the model rent escalation is a commonly asked point, but there is no rent_increase field in registry.ts and no increase article in rental.ts — the AI path can neither collect nor print the fact TBK 344 turns on. Fix alongside the pending _oneriler/rental proposals: registry field + article + section_keys migration.",
-    "property_type is documented as the branching example but getFields is a flat lookup (code ? REGISTRY[code] : UNTYPED) — residential and commercial ask the identical thirteen fields. Either branch the list or correct the comment and TYPE_RULES."
+    "property_type is documented as the branching example but getFields is a flat lookup (code ? REGISTRY[code] : UNTYPED) — residential and commercial ask the identical thirteen fields. Either branch the list or correct the comment and TYPE_RULES.",
+    "Product-fact discrepancy (product decision): the AI path produces draft text for form-bound codes (TYPE_RULES.vehicle_sale collects plate/chassis, /draft has no form-bound refusal, formRequirement.kinds.notarized says use as preparation, PDF confirm offers download). llms.txt (Ne YAPMAZ + guide-list line) and CLAUDE.md say the product does not produce these types. Either refuse in /draft or reword those surfaces to \"no template; warns\". Guides already reworded.",
+    "Guide CTA (lease) sends traffic to the landing demo, whose rental scenario seeds deposit_amount and therefore prints the TBK 342-defective deposit article and the TBK 347/1-defective term article. Raises priority of the rental clause fixes.",
+    "service template is titled Hizmet Sözleşmesi, which in TBK 393 terms names the employment contract; note alongside the pending _oneriler/service independence proposal."
   ],
   "pendingMigrations": [],
-  "appliedByAgent": []
+  "appliedByAgent": [],
+  "statutesVerified": {
+    "date": "2026-09-27",
+    "rows": [
+      "TBK 12",
+      "HMK 200",
+      "İş K. 8/1",
+      "İş K. 8/2",
+      "İş K. 8/3",
+      "İş K. 11/1",
+      "2918 SK 20/d",
+      "TBK 393",
+      "TBK 470",
+      "TBK 502",
+      "FSEK 52"
+    ],
+    "caveat": "mevzuat.gov.tr unreachable from this machine on 2026-09-27; Lexpera consolidated texts and agreeing verbatim reproductions used. Re-check against mevzuat.gov.tr when reachable."
+  },
+  "guides": {
+    "lastAudited": "2026-09-27",
+    "scope": "messages/{tr,en}.json guides.* + src/components/guides/guides.ts",
+    "citationsRemoved": [],
+    "status": "fixed in place, uncommitted"
+  },
+  "sharedCopyLiveDefects": [
+    "formRequirement.documentNote.written_mandatory (tr+en) is unconditional and says the document has no effect until signed — printed on every employment document, preview and PDF; contradicts İş K. 8/1 conditionality and asserts a validity consequence 8/2 does not state. formRequirement.kinds.written_mandatory second sentence is unconditional in the same way. See log 2026-09-27 finding A."
+  ]
 }

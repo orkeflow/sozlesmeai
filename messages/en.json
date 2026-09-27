@@ -277,6 +277,7 @@
       "how": "How it works",
       "pricing": "Pricing",
       "faq": "FAQ",
+      "guides": "Guides",
       "about": "About",
       "contact": "Contact",
       "privacy": "Privacy",
@@ -388,6 +389,216 @@
         "generic": "The message could not be sent. You can email the address above directly."
       },
       "privacyLink": "Privacy Policy"
+    }
+  },
+  "guides": {
+    "index": {
+      "title": "Contract guide",
+      "metaTitle": "Contract guide: frequently asked questions",
+      "metaDescription": "Short, direct answers to common questions about lease, employment, NDA and service agreements — plus which contract types SözleşmeAI has ready-made templates for, and which it does not.",
+      "intro": "Short, direct answers to the questions asked most often when drafting a contract. Each guide is about something SözleşmeAI genuinely does, or deliberately does not do."
+    },
+    "disclaimer": "This guide is for general information only. It is not legal advice and does not guarantee any contract's validity. For questions specific to your situation, consult a legal professional.",
+    "detail": {
+      "faqTitle": "Frequently asked questions",
+      "backToIndex": "Back to all guides"
+    },
+    "items": {
+      "leaseEssentials": {
+        "title": "What should a lease agreement include, and how many copies are needed?",
+        "metaTitle": "Lease agreement essentials and copy count",
+        "metaDescription": "What a lease agreement should include, how many copies are signed in practice, and why the signed copy matters as evidence (Code of Civil Procedure art. 200) — a SözleşmeAI guide.",
+        "teaser": "Parties, subject, rent, term and copy count — the essential clauses of a lease agreement.",
+        "answer": "Writing down the parties' identity, the address and intended use of the property, the rent amount and payment day, the lease term and the delivery condition prevents later disputes. In practice a lease is signed in two copies, one kept by the tenant and one by the landlord; because legal transactions above the statutory value threshold must, as a rule, be proven by a written instrument (Code of Civil Procedure art. 200), each party should keep its own signed copy.",
+        "sections": {
+          "s1": {
+            "heading": "The essential clauses of a lease agreement",
+            "body": "The parties clause states the landlord's and tenant's full name or title and their ID or tax number. The subject clause states the property's address, nature and intended use (residential or commercial). The rent clause states the amount, payment day and payment method; the term clause states the start date and duration."
+          },
+          "s2": {
+            "heading": "How many copies, and who keeps them",
+            "body": "In practice a lease agreement is signed in two copies, and each party keeps its own signed copy. The practical point is evidence: legal transactions above the statutory value threshold must, as a rule, be proven by a written instrument, not by witnesses (Code of Civil Procedure art. 200). A party without a signed copy may struggle to prove what the agreement says if a dispute arises. Agreements with more parties can be signed in as many copies as there are parties."
+          },
+          "s3": {
+            "heading": "How SözleşmeAI drafts a lease agreement",
+            "body": "SözleşmeAI's ready-made lease template asks, through a form, for the parties' names and ID or tax numbers, the property's address, the rent, the payment day and method, the start date and the term; a required field you leave blank appears in the document as a clear placeholder, never as an invented value. The template has no separate field for the property's nature and intended use, so add those while editing the draft. You can edit the draft freely before it becomes a PDF."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "How many copies should a lease agreement have?",
+            "answer": "In practice two; one signed copy goes to the tenant and one to the landlord. Because legal transactions above the statutory value threshold must, as a rule, be proven by a written instrument (Code of Civil Procedure art. 200), keeping your own signed copy makes things easier if a dispute arises."
+          },
+          "q2": {
+            "question": "Does a lease agreement need to be notarized?",
+            "answer": "No. Lease agreements are generally free of form requirements under Turkish law (Code of Obligations art. 12); a written agreement signed by both parties is enough, no notary is required."
+          },
+          "q3": {
+            "question": "What information should never be missing from a lease agreement?",
+            "answer": "The parties' identity, the property's address and intended use, the rent amount and payment day, and the lease term and start date — missing any one of these makes the agreement harder to apply."
+          }
+        },
+        "cta": {
+          "note": "You can turn your lease into a draft on SözleşmeAI's demo, on a real A4 document, with no account.",
+          "label": "Try the lease demo"
+        }
+      },
+      "fixedTermEmploymentWrittenForm": {
+        "title": "When must a fixed-term employment contract be in writing?",
+        "metaTitle": "When employment contracts must be in writing",
+        "metaDescription": "When Turkish law requires a written employment contract, under Labour Act art. 8 and art. 11, and when an oral agreement is enough — a SözleşmeAI guide.",
+        "teaser": "Which employment contracts the law requires in writing, and which it does not.",
+        "answer": "Under the Turkish Labour Act, an employment contract is not subject to a special form unless the law provides otherwise; an oral agreement has legal effect (Labour Act art. 8/1). The law requires writing in two cases: contracts with a term of one year or longer (Labour Act art. 8/2) and fixed-term employment contracts (Labour Act art. 11/1). Whether your contract falls into either case depends on its term and type.",
+        "sections": {
+          "s1": {
+            "heading": "The rule: employment contracts are free of form",
+            "body": "The Labour Act states that an employment contract is not subject to a special form unless the law provides otherwise (art. 8/1); an oral agreement has legal effect. Where no written contract is made, the employer must give the employee, within two months at the latest, a written document setting out the working conditions, the basic wage and the rules that apply on termination; fixed-term contracts of up to one month are exempt (art. 8/3). A written contract also makes it easier to prove what was agreed on pay, working hours and job duties if a dispute arises."
+          },
+          "s2": {
+            "heading": "When written form becomes mandatory",
+            "body": "A contract with a term of one year or longer must be made in writing (Labour Act art. 8/2). The Act also defines a fixed-term employment contract as one made in writing, for fixed-term work or tied to objective conditions such as the completion of a specific job or the occurrence of a specific event (Labour Act art. 11/1). So a fixed-term contract, however short, must be in writing and rest on an objective condition. Outside these two cases the law requires no written form; still, for a long-running working relationship, putting the contract in writing and keeping the signed copies is the soundest course."
+          },
+          "s3": {
+            "heading": "How SözleşmeAI shows this warning",
+            "body": "On SözleşmeAI, every document of the employment contract type carries a reminder of when written form is mandatory; you assess whether your contract falls into one of those cases. The reminder is informational; it does not guarantee the contract's validity."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "Must an indefinite-term employment contract be in writing?",
+            "answer": "As a rule, no (Labour Act art. 8/1). But the law requires writing for contracts with a term of one year or longer (Labour Act art. 8/2), so for a working relationship expected to last, a written contract is the safest course. Where there is no written contract, the employer must provide a written statement of the working conditions within two months at the latest (Labour Act art. 8/3)."
+          },
+          "q2": {
+            "question": "Does a short fixed-term employment contract still need to be in writing?",
+            "answer": "Yes. The Labour Act defines a fixed-term employment contract as one made in writing and tied to objective conditions (Labour Act art. 11/1); a short term does not change that."
+          },
+          "q3": {
+            "question": "Can SözleşmeAI draft an employment contract?",
+            "answer": "Yes, with the ready-made employment template or by describing it in your own words. Every document of the employment contract type shows a reminder of when written form is mandatory."
+          }
+        },
+        "cta": {
+          "note": "You can turn your employment contract into a draft with SözleşmeAI's ready-made template in a few minutes.",
+          "label": "Browse the employment contract template"
+        }
+      },
+      "ndaBasics": {
+        "title": "What is an NDA (confidentiality agreement) and what does it cover?",
+        "metaTitle": "What is an NDA and what does it cover?",
+        "metaDescription": "What a non-disclosure agreement (NDA) is for, which clauses it should include, and when it is typically signed — a SözleşmeAI guide.",
+        "teaser": "The definition of confidential information, exceptions, duration — the essential clauses of an NDA.",
+        "answer": "A non-disclosure agreement (NDA) commits one party not to share information disclosed by the other — commercial, technical or personal — with third parties, and to use it only for the agreed purpose. It typically covers the definition of confidential information, exceptions, duration, and consequences of a breach; common in hiring, investor talks and vendor relationships.",
+        "sections": {
+          "s1": {
+            "heading": "What an NDA should include",
+            "body": "An NDA typically defines what counts as confidential information, how long the confidentiality lasts, who the information may be shared with, and what falls outside its scope (for example, information already public). A separate clause usually sets out what happens if the agreement is breached."
+          },
+          "s2": {
+            "heading": "One-sided or mutual",
+            "body": "A one-way NDA is enough when only one party discloses information. When both sides share information — as in a partnership or investment discussion — a mutual (two-way) NDA is the better fit. Which party is bound should be clear from the start. SözleşmeAI's ready-made NDA template is one-way (Disclosing Party and Receiving Party); for a mutual NDA you need to edit the draft accordingly."
+          },
+          "s3": {
+            "heading": "When an NDA is typically needed",
+            "body": "An NDA is commonly used before a job interview, an investor pitch, the start of work with a vendor or consultant, and alongside an employment contract. Turkish law generally imposes no form requirement on contracts (Code of Obligations art. 12); an NDA does not have to be in writing, though writing it down makes it easier to prove."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "Is signing an NDA mandatory?",
+            "answer": "No, but signing a written NDA before sharing confidential information makes it clear what counts as confidential and what happens if it is disclosed."
+          },
+          "q2": {
+            "question": "How long should an NDA last?",
+            "answer": "It depends on the information shared; many NDAs keep the confidentiality obligation running for a set period — often two to five years — after the agreement itself ends."
+          },
+          "q3": {
+            "question": "What is the difference between a one-way and a mutual NDA?",
+            "answer": "In a one-way NDA only one party discloses information and only that party is protected; in a mutual NDA both parties disclose information and both carry the same obligation."
+          }
+        },
+        "cta": {
+          "note": "You can turn your NDA into a draft with SözleşmeAI's ready-made template in a few minutes.",
+          "label": "Browse the NDA template"
+        }
+      },
+      "freelanceServiceAgreement": {
+        "title": "How do you draw up a freelance service agreement?",
+        "metaTitle": "How to draw up a freelance service agreement",
+        "metaDescription": "What a service agreement between a freelancer and a client should include, and how it differs from an employment contract — a SözleşmeAI guide.",
+        "teaser": "Scope, fee, delivery terms and IP — the essential clauses of a freelancer's service agreement.",
+        "answer": "An agreement between a freelancer and a client governs an independent working relationship, and should state the scope of work, the fee, the payment schedule, delivery terms, and who owns the intellectual property in the resulting work. Turkish law generally imposes no special form on such an agreement (Code of Obligations art. 12); however, a transfer of the economic rights in a work must be made in writing, so a written agreement is recommended.",
+        "sections": {
+          "s1": {
+            "heading": "What a service agreement should include",
+            "body": "The agreement should spell out what the work is (scope and deliverables), the fee and payment schedule, the completion timeline, how revisions and delays are handled, and who owns the intellectual property in the resulting work — code, design or text."
+          },
+          "s2": {
+            "heading": "How it differs from an employment contract",
+            "body": "In the Turkish Code of Obligations, the term \"hizmet sözleşmesi\" (literally \"service contract\") names the relationship in which a worker works dependently for an employer — that is, the employment contract. What everyday language calls a freelance \"service agreement\" is usually either a contract for work (eser sözleşmesi), where a result is delivered, or a mandate (vekâlet sözleşmesi), where a task is carried out with due care. What decides is the actual relationship, not the contract's name: if the freelancer works under the client's instructions and during hours the client sets, the relationship may be treated as employment."
+          },
+          "s3": {
+            "heading": "How to draw one up with SözleşmeAI",
+            "body": "SözleşmeAI's ready-made service agreement template asks, through a form, for the scope of work, the fee, the payment schedule, and the start and end dates; describing the same details in your own words collects them through a structured interview instead. A field you leave blank is never invented — it is marked clearly in the document. The template has no separate intellectual property clause, so add one while editing the draft."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "Is a freelance service agreement the same as an employment contract?",
+            "answer": "No. The key difference is dependency: in an employment contract the employee follows the employer's instructions, while in a freelance agreement the freelancer decides their own working method and schedule. Whatever the agreement is called, if the work is in fact dependent, the relationship may be treated as employment."
+          },
+          "q2": {
+            "question": "How should the fee be stated in the agreement?",
+            "answer": "State the amount, the currency, the payment schedule (for example on delivery or monthly), and what happens if payment is late."
+          },
+          "q3": {
+            "question": "How should intellectual property be handled in the agreement?",
+            "answer": "State clearly which party owns the resulting work — code, design or text — and from what point the transfer takes effect, for example once payment is complete. A transfer of the economic rights in a work must be in writing and must list each transferred right (for example reproduction, distribution, adaptation) separately; a general \"all rights are transferred\" sentence may not satisfy that requirement."
+          }
+        },
+        "cta": {
+          "note": "You can try a service agreement on SözleşmeAI's demo, on a real A4 document, with no account.",
+          "label": "Try the service agreement demo"
+        }
+      },
+      "vehicleSaleNotary": {
+        "title": "Does a vehicle sale contract have to be notarized?",
+        "metaTitle": "Does a vehicle sale have to be notarized?",
+        "metaDescription": "Why Turkish law requires a notary for a vehicle sale under Law 2918 art. 20/d, and why SözleşmeAI has no ready-made template for this contract type.",
+        "teaser": "Why a vehicle sale needs a notary, and why SözleşmeAI has no ready-made template for this contract type.",
+        "answer": "Yes. Under Law 2918 art. 20/d, every sale and transfer of a registered vehicle is carried out by a notary, and sales and transfers not carried out by a notary are invalid. SözleşmeAI has no ready-made template for this type, and no text produced by SözleşmeAI replaces a sale made at the notary.",
+        "sections": {
+          "s1": {
+            "heading": "Why a notary is required",
+            "body": "Under Law 2918 art. 20/d, sales and transfers of registered vehicles are carried out by notaries, and the law states expressly that any sale or transfer not carried out by a notary is invalid. This makes a vehicle sale one of the exceptional contract types the law binds to a special form — unlike a lease or service agreement, which are, as a rule, free of form."
+          },
+          "s2": {
+            "heading": "What happens to a sale agreement signed outside a notary",
+            "body": "Because the law treats a sale made outside a notary as invalid, a sale agreement drawn up and signed privately between the parties — by hand or on a computer — does not stand in for a valid sale or transfer and does not transfer ownership. At most, such a text can note the terms the parties discussed before going to the notary (price, delivery date, the vehicle's condition); the sale and transfer itself must be made at the notary."
+          },
+          "s3": {
+            "heading": "What SözleşmeAI does and does not do for vehicle sales",
+            "body": "SözleşmeAI has no ready-made template for a vehicle sale, a sale of immovable property, a limited company share transfer, or a surety agreement — each of these is bound to a special form required by law. If you describe one of these types in your own words, the contract screen shows a warning naming the form that is required; any text produced there does not replace that form. The ready-made templates cover lease, employment, NDA and service agreements, none of which has to be made before an official authority such as a notary or the land registry."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "Is a vehicle sale agreement made outside a notary valid?",
+            "answer": "No. Law 2918 art. 20/d states that any sale or transfer not carried out by a notary is invalid; a valid sale and transfer has to be made at the notary."
+          },
+          "q2": {
+            "question": "Can SözleşmeAI draft a vehicle sale contract?",
+            "answer": "SözleşmeAI has no ready-made template for a vehicle sale. If you describe one in your own words, the contract screen shows a reminder of the notary requirement; a text produced by SözleşmeAI does not replace a sale made at the notary."
+          },
+          "q3": {
+            "question": "Is an oral agreement enough for a vehicle sale?",
+            "answer": "No. Neither an oral agreement nor a written one made outside a notary achieves a valid sale and transfer; the law treats sales and transfers not made at a notary as invalid."
+          }
+        },
+        "cta": {
+          "note": "SözleşmeAI has no ready-made template for a vehicle sale, but it can turn a lease, employment, NDA or service agreement into a draft in a few minutes.",
+          "label": "See what SözleşmeAI can draft"
+        }
+      }
     }
   },
   "legal": {

@@ -24,13 +24,33 @@
  * `src/lib/seo/alternates.ts` ve `src/app/robots.ts` içindeki listeleri ELLE
  * AYNALAR — `check-pdf.mjs` Chromium bayraklarını nasıl aynalıyorsa öyle: düz
  * Node'dan `@/` takma adı ve `server-only` çözülmüyor.
+ *
+ * REHBER SLUG'LARI da elle aynalanıyor (`src/components/guides/guides.ts` →
+ * `GUIDE_SLUGS`): yeni bir rehber eklenince bu liste de güncellenir.
  */
 import { argv } from "node:process";
 
 const DEFAULT_URL = "https://sozlesmeai.com";
 
+/** `src/components/guides/guides.ts` → `GUIDE_SLUGS` ile elle aynı tutulur. */
+const GUIDE_SLUGS = [
+  "kira-sozlesmesinde-neler-olmali",
+  "belirli-sureli-is-sozlesmesi-ne-zaman-yazili-olmali",
+  "gizlilik-sozlesmesi-nda-nedir",
+  "serbest-calisan-hizmet-sozlesmesi-nasil-yapilir",
+  "arac-satis-sozlesmesi-noterde-mi-yapilmali",
+];
+
 /** Dizine girmesi BEKLENEN rotalar (locale öneki hariç). */
-const INDEXABLE_ROUTES = ["", "/about", "/contact", "/terms", "/privacy"];
+const INDEXABLE_ROUTES = [
+  "",
+  "/about",
+  "/contact",
+  "/terms",
+  "/privacy",
+  "/guides",
+  ...GUIDE_SLUGS.map((slug) => `/guides/${slug}`),
+];
 
 /** Dizine GİRMEMESİ gereken, oturum istemeden açılabilen örnek rotalar. */
 const NOINDEX_ROUTES = ["/login", "/signup", "/s/gecersiz-token-denemesi"];

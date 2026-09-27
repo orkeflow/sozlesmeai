@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { routing } from "@/i18n/routing";
 import { siteOrigin } from "@/lib/site-url";
+import { GUIDE_SLUGS, type GuideSlug } from "@/components/guides/guides";
 
 /**
  * Canonical + hreflang üretimi — ARAMA MOTORUNA AÇIK rotalar için.
@@ -19,15 +20,32 @@ import { siteOrigin } from "@/lib/site-url";
  */
 
 /**
+ * Sabit (rehber DIŞI) rotalar. Yollar iki dilde de aynı (`/tr/about`,
+ * `/en/about`) — `routing.ts`te `pathnames` haritası yok ve eklemek ayrı bir
+ * refactor. `""` landing.
+ */
+const STATIC_ROUTES = ["", "/about", "/contact", "/terms", "/privacy", "/guides"] as const;
+export type StaticRoute = (typeof STATIC_ROUTES)[number];
+
+/**
+ * Bir rehberin URL'i, `guides.ts`teki `GuideSlug` birleşiminden ÜRETİLEN bir
+ * şablon-değişmez tip — elle yazılmış bir ikinci liste değil. `GUIDE_SLUGS`
+ * tek kaynak: sitemap, hreflang, canonical ve `check-seo.mjs`in elle aynalanan
+ * kopyası hep oradan besleniyor (yeni bir rehber eklemek `guides.ts`teki
+ * diziye bir slug eklemek demek).
+ */
+export type GuideRoute = `/guides/${GuideSlug}`;
+
+/**
  * Dizine girecek rotaların TAMAMI. Burada olmayan her şey `robots.ts`te
  * kapalı ve ilgili layout'ta `noindex`.
- *
- * `""` landing. Yollar iki dilde de aynı (`/tr/about`, `/en/about`) —
- * `routing.ts`te `pathnames` haritası yok ve eklemek ayrı bir refactor.
  */
-export const INDEXABLE_ROUTES = ["", "/about", "/contact", "/terms", "/privacy"] as const;
+export type IndexableRoute = StaticRoute | GuideRoute;
 
-export type IndexableRoute = (typeof INDEXABLE_ROUTES)[number];
+export const INDEXABLE_ROUTES: readonly IndexableRoute[] = [
+  ...STATIC_ROUTES,
+  ...GUIDE_SLUGS.map((slug): GuideRoute => `/guides/${slug}`),
+];
 
 /**
  * `https://site/tr/about` — tek bir dilin mutlak adresi.

@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { JsonLd } from "@/components/seo/json-ld";
 import { FAQ_ITEMS } from "@/components/landing/faq-section";
+import type { Guide } from "@/components/guides/guides";
 import { usdAmountFromLabel } from "@/lib/payments/try-display";
 import { localeUrl, type IndexableRoute } from "@/lib/seo/alternates";
 import { siteOrigin } from "@/lib/site-url";
@@ -120,6 +121,58 @@ export async function LandingStructuredData({ locale }: { locale: string }) {
             "@type": "Question",
             name: tFaq(`items.${key}.question`),
             acceptedAnswer: { "@type": "Answer", text: tFaq(`items.${key}.answer`) },
+          })),
+        },
+      ]}
+    />
+  );
+}
+
+/**
+ * Rehber detay sayfası: `Article` + o sayfaya özgü `FAQPage`.
+ *
+ * Landing'in `LandingStructuredData`sından farkı: burada `FAQPage` tek bir
+ * sabit listeden değil, HER rehberin KENDİ `faq` dizisinden besleniyor —
+ * ekranda `GuideView`in bastığı S/C bloğuyla birebir aynı kaynak (guides.ts),
+ * ekranda olmayan bir soru şemaya asla sızmaz.
+ *
+ * `t` NAMESPACE'SİZ: `guide.*Key` alanları TAM yol tutuyor (bkz. guides.ts).
+ */
+export async function GuideStructuredData({
+  locale,
+  guide,
+}: {
+  locale: string;
+  guide: Guide;
+}) {
+  const t = await getTranslations({ locale });
+  const url = localeUrl(locale, `/guides/${guide.slug}`);
+
+  return (
+    <JsonLd
+      data={[
+        {
+          "@context": "https://schema.org",
+          "@type": "Article",
+          "@id": `${url}#article`,
+          headline: t(guide.titleKey),
+          description: t(guide.metaDescriptionKey),
+          inLanguage: locale,
+          datePublished: guide.updatedAt,
+          dateModified: guide.updatedAt,
+          author: { "@id": ORGANIZATION_ID },
+          publisher: { "@id": ORGANIZATION_ID },
+          mainEntityOfPage: url,
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "@id": `${url}#faq`,
+          inLanguage: locale,
+          mainEntity: guide.faq.map((item) => ({
+            "@type": "Question",
+            name: t(item.questionKey),
+            acceptedAnswer: { "@type": "Answer", text: t(item.answerKey) },
           })),
         },
       ]}

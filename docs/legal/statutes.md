@@ -34,6 +34,7 @@ available here. When in doubt, write the clause without the citation.
 | 2918 SK | Karayolları Trafik Kanunu (2918) |
 | 6502 SK | Tüketicinin Korunması Hakkında Kanun (6502) |
 | KVKK | Kişisel Verilerin Korunması Kanunu (6698) |
+| FSEK | Fikir ve Sanat Eserleri Kanunu (5846) |
 
 Citation style follows the surface, not this file: `TBK m.237` on Turkish surfaces,
 `TBK art. 237` on English ones.
@@ -42,15 +43,16 @@ Citation style follows the surface, not this file: `TBK m.237` on Turkish surfac
 
 | Provision | Effect (one line) | Mandatory? | Used by | Status |
 | --- | --- | --- | --- | --- |
-| TBK 12 | Form freedom is the rule; a special form is required only where the law says so. | — | The whole product's premise. `CLAUDE.md` "Form requirements"; `form-requirement.ts` `simple_written` | `repo-asserted` |
+| TBK 12 | Form freedom is the rule; a special form is required only where the law says so (12/1). A form the law prescribes is, as a rule, a validity form; a contract made without it has no effect (12/2). | — | The whole product's premise. `CLAUDE.md` "Form requirements"; `form-requirement.ts` `simple_written`; `guides.items.{leaseEssentials,ndaBasics,freelanceServiceAgreement}` | `verified 2026-09-27` — Lexpera consolidated text (version in force 31.07.2026), both paragraphs read verbatim |
 | TBK 237 | Sale of immovable property is valid only by official deed at the land registry. | yes | `contract_types.form_requirement = official_deed` for `real_estate_sale`; `messages/*.json` → `formRequirement.kinds.official_deed`; `interview-prompts.ts` TYPE_RULES | `repo-asserted` |
 | TBK 583 | Suretyship requires writing, plus the maximum amount, the date and any joint-surety wording **in the surety's own handwriting**. | yes | `form_requirement = handwritten_surety`; `interview/registry.ts` surety field set; TYPE_RULES | `repo-asserted` |
 | TBK 584 | A married surety needs the spouse's written consent. | yes | `formRequirement` warning copy; `surety` section key `spousal_consent` | `repo-asserted` |
 | TTK 595 | Transfer of a **limited company** share: written form plus notary-certified signatures, and general assembly approval. Does not apply to anonim şirket shares. | yes | `form_requirement = notarized` for `limited_share_transfer`; the code is named for limited companies for this reason | `repo-asserted` |
-| 2918 SK 20/d | Vehicle transfer must be made before a notary; otherwise invalid. | yes | `form_requirement = notarized` for `vehicle_sale`; TYPE_RULES | `repo-asserted` |
-| İş K. 8/1 | An employment contract is **not** subject to a special form as a rule. | — | Why the `written_mandatory` warning copy must stay **conditional** rather than asserting the user's contract needs writing | `repo-asserted` |
-| İş K. 8/2 | A contract of one year or longer must be in writing. | yes | `form_requirement = written_mandatory` for `employment` | `repo-asserted` |
-| İş K. 11/1 | A fixed-term employment contract must be in writing. | yes | Same warning | `repo-asserted` |
+| 2918 SK 20/d | Every sale and transfer of a **registered** (tescilli) vehicle is carried out by a notary (after checks for tax/fine debts and restrictive records); "Noterler tarafından yapılmayan her çeşit satış ve devirler geçersizdir" — the sale itself is invalid, not merely non-transferring. Current wording from 5942 s.K. (2009). | yes | `form_requirement = notarized` for `vehicle_sale`; TYPE_RULES; `formRequirement.kinds.notarized`; `guides.items.vehicleSaleNotary` | `verified 2026-09-27` — Lexpera consolidated text (version in force 31.07.2026), first and last sentence of (d) read verbatim |
+| İş K. 8/1 | An employment contract is, unless the law provides otherwise, **not** subject to a special form. | — | Why the `written_mandatory` warning copy must stay **conditional**; `guides.items.fixedTermEmploymentWrittenForm` | `verified 2026-09-27` — Lexpera consolidated text (version in force 01.05.2026), verbatim |
+| İş K. 8/2 | A contract with a term of one year or longer must be made in writing; written contracts are exempt from tax, duty and fees. The text does not say whether the form is one of validity or evidence, nor how it reaches an indefinite-term contract — both are doctrine, so surfaces keep this conditional and never call an unwritten contract void. | yes | `form_requirement = written_mandatory` for `employment`; guide above | `verified 2026-09-27` — Lexpera consolidated text + ≥2 consistent reproductions quoting "Süresi bir yıl ve daha fazla olan iş sözleşmelerinin yazılı şekilde yapılması zorunludur" |
+| İş K. 8/3 | Where no written contract is made, the employer must give the employee, within two months at the latest, a written document of the working conditions, hours, basic wage, pay period, term (if fixed) and termination rules; not applicable to fixed-term contracts of up to one month. | yes | `guides.items.fixedTermEmploymentWrittenForm` (s1, faq q1) | `verified 2026-09-27` — Lexpera consolidated text (version in force 01.05.2026) |
+| İş K. 11/1 | Defines a fixed-term employment contract as one **made in writing** between employer and employee, in fixed-term work or tied to objective conditions (completion of a specific job, occurrence of a specific event). Writing is part of the definition, alongside the objective-condition requirement. | yes | Same warning; guide above | `verified 2026-09-27` — definition sentence confirmed verbatim across multiple reproductions (yargi.calismatoplum.org and others); Lexpera page returned only the preceding sentence |
 
 ## Venue and evidence — why clauses are *absent*
 
@@ -59,7 +61,7 @@ Citation style follows the surface, not this file: `TBK m.237` on Turkish surfac
 | HMK 17 | A choice-of-venue agreement is possible only between merchants and public legal entities. | yes | The reason **no template carries a venue clause**. Block comment above `final_provisions` in all four templates; asserted by `check:templates` | `repo-asserted` |
 | HMK 12 | Venue for disputes over rights in rem in immovables is exclusive. | yes | Same | `repo-asserted` |
 | İş Mah. K. 6 | Venue in labour disputes is mandatory. | yes | Same | `repo-asserted` |
-| HMK 200 | Written evidence requirement — why it matters who holds a counterpart of the deed. | — | The counterpart/delivery sentence in every `final_provisions` article; `docs/seo/keywords.md` content angle | `repo-asserted` |
+| HMK 200 | Legal transactions whose value at the time made exceeds the statutory threshold (2,500 TL in the text, revalued every year — **never print an amount**) must be proven by a written instrument (senet), even if the value later drops (200/1); witnesses may be heard only with the other side's express consent (200/2). It says **nothing** about how many counterparts a contract must have — it is why holding a signed copy matters, not a copy-count rule. | — | The counterpart/delivery sentence in every `final_provisions` article; `guides.items.leaseEssentials`; `docs/seo/keywords.md` content angle | `verified 2026-09-27` — statutory text reproduced verbatim at muratocal.av.tr, consistent with ≥3 other reproductions; Lexpera page did not render art. 200 |
 
 ## Lease — the mandatory core
 
@@ -73,6 +75,27 @@ These are the provisions the pending `_oneriler/rental.*.md` proposals turn on.
 | TBK 344 | Rent increase on renewal is capped by the twelve-month average CPI change; an agreement above it has no effect for the excess. 344/3 sends leases beyond five years to the judge. | yes | `_oneriler/rental.tr.md` → proposed **new** `increase` article. Requires a `section_keys` migration. | `repo-asserted` |
 | TBK 347/1 | In residential and roofed-workplace leases the **landlord** cannot end the contract by relying on the expiry of the term; the tenant's notice floor is fifteen days. | yes | `_oneriler/rental.tr.md` → `term` proposal. **The shipped `term` article contradicts this** (says "either party", sets thirty days) — open finding. | `repo-asserted` |
 | TBK 352 | Tahliye taahhüdü and the other statutory eviction grounds. | yes | Cited in `20260914100000_contract_type_form_requirement.sql` | `repo-asserted` |
+
+## Contract classification and IP — the freelance guide
+
+Added 2026-09-27 for `guides.items.freelanceServiceAgreement`. The guide states the
+substance of these rows **without** citing article numbers; the rows exist so that the
+substance is checked, and so a later clause can cite them.
+
+| Provision | Effect | Mandatory? | Used by | Status |
+| --- | --- | --- | --- | --- |
+| TBK 393 | "Hizmet sözleşmesi" is the contract in which the worker works **dependently** for the employer, for a definite or indefinite term, for a wage — i.e. the TBK name for the employment contract. A freelance "service agreement" is therefore not a TBK *hizmet sözleşmesi* unless the work is dependent. | — | Freelance guide s2, faq q1. Also relevant to the `service` template's name — see `log.md` 2026-09-27 | `verified 2026-09-27` — 393/1–3 reproduced verbatim at av-saimincekas.com, consistent with other reproductions |
+| TBK 470 | Eser sözleşmesi: the contractor undertakes to produce a work (a result) for a price. | — | Freelance guide s2 (substance only) | `verified 2026-09-27` — definition quoted consistently across ≥3 reproductions |
+| TBK 502 | Vekâlet sözleşmesi: the agent undertakes to carry out a task or transaction for the principal (effort, not a result). | — | Freelance guide s2 (substance only) | `verified 2026-09-27` — definition quoted consistently across ≥3 reproductions |
+| FSEK 52 | Contracts and dispositions concerning economic (mali) rights must be **in writing** and must **list each right separately** — a validity requirement. A form exception inside an otherwise form-free service agreement. | yes | Freelance guide answer, faq q3 (substance only). Relevant to the pending `service.intellectual_property` proposal | `verified 2026-09-27` — "Mali haklara dair sözleşme ve tasarrufların yazılı olması ve konuları olan hakların ayrı ayrı gösterilmesi şarttır" reproduced at mehmettokar.av.tr, consistent with other reproductions |
+
+**Sourcing caveat for every row verified 2026-09-27.** mevzuat.gov.tr was unreachable
+from this machine that day (WebFetch: TLS "unable to verify the first certificate";
+curl: connection timeout, with and without `-k`). The texts were read from Lexpera's
+consolidated versions where its page rendered the article, otherwise from verbatim
+reproductions that agreed with one another. Re-check against mevzuat.gov.tr on the next
+run that can reach it; a discrepancy demotes the row to `superseded` per the procedure
+below.
 
 ## Consumer and data protection
 

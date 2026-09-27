@@ -2,6 +2,113 @@
 
 Newest first.
 
+## 2026-09-27 — audit: public guide texts (`guides.*`, both locales)
+
+Mode: `audit`, scoped to the new, uncommitted `/guides` section
+(`src/components/guides/guides.ts` + `messages/{tr,en}.json → guides.*`). These are
+informational pages, not contract text, so the deliverable was a direct edit of the
+message files (requested by the caller) rather than an `_oneriler/` proposal. No
+template, migration, `/terms`, `/privacy`, `/about` or `llms.txt` touched.
+
+**Gates.** Before: `check:templates` green (4 templates, tr/en parallel), `check:i18n`
+green (1239 keys). After: `check:i18n` green (1239 keys, no keys added or removed),
+`npx tsc --noEmit` exit 0 (tsbuildinfo removed first), eslint clean on `guides.ts`.
+
+**Citations verified** (all six the guides use, plus five supporting rows; see
+`statutes.md` for source per row and the sourcing caveat — mevzuat.gov.tr was
+unreachable from this machine, so Lexpera consolidated texts and agreeing verbatim
+reproductions were used): TBK 12, HMK 200, İş K. 8/1, 8/2, 11/1, 2918 SK 20/d → all
+`verified 2026-09-27`. Added and verified: İş K. 8/3, TBK 393, 470, 502, FSEK 52.
+No citation had to be removed.
+
+**What was wrong in the guide text, and was fixed (tr and en carry the same claim):**
+
+1. **HMK 200 was cited for a rule it does not contain.** The lease guide said "the
+   contract is made in at least two copies … (HMK m.200)". Art. 200 is the written-
+   evidence requirement above a revalued value threshold; it sets no copy count. Now:
+   two copies is stated as *practice*, and HMK 200 as the reason each party should keep
+   a signed copy. No threshold amount is printed (it is revalued yearly).
+   Keys: `leaseEssentials.{metaDescription,answer,sections.s2.body,faq.q1.answer}`.
+2. **Lease guide promised template behaviour it does not have.** "The lease template
+   asks for every item above" — the template has no field for the property's nature or
+   intended use (that is the pending `_oneriler/rental` `subject` proposal). Rewritten
+   to list the fields it actually has and to say what the user must add.
+   "mutlaka yer almalıdır" / "must identify" softened: beyond the thing and the rent,
+   those items are good practice, not legal essentials. Deposits are not mentioned
+   anywhere in the guides.
+3. **Employment guide misdescribed the product's warning.** It said the written-form
+   notice appears "when the interview finds the contract is fixed-term or over a year".
+   The notice is driven by `contract_types.form_requirement` (`employment =
+   written_mandatory`, read 2026-09-27) and shows on **every** employment document; the
+   user evaluates the condition. Keys `s3.body`, `faq.q3.answer`.
+4. **Employment guide: conditional rule sharpened.** FAQ q1 said an indefinite contract
+   needs writing "once it exceeds a year" — neither the statute's wording ("bir yıl ve
+   daha fazla") nor settled for indefinite-term contracts. Now states the 8/2 rule and
+   recommends writing without classifying the user's contract. 11/1 now described as
+   the statute does it: a fixed-term contract is *defined* as one made in writing on
+   objective conditions. Added the verified 8/3 duty (written statement within two
+   months) because it is the practically useful consequence of *not* writing.
+   Keys: `answer`, `metaDescription`, `sections.s1.body`, `s2.body`, `faq.q1/q2.answer`.
+5. **Vehicle guide understated 2918 SK 20/d.** It said a non-notarised sale agreement
+   "can record the agreed terms but does not transfer ownership". The statute says such
+   sales and transfers are **geçersiz** (invalid). Rewritten on the statute's own words,
+   limited to *registered* vehicles as the text is.
+6. **Vehicle guide made a product claim the code does not support** — see finding B
+   below. "SözleşmeAI does not produce this type" became "has no ready-made template;
+   if you describe it, the contract screen warns about the required form; no text from
+   SözleşmeAI replaces the notary". Keys: `metaDescription`, `teaser`, `answer`,
+   `sections.s1/s2/s3`, `s2.heading`, `faq.q1/q2/q3.answer`, `cta.note`; and
+   `guides.index.metaDescription`.
+7. **Freelance guide used "hizmet sözleşmesi" against its TBK meaning.** TBK 393's
+   *hizmet sözleşmesi* is the dependent (employment) contract; the guide said "in a
+   hizmet sözleşmesi the freelancer commits to a result". Now explains the terminology,
+   that freelance work is usually eser (result) or vekâlet (effort), and that the actual
+   relationship, not the label, decides. Also: the answer said written form is not
+   required (TBK 12) while recommending an IP clause — but a transfer of economic rights
+   must be written and list each right (FSEK 52), so that exception is now stated, and
+   the guide says the `service` template has no IP article. Keys: `answer`, `s2.body`,
+   `s3.body`, `faq.q1.answer`, `faq.q3.answer`.
+8. **NDA guide** now says the template is one-way (Açıklayan / Alan Taraf), since it
+   discusses mutual NDAs and then points at that template. Key `s2.body`.
+9. TR disclaimer typo: "danışman önerilir" → "danışmanın önerilir".
+
+No legal-guarantee wording, e-signature, petition or "coming soon" text was present
+before or after (scanned).
+
+**Findings NOT fixed here (outside this audit's edit scope):**
+
+- **A — LIVE DEFECT, shipped copy.** `formRequirement.documentNote.written_mandatory`
+  ("Bu türde yazılı şekil zorunludur; belge taraflarca imzalanmadıkça hüküm doğurmaz." /
+  "Written form is mandatory for this type; the document has no effect until signed by
+  the parties.") is printed next to the disclaimer on **every** employment document,
+  preview and PDF. It is unconditional — contradicting İş K. 8/1 and the repo's own
+  rule that this copy stays conditional — and "hüküm doğurmaz" asserts a validity
+  consequence that 8/2's text does not state. `formRequirement.kinds.written_mandatory`'s
+  second sentence ("…sözlü anlaşma bu türde yeterli değildir" / "an oral agreement is
+  not sufficient for this type") is unconditional in the same way. Proposed direction:
+  make both conditional ("Süresi bir yıl veya daha uzunsa ya da belirli süreliyse
+  yazılı yapılmalıdır (İş K. m.8/2, m.11/1)"). Needs a `prompts`/copy run and both
+  locales.
+- **B — product-fact discrepancy, product decision.** The AI path *does* produce text
+  for form-bound types: `TYPE_RULES.vehicle_sale` collects plate/chassis, `/draft` has
+  no form-bound refusal, `formRequirement.kinds.notarized` itself says "you can use
+  this text as preparation", and the PDF confirm dialog offers "Yine de indir". So
+  "does not produce form-bound contracts" in `llms.txt` ("Ne YAPMAZ" and the guide-list
+  line "ürün bu sözleşme türünü üretmez"), and in `CLAUDE.md`, is stronger than the
+  code. The guides now say only what is true either way. Either the draft path should
+  refuse these codes, or those surfaces should say "no template; warns".
+- **C — new traffic to known live defects.** The lease guide's CTA goes to the landing
+  demo, whose rental scenario seeds `deposit_amount`, so the demo prints the shipped
+  `deposit` article (TBK 342 defect) and the `term` article (TBK 347/1 defect). The
+  guides themselves say nothing about either, but they will send visitors to both.
+  Raises the priority of the two `clause`-mode fixes already on the books.
+- **D — `service` template name.** It is titled "Hizmet Sözleşmesi", which in TBK 393
+  terms names the employment contract. Not wrong as a commercial label, but worth a
+  note in `_oneriler/service` alongside the pending `independence` proposal.
+
+**Next run.** Unchanged priority: the two rental live defects (TBK 342, 347/1 — still
+`repo-asserted`, verify first), then finding A.
+
 ## 2026-09-24 — drafting flow written; deleted engine spec restored
 
 Mode: `setup`. No contract text changed.
