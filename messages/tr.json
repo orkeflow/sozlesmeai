@@ -395,7 +395,7 @@
     "index": {
       "title": "Sözleşme rehberi",
       "metaTitle": "Sözleşme rehberi: sık sorulan sorular",
-      "metaDescription": "Kira, iş, gizlilik ve hizmet sözleşmeleriyle ilgili sık sorulan sorulara kısa ve doğrudan cevaplar. SözleşmeAI'ın hazır şablon sunduğu ve sunmadığı sözleşme türleri.",
+      "metaDescription": "Kira, iş, gizlilik ve hizmet sözleşmeleri hakkında sık sorulan sorulara kısa, doğrudan cevaplar; hangi türler için hazır şablon olduğu.",
       "intro": "Sözleşme hazırlarken en çok sorulan sorulara kısa ve doğrudan cevaplar. Her rehber, SözleşmeAI'ın gerçekten yapabildiği ya da bilerek yapmadığı bir şeyle ilgilidir."
     },
     "disclaimer": "Bu rehber genel bilgilendirme amaçlıdır, hukuki danışmanlık değildir ve hiçbir sözleşmenin geçerliliğini garanti etmez. Somut durumuna özgü sorularda bir hukuk profesyoneline danışmanın önerilir.",
@@ -446,7 +446,7 @@
       "fixedTermEmploymentWrittenForm": {
         "title": "Belirli süreli iş sözleşmesi ne zaman yazılı olmalı?",
         "metaTitle": "Belirli süreli iş sözleşmesi yazılı şekil şartı",
-        "metaDescription": "Belirli süreli ve bir yıl ya da daha uzun süreli iş sözleşmelerinde yazılı şekil şartı, İş Kanunu m.8 ve m.11 uyarınca ne zaman zorunlu hâle gelir — SözleşmeAI rehberi.",
+        "metaDescription": "Belirli süreli ve bir yıl ya da daha uzun süreli iş sözleşmelerinde yazılı şekil şartı: İş Kanunu m.8 ve m.11 ne zaman yazılı sözleşme ister?",
         "teaser": "Hangi iş sözleşmesi türlerinde yazılı şekil kanunen arandığını, hangilerinde aranmadığını özetliyoruz.",
         "answer": "İş Kanunu'na göre iş sözleşmesi, kanunda aksi belirtilmedikçe özel bir şekle tabi değildir; sözlü anlaşma da hüküm doğurur (İş K. m.8/1). Kanun iki durumda yazılı şekil arar: süresi bir yıl ve daha fazla olan sözleşmeler (İş K. m.8/2) ve belirli süreli iş sözleşmeleri (İş K. m.11/1). Senin sözleşmenin bu durumlardan birine girip girmediğini süresi ve türü belirler.",
         "sections": {
@@ -563,7 +563,7 @@
       "vehicleSaleNotary": {
         "title": "Araç satış sözleşmesi noterde mi yapılmalı?",
         "metaTitle": "Araç satış sözleşmesi noterde mi yapılmalı?",
-        "metaDescription": "Araç satışında noter şartı, 2918 sayılı Karayolları Trafik Kanunu m.20/d uyarınca neden zorunlu olduğu ve SözleşmeAI'da bu tür için neden hazır şablon bulunmadığı.",
+        "metaDescription": "Araç satışında noter şartı: 2918 sayılı Karayolları Trafik Kanunu m.20/d neden noteri zorunlu kılar, SözleşmeAI’da neden hazır şablon yok?",
         "teaser": "Araç satışında neden noter şartı arandığını ve SözleşmeAI'da bu tür için neden hazır şablon olmadığını anlatıyoruz.",
         "answer": "Evet. 2918 sayılı Karayolları Trafik Kanunu'nun 20/d maddesi uyarınca tescilli araçların her çeşit satış ve devri noterler tarafından yapılır; noterler tarafından yapılmayan satış ve devirler geçersizdir. SözleşmeAI'da bu tür için hazır şablon yoktur ve SözleşmeAI'dan çıkan hiçbir metin noterde yapılan satışın yerini tutmaz.",
         "sections": {

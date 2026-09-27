@@ -395,7 +395,7 @@
     "index": {
       "title": "Contract guide",
       "metaTitle": "Contract guide: frequently asked questions",
-      "metaDescription": "Short, direct answers to common questions about lease, employment, NDA and service agreements — plus which contract types SözleşmeAI has ready-made templates for, and which it does not.",
+      "metaDescription": "Short, direct answers to common questions about lease, employment, NDA and service agreements, and which types have ready-made templates.",
       "intro": "Short, direct answers to the questions asked most often when drafting a contract. Each guide is about something SözleşmeAI genuinely does, or deliberately does not do."
     },
     "disclaimer": "This guide is for general information only. It is not legal advice and does not guarantee any contract's validity. For questions specific to your situation, consult a legal professional.",
@@ -407,7 +407,7 @@
       "leaseEssentials": {
         "title": "What should a lease agreement include, and how many copies are needed?",
         "metaTitle": "Lease agreement essentials and copy count",
-        "metaDescription": "What a lease agreement should include, how many copies are signed in practice, and why the signed copy matters as evidence (Code of Civil Procedure art. 200) — a SözleşmeAI guide.",
+        "metaDescription": "What a lease agreement should include, how many copies are signed in practice, and why the signed copy matters as evidence (Code of Civil Procedure art. 200).",
         "teaser": "Parties, subject, rent, term and copy count — the essential clauses of a lease agreement.",
         "answer": "Writing down the parties' identity, the address and intended use of the property, the rent amount and payment day, the lease term and the delivery condition prevents later disputes. In practice a lease is signed in two copies, one kept by the tenant and one by the landlord; because legal transactions above the statutory value threshold must, as a rule, be proven by a written instrument (Code of Civil Procedure art. 200), each party should keep its own signed copy.",
         "sections": {
