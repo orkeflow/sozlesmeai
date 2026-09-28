@@ -35,6 +35,8 @@ available here. When in doubt, write the clause without the citation.
 | 6502 SK | Tüketicinin Korunması Hakkında Kanun (6502) |
 | KVKK | Kişisel Verilerin Korunması Kanunu (6698) |
 | FSEK | Fikir ve Sanat Eserleri Kanunu (5846) |
+| TMK | Türk Medeni Kanunu (4721) |
+| Noterlik K. | Noterlik Kanunu (1512) |
 
 Citation style follows the surface, not this file: `TBK m.237` on Turkish surfaces,
 `TBK art. 237` on English ones.
@@ -44,7 +46,9 @@ Citation style follows the surface, not this file: `TBK m.237` on Turkish surfac
 | Provision | Effect (one line) | Mandatory? | Used by | Status |
 | --- | --- | --- | --- | --- |
 | TBK 12 | Form freedom is the rule; a special form is required only where the law says so (12/1). A form the law prescribes is, as a rule, a validity form; a contract made without it has no effect (12/2). | — | The whole product's premise. `CLAUDE.md` "Form requirements"; `form-requirement.ts` `simple_written`; `guides.items.{leaseEssentials,ndaBasics,freelanceServiceAgreement}` | `verified 2026-09-27` — Lexpera consolidated text (version in force 31.07.2026), both paragraphs read verbatim |
-| TBK 237 | Sale of immovable property is valid only by official deed at the land registry. | yes | `contract_types.form_requirement = official_deed` for `real_estate_sale`; `messages/*.json` → `formRequirement.kinds.official_deed`; `interview-prompts.ts` TYPE_RULES | `repo-asserted` |
+| TBK 237 | (1) A sale of immovable property is valid only if the contract is made in official form. (2) A **promise to sell** immovable property (satış vaadi), buy-back and option contracts are not valid unless made in official form. (3) A pre-emption contract needs written form. The article itself does not name the authority — the land registry for the sale, the notary for the promise, come from other statutes (TMK 706, Tapu K. 26, Noterlik K. 60/89). | yes | `contract_types.form_requirement = official_deed` for `real_estate_sale`; `messages/*.json` → `formRequirement.kinds.official_deed`; `interview-prompts.ts` TYPE_RULES; `guides.items.realEstateSalePromiseVsSale` (answer, s1, s2, faq q2) | `verified 2026-09-28` — three paragraphs reproduced verbatim at mehmettokar.av.tr, consistent with ilhanhelvacidersleri.com and av-saimincekas.com search extracts |
+| TMK 705 | Ownership of immovable property is acquired by registration (tescil); inheritance, court judgment, enforcement, occupation, expropriation and other statutory cases acquire before registration. | yes | `guides.items.realEstateSalePromiseVsSale` ("mülkiyet tescille geçer", substance only, no number printed) | `verified 2026-09-28` — first sentence quoted identically across ilhanhelvacidersleri.com, e-uyar and av-saimincekas.com extracts |
+| Noterlik K. 60/3, 89 | Notaries draw up (düzenleme şeklinde) immovable-sale promises; a promise merely signature-certified (onaylama) is invalid (Yargıtay line). | yes | `guides.items.realEstateSalePromiseVsSale` ("uygulamada noterde düzenleme şeklinde", substance only, **no number printed**) | `secondary-sourced 2026-09-28` — **not verified**: only law-firm summaries (mihci.av.tr, delilavukatlik.com, ugurhukukburosu.com) were read, not the article text. Some sources say land-registry offices may also draw up the promise; the guide therefore says "in practice" and never "only a notary". Do not cite by number until read verbatim. |
 | TBK 583 | Suretyship requires writing, plus the maximum amount, the date and any joint-surety wording **in the surety's own handwriting**. | yes | `form_requirement = handwritten_surety`; `interview/registry.ts` surety field set; TYPE_RULES | `repo-asserted` |
 | TBK 584 | A married surety needs the spouse's written consent. | yes | `formRequirement` warning copy; `surety` section key `spousal_consent` | `repo-asserted` |
 | TTK 595 | Transfer of a **limited company** share: written form plus notary-certified signatures, and general assembly approval. Does not apply to anonim şirket shares. | yes | `form_requirement = notarized` for `limited_share_transfer`; the code is named for limited companies for this reason | `repo-asserted` |
@@ -88,6 +92,22 @@ substance is checked, and so a later clause can cite them.
 | TBK 470 | Eser sözleşmesi: the contractor undertakes to produce a work (a result) for a price. | — | Freelance guide s2 (substance only) | `verified 2026-09-27` — definition quoted consistently across ≥3 reproductions |
 | TBK 502 | Vekâlet sözleşmesi: the agent undertakes to carry out a task or transaction for the principal (effort, not a result). | — | Freelance guide s2 (substance only) | `verified 2026-09-27` — definition quoted consistently across ≥3 reproductions |
 | FSEK 52 | Contracts and dispositions concerning economic (mali) rights must be **in writing** and must **list each right separately** — a validity requirement. A form exception inside an otherwise form-free service agreement. | yes | Freelance guide answer, faq q3 (substance only). Relevant to the pending `service.intellectual_property` proposal | `verified 2026-09-27` — "Mali haklara dair sözleşme ve tasarrufların yazılı olması ve konuları olan hakların ayrı ayrı gösterilmesi şarttır" reproduced at mehmettokar.av.tr, consistent with other reproductions |
+
+## Probation and penalty clauses — the 2026-09-28 guides
+
+Added 2026-09-28 for `guides.items.employmentProbationPeriod` and
+`guides.items.ndaBreachPenaltyClause`.
+
+| Provision | Effect | Mandatory? | Used by | Status |
+| --- | --- | --- | --- | --- |
+| İş K. 15 | (1) **When the parties put a probation clause into the contract**, it may last at most two months; a collective labour agreement may extend it to four. (2) During probation either party may terminate without notice and without compensation; wages and other rights for days worked are preserved. There is **no statutory default probation** — it exists only if agreed. | yes | Probation guide (answer cites it; s1, s2, faq). Also shows the shipped `employment.term` article's "Yasal deneme süresi içinde…" is misleading — see `log.md` 2026-09-28 | `verified 2026-09-28` — both paragraphs verbatim at app.e-uyar.com (madde 15), consistent with ahmetcan.av.tr and others |
+| TBK 179 | (1) If a penalty is agreed for non-performance or improper performance, then unless the contract indicates otherwise the creditor may claim **either** performance **or** the penalty. (2) For a penalty tied to time/place, both unless waived. (3) Debtor may prove a right to withdraw by paying the penalty. | no (default rule) | NDA penalty guide s1 (why the clause must say whether the penalty is cumulative with continued confidentiality) | `verified 2026-09-28` — verbatim at av-saimincekas.com (madde 179) |
+| TBK 180 | (1) The agreed penalty is due even if the creditor suffered no loss. (2) Loss exceeding the penalty is recoverable only if the creditor proves the debtor's fault. | yes | NDA penalty guide answer, s1, faq q1/q2 | `verified 2026-09-28` — verbatim at av-saimincekas.com (madde 180), consistent with e-uyar and ilhanhelvacidersleri.com |
+| TBK 182 | (1) Parties fix the amount freely. (2) No penalty if the main obligation is invalid or became impossible without the debtor's responsibility (unless otherwise agreed). (3) **The judge reduces an excessive penalty of its own motion.** | yes (182/3) | NDA penalty guide answer, s1 | `verified 2026-09-28` — verbatim at av-saimincekas.com (madde 182) |
+| TTK 22 | A debtor with merchant status cannot ask the court to reduce an agreed fee or penalty as excessive in the cases of TBK 121/2, 182/3 and 525. Case law still allows reduction where the penalty would ruin the debtor economically. | yes | NDA penalty guide s1 (substance only, no number printed, "kural olarak") | `verified 2026-09-28` — verbatim at lawindex.com.tr (6102 m.22) |
+
+**Sourcing caveat for every row verified 2026-09-28** — same as below: mevzuat.gov.tr
+not attempted again this run (unreachable 2026-09-27); verbatim reproductions used.
 
 **Sourcing caveat for every row verified 2026-09-27.** mevzuat.gov.tr was unreachable
 from this machine that day (WebFetch: TLS "unable to verify the first certificate";

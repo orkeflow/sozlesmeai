@@ -396,18 +396,21 @@
       "title": "Sözleşme rehberi",
       "metaTitle": "Sözleşme rehberi: sık sorulan sorular",
       "metaDescription": "Kira, iş, gizlilik ve hizmet sözleşmeleri hakkında sık sorulan sorulara kısa, doğrudan cevaplar; hangi türler için hazır şablon olduğu.",
-      "intro": "Sözleşme hazırlarken en çok sorulan sorulara kısa ve doğrudan cevaplar. Her rehber, SözleşmeAI'ın gerçekten yapabildiği ya da bilerek yapmadığı bir şeyle ilgilidir."
+      "intro": "Sözleşme hazırlarken en çok sorulan sorulara kısa ve doğrudan cevaplar. Her rehber, SözleşmeAI'ın gerçekten yapabildiği ya da bilerek yapmadığı bir şeyle ilgilidir.",
+      "commercialNote": "Yapay zeka ile sözleşme hazırlamanın SözleşmeAI'da nasıl işlediğini tek sayfada özetledik: nasıl çalıştığı, hazır şablonlar ve sık sorulan sorular.",
+      "commercialCta": "Yapay zeka ile sözleşme hazırlamayı incele"
     },
     "disclaimer": "Bu rehber genel bilgilendirme amaçlıdır, hukuki danışmanlık değildir ve hiçbir sözleşmenin geçerliliğini garanti etmez. Somut durumuna özgü sorularda bir hukuk profesyoneline danışmanın önerilir.",
     "detail": {
       "faqTitle": "Sık sorulan sorular",
+      "relatedTitle": "İlgili rehberler",
       "backToIndex": "Tüm rehberlere dön"
     },
     "items": {
       "leaseEssentials": {
         "title": "Kira sözleşmesinde neler olmalı, kaç nüsha olmalı?",
         "metaTitle": "Kira sözleşmesinde neler olmalı, kaç nüsha?",
-        "metaDescription": "Kira sözleşmesinde bulunması gereken bilgiler, uygulamada kaç nüsha düzenlendiği ve imzalı nüshanın ispat bakımından önemi (HMK m.200) — SözleşmeAI rehberi.",
+        "metaDescription": "Kira sözleşmesinde bulunması gereken bilgiler, uygulamada kaç nüsha düzenlendiği ve imzalı nüshanın ispat bakımından önemi (HMK m.200).",
         "teaser": "Taraflar, konu, bedel, süre ve nüsha sayısı — kira sözleşmesinin temel maddeleri.",
         "answer": "Bir kira sözleşmesinde tarafların kimliği, kiralanan taşınmazın adresi ve kullanım amacı, kira bedeli ile ödeme günü, sözleşme süresi ve teslim koşullarının açıkça yazılması, ileride çıkabilecek tartışmaları önler. Uygulamada sözleşme iki nüsha düzenlenir ve imzalı nüshalardan biri kiracıda, biri kiraya verende kalır; değeri kanundaki sınırı aşan hukuki işlemler kural olarak senetle ispat edildiğinden (HMK m.200) her tarafın kendi imzalı nüshasını saklaması önemlidir.",
         "sections": {
@@ -598,7 +601,280 @@
           "note": "SözleşmeAI'da araç satışı için hazır şablon yok; kira, iş, gizlilik ve hizmet sözleşmelerini ise birkaç dakikada taslak hâline getirebilirsin.",
           "label": "SözleşmeAI'ın hazırladığı sözleşme türlerine göz at"
         }
+      },
+      "realEstateSalePromiseVsSale": {
+        "title": "Taşınmaz satış vaadi ile satış sözleşmesi arasındaki fark nedir?",
+        "metaTitle": "Taşınmaz satış vaadi ile satış sözleşmesi farkı",
+        "metaDescription": "Taşınmaz satış vaadi ile tapudaki satış farkı: vaat noterde düzenleme şeklinde, satış tapuda resmî senetle yapılır; mülkiyet tescille geçer.",
+        "teaser": "Satış vaadi ileride satış yapma taahhüdüdür, satışın kendisi değildir — aradaki fark ve şekil şartı.",
+        "answer": "Taşınmaz satış vaadi, ileride bir taşınmazın satılacağına dair bir taahhüttür; mülkiyeti devretmez ve resmî şekilde düzenlenmedikçe geçerli olmaz (TBK m.237). Taşınmaz satışının kendisi de resmî şekle bağlıdır: tapu müdürlüğünde düzenlenen resmî senetle yapılır ve mülkiyet tapu siciline tescille geçer. SözleşmeAI'da bu iki tür için hazır şablon yoktur.",
+        "sections": {
+          "s1": {
+            "heading": "Satış vaadi sözleşmesi nedir",
+            "body": "Satış vaadi sözleşmesi, taraflardan birinin ileride belirli bir taşınmazı satacağını, diğerinin de satın alacağını önceden taahhüt ettiği sözleşmedir. Kişisel bir hak doğurur; taşınmazın mülkiyetini kendiliğinden devretmez. Kanun satış vaadinin de resmî şekilde düzenlenmesini arar (TBK m.237). Uygulamada bu, sözleşmenin noter tarafından düzenleme şeklinde hazırlanması demektir; tarafların kendi yazdığı bir metne yalnızca imza onayı yaptırmak yeterli sayılmaz. Bu şekle uyulmadan yapılan bir vaat kural olarak geçerli olmaz."
+          },
+          "s2": {
+            "heading": "Satış sözleşmesi (asıl devir işlemi) nasıl yapılır",
+            "body": "Taşınmaz satışı da kanunda özel bir şekle bağlıdır: satış sözleşmesi, tapu müdürlüğünde düzenlenen resmî senetle yapılmadıkça geçerli olmaz (TBK m.237). Mülkiyet ise tapu siciline tescille geçer. Taraflar arasında elle ya da bilgisayarda hazırlanıp imzalanan bir metin bu resmî senedin yerine geçmez ve mülkiyeti devretmez."
+          },
+          "s3": {
+            "heading": "SözleşmeAI taşınmaz satışında ne yapar, ne yapmaz",
+            "body": "SözleşmeAI'da taşınmaz satışı ve satış vaadi için hazır şablon yoktur; ikisi de kanunun aradığı resmî şekle bağlıdır. Anlatarak tarif ettiğin ihtiyaç taşınmaz satışı olarak sınıflandırılırsa, sözleşme ekranında tapudaki resmî senet şartını hatırlatan bir uyarı gösterilir. Satış vaadi için ayrı bir tür tanımlı değildir; ekrandaki uyarı tapudaki resmî senetten söz eder, vaadin noterde düzenleme şeklinde yapılması gerektiğini ayrıca hatırlatmaz. Her iki durumda da oradan çıkan bir metin resmî senedin ya da noter işleminin yerini tutmaz. Hazır şablonlar kira, iş, gizlilik ve hizmet sözleşmeleri içindir."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "Satış vaadi sözleşmesi taşınmazın mülkiyetini devreder mi?",
+            "answer": "Hayır. Satış vaadi yalnızca ileride satış yapma taahhüdüdür ve kişisel bir hak doğurur; mülkiyet, tapu müdürlüğünde resmî senetle yapılan satışın ardından tapu siciline tescille geçer."
+          },
+          "q2": {
+            "question": "Taşınmaz satış vaadi sözleşmesinin yazılı yapılması yeterli mi?",
+            "answer": "Hayır, adi yazılı şekil yeterli değildir. Kanun taşınmaz satış vaadinin resmî şekilde düzenlenmesini arar (TBK m.237); uygulamada vaat noterde düzenleme şeklinde yapılır. Bu şekle uyulmayan bir vaat kural olarak geçerli olmaz."
+          },
+          "q3": {
+            "question": "SözleşmeAI taşınmaz satış sözleşmesi hazırlayabilir mi?",
+            "answer": "SözleşmeAI'da taşınmaz satışı ve satış vaadi için hazır şablon yoktur. Anlattığın ihtiyaç taşınmaz satışı olarak sınıflandırılırsa ekranda tapudaki resmî senet şartını hatırlatan bir uyarı gösterilir; satış vaadi için ayrı bir uyarı yoktur. Çıkan bir metin resmî işlemin yerini tutmaz."
+          }
+        },
+        "cta": {
+          "note": "SözleşmeAI'da taşınmaz satışı için hazır şablon yok; kira, iş, gizlilik ve hizmet sözleşmelerini ise birkaç dakikada taslak hâline getirebilirsin.",
+          "label": "SözleşmeAI'ın hazırladığı sözleşme türlerine göz at"
+        }
+      },
+      "employmentProbationPeriod": {
+        "title": "İş sözleşmesinde deneme süresi ne kadar olabilir?",
+        "metaTitle": "İş sözleşmesinde deneme süresi ne kadar?",
+        "metaDescription": "İş Kanunu kapsamında deneme süresi yalnızca sözleşmeye yazılırsa işler, en çok iki aydır ve toplu iş sözleşmesiyle dört aya uzatılabilir; fesih kuralları.",
+        "teaser": "Deneme süresinin azami sınırını ve bu sürede fesih hakkının nasıl kullanıldığını özetliyoruz.",
+        "answer": "Deneme süresi yalnızca taraflar iş sözleşmesine bir deneme kaydı koyarsa vardır. İş Kanunu kapsamındaki bir iş sözleşmesinde bu süre en çok iki ay olabilir; toplu iş sözleşmesiyle dört aya kadar uzatılabilir (İş K. m.15). Deneme süresi içinde taraflar sözleşmeyi bildirim süresine gerek olmaksızın ve tazminatsız feshedebilir; işçinin çalıştığı günlerin ücreti ve diğer hakları saklıdır.",
+        "sections": {
+          "s1": {
+            "heading": "Deneme süresinin azami sınırı",
+            "body": "Deneme süresi kendiliğinden işlemez: kanun, taraflar iş sözleşmesine bir deneme kaydı koyduğunda bu sürenin en çok iki ay olabileceğini söyler. Süre yalnızca toplu iş sözleşmeleriyle dört aya kadar uzatılabilir; bireysel iş sözleşmesine iki aydan uzun bir deneme süresi yazmak bu sınırı değiştirmez. Bu kurallar İş Kanunu kapsamındaki iş sözleşmeleri içindir; başka kanunlara tabi çalışma ilişkilerinde farklı hükümler uygulanabilir."
+          },
+          "s2": {
+            "heading": "Deneme süresinde fesih nasıl işler",
+            "body": "Deneme süresi içinde taraflardan her biri iş sözleşmesini bildirim süresine gerek olmaksızın ve tazminatsız feshedebilir. Bu, deneme süresinin amacına uygundur: taraflar çalışma ilişkisinin kendilerine uygun olup olmadığını sınama fırsatı bulur. Ancak işçinin bu süre içinde çalıştığı günler için ücret ve diğer hakları saklıdır; fesih ücretsiz çalışma anlamına gelmez."
+          },
+          "s3": {
+            "heading": "SözleşmeAI'da deneme süresi nasıl işlenir",
+            "body": "SözleşmeAI'ın hazır iş sözleşmesi şablonundaki süre maddesi, deneme süresi içinde bildirimsiz fesih imkânından söz eder; ancak bir deneme süresi ve uzunluğu kararlaştırmaz. Deneme süresi kendiliğinden işlemediği için, uygulanmasını istiyorsan süresini (en çok iki ay) taslağı düzenlerken açıkça yazmalısın. İhtiyacını anlatarak oluşturduğun bir iş sözleşmesinde deneme süresi ayrı bir bilgi olarak sorulabilir. İş sözleşmesi türündeki her belgede, yazılı şeklin hangi durumlarda zorunlu olduğunu hatırlatan bir uyarı ayrıca gösterilir."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "Deneme süresi en fazla ne kadar olabilir?",
+            "answer": "En çok iki aydır ve yalnızca taraflar sözleşmeye bir deneme kaydı koyduğunda işler. Toplu iş sözleşmesiyle dört aya kadar uzatılabilir; bireysel iş sözleşmesiyle daha uzun bir süre kararlaştırmak bu sınırı değiştirmez."
+          },
+          "q2": {
+            "question": "Deneme süresinde işten çıkarılan tazminat alır mı?",
+            "answer": "Deneme süresi içindeki fesihte bildirim süresine uyma zorunluluğu yoktur ve fesih tazminatsızdır; ancak işçinin o güne kadar çalıştığı günlerin ücreti ve diğer hakları ödenir."
+          },
+          "q3": {
+            "question": "SözleşmeAI iş sözleşmesinde deneme süresi maddesi ekler mi?",
+            "answer": "Hazır şablonun süre maddesi deneme süresi içindeki fesihten söz eder, ama bir deneme süresi kararlaştırmaz ve süresini belirtmez. Deneme süresi istiyorsan süresini taslağı düzenlerken açıkça yazmalı ya da anlatarak oluşturduğun sözleşmede bu bilgiyi ayrıca vermelisin."
+          }
+        },
+        "cta": {
+          "note": "İş sözleşmeni SözleşmeAI'ın hazır şablonuyla birkaç dakikada taslak hâline getirebilir, deneme süresinin uzunluğu gibi ek maddeleri düzenlerken ekleyebilirsin.",
+          "label": "İş sözleşmesi şablonunu incele"
+        }
+      },
+      "ndaBreachPenaltyClause": {
+        "title": "Gizlilik sözleşmesi (NDA) ihlal edilirse ne olur, cezai şart nedir?",
+        "metaTitle": "NDA ihlal edilirse ne olur, cezai şart nedir?",
+        "metaDescription": "Gizlilik sözleşmesi (NDA) ihlal edildiğinde tazminat ve cezai şart nasıl işler, yazılı bir nüshanın ispat açısından neden önemli olduğu.",
+        "teaser": "İhlal hâlinde tazminat ve cezai şartın nasıl işlediğini, yazılı nüshanın neden önemli olduğunu anlatıyoruz.",
+        "answer": "Bir gizlilik sözleşmesi ihlal edildiğinde açıklayan taraf ihlalin durdurulmasını ve zararının giderilmesini talep edebilir. Sözleşmede cezai şart kararlaştırılmışsa, ihlal ispatlandığında ceza için ayrıca zarar ispatı gerekmez (TBK m.180); ancak hâkim aşırı gördüğü cezayı indirir (TBK m.182). Değeri kanundaki sınırı aşan işlemler kural olarak senetle ispat edildiğinden (HMK m.200), yazılı ve imzalı bir nüsha önemlidir.",
+        "sections": {
+          "s1": {
+            "heading": "İhlalin sonuçları: tazminat ve cezai şart",
+            "body": "Gizli bilgiyi paylaşan taraf, karşı tarafın gizlilik yükümlülüğünü ihlal ettiğini ispatlarsa tazminat talep edebilir. Sözleşmede bir cezai şart kararlaştırılmışsa, alacaklı hiçbir zarara uğramamış olsa bile kararlaştırılan cezanın ödenmesi gerekir (TBK m.180): ihlalin ispatı yeterlidir, zararın ispatı gerekmez. Zarar cezayı aşıyorsa, aşan kısım ancak karşı tarafın kusuru ispatlanarak istenebilir. Kanuna göre, sözleşmeden aksi anlaşılmadıkça alacaklı ya borcun ifasını ya da cezayı isteyebilir (TBK m.179); bu yüzden cezanın, gizlilik yükümlülüğü sürerken ayrıca ödenecek bir ceza olup olmadığı maddede açıkça yazılmalıdır. Cezai şart sınırsız da değildir: hâkim aşırı gördüğü cezayı kendiliğinden indirir (TBK m.182); borçlu tacirse ve borç ticari işletmesiyle ilgiliyse, aşırı olduğu iddiasıyla indirim kural olarak istenemez."
+          },
+          "s2": {
+            "heading": "Cezai şart yoksa ne olur",
+            "body": "Sözleşmede bir cezai şart bulunmasa da gizlilik ihlaline dayanan bir tazminat talebi ileri sürülebilir; ancak bu durumda talep eden taraf uğradığı zararın miktarını ayrıca ispatlamak zorundadır. Bu da cezai şarta göre daha uzun ve daha masraflı bir süreç anlamına gelebilir; bu yüzden gizlilik sözleşmelerine genellikle bir cezai şart maddesi eklenir."
+          },
+          "s3": {
+            "heading": "SözleşmeAI'ın hazır NDA şablonunda cezai şart var mı",
+            "body": "Türk hukukunda sözleşmeler kural olarak şekil serbestisine tabidir (TBK m.12); bir NDA'nın yazılı yapılması zorunlu değildir. Ancak değeri kanundaki sınırı aşan hukuki işlemler kural olarak senetle ispat edildiğinden (HMK m.200), sözleşmenin ve kararlaştırılan cezai şartın varlığını ispatlamak için yazılı ve imzalı bir nüshanın elde bulunması işini kolaylaştırır. SözleşmeAI'ın hazır NDA şablonundaki yaptırım maddesi, ihlal hâlinde durdurma ve doğan zararın giderilmesini talep etme hakkını düzenler; önceden belirlenmiş bir cezai şart tutarı içermez. Bir cezai şart eklemek istersen bunu taslağı düzenlerken ayrıca yazman gerekir."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "NDA ihlal edilirse hangi haklar doğar?",
+            "answer": "İhlal edildiğinde açıklayan taraf, ihlalin durdurulmasını ve doğan zararının giderilmesini talep edebilir. Sözleşmede bir cezai şart varsa, ihlal ispatlandığında cezayı talep etmek için ayrıca bir zararın gerçekleştiğini ispatlamak gerekmez."
+          },
+          "q2": {
+            "question": "Cezai şart olmadan NDA ihlaline dayalı tazminat istenebilir mi?",
+            "answer": "Evet, ama bu durumda talep eden taraf uğradığı zararın miktarını ayrıca ispatlamak zorundadır. Cezai şart, kararlaştırılan tutara kadar bu ispat gereğini ortadan kaldırır; bu yüzden pek çok NDA'ya eklenir."
+          },
+          "q3": {
+            "question": "SözleşmeAI'ın NDA şablonunda cezai şart maddesi var mı?",
+            "answer": "Hayır, hazır NDA şablonundaki yaptırım maddesi ihlal hâlinde durdurma ve zarar giderimi talebini düzenler; önceden belirlenmiş bir cezai şart tutarı içermez. Bir cezai şart eklemek istersen taslağı düzenlerken bu maddeyi ayrıca yazabilirsin."
+          }
+        },
+        "cta": {
+          "note": "Gizlilik sözleşmeni SözleşmeAI'ın hazır NDA şablonuyla birkaç dakikada taslak hâline getirebilir, cezai şart gibi ek maddeleri düzenlerken ekleyebilirsin.",
+          "label": "Gizlilik sözleşmesi (NDA) şablonunu incele"
+        }
+      },
+      "freelanceIpTransfer": {
+        "title": "Serbest çalışan sözleşmesinde fikri mülkiyet nasıl devredilir?",
+        "metaTitle": "Serbest çalışanda fikri mülkiyet devri",
+        "metaDescription": "Serbest çalışanın ürettiği eserin mali haklarının yazılı devri, FSEK m.52 şartı ve sözleşmede hangi hakların ayrı ayrı sayılması gerektiği.",
+        "teaser": "Mali hakların yazılı devrini ve hakların sözleşmede ayrı ayrı sayılması gerektiğini anlatıyoruz.",
+        "answer": "Bir eserin mali hakları (çoğaltma, yayma, işleme gibi) ancak yazılı bir sözleşmeyle ve hangi hakkın devredildiği ayrı ayrı sayılarak devredilebilir; genel bir \"tüm haklar devredilmiştir\" cümlesi bu şartı karşılamayabilir. Serbest çalışan sözleşmesinde devrin ne zaman (örneğin ödemenin tamamlanmasıyla) gerçekleşeceğini de ayrıca yazmak önerilir.",
+        "sections": {
+          "s1": {
+            "heading": "Mali hakların devri neden yazılı olmalı",
+            "body": "Fikir ve Sanat Eserleri Kanunu, eser üzerindeki mali haklara ilişkin sözleşme ve tasarrufların yazılı yapılmasını ve konusu olan hakların ayrı ayrı gösterilmesini şart koşar (FSEK m.52). Bu, olağan şekil serbestisinin (TBK m.12) bir istisnasıdır: sözlü bir anlaşma ya da genel bir \"tüm haklar devredilmiştir\" ifadesi, hangi hakların (çoğaltma, yayma, işleme, temsil gibi) devredildiğini tek tek göstermediği sürece bu şartı karşılamaz."
+          },
+          "s2": {
+            "heading": "Sözleşmede hangi haklar ayrı ayrı sayılmalı",
+            "body": "Ortaya çıkan çalışma bir yazılım, tasarım, metin ya da başka bir eser niteliğindeyse, devredilen mali haklar (örneğin çoğaltma, yayma, işleme, umuma iletim) sözleşmede tek tek sayılmalıdır; devrin hangi andan itibaren geçerli olacağının (örneğin ödemenin tamamlanmasıyla) açıkça yazılması da önerilir. Manevi haklar (eserin sahibi olarak tanınma gibi) kişiye bağlıdır ve kural olarak mali haklar gibi devredilmez; devir sözleşmesinin konusu mali haklardır."
+          },
+          "s3": {
+            "heading": "SözleşmeAI'ın hizmet şablonunda fikri mülkiyet",
+            "body": "SözleşmeAI'ın hazır hizmet sözleşmesi şablonunda fikri mülkiyet hakları için ayrı bir madde yoktur; bu konuyu taslağı düzenlerken eklemen ve hangi hakların devredildiğini tek tek yazman gerekir. İhtiyacını anlatarak sözleşme oluşturursan ve bir hak devrinden söz edersen taslağa buna ilişkin bir madde yazılabilir; devredilen hakların tek tek sayıldığını imzadan önce kendin kontrol etmelisin."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "Fikri mülkiyet hakları sözlü olarak devredilebilir mi?",
+            "answer": "Hayır. Eser üzerindeki mali hakların devri yazılı yapılmalı ve devredilen haklar (örneğin çoğaltma, yayma, işleme) sözleşmede tek tek sayılmalıdır (FSEK m.52); sözlü bir anlaşma bu şartı karşılamaz."
+          },
+          "q2": {
+            "question": "\"Tüm haklar devredilmiştir\" cümlesi yeterli mi?",
+            "answer": "Genellikle değil. Kanun devredilen hakların ayrı ayrı gösterilmesini arar; genel bir devir ifadesi hangi hakların (çoğaltma, yayma, işleme gibi) kapsandığını belirtmediği için bu şartı karşılamayabilir."
+          },
+          "q3": {
+            "question": "SözleşmeAI hizmet sözleşmesine fikri mülkiyet maddesi ekler mi?",
+            "answer": "Hazır şablonda bu madde bulunmaz; taslağı düzenlerken kendin ekleyebilir, devredilen hakları tek tek yazabilirsin. Anlatarak oluşturduğun bir sözleşmede hak devrinden söz edersen taslağa bir madde yazılabilir; devredilen hakların tek tek sayıldığını imzadan önce kontrol et."
+          }
+        },
+        "cta": {
+          "note": "Hizmet sözleşmeni SözleşmeAI'ın demosunda hesap açmadan deneyebilir, fikri mülkiyet gibi ek maddeleri taslağı düzenlerken ekleyebilirsin.",
+          "label": "Hizmet sözleşmesi demosunu dene"
+        }
+      },
+      "missingFieldsInContract": {
+        "title": "Sözleşmede eksik bilgi ya da boş bırakılan alan olursa ne olur?",
+        "metaTitle": "Sözleşmede eksik bilgi olursa ne olur?",
+        "metaDescription": "Sözleşmede boş bırakılan ya da eksik yazılan bir bilginin doğurabileceği sorunlar ve SözleşmeAI’ın eksik alanları neden uydurmadığı.",
+        "teaser": "Eksik bir alanın doğurabileceği sorunları ve SözleşmeAI'ın eksik bilgiyi neden uydurmadığını anlatıyoruz.",
+        "answer": "Bir sözleşmede taraflar, konu, bedel ya da tarih gibi temel bilgilerden biri eksik ya da belirsiz kalırsa, o noktada anlaşmazlık çıkması ve sözleşmenin uygulanması güçleşir. SözleşmeAI, taraf adı, tutar ya da tarih gibi kendisine söylenmeyen bir bilgiyi uydurmaz; hazır şablonda boş bırakılan zorunlu bir alanı taslakta açık bir eksik işaretiyle gösterir, böylece imzalamadan önce fark edip tamamlayabilirsin.",
+        "sections": {
+          "s1": {
+            "heading": "Eksik bir bilgi ne gibi sorunlara yol açar",
+            "body": "Taraflardan birinin kimliği, sözleşmenin konusu, bedel ya da süre gibi temel bilgilerden biri eksik ya da belirsiz bırakılırsa, taraflar arasında bu noktada anlaşmazlık çıkması ve sözleşmenin somut olayda nasıl uygulanacağının tartışmalı hâle gelmesi olasıdır. Hangi bilginin kesin olarak eksik bırakılmaması gerektiği, sözleşmenin türüne ve somut duruma göre değişir; bu yüzden tek bir liste vermek yanıltıcı olur."
+          },
+          "s2": {
+            "heading": "Yazılı ve imzalı bir nüshanın önemi",
+            "body": "Türk hukukunda sözleşmeler kural olarak şekil serbestisine tabidir (TBK m.12); ancak değeri kanundaki sınırı aşan hukuki işlemler kural olarak senetle ispat edildiğinden (HMK m.200), bir bilginin sözleşmede açıkça yazılı olması, ileride bir anlaşmazlıkta o bilginin varlığını ispatlamayı kolaylaştırır. Boş bırakılan ya da belirsiz yazılan bir alan, imzadan önce fark edilip tamamlanmalıdır."
+          },
+          "s3": {
+            "heading": "SözleşmeAI eksik bir bilgiyi nasıl işaretler",
+            "body": "Hazır bir şablonda zorunlu bir alanı boş bırakırsan, taslakta o alan uydurulmuş bir değer yerine açık bir eksik işaretiyle görünür. İhtiyacını anlatarak oluşturduğun bir sözleşmede de aynı ilke uygulanır: yapay zekâ, taraf adı, tutar ya da tarih gibi bir bilgiyi bilmiyorsa onu uydurmak yerine yer tutucu yazıp eksik olarak işaretleyecek şekilde yönlendirilir. Yine de her taslağı imzalamadan önce baştan sona kendin kontrol etmelisin; eksik işareti, taslağı PDF'e dönüştürmeden önce fark edip tamamlaman için vardır."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "Bir bilgiyi bilmiyorsam sözleşme yine de oluşturulur mu?",
+            "answer": "Evet. SözleşmeAI bilmediği bir bilgiyi uydurmaz; o alanı boş bırakır ve taslakta açık bir eksik işaretiyle gösterir. Sözleşme yine oluşturulur, ama o alan imzadan önce tamamlanmalıdır."
+          },
+          "q2": {
+            "question": "Eksik bırakılan bir alan sözleşmeyi geçersiz kılar mı?",
+            "answer": "Bu, hangi bilginin eksik kaldığına ve sözleşmenin türüne göre değişir; kesin bir kural vermek yanıltıcı olur. Güvenli olan yol, imzalamadan önce taslaktaki her eksik işaretini fark edip tamamlamaktır."
+          },
+          "q3": {
+            "question": "SözleşmeAI boş bıraktığım bir alanı kendisi doldurur mu?",
+            "answer": "Hayır. Hazır şablonda boş bıraktığın zorunlu bir alan uydurulmuş bir değerle doldurulmaz; taslakta açık bir eksik işaretiyle görünür."
+          }
+        },
+        "cta": {
+          "note": "Hazır bir şablon formunda bir alanı boş bırakırsan, taslakta bunun nasıl göründüğünü canlı önizlemede görebilirsin.",
+          "label": "Hazır şablonlara göz at"
+        }
       }
+    }
+  },
+  "aiDrafting": {
+    "metaTitle": "Yapay Zeka ile Sözleşme Hazırlama",
+    "metaDescription": "Yapay zeka ile sözleşme hazırlarken eksik bilgi sorulur, bilinmeyen bir şey uydurulmaz ve aynı soru iki kez sorulmaz; taslak hesap açmadan denenebilir.",
+    "title": "Yapay zeka ile sözleşme hazırlama",
+    "lead": "SözleşmeAI, ihtiyacını kendi cümlelerinle anlatmana ya da hazır bir şablonu doldurmana göre çalışan bir sözleşme taslağı aracıdır. Eksik bilgiyi sırayla sorar, taraf adı, tutar ya da tarih gibi bilmediği bir bilgiyi uydurmaz ve aynı soruyu iki kez sormaz; ekranda gördüğün taslak, indirdiğin PDF ile birebir aynı belgedir.",
+    "how": {
+      "title": "Nasıl çalışır",
+      "items": {
+        "ask": {
+          "title": "Eksik bilgiyi sırayla sorar",
+          "body": "İhtiyacını kendi cümlelerinle anlattığında, yapılandırılmış bir görüşme eksik kalan bilgileri tek tek sorar; uzun bir form doldurman gerekmez."
+        },
+        "neverInvent": {
+          "title": "Bilmediğini uydurmaz",
+          "body": "Taraf adı, tutar ya da tarih gibi senin vermediğin bir bilgiyi taslağa kendiliğinden yazmaz; eksik kalan zorunlu alanlar belgede açıkça işaretlenir."
+        },
+        "neverAskTwice": {
+          "title": "Aynı şeyi iki kez sormaz",
+          "body": "Bir kez verdiğin bir bilgi tekrar sorulmaz; görüşme motoru hangi bilginin zaten elinde olduğunu izler."
+        },
+        "sameDocument": {
+          "title": "Önizleme ile PDF aynı belgedir",
+          "body": "Ekranda düzenlediğin A4 taslak ile indirdiğin PDF, aynı belge modelinden üretilir; aralarında bir fark oluşmaz."
+        },
+        "formWarning": {
+          "title": "Şekil şartını hatırlatır",
+          "body": "Anlattığın sözleşme; taşınmaz satışı, araç satışı, limited şirket pay devri ya da kefalet gibi kanunda özel bir şekle bağlı türlerden biri olarak sınıflandırılırsa, sözleşme ekranında gereken şekli (örneğin noter ya da tapuda resmî senet) hatırlatan bir uyarı görürsün."
+        },
+        "demo": {
+          "title": "Hesap açmadan denenebilir",
+          "body": "Kira ve hizmet sözleşmesi örnekleriyle, hiçbir hesap oluşturmadan gerçek bir A4 taslağın nasıl ortaya çıktığını görebilirsin."
+        }
+      }
+    },
+    "templates": {
+      "title": "Hazır şablonlarla başla",
+      "description": "İhtiyacını anlatmak yerine hazır bir şablonu doldurmayı da seçebilirsin: alanları doldur, taslak anında yazılsın.",
+      "formNote": "Taşınmaz satışı, araç satışı, limited şirket pay devri ve kefalet gibi kanunda özel bir şekle bağlı sözleşme türleri için hazır bir şablon yoktur; anlattığın ihtiyaç bu türlerden biri olarak sınıflandırılırsa sözleşme ekranı gereken şekli hatırlatan bir uyarı gösterir."
+    },
+    "pricing": {
+      "note": "Taslak oluşturmak, düzenlemek ve risk kontrolünden geçirmek ücretsizdir; ücret yalnızca sözleşmenin PDF'i oluşturulurken ve sözleşme başına bir kez alınır.",
+      "link": "Fiyatlandırmayı gör"
+    },
+    "faq": {
+      "title": "Sık sorulan sorular",
+      "items": {
+        "ready": {
+          "question": "Sözleşme taslağı ne kadar sürede hazır olur?",
+          "answer": "Hazır bir şablonu doldurduğunda taslak anında oluşur; ihtiyacını anlatarak oluşturduğunda birkaç soruluk bir görüşmenin ardından taslak yazılır. Süre, sorulan soru sayısına göre değişir."
+        },
+        "freeForm": {
+          "question": "Sözleşmemi anlatarak mı yoksa formla mı oluşturmalıyım?",
+          "answer": "Kira, iş, gizlilik ve hizmet sözleşmeleri için hazır bir şablon varsa formla daha hızlı ilerlersin; farklı bir ihtiyacın varsa ya da hazır şablon durumuna tam uymuyorsa ihtiyacını kendi cümlelerinle anlatabilirsin."
+        },
+        "missing": {
+          "question": "Bir bilgiyi bilmiyorsam ne olur?",
+          "answer": "Sistem bilmediği bir bilgiyi uydurmaz; o alanı boş bırakır ve taslakta açıkça eksik olarak işaretler. Bilgiyi sonradan taslağı düzenleyerek ekleyebilirsin."
+        },
+        "formBound": {
+          "question": "Taşınmaz ya da araç satışı için sözleşme hazırlayabilir miyim?",
+          "answer": "Bu türler için hazır bir şablon yoktur; kanun bu sözleşmelerin resmî şekilde (örneğin tapuda ya da noterde) yapılmasını arar. Anlattığın ihtiyaç bu türlerden biri olarak sınıflandırılırsa sözleşme ekranı bu şekli hatırlatan bir uyarı gösterir, ama çıkan metin resmî işlemin yerini tutmaz."
+        },
+        "price": {
+          "question": "Ücret ne zaman alınır?",
+          "answer": "Taslağı oluşturmak, düzenlemek ve risk kontrolünden geçirmek ücretsizdir; ücret yalnızca sözleşmenin PDF'i oluşturulurken ve sözleşme başına bir kez alınır. Güncel fiyat fiyatlandırma bölümünde yer alır."
+        }
+      }
+    },
+    "relatedGuides": {
+      "title": "İlgili rehberler"
+    },
+    "guidesLink": "Sözleşme rehberini incele",
+    "cta": {
+      "title": "Sözleşmeni anlatmaya hazır mısın?",
+      "body": "Hesap oluştur, ihtiyacını anlat ya da hazır bir şablon seç.",
+      "action": "Hesap oluştur"
     }
   },
   "legal": {

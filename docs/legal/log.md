@@ -2,6 +2,116 @@
 
 Newest first.
 
+## 2026-09-28 — audit: second guide batch + `/yapay-zeka-ile-sozlesme-hazirlama`
+
+Mode: `audit`, scoped to the five new uncommitted guides
+(`realEstateSalePromiseVsSale`, `employmentProbationPeriod`, `ndaBreachPenaltyClause`,
+`freelanceIpTransfer`, `missingFieldsInContract`) and the commercial page's
+`aiDrafting.*` copy. Informational pages, so fixes were applied directly in
+`messages/{tr,en}.json` at the caller's request. `ai-drafting-faq.ts` holds ids only —
+no change. `guides.ts`: comments only (stale "numbers not given" block and two
+"ürün üretmez" CTA comments). `dashboard.interview.*` (another session's work) was
+guarded byte-for-byte by the edit script. No template, migration, interview-engine
+file, `/terms`, `/privacy`, `/about`, `llms.txt` or `CLAUDE.md` touched.
+
+**Gates.** Before: `check:templates` green, `check:i18n` green (1375 keys). After:
+`check:i18n` green (1396 keys — the growth is the other session's, this run added no
+keys); `npx tsc --noEmit` (tsbuildinfo removed) **exit 0** on the final run — an intermediate run showed two errors in `src/app/[locale]/(site)/blog/feed.xml/route.ts`, another session's untracked work (stale route types), which cleared without any change from this run. eslint clean on
+`guides.ts`.
+
+**Citations.** Kept, already `verified 2026-09-27`: TBK 12, HMK 200, FSEK 52.
+Newly verified and **added as numbered citations**: TBK 237 (real-estate guide),
+İş K. 15 (probation guide), TBK 179, 180, 182 (NDA penalty guide). Verified, used
+**without** a number: TMK 705 (ownership passes on registration), TTK 22 (merchant
+cannot ask for penalty reduction). **Not verified**, used without a number and hedged
+"uygulamada / in practice": Noterlik K. 60/3, 89 (notarial *düzenleme* form of the
+promise) — only secondary summaries were read, and some say land-registry offices can
+also draw up a promise, so the guide never says "only a notary". Sourcing caveat as on
+2026-09-27 (verbatim reproductions, not mevzuat.gov.tr). No citation was removed.
+EN citations follow the existing public-guide convention ("Code of Obligations
+art. 237"), not the `TBK art.` short form, so the ten guides read alike.
+
+**What was wrong, and was fixed (tr and en carry the same claim):**
+
+1. **Real estate — the product claim was wrong for the promise.** s3/q3 said that
+   describing *either* type makes the screen show "which form is required". There is
+   no satış-vaadi code; the best case is classification as `real_estate_sale`, whose
+   warning (`official_deed`) names the **land-registry deed** — the wrong authority for
+   a promise, which needs a notary. Now says exactly that. q3 no longer answers
+   "Hayır" to "can it draft…" (the AI path can produce text — log 2026-09-27 finding B).
+   Also: "the sale agreement transfers ownership" corrected to "ownership passes on
+   registration" (TMK 705); "invalid" softened to "as a rule" (case law recognises
+   abuse-of-right exceptions); "signature certification is not enough" added.
+   Keys: `metaDescription`, `answer`, `sections.s1/s2/s3.body`, `faq.q1/q2/q3.answer`.
+2. **Probation — omitted the rule that matters most.** İş K. 15 applies "when the
+   parties put a probation clause into the contract"; there is no default probation.
+   The guide implied one and described the template's "yasal deneme süresi içinde…"
+   sentence as a reminder of a statutory right. Now: probation exists only if agreed,
+   the template clause does not agree one or its length, state it explicitly. Scope
+   limited to Labour-Act contracts. Unverifiable "the excess has no probation effect"
+   replaced by the statute's own point (only a collective agreement can extend).
+   TR q1's "tek taraflı kararlaştırma" (a contradiction in terms) fixed. EN
+   "without paying severance" → "without compensation" (statute: *tazminatsız*).
+   Keys: `metaDescription`, `answer`, `sections.s1/s2(en)/s3.body`, `faq.q1/q2/q3`,
+   `cta.note`.
+3. **NDA penalty — one-sided picture of the penalty.** Added the verified limits that
+   stop a user reading a large penalty as automatically enforceable: judge reduces an
+   excessive penalty of its own motion (TBK 182/3), merchant exception (TTK 22),
+   excess loss needs fault (TBK 180/2), and that by default the creditor claims
+   performance **or** penalty (TBK 179/1), so the clause should say whether it is
+   cumulative. HMK 200 was tied to "asserting the breach" — a breach is a fact, not a
+   legal transaction; now tied to proving the agreement and the penalty. EN q2 said
+   the penalty "removes" the burden where TR said "lightens": both now say "up to the
+   agreed amount". Keys: `answer`, `sections.s1/s3.body`, `faq.q1/q2.answer`.
+4. **Freelance IP.** "Moral rights' exercise can be left to another" was unverified —
+   removed; moral rights now "personal and as a rule not transferred like economic
+   rights". "Must state when the transfer takes effect" was presented as a legal
+   requirement — now advice. Product claim "the system never invents a rights transfer
+   — you write that clause" was wrong for the AI path (a draft may contain one if the
+   user mentions it) — now "may be written; check each right is listed".
+   Keys: `answer`, `sections.s2/s3.body`, `faq.q3.answer`, EN `metaDescription`
+   (apostrophe pushed it to 160 rendered).
+5. **Missing fields — absolute product claims narrowed to what code guarantees.** The
+   template path is deterministic (`render.ts`: required-but-empty → placeholder);
+   the AI path is a prompt rule. "Asla uydurmaz / never invents anything" narrowed to
+   facts (party name, amount, date) and the AI half now says the model is instructed
+   to mark rather than invent, plus "check every draft". TR meta suffix aligned with
+   repo usage (`SözleşmeAI’ın`). Keys: `metaDescription`, `teaser`(en), `answer`,
+   `sections.s3.body`, `faq.q3.answer`.
+6. **`aiDrafting.*`.** TR `templates.formNote` called kefalet and limited-share
+   transfer "resmî şekle tabi" — kefalet is handwritten written form, TTK 595 is
+   notarised signatures; now "kanunda özel bir şekle bağlı", matching EN. `formWarning`
+   said *any* form-bound contract triggers a warning — only the four coded types do,
+   and only when classified so; now conditional and enumerated (same for `formNote`,
+   `faq.formBound`). `lead` / `neverInvent` narrowed to facts; EN "never invents"
+   → "does not invent" to match TR. Pricing copy checked against billing: accurate, no
+   figures.
+7. Meta lengths: every guide meta now ≤155 rendered (incl. yesterday's
+   `leaseEssentials` tr 156 / en 158, trimmed).
+
+No legal-guarantee wording, e-signature, petition, "coming soon" or price figure in
+scope before or after (scanned).
+
+**Findings NOT fixed (outside edit scope):**
+
+- **E — shipped template clause, flag as live defect.** `employment.term`: "Yasal
+  deneme süresi içinde taraflar sözleşmeyi bildirim süresine uymaksızın feshedebilir"
+  (EN "During the statutory probation period…"). İş K. 15 (verified today) has no
+  statutory default probation; the sentence suggests a termination freedom that exists
+  only if a probation period is agreed, and agrees none. Whether a court would read it
+  as a 2-month probation clause is unsettled — avukat teyidi gerekir. The fix already
+  exists as `_oneriler/employment` → `start_date` proposal (explicit `probationMonths`
+  field, `omitWhenEmpty`); needs a `clause` run plus a registry field.
+- **F — product gap.** No satış-vaadi contract type; a described promise is at best
+  classified `real_estate_sale` and warned about the land registry, not the notary.
+  Product decision (new code + `form_requirement = notarized` migration) or a
+  `formRequirement.kinds.official_deed` wording that mentions the promise.
+- **G — unverified support.** Noterlik K. 60/89 and the land-registry-can-also-draw-up
+  question — verify verbatim before any number is printed.
+- Findings A–D from 2026-09-27 still open.
+
+**Next run.** Rental live defects (TBK 342, 347/1 — verify first), finding A, then E.
+
 ## 2026-09-27 — audit: public guide texts (`guides.*`, both locales)
 
 Mode: `audit`, scoped to the new, uncommitted `/guides` section

@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import { Container } from "@/components/landing/container";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import type { Guide } from "@/components/guides/guides";
+import { getGuideBySlug, type Guide } from "@/components/guides/guides";
 
 /**
  * Rehber detay sayfasının gövdesi — `LegalDocument`/`AboutView` ile aynı
@@ -66,6 +66,33 @@ export function GuideView({ guide }: { guide: Guide }) {
           ))}
         </dl>
       </section>
+
+      {/* 2. parti (2026-09-28): her rehberin 2-3 "ilgili rehber" bağlantısı.
+          Başlık `getGuideBySlug` üzerinden okunuyor, elle kopyalanmıyor —
+          bkz. `guides.ts`teki `related` alanı yorumu. */}
+      {guide.related.length > 0 && (
+        <section className="mt-10 border-t border-stone-200 pt-8">
+          <h2 className="font-heading text-subsection text-ink-950">
+            {t("guides.detail.relatedTitle")}
+          </h2>
+          <ul className="mt-4 space-y-2">
+            {guide.related.map((slug) => {
+              const relatedGuide = getGuideBySlug(slug);
+              if (!relatedGuide) return null;
+              return (
+                <li key={slug}>
+                  <Link
+                    href={`/guides/${slug}`}
+                    className="font-medium text-ink-950 underline decoration-stone-400 underline-offset-4 hover:decoration-ink-950"
+                  >
+                    {t(relatedGuide.titleKey)}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <p className="mt-8 text-helper leading-relaxed text-stone-500">
         {t("guides.disclaimer")}

@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { JsonLd } from "@/components/seo/json-ld";
 import { FAQ_ITEMS } from "@/components/landing/faq-section";
+import { AI_DRAFTING_FAQ_ITEMS } from "@/components/commercial/ai-drafting-faq";
 import type { Guide } from "@/components/guides/guides";
 import { usdAmountFromLabel } from "@/lib/payments/try-display";
 import { localeUrl, type IndexableRoute } from "@/lib/seo/alternates";
@@ -176,6 +177,34 @@ export async function GuideStructuredData({
           })),
         },
       ]}
+    />
+  );
+}
+
+/**
+ * `/yapay-zeka-ile-sozlesme-hazirlama` — ticari niyet sayfasının kendi
+ * `FAQPage`i. `GuideStructuredData`ten farkı: bu sayfa bir `Guide` değil (tek
+ * sayfa, `GUIDES` dizisinde yok), bu yüzden `Article` basmıyor — yalnızca
+ * `FAQPage`, ekrandaki `AiDraftingView`in bastığı S/C bloğuyla aynı kaynaktan
+ * (`AI_DRAFTING_FAQ_ITEMS`).
+ */
+export async function AiDraftingStructuredData({ locale }: { locale: string }) {
+  const t = await getTranslations({ locale, namespace: "aiDrafting.faq" });
+  const url = localeUrl(locale, "/yapay-zeka-ile-sozlesme-hazirlama");
+
+  return (
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        inLanguage: locale,
+        mainEntity: AI_DRAFTING_FAQ_ITEMS.map((key) => ({
+          "@type": "Question",
+          name: t(`items.${key}.question`),
+          acceptedAnswer: { "@type": "Answer", text: t(`items.${key}.answer`) },
+        })),
+      }}
     />
   );
 }

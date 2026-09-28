@@ -2,6 +2,159 @@
 
 En yeni en üstte.
 
+## 2026-09-28 — rehber 2. parti (5 sayfa) + ticari niyet sayfası, yerelde yeşil, DEPLOY EDİLMEDİ
+
+**Önce bayat durum düzeltildi.** `docs/seo/state.json` hâlâ "1. parti deploy
+edilmedi" diyordu; oysa `git log` ve canlı `check:seo`/`curl` ölçümü 1. partinin
+(commit `66c2287`, `b1a0f1b`) `https://sozlesmeai.com`de **canlı** olduğunu
+doğruladı (22 sayfa, `/llms.txt` rehber bölümünü taşıyor, `/robots.txt` AI
+tarayıcı kurallarını taşıyor). `state.json` bu koşuda yeniden yazıldı.
+
+Kullanıcı onayı: plan `~/.claude/plans/seo-geo-ve-aeo-snazzy-whistle.md`
+bölüm "1. seo-geo-aeo ajanı (A, B, C)" — ikinci rehber partisi VE tek yeni
+ticari niyet rotası (`/yapay-zeka-ile-sozlesme-hazirlama`) bu onayla
+karşılandı ("yeni rota = ürün kararı" kuralı).
+
+**A. Beş yeni rehber sayfası** (`src/components/guides/guides.ts` →
+`GUIDE_SLUGS` 5→10). WebSearch ile SERP niyeti ölçülerek seçildi
+(gerekçe ve gözlem `docs/seo/keywords.md` B grubunda):
+
+| Slug | Kelime | SERP gözlemi | Sonuç |
+| --- | --- | --- | --- |
+| `tasinmaz-satis-vaadi-ile-satis-arasindaki-fark` | taşınmaz satış vaadi ile satış farkı | İlk 10 tamamı hukuk bürosu blogu, SaaS rakip yok | hedeflendi |
+| `is-sozlesmesinde-deneme-suresi-ne-kadar-olabilir` | iş sözleşmesinde deneme süresi | İlk 10 tamamı hukuk bürosu blogu, SaaS rakip yok | hedeflendi |
+| `gizlilik-sozlesmesi-ihlali-cezai-sart-ne-olur` | NDA ihlali / cezai şart | Hukuk bürosu blogları + bir madde bankası sitesi, doğrudan SaaS rakip yok | hedeflendi |
+| `serbest-calisan-sozlesmesinde-fikri-mulkiyet-nasil-devredilir` | serbest çalışan fikri mülkiyet devri | Çoğunlukla hukuk bürosu/yayın sitesi + bir şablon indirme sitesi | hedeflendi |
+| `sozlesmede-eksik-bilgi-bos-alan-ne-olur` | sözleşmede eksik bilgi/boş alan | **Zayıf SERP sinyali** — sorgu doğal bir kalıba tam oturmuyor, sonuçlar kısmen alakasız; yine de ürünün FR-04 farkını anlatan tek konu olduğu için hedeflendi | hedeflendi (zayıf sinyal, not düşüldü) |
+
+**Bilerek dışlandı (her iki partide de): depozito ve kira süresi/fesih.**
+Canlı `rental` şablonunun `deposit` maddesi TBK m.342'ye, `term` maddesi TBK
+m.347/1'e aykırı (`docs/legal/state.json` → `liveDefects`). Bu iki konuyu
+doğru cevaplayan bir rehber ürünün kendi şablonuyla çelişirdi.
+
+**Atıflar — yalnızca zaten `verified` satırlara dayanıyor: TBK m.12, HMK
+m.200, FSEK m.52.** Üç rehberde dayanılan kural (taşınmaz satış vaadinin
+resmî şekli — TBK m.237 civarı; deneme süresi azami sınırı — İş K. m.15;
+cezai şartın genel hükümleri — TBK m.179 vd.) `docs/legal/statutes.md`de
+henüz satır olarak yok ya da `repo-asserted`; bu üç rehberin metni madde
+numarası VERMEDEN yazıldı, talimat gereği ("cite only if verified").
+`freelanceIpTransfer` ve `missingFieldsInContract` FSEK m.52 / TBK m.12 /
+HMK m.200 üzerinden tamamen `verified` atıflara dayanıyor. `/lawyer`
+denetimi hâlâ ayrı bir iş (`docs/seo/state.json` açık madde).
+
+**Her NDA şablonu metnine karşı bir gerçeklik kontrolü yapıldı:** şablon
+kaynağı (`src/lib/contracts/templates/nda.ts`) okunmadan önce taslak metin
+"hazır NDA şablonunda cezai şart maddesi var" diyordu — yanlış olurdu.
+Kaynağa bakınca `remedies` maddesinin yalnızca durdurma + zarar giderimi
+talebini düzenlediği, önceden belirlenmiş bir cezai şart TUTARI içermediği
+görüldü; rehber metni buna göre düzeltildi. Aynı kontrol iş sözleşmesi
+şablonunda (`employment.ts`) deneme süresi için yapıldı: şablonun `term`
+maddesi yasal deneme süresini genel olarak anıyor ama bir süre alanı yok
+(`interview/registry.ts`teki `probation_period` yalnızca "anlatarak" yolunda
+var) — rehber metni bu ayrımı yansıtıyor.
+
+**B. Ticari niyet sayfası** (`src/app/[locale]/(site)/yapay-zeka-ile-sozlesme-hazirlama/page.tsx`,
+`src/components/commercial/{ai-drafting-view.tsx,ai-drafting-faq.ts}`).
+Hedeflenen kelimeler ve gözlem `docs/seo/keywords.md` C grubunda:
+
+- **`yapay zeka ile sözleşme hazırlama`** — 2026-09-23/27/28 üç kez ölçüldü,
+  rakipler yerleşik (LegalEngine, Lextum, SonKarar, Attornaid, Korunum,
+  EvrakAI). Sayfanın birincil H1/metaTitle'ı bu.
+- **`online sözleşme hazırlama`** — 2026-09-28 ölçüldü, SERP **kirli**:
+  sonuçların çoğu e-imza platformu (imzala.org, paperzero, isodeck) ve genel
+  şablon sitesi; yalnızca ikisi doğrudan rakip. Korunum'un kendi kopyası
+  "hatasız" iddiası taşıyor — bizim için örnek değil, tersine bir uyarı
+  (design.md §1'in tam karşıtı). Sayfa bu kelimeyi yalnızca gövde metninde
+  ikincil olarak taşıyor, H1/metaTitle değil.
+
+İçerik: "Nasıl çalışır" (6 madde — eksik bilgiyi sırayla sorar, uydurmaz, aynı
+şeyi iki kez sormaz, önizleme=PDF, şekil şartı uyarısı, hesapsız demo), hazır
+şablon listesi `getActiveTemplates()` ile (elle yazılmadı — CLAUDE.md "Ready
+templates" kuralı), kendi SSS bloğu (`FAQPage`, 5 soru), ilgili rehberlere
+bağlantı, TEK birincil eylem (navbar'ın kırmızı `/signup`u; sayfanın kendi
+kapanışı `secondary` — `about-view.tsx`/`guide-view.tsx` ile aynı desen).
+
+**Resmî şekle tabi türler için dil bilinçli seçildi.** `docs/legal/state.json`
+açık maddesi kodun bugün `/draft`te form-bound bir reddi GARANTİ ETMEDİĞİNİ
+kaydediyor; bu yüzden sayfa "ürün bu türleri üretmez" DEMİYOR, "hazır şablonu
+yok, sözleşme ekranı gereken şekli hatırlatan bir uyarı gösterir" diyor
+(`aiDrafting.templates.formNote`, `faq.items.formBound`). Fiyat rakamı yok
+(`/#pricing`e link), rakip adı yok, garanti dili yok.
+
+**C. GEO + iç linkleme.**
+
+- Her rehbere `related: GuideSlug[]` alanı eklendi (`guides.ts`); `guide-view.tsx`
+  FAQ'ün altına 2-3 "ilgili rehber" bağlantısı basıyor, başlığı elle
+  kopyalamadan `getGuideBySlug` ile okuyarak (bir rehberin başlığı değişirse
+  bağlantı metni kendiliğinden güncellenir).
+- `guides-index-view.tsx`e ticari sayfaya giden bir çağrı kutusu eklendi
+  (`guides.index.commercialNote`/`commercialCta`); `ai-drafting-view.tsx`
+  dört rehbere geri bağlanıyor + `/guides`e dönüş linki. Landing'e bölüm
+  EKLENMEDİ (design.md §6 numaralandırmasını kaydırırdı); footer'a da yeni
+  bir madde eklenmedi — plan C'nin kararı, yalnızca mevcut footer "Rehber"
+  linki kaldı.
+- `/llms.txt`e beş yeni rehber bağlantısı + ticari sayfa bağlantısı eklendi
+  ("Sayfalar" ve "Rehber" bölümleri). "Ne YAPMAZ" listesine DOKUNULMADI.
+- `scripts/check-seo.mjs`teki elle aynalanan `GUIDE_SLUGS`/`INDEXABLE_ROUTES`
+  güncellendi; `tests/e2e/global-setup.ts` ısıtma listesine yeni rehber +
+  ticari sayfa (tr/en) eklendi; `tests/e2e/guides.spec.ts`e 2. parti rehber
+  testi ve ticari sayfa duman testi eklendi (ayrı dosya değil, plan C'nin
+  kararı).
+
+**GEO gözlemi — 6 örnek soru, WebSearch (Perplexity/AI Overview tarzı):**
+
+| Soru | Kaynak gösterilen siteler | sozlesmeai.com göründü mü |
+| --- | --- | --- |
+| yapay zeka ile sözleşme hazırlama | Lextum, LegalEngine, Sonkarar, Attornaid, Korunum, ("1600+ tür" iddiası Lextum'a ait) | Hayır |
+| yapay zeka ile sözleşme nasıl hazırlanır | Aynı beşli + EvrakAI, Yandex özet makalesi | Hayır |
+| kira sözleşmesinde nelerin bulunması gerekir, kaç nüsha | turkiyesigorta, sahibinden, hepsiemlak (x2), mghukuk, fibasigorta, kultavukatlik, ibf, ozdipi | Hayır — **1. partinin kira rehberi bu sorguda henüz kaynak gösterilmiyor** (beklenen: sayfa 1 gün önce yayına girdi, indeksleme/otorite zamanı gerekir) |
+| NDA sözleşmesi ihlal edilirse ne olur | goney, hukukvebilisim (x2), 42kraft, tedarikzinciriportali, a1appp, hukukizeka, lawinsider | Hayır |
+| taşınmaz satış vaadi sözleşmesi ile satış sözleşmesi farkı | mihci, barandogan, kulacoglu, mapfre, ongoren, capa, ekinhukuk, senellaw, bahariye | Hayır (rehber henüz deploy edilmedi) |
+| online sözleşme hazırlama | lebibyalkin, imzala.org (x2), jotform, sign.plus, paperzero, **korunum**, **sözleşmatik**, isodeck | Hayır |
+
+**Sonuç: sozlesmeai.com hiçbir örnekte kaynak olarak gösterilmedi** — beklenen,
+1. partinin canlıya çıkışından yalnızca bir gün geçti ve round-2 içeriği henüz
+deploy bile edilmedi. Bu tablo bir başarısızlık değil, bir başlangıç noktası
+ölçümü; bir sonraki koşuda (deploy + birkaç gün indeksleme sonrası) tekrar
+ölçülmeli.
+
+`robots.txt` AI tarayıcı kuralları (`GPTBot`, `OAI-SearchBot`, `ChatGPT-User`,
+`ClaudeBot`, `Claude-User`, `Claude-SearchBot`, `PerplexityBot`,
+`Perplexity-User`, ayrıca `Google-Extended`/`Applebot-Extended`/
+`meta-externalagent`/`CCBot`) canlıda doğru servis ediliyor — `curl -A GPTBot`
+ile doğrulandı, hepsi ayrı bir `User-agent` bloğunda `Allow: /` +
+oturum-arkası yolların `Disallow`u.
+
+**Kapılar — hepsi yerelde yeşil:**
+
+- `rm tsconfig.tsbuildinfo && npx tsc --noEmit` — temiz.
+- `npm run lint` — temiz.
+- `npm run check:i18n` — 1375 anahtar tr/en tutarlı (1239 → 1375, +136 yeni
+  anahtar: 5 rehber × ~24 + `aiDrafting` namespace'i + birkaç çapraz-link
+  anahtarı).
+- `npm run check:templates` — etkilenmedi, 4 şablon değişmedi.
+- `npm run build` — 89 sayfa, `/[locale]/yapay-zeka-ile-sozlesme-hazirlama`
+  dâhil derlendi.
+- `npm run check:seo -- --url http://localhost:3211` (temiz `next build` +
+  `next start`, `NEXT_PUBLIC_SITE_URL` o porta eşitlenerek, önce
+  `tasklist`/`taskkill` ile eski `node.exe` süreçleri temizlenerek) — **34
+  sayfa (17 rota × 2 dil) yeşil**, sitemap 34/34 200. Yeni sayfaların
+  `<title>`/meta description uzunlukları elle hesaplanmıştı (apostrof
+  yerine `’` tipografik işareti kullanılarak — `b1a0f1b`de kullanılan aynı
+  teknik), otomatik denetim de doğruladı, ek düzeltme gerekmedi.
+- JSON-LD elle curl ile okundu: ticari sayfada `Organization`+`WebSite` +
+  `BreadcrumbList` + kendi `FAQPage`i (5 soru, ekrandakiyle birebir); yeni
+  rehberde `Article`+`FAQPage`+`BreadcrumbList` + üç "ilgili rehber" linki.
+- `npm run test:e2e` — **36/36** (34 mevcut + 2 yeni: 2. parti rehber testi,
+  ticari sayfa duman testi), cold `.next` sonrası. Bir tuzak tekrar
+  yaşanmadı ama not: yeni ticari sayfanın kapanış CTA'sı "Hesap oluştur"
+  metnini navbar'ın `/signup` düğmesiyle PAYLAŞIYOR (`about.cta.action` ile
+  aynı desen) — testte `smoke.spec.ts`teki gibi `.first()` kullanıldı,
+  aksi hâlde strict-mode ihlali verirdi.
+
+**Deploy edilmedi.** `docs/deploy-vercel.md`deki prosedür ana oturuma
+bırakıldı; bu ajan commit/deploy yapmaz.
+
 ## 2026-09-27 — rehber ("guides") bölümü: ilk beş sayfa, yerelde yeşil, DEPLOY EDİLMEDİ
 
 Kullanıcı onayladı: yeni bir rota TÜRÜ (`/guides`, `/guides/[slug]`) — ajan

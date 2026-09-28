@@ -1,9 +1,9 @@
 {
-  "lastRun": "2026-09-27",
-  "lastRunMode": "audit (guides.* public pages, both locales)",
+  "lastRun": "2026-09-28",
+  "lastRunMode": "audit (second guide batch + aiDrafting.* commercial page, both locales)",
   "draftingFlow": "docs/legal/drafting-flow.md",
   "engineSpec": "ai-contract-interview-engine.md (restored 2026-09-24 from cb8a260; deleted in 134eb0a; cited by section number from src/lib/contracts/interview/*)",
-  "lastGateResult": "check:templates green (4 templates); check:i18n green (1239 keys) before and after; tsc --noEmit exit 0 after rm tsconfig.tsbuildinfo; eslint clean on guides.ts",
+  "lastGateResult": "check:templates green; check:i18n green (1396 keys, none added by this run); tsc --noEmit exit 0 after rm tsconfig.tsbuildinfo (an intermediate run showed 2 transient errors in another session's blog/feed.xml route); eslint clean on guides.ts",
   "sectionKeysVerifiedAt": "2026-09-24",
   "jurisdiction": "TR",
   "templates": {
@@ -37,7 +37,9 @@
         "workplace"
       ],
       "newArticlesProposed": [],
-      "liveDefects": []
+      "liveDefects": [
+        "term article says \"Yasal deneme süresi içinde taraflar sözleşmeyi bildirim süresine uymaksızın feshedebilir\"; İş K. 15 has no statutory default probation (applies only when a probation clause is agreed) and the article agrees none — misleading. Fix = _oneriler/employment start_date proposal (probationMonths, omitWhenEmpty). Avukat teyidi on how a court reads the current sentence. See log 2026-09-28 finding E."
+      ]
     },
     "nda": {
       "contractTypeCode": "nda",
@@ -77,7 +79,7 @@
     }
   },
   "openItems": [
-    "statutes.md: form/validity/venue rows used by the guides are verified 2026-09-27 (see statutesVerified); TBK 237, 583, 584, TTK 595, HMK 12, HMK 17, İş Mah. K. 6, the lease core (TBK 339 ff., 342, 344, 347, 352), 6502 SK and KVKK rows are still repo-asserted. The lease core gates the two rental live-defect fixes.",
+    "statutes.md: form/validity/venue rows used by the guides are verified 2026-09-27/28 (see statutesVerified, statutesVerified2); TBK 583, 584, TTK 595, HMK 12, HMK 17, İş Mah. K. 6, the lease core (TBK 339 ff., 342, 344, 347, 352), 6502 SK and KVKK rows are still repo-asserted. The lease core gates the two rental live-defect fixes.",
     "23 hand-written revision proposals sit unapplied in Hazir Sablonlar/_oneriler/ (rental 6, service 7, employment 5, nda 5), dated 2026-09-18 and never triaged.",
     "Seven proposed articles do not exist yet and each needs a section_keys migration: rental.increase, nda.return_destruction, nda.mutual, service.independence, service.term_end, service.intellectual_property, service.confidentiality.",
     "legal.entity.address is empty — KVKK art. 10 disclosure is incomplete. Launch blocker, not a polish item.",
@@ -86,7 +88,9 @@
     "property_type is documented as the branching example but getFields is a flat lookup (code ? REGISTRY[code] : UNTYPED) — residential and commercial ask the identical thirteen fields. Either branch the list or correct the comment and TYPE_RULES.",
     "Product-fact discrepancy (product decision): the AI path produces draft text for form-bound codes (TYPE_RULES.vehicle_sale collects plate/chassis, /draft has no form-bound refusal, formRequirement.kinds.notarized says use as preparation, PDF confirm offers download). llms.txt (Ne YAPMAZ + guide-list line) and CLAUDE.md say the product does not produce these types. Either refuse in /draft or reword those surfaces to \"no template; warns\". Guides already reworded.",
     "Guide CTA (lease) sends traffic to the landing demo, whose rental scenario seeds deposit_amount and therefore prints the TBK 342-defective deposit article and the TBK 347/1-defective term article. Raises priority of the rental clause fixes.",
-    "service template is titled Hizmet Sözleşmesi, which in TBK 393 terms names the employment contract; note alongside the pending _oneriler/service independence proposal."
+    "service template is titled Hizmet Sözleşmesi, which in TBK 393 terms names the employment contract; note alongside the pending _oneriler/service independence proposal.",
+    "No satış vaadi contract type: a described promise to sell is at best classified real_estate_sale and warned about the land-registry deed, while the promise needs a notary (TBK 237/2; Noterlik K. 60/89 unverified). Product decision: new code + notarized migration, or official_deed copy mentioning the promise. Log 2026-09-28 finding F.",
+    "Noterlik K. 60/3, 89 are secondary-sourced only; some sources say land-registry offices may also draw up a satış vaadi. Verify verbatim before printing a number. Log 2026-09-28 finding G."
   ],
   "pendingMigrations": [],
   "appliedByAgent": [],
@@ -108,12 +112,36 @@
     "caveat": "mevzuat.gov.tr unreachable from this machine on 2026-09-27; Lexpera consolidated texts and agreeing verbatim reproductions used. Re-check against mevzuat.gov.tr when reachable."
   },
   "guides": {
-    "lastAudited": "2026-09-27",
-    "scope": "messages/{tr,en}.json guides.* + src/components/guides/guides.ts",
+    "lastAudited": "2026-09-28",
+    "scope": "messages/{tr,en}.json guides.* (10 guides) + aiDrafting.* + src/components/guides/guides.ts comments + src/components/commercial/ai-drafting-faq.ts (ids only)",
     "citationsRemoved": [],
+    "citationsAdded": [
+      "TBK 237",
+      "İş K. 15",
+      "TBK 179",
+      "TBK 180",
+      "TBK 182"
+    ],
     "status": "fixed in place, uncommitted"
   },
   "sharedCopyLiveDefects": [
     "formRequirement.documentNote.written_mandatory (tr+en) is unconditional and says the document has no effect until signed — printed on every employment document, preview and PDF; contradicts İş K. 8/1 conditionality and asserts a validity consequence 8/2 does not state. formRequirement.kinds.written_mandatory second sentence is unconditional in the same way. See log 2026-09-27 finding A."
-  ]
+  ],
+  "statutesVerified2": {
+    "date": "2026-09-28",
+    "rows": [
+      "TBK 237",
+      "TMK 705",
+      "İş K. 15",
+      "TBK 179",
+      "TBK 180",
+      "TBK 182",
+      "TTK 22"
+    ],
+    "notVerified": [
+      "Noterlik K. 60/3",
+      "Noterlik K. 89"
+    ],
+    "caveat": "verbatim reproductions (mehmettokar.av.tr, av-saimincekas.com, app.e-uyar.com, lawindex.com.tr); mevzuat.gov.tr not reached. Re-check when reachable."
+  }
 }

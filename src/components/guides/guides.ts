@@ -27,6 +27,12 @@ export const GUIDE_SLUGS = [
   "gizlilik-sozlesmesi-nda-nedir",
   "serbest-calisan-hizmet-sozlesmesi-nasil-yapilir",
   "arac-satis-sozlesmesi-noterde-mi-yapilmali",
+  // --- 2. parti (2026-09-28), bkz. docs/seo/keywords.md B grubu ---
+  "tasinmaz-satis-vaadi-ile-satis-arasindaki-fark",
+  "is-sozlesmesinde-deneme-suresi-ne-kadar-olabilir",
+  "gizlilik-sozlesmesi-ihlali-cezai-sart-ne-olur",
+  "serbest-calisan-sozlesmesinde-fikri-mulkiyet-nasil-devredilir",
+  "sozlesmede-eksik-bilgi-bos-alan-ne-olur",
 ] as const;
 
 export type GuideSlug = (typeof GUIDE_SLUGS)[number];
@@ -72,14 +78,33 @@ export type Guide = {
   sections: readonly GuideSection[];
   faq: readonly GuideFaqItem[];
   cta: GuideCta;
+  /**
+   * 2-3 "ilgili rehber" bağlantısı — `GuideSlug` birleşiminden, elle yazılmış
+   * bir başlık metni değil: `guide-view.tsx` her slug için `getGuideBySlug`
+   * çağırıp `titleKey`i okuyor, böylece bir rehberin başlığı değişince ilgili
+   * bağlantı da kendiliğinden güncelleniyor. Kendi kendine referans YASAK
+   * değil ama anlamsız; hiçbir girişte kendi slug'ı yer almıyor.
+   */
+  related: readonly GuideSlug[];
 };
 
 /**
- * Beş rehber, `docs/seo/keywords.md` B grubundan seçildi (SERP niyeti
- * gözlemlenerek — bkz. o dosyadaki gerekçe sütunu). Depozito kasıtlı olarak
- * DIŞARIDA: canlı `rental` şablonunun `deposit` maddesi TBK m.342'ye aykırı
- * (CLAUDE.md "Open items"); bu rehber doğru cevabı verirse ürünün kendi
- * şablonuyla çelişirdi.
+ * On rehber — ilk beş `docs/seo/keywords.md` B grubunun 1. partisinden
+ * (2026-09-27), son beş 2. partisinden (2026-09-28), ikisi de SERP niyeti
+ * WebSearch ile gözlemlenerek seçildi (bkz. o dosyadaki gerekçe sütunu).
+ * Depozito VE kira süresi/fesih maddesi kasıtlı olarak her iki partide de
+ * DIŞARIDA: canlı `rental` şablonunun `deposit` maddesi TBK m.342'ye, `term`
+ * maddesi TBK m.347/1'e aykırı (CLAUDE.md "Open items"); bu ikisini doğru
+ * cevaplayan bir rehber ürünün kendi şablonuyla çelişirdi.
+ *
+ * 2. partideki üç rehber (`realEstateSalePromiseVsSale`,
+ * `employmentProbationPeriod`, `ndaBreachPenaltyClause`) ilk hâlinde madde
+ * numarası vermeden yazılmıştı; 2026-09-28 `/lawyer` denetiminde dayandıkları
+ * hükümler (TBK m.237, İş K. m.15, TBK m.179, m.180, m.182, TTK m.22, TMK
+ * m.705) doğrulandı ve metne yalnızca `verified` olanların numarası eklendi.
+ * Noterlik K. m.60/89 (satış vaadinin noterde düzenleme şekli) birincil
+ * metinden okunamadığı için numarasız, "uygulamada" diye anlatılıyor.
+ * Kaynak ve kapsam: `docs/legal/statutes.md`, `docs/legal/log.md`.
  *
  * Atıflar YALNIZCA `docs/legal/statutes.md`de zaten geçen (repo-asserted)
  * satırlara yapılır: TBK m.12 (şekil serbestisi, "the whole product's
@@ -141,6 +166,10 @@ export const GUIDES: readonly Guide[] = [
       noteKey: "guides.items.leaseEssentials.cta.note",
       labelKey: "guides.items.leaseEssentials.cta.label",
     },
+    related: [
+      "sozlesmede-eksik-bilgi-bos-alan-ne-olur",
+      "tasinmaz-satis-vaadi-ile-satis-arasindaki-fark",
+    ],
   },
   {
     slug: "belirli-sureli-is-sozlesmesi-ne-zaman-yazili-olmali",
@@ -191,6 +220,10 @@ export const GUIDES: readonly Guide[] = [
       noteKey: "guides.items.fixedTermEmploymentWrittenForm.cta.note",
       labelKey: "guides.items.fixedTermEmploymentWrittenForm.cta.label",
     },
+    related: [
+      "is-sozlesmesinde-deneme-suresi-ne-kadar-olabilir",
+      "sozlesmede-eksik-bilgi-bos-alan-ne-olur",
+    ],
   },
   {
     slug: "gizlilik-sozlesmesi-nda-nedir",
@@ -240,6 +273,10 @@ export const GUIDES: readonly Guide[] = [
       noteKey: "guides.items.ndaBasics.cta.note",
       labelKey: "guides.items.ndaBasics.cta.label",
     },
+    related: [
+      "gizlilik-sozlesmesi-ihlali-cezai-sart-ne-olur",
+      "serbest-calisan-sozlesmesinde-fikri-mulkiyet-nasil-devredilir",
+    ],
   },
   {
     slug: "serbest-calisan-hizmet-sozlesmesi-nasil-yapilir",
@@ -289,6 +326,10 @@ export const GUIDES: readonly Guide[] = [
       noteKey: "guides.items.freelanceServiceAgreement.cta.note",
       labelKey: "guides.items.freelanceServiceAgreement.cta.label",
     },
+    related: [
+      "serbest-calisan-sozlesmesinde-fikri-mulkiyet-nasil-devredilir",
+      "sozlesmede-eksik-bilgi-bos-alan-ne-olur",
+    ],
   },
   {
     slug: "arac-satis-sozlesmesi-noterde-mi-yapilmali",
@@ -333,12 +374,286 @@ export const GUIDES: readonly Guide[] = [
       },
     ],
     cta: {
-      // Ürün araç satışı ÜRETMEZ (resmî şekle tabi) — CTA dürüstçe ürünün
-      // gerçekten hazırladığı türlere yönlendirir, bu türe değil.
+      // Araç satışının hazır şablonu yok (noterde yapılmalı) — CTA dürüstçe
+      // hazır şablonu olan türlere yönlendirir, bu türe değil.
       href: "/#templates",
       noteKey: "guides.items.vehicleSaleNotary.cta.note",
       labelKey: "guides.items.vehicleSaleNotary.cta.label",
     },
+    related: [
+      "tasinmaz-satis-vaadi-ile-satis-arasindaki-fark",
+      "sozlesmede-eksik-bilgi-bos-alan-ne-olur",
+    ],
+  },
+  {
+    slug: "tasinmaz-satis-vaadi-ile-satis-arasindaki-fark",
+    updatedAt: "2026-09-28",
+    titleKey: "guides.items.realEstateSalePromiseVsSale.title",
+    metaTitleKey: "guides.items.realEstateSalePromiseVsSale.metaTitle",
+    metaDescriptionKey: "guides.items.realEstateSalePromiseVsSale.metaDescription",
+    teaserKey: "guides.items.realEstateSalePromiseVsSale.teaser",
+    answerKey: "guides.items.realEstateSalePromiseVsSale.answer",
+    sections: [
+      {
+        id: "s1",
+        headingKey: "guides.items.realEstateSalePromiseVsSale.sections.s1.heading",
+        bodyKey: "guides.items.realEstateSalePromiseVsSale.sections.s1.body",
+      },
+      {
+        id: "s2",
+        headingKey: "guides.items.realEstateSalePromiseVsSale.sections.s2.heading",
+        bodyKey: "guides.items.realEstateSalePromiseVsSale.sections.s2.body",
+      },
+      {
+        id: "s3",
+        headingKey: "guides.items.realEstateSalePromiseVsSale.sections.s3.heading",
+        bodyKey: "guides.items.realEstateSalePromiseVsSale.sections.s3.body",
+      },
+    ],
+    faq: [
+      {
+        id: "q1",
+        questionKey: "guides.items.realEstateSalePromiseVsSale.faq.q1.question",
+        answerKey: "guides.items.realEstateSalePromiseVsSale.faq.q1.answer",
+      },
+      {
+        id: "q2",
+        questionKey: "guides.items.realEstateSalePromiseVsSale.faq.q2.question",
+        answerKey: "guides.items.realEstateSalePromiseVsSale.faq.q2.answer",
+      },
+      {
+        id: "q3",
+        questionKey: "guides.items.realEstateSalePromiseVsSale.faq.q3.question",
+        answerKey: "guides.items.realEstateSalePromiseVsSale.faq.q3.answer",
+      },
+    ],
+    cta: {
+      // Taşınmaz satışının hazır şablonu yok (resmî şekle tabi) — vehicleSaleNotary
+      // ile aynı dürüst yönlendirme.
+      href: "/#templates",
+      noteKey: "guides.items.realEstateSalePromiseVsSale.cta.note",
+      labelKey: "guides.items.realEstateSalePromiseVsSale.cta.label",
+    },
+    related: [
+      "arac-satis-sozlesmesi-noterde-mi-yapilmali",
+      "kira-sozlesmesinde-neler-olmali",
+    ],
+  },
+  {
+    slug: "is-sozlesmesinde-deneme-suresi-ne-kadar-olabilir",
+    updatedAt: "2026-09-28",
+    titleKey: "guides.items.employmentProbationPeriod.title",
+    metaTitleKey: "guides.items.employmentProbationPeriod.metaTitle",
+    metaDescriptionKey: "guides.items.employmentProbationPeriod.metaDescription",
+    teaserKey: "guides.items.employmentProbationPeriod.teaser",
+    answerKey: "guides.items.employmentProbationPeriod.answer",
+    sections: [
+      {
+        id: "s1",
+        headingKey: "guides.items.employmentProbationPeriod.sections.s1.heading",
+        bodyKey: "guides.items.employmentProbationPeriod.sections.s1.body",
+      },
+      {
+        id: "s2",
+        headingKey: "guides.items.employmentProbationPeriod.sections.s2.heading",
+        bodyKey: "guides.items.employmentProbationPeriod.sections.s2.body",
+      },
+      {
+        id: "s3",
+        headingKey: "guides.items.employmentProbationPeriod.sections.s3.heading",
+        bodyKey: "guides.items.employmentProbationPeriod.sections.s3.body",
+      },
+    ],
+    faq: [
+      {
+        id: "q1",
+        questionKey: "guides.items.employmentProbationPeriod.faq.q1.question",
+        answerKey: "guides.items.employmentProbationPeriod.faq.q1.answer",
+      },
+      {
+        id: "q2",
+        questionKey: "guides.items.employmentProbationPeriod.faq.q2.question",
+        answerKey: "guides.items.employmentProbationPeriod.faq.q2.answer",
+      },
+      {
+        id: "q3",
+        questionKey: "guides.items.employmentProbationPeriod.faq.q3.question",
+        answerKey: "guides.items.employmentProbationPeriod.faq.q3.answer",
+      },
+    ],
+    cta: {
+      // İş sözleşmesi için demo senaryosu yok (yalnızca kira ve hizmet var).
+      href: "/#templates",
+      noteKey: "guides.items.employmentProbationPeriod.cta.note",
+      labelKey: "guides.items.employmentProbationPeriod.cta.label",
+    },
+    related: [
+      "belirli-sureli-is-sozlesmesi-ne-zaman-yazili-olmali",
+      "sozlesmede-eksik-bilgi-bos-alan-ne-olur",
+    ],
+  },
+  {
+    slug: "gizlilik-sozlesmesi-ihlali-cezai-sart-ne-olur",
+    updatedAt: "2026-09-28",
+    titleKey: "guides.items.ndaBreachPenaltyClause.title",
+    metaTitleKey: "guides.items.ndaBreachPenaltyClause.metaTitle",
+    metaDescriptionKey: "guides.items.ndaBreachPenaltyClause.metaDescription",
+    teaserKey: "guides.items.ndaBreachPenaltyClause.teaser",
+    answerKey: "guides.items.ndaBreachPenaltyClause.answer",
+    sections: [
+      {
+        id: "s1",
+        headingKey: "guides.items.ndaBreachPenaltyClause.sections.s1.heading",
+        bodyKey: "guides.items.ndaBreachPenaltyClause.sections.s1.body",
+      },
+      {
+        id: "s2",
+        headingKey: "guides.items.ndaBreachPenaltyClause.sections.s2.heading",
+        bodyKey: "guides.items.ndaBreachPenaltyClause.sections.s2.body",
+      },
+      {
+        id: "s3",
+        headingKey: "guides.items.ndaBreachPenaltyClause.sections.s3.heading",
+        bodyKey: "guides.items.ndaBreachPenaltyClause.sections.s3.body",
+      },
+    ],
+    faq: [
+      {
+        id: "q1",
+        questionKey: "guides.items.ndaBreachPenaltyClause.faq.q1.question",
+        answerKey: "guides.items.ndaBreachPenaltyClause.faq.q1.answer",
+      },
+      {
+        id: "q2",
+        questionKey: "guides.items.ndaBreachPenaltyClause.faq.q2.question",
+        answerKey: "guides.items.ndaBreachPenaltyClause.faq.q2.answer",
+      },
+      {
+        id: "q3",
+        questionKey: "guides.items.ndaBreachPenaltyClause.faq.q3.question",
+        answerKey: "guides.items.ndaBreachPenaltyClause.faq.q3.answer",
+      },
+    ],
+    cta: {
+      // NDA'nın demo senaryosu yok — hedef şablon galerisi.
+      href: "/#templates",
+      noteKey: "guides.items.ndaBreachPenaltyClause.cta.note",
+      labelKey: "guides.items.ndaBreachPenaltyClause.cta.label",
+    },
+    related: [
+      "gizlilik-sozlesmesi-nda-nedir",
+      "serbest-calisan-sozlesmesinde-fikri-mulkiyet-nasil-devredilir",
+    ],
+  },
+  {
+    slug: "serbest-calisan-sozlesmesinde-fikri-mulkiyet-nasil-devredilir",
+    updatedAt: "2026-09-28",
+    titleKey: "guides.items.freelanceIpTransfer.title",
+    metaTitleKey: "guides.items.freelanceIpTransfer.metaTitle",
+    metaDescriptionKey: "guides.items.freelanceIpTransfer.metaDescription",
+    teaserKey: "guides.items.freelanceIpTransfer.teaser",
+    answerKey: "guides.items.freelanceIpTransfer.answer",
+    sections: [
+      {
+        id: "s1",
+        headingKey: "guides.items.freelanceIpTransfer.sections.s1.heading",
+        bodyKey: "guides.items.freelanceIpTransfer.sections.s1.body",
+      },
+      {
+        id: "s2",
+        headingKey: "guides.items.freelanceIpTransfer.sections.s2.heading",
+        bodyKey: "guides.items.freelanceIpTransfer.sections.s2.body",
+      },
+      {
+        id: "s3",
+        headingKey: "guides.items.freelanceIpTransfer.sections.s3.heading",
+        bodyKey: "guides.items.freelanceIpTransfer.sections.s3.body",
+      },
+    ],
+    faq: [
+      {
+        id: "q1",
+        questionKey: "guides.items.freelanceIpTransfer.faq.q1.question",
+        answerKey: "guides.items.freelanceIpTransfer.faq.q1.answer",
+      },
+      {
+        id: "q2",
+        questionKey: "guides.items.freelanceIpTransfer.faq.q2.question",
+        answerKey: "guides.items.freelanceIpTransfer.faq.q2.answer",
+      },
+      {
+        id: "q3",
+        questionKey: "guides.items.freelanceIpTransfer.faq.q3.question",
+        answerKey: "guides.items.freelanceIpTransfer.faq.q3.answer",
+      },
+    ],
+    cta: {
+      // Hizmet, demo bölümünün ikinci canlı senaryosu.
+      href: "/#demo",
+      noteKey: "guides.items.freelanceIpTransfer.cta.note",
+      labelKey: "guides.items.freelanceIpTransfer.cta.label",
+    },
+    related: [
+      "serbest-calisan-hizmet-sozlesmesi-nasil-yapilir",
+      "gizlilik-sozlesmesi-ihlali-cezai-sart-ne-olur",
+    ],
+  },
+  {
+    slug: "sozlesmede-eksik-bilgi-bos-alan-ne-olur",
+    updatedAt: "2026-09-28",
+    titleKey: "guides.items.missingFieldsInContract.title",
+    metaTitleKey: "guides.items.missingFieldsInContract.metaTitle",
+    metaDescriptionKey: "guides.items.missingFieldsInContract.metaDescription",
+    teaserKey: "guides.items.missingFieldsInContract.teaser",
+    answerKey: "guides.items.missingFieldsInContract.answer",
+    sections: [
+      {
+        id: "s1",
+        headingKey: "guides.items.missingFieldsInContract.sections.s1.heading",
+        bodyKey: "guides.items.missingFieldsInContract.sections.s1.body",
+      },
+      {
+        id: "s2",
+        headingKey: "guides.items.missingFieldsInContract.sections.s2.heading",
+        bodyKey: "guides.items.missingFieldsInContract.sections.s2.body",
+      },
+      {
+        id: "s3",
+        headingKey: "guides.items.missingFieldsInContract.sections.s3.heading",
+        bodyKey: "guides.items.missingFieldsInContract.sections.s3.body",
+      },
+    ],
+    faq: [
+      {
+        id: "q1",
+        questionKey: "guides.items.missingFieldsInContract.faq.q1.question",
+        answerKey: "guides.items.missingFieldsInContract.faq.q1.answer",
+      },
+      {
+        id: "q2",
+        questionKey: "guides.items.missingFieldsInContract.faq.q2.question",
+        answerKey: "guides.items.missingFieldsInContract.faq.q2.answer",
+      },
+      {
+        id: "q3",
+        questionKey: "guides.items.missingFieldsInContract.faq.q3.question",
+        answerKey: "guides.items.missingFieldsInContract.faq.q3.answer",
+      },
+    ],
+    cta: {
+      // Demo senaryoları BİLEREK 100% hazır bitiyor (bkz. CLAUDE.md "Landing
+      // demo" — recommended alanlar önceden tohumlanıyor), yani boş bırakılan
+      // bir alanın `[<etiket> girilmedi]` göstergesini demoda göremezsin.
+      // Doğru yer, gerçekten boş bırakılabilen hazır şablon formu.
+      href: "/#templates",
+      noteKey: "guides.items.missingFieldsInContract.cta.note",
+      labelKey: "guides.items.missingFieldsInContract.cta.label",
+    },
+    related: [
+      "kira-sozlesmesinde-neler-olmali",
+      "belirli-sureli-is-sozlesmesi-ne-zaman-yazili-olmali",
+      "serbest-calisan-hizmet-sozlesmesi-nasil-yapilir",
+    ],
   },
 ];
 

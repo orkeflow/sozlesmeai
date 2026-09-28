@@ -45,6 +45,8 @@ const STATIC_PRIORITY: Record<StaticRoute, number> = {
   "/terms": 0.3,
   "/privacy": 0.3,
   "/guides": 0.6,
+  // Ticari niyet sayfası — landing'in hemen altında, rehberlerle aynı ağırlık.
+  "/yapay-zeka-ile-sozlesme-hazirlama": 0.7,
 };
 const GUIDE_PRIORITY = 0.6;
 
@@ -55,6 +57,7 @@ const STATIC_CHANGE_FREQUENCY: Record<StaticRoute, MetadataRoute.Sitemap[number]
   "/terms": "yearly",
   "/privacy": "yearly",
   "/guides": "weekly",
+  "/yapay-zeka-ile-sozlesme-hazirlama": "monthly",
 };
 const GUIDE_CHANGE_FREQUENCY: MetadataRoute.Sitemap[number]["changeFrequency"] = "monthly";
 

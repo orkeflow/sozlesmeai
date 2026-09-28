@@ -65,6 +65,9 @@ Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
   bilerek yapmadığı.
 - [Rehber](${origin}/tr/guides): sözleşme türleri hakkında sık sorulan
   sorulara kısa, doğrudan cevaplar.
+- [Yapay zeka ile sözleşme hazırlama](${origin}/tr/yapay-zeka-ile-sozlesme-hazirlama):
+  ürünün nasıl çalıştığının tek sayfalık özeti — hazır şablonlar, şekil şartı
+  uyarısı, hesapsız demo.
 - [Fiyatlandırma](${origin}/tr#pricing): güncel fiyat yalnızca burada yazar.
 - [Kullanım koşulları](${origin}/tr/terms)
 - [Gizlilik](${origin}/tr/privacy)
@@ -79,6 +82,11 @@ Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
 - [Araç satış sözleşmesi noterde mi yapılmalı?](${origin}/tr/guides/arac-satis-sozlesmesi-noterde-mi-yapilmali):
   hazır şablonu yoktur; noter şartını ve hiçbir metnin notere
   gitmenin yerini tutmadığını anlatır.
+- [Taşınmaz satış vaadi ile satış sözleşmesi arasındaki fark](${origin}/tr/guides/tasinmaz-satis-vaadi-ile-satis-arasindaki-fark)
+- [İş sözleşmesinde deneme süresi ne kadar olabilir?](${origin}/tr/guides/is-sozlesmesinde-deneme-suresi-ne-kadar-olabilir)
+- [Gizlilik sözleşmesi (NDA) ihlal edilirse ne olur, cezai şart nedir?](${origin}/tr/guides/gizlilik-sozlesmesi-ihlali-cezai-sart-ne-olur)
+- [Serbest çalışan sözleşmesinde fikri mülkiyet nasıl devredilir?](${origin}/tr/guides/serbest-calisan-sozlesmesinde-fikri-mulkiyet-nasil-devredilir)
+- [Sözleşmede eksik bilgi ya da boş bırakılan alan olursa ne olur?](${origin}/tr/guides/sozlesmede-eksik-bilgi-bos-alan-ne-olur)
 
 ## Nasıl çalışır
 

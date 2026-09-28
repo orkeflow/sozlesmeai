@@ -1,20 +1,22 @@
 {
-  "lastRun": "2026-09-27",
+  "lastRun": "2026-09-28",
   "target": "https://sozlesmeai.com",
-  "lastAuditResult": "yesil (CANLI, https://sozlesmeai.com — 2026-09-24 dagitimi). 2026-09-27 kosusu koda 5 rehber sayfasi ekledi; yerelde (npm run build + npm run start, NEXT_PUBLIC_SITE_URL yerel porta esitlenerek) check:seo 22 sayfa uzerinde yesil ve e2e 34/34 — ama bu degisiklik HENUZ DEPLOY EDILMEDI, canli site hala eski derlemeyi sunuyor (llms.txt/robots.txt canlida rehber icermiyor, dogrulandi).",
+  "lastAuditResult": "yesil (CANLI, https://sozlesmeai.com). 1. parti rehberler (commit 66c2287, 2026-09-27) VE meta-aciklama kisaltmasi (commit b1a0f1b) DAGITILMIS durumda -- canli check:seo bu kosuda 22 sayfa uzerinde yesil olcduldu (onceki state.json kaydi 'HENUZ DEPLOY EDILMEDI' diyordu, bu BAYATTI, bu kosuda duzeltildi). 2. parti (5 yeni rehber + 1 ticari sayfa = +12 adres) bu kosuda KODDA HAZIR, yerelde (build+start, NEXT_PUBLIC_SITE_URL yerel porta esitlenerek) check:seo 34 sayfa uzerinde yesil ve e2e 36/36 (cold) -- ama HENUZ DEPLOY EDILMEDI, canli site hala 1. parti icerigi sunuyor.",
   "openItems": [
-    "5 rehber sayfasi (docs/seo/keywords.md B grubu, ilk parti) kodda hazir ama CANLIYA DAGITILMADI — bir sonraki oturumda vercel deploy --prod + production check:seo + E2E_BASE_URL=https://sozlesmeai.com npm run test:e2e ile dogrulanmali.",
-    "contract-lawyer (/lawyer) ajaninin rehber metinlerini (tr+en, 5 sayfa) denetlemesi bekleniyor — kullanilan atiflarin hepsi docs/legal/statutes.md'de repo-asserted (TBK m.12, HMK m.200, Is K. m.8/1-8/2-11/1, 2918 SK m.20/d); yeni bir iddia yazilmadi ama bagimsiz gozden gecirme yapilmadi.",
-    "Google Search Console ve Bing Webmaster dogrulamasi yapilmadi (GOOGLE_SITE_VERIFICATION / BING_SITE_VERIFICATION bos) — deploy sonrasi yeni /guides URL'lerinin gonderimi de bu ise bagli.",
-    "Eski GoDaddy park sayfasinin indeksten temizlenmesi — ayri oturuma birakildi",
-    "keywords.md B grubunun ikinci partisi (tasinmaz satis vaadi/satis farki, vb.) henuz sayfaya donusmedi",
-    "Supabase Auth URL allow-list'ine https://sozlesmeai.com/** eklenmesi dogrulanmadi",
-    "docs/legal/state.json -> liveDefects: rental sablonunun deposit maddesi TBK m.342'ye aykiri oldugu surece 'depozito kac kira bedeli olabilir' rehberi kasitli olarak hedeflenmiyor (keywords.md B grubu)"
+    "2. parti (5 yeni rehber + 1 ticari sayfa) kodda hazir ama CANLIYA DAGITILMADI -- ana oturumda gate'ler (tsc/lint/check:i18n/check:templates/build/test:e2e) tekrar dogrulanip vercel deploy --prod + production check:seo + E2E_BASE_URL=https://sozlesmeai.com npm run test:e2e ile onaylanmali.",
+    "contract-lawyer (/lawyer) ajaninin 2. parti rehber + ticari sayfa metinlerini (tr+en) denetlemesi bekleniyor. Kullanilan atiflar: yalnizca zaten verified satirlar (TBK m.12, HMK m.200, FSEK m.52) kullanildi; tasinmaz satis vaadi (TBK m.237 civari), deneme suresi (Is K. m.15) ve cezai sart (TBK m.179 vd.) icin BILEREK sayi verilmedi -- lawyer bu maddeleri statutes.md'ye ekleyip verified yapabilirse sayfalar sonradan atif kazanabilir, ama bu ajanin isi degildi.",
+    "Google Search Console ve Bing Webmaster dogrulamasi hala yapilmadi (GOOGLE_SITE_VERIFICATION / BING_SITE_VERIFICATION bos) -- 2. parti deploy sonrasi yeni 12 URL'nin gonderimi de bu ise bagli. Adimlar rapor sonunda yazili.",
+    "Eski GoDaddy park sayfasinin indeksten temizlenmesi -- ayri oturuma birakildi",
+    "docs/legal/state.json -> liveDefects: rental sablonunun deposit VE term maddesi (TBK m.342, TBK m.347/1) duzeltilene kadar depozito ve kira suresi/fesih konulari hicbir partide hedeflenmiyor",
+    "'online sozlesme hazirlama' kelimesi SERP'te e-imza platformlariyla kirli (docs/seo/keywords.md C grubu) -- ticari sayfa bu kelimeyi ikincil olarak tasiyor, birincil degil; donusum dusuk kalirsa bu kelime SERP hedefinden cikarilabilir",
+    "docs/legal/statutes.md'de TBK m.237 (tasinmaz satis vaadi), Is K. m.15 (deneme suresi) ve cezai sart genel hukumleri (TBK m.179 vd.) hala satir olarak yok / repo-asserted -- 2. parti rehberlerinde bu yuzden sayi verilmedi",
+    "Supabase Auth URL allow-list'i 2026-09-28'de dogrulandi (CLAUDE.md commit 7b0ccb9) -- bu madde artik kapali, önceki state.json'da acik duruyordu"
   ],
   "watchedQueries": [
     "sozlesmeai",
     "sozlesmeai.com",
     "yapay zeka ile sozlesme hazirlama",
+    "online sozlesme hazirlama",
     "site:sozlesmeai.com"
   ],
   "observedCompetitors": [
@@ -23,7 +25,9 @@
     "SonKarar",
     "Attornaid",
     "Jotform AI",
-    "Korunum"
+    "Korunum",
+    "EvrakAI",
+    "Sozlesmatik"
   ],
   "nicheCompetitorsByGuide": {
     "gizlilik-sozlesmesi-nda-nedir": [
@@ -31,5 +35,31 @@
       "evrakai.com",
       "sozlesmatik.com"
     ]
+  },
+  "guidesRound2": {
+    "addedAt": "2026-09-28",
+    "slugs": [
+      "tasinmaz-satis-vaadi-ile-satis-arasindaki-fark",
+      "is-sozlesmesinde-deneme-suresi-ne-kadar-olabilir",
+      "gizlilik-sozlesmesi-ihlali-cezai-sart-ne-olur",
+      "serbest-calisan-sozlesmesinde-fikri-mulkiyet-nasil-devredilir",
+      "sozlesmede-eksik-bilgi-bos-alan-ne-olur"
+    ],
+    "deployed": false,
+    "lawyerReviewed": false,
+    "excludedTopics": [
+      "depozito (TBK m.342 defekti)",
+      "kira suresi/fesih (TBK m.347/1 defekti)",
+      "dilekce",
+      "e-imza"
+    ]
+  },
+  "commercialPage": {
+    "addedAt": "2026-09-28",
+    "route": "/yapay-zeka-ile-sozlesme-hazirlama",
+    "targetKeywords": ["yapay zeka ile sozlesme hazirlama", "online sozlesme hazirlama"],
+    "deployed": false,
+    "lawyerReviewed": false,
+    "notes": "Fiyat rakami yok (/#pricing'e link), sablon listesi getActiveTemplates()'ten okunuyor (elle yazilmadi), resmi sekle tabi turler icin 'uretmez' degil 'hazir sablonu yok, ekranda uyarir' dili kullanildi (docs/legal/state.json'daki acik urun-kod tutarsizligiyla celismesin diye)."
   }
 }

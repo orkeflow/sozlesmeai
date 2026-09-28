@@ -39,6 +39,12 @@ const GUIDE_SLUGS = [
   "gizlilik-sozlesmesi-nda-nedir",
   "serbest-calisan-hizmet-sozlesmesi-nasil-yapilir",
   "arac-satis-sozlesmesi-noterde-mi-yapilmali",
+  // 2. parti (2026-09-28)
+  "tasinmaz-satis-vaadi-ile-satis-arasindaki-fark",
+  "is-sozlesmesinde-deneme-suresi-ne-kadar-olabilir",
+  "gizlilik-sozlesmesi-ihlali-cezai-sart-ne-olur",
+  "serbest-calisan-sozlesmesinde-fikri-mulkiyet-nasil-devredilir",
+  "sozlesmede-eksik-bilgi-bos-alan-ne-olur",
 ];
 
 /** Dizine girmesi BEKLENEN rotalar (locale öneki hariç). */
@@ -50,6 +56,9 @@ const INDEXABLE_ROUTES = [
   "/privacy",
   "/guides",
   ...GUIDE_SLUGS.map((slug) => `/guides/${slug}`),
+  // Ticari niyet sayfası (2026-09-28) — `src/lib/seo/alternates.ts`teki
+  // `STATIC_ROUTES` ile elle aynı tutulur.
+  "/yapay-zeka-ile-sozlesme-hazirlama",
 ];
 
 /** Dizine GİRMEMESİ gereken, oturum istemeden açılabilen örnek rotalar. */

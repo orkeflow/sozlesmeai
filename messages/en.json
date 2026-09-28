@@ -396,18 +396,21 @@
       "title": "Contract guide",
       "metaTitle": "Contract guide: frequently asked questions",
       "metaDescription": "Short, direct answers to common questions about lease, employment, NDA and service agreements, and which types have ready-made templates.",
-      "intro": "Short, direct answers to the questions asked most often when drafting a contract. Each guide is about something SözleşmeAI genuinely does, or deliberately does not do."
+      "intro": "Short, direct answers to the questions asked most often when drafting a contract. Each guide is about something SözleşmeAI genuinely does, or deliberately does not do.",
+      "commercialNote": "We summed up how AI-assisted contract drafting works on SözleşmeAI on one page: how it works, the ready-made templates, and frequently asked questions.",
+      "commercialCta": "See how AI-assisted contract drafting works"
     },
     "disclaimer": "This guide is for general information only. It is not legal advice and does not guarantee any contract's validity. For questions specific to your situation, consult a legal professional.",
     "detail": {
       "faqTitle": "Frequently asked questions",
+      "relatedTitle": "Related guides",
       "backToIndex": "Back to all guides"
     },
     "items": {
       "leaseEssentials": {
         "title": "What should a lease agreement include, and how many copies are needed?",
         "metaTitle": "Lease agreement essentials and copy count",
-        "metaDescription": "What a lease agreement should include, how many copies are signed in practice, and why the signed copy matters as evidence (Code of Civil Procedure art. 200).",
+        "metaDescription": "What a lease agreement should include, how many copies are signed in practice, and why a signed copy matters as evidence.",
         "teaser": "Parties, subject, rent, term and copy count — the essential clauses of a lease agreement.",
         "answer": "Writing down the parties' identity, the address and intended use of the property, the rent amount and payment day, the lease term and the delivery condition prevents later disputes. In practice a lease is signed in two copies, one kept by the tenant and one by the landlord; because legal transactions above the statutory value threshold must, as a rule, be proven by a written instrument (Code of Civil Procedure art. 200), each party should keep its own signed copy.",
         "sections": {
@@ -598,7 +601,280 @@
           "note": "SözleşmeAI has no ready-made template for a vehicle sale, but it can turn a lease, employment, NDA or service agreement into a draft in a few minutes.",
           "label": "See what SözleşmeAI can draft"
         }
+      },
+      "realEstateSalePromiseVsSale": {
+        "title": "What is the difference between a promise to sell and a sale agreement for immovable property?",
+        "metaTitle": "Promise to sell vs. sale of immovable property",
+        "metaDescription": "Promise to sell vs. sale of immovable property: a notary draws up the promise, the land registry the sale deed; ownership passes on registration.",
+        "teaser": "A promise to sell is a commitment to sell later, not the sale itself — the difference and the form each requires.",
+        "answer": "A promise to sell immovable property is a commitment that a sale will happen later; it does not transfer ownership, and it is not valid unless drawn up in official form (Code of Obligations art. 237). The sale itself is also bound to official form: it is made by an official deed drawn up at the land registry, and ownership passes on registration in the land register. SözleşmeAI has no ready-made template for either type.",
+        "sections": {
+          "s1": {
+            "heading": "What a promise-to-sell agreement is",
+            "body": "A promise-to-sell agreement is one in which one party commits to sell a specific piece of immovable property in the future and the other commits to buy it. It creates a personal right; it does not by itself transfer ownership of the property. The law requires a promise to sell immovable property to be drawn up in official form too (Code of Obligations art. 237). In practice this means the agreement is drawn up by a notary as a notarial deed; having a notary merely certify the signatures on a text the parties wrote themselves is not treated as enough. A promise made without that form is, as a rule, not valid."
+          },
+          "s2": {
+            "heading": "How the sale agreement — the actual transfer — is made",
+            "body": "A sale of immovable property is also bound to a special form: the sale agreement is not valid unless made by an official deed drawn up at the land registry (Code of Obligations art. 237). Ownership then passes on registration in the land register. A text privately drafted and signed between the parties, by hand or on a computer, does not stand in for that official deed and does not transfer ownership."
+          },
+          "s3": {
+            "heading": "What SözleşmeAI does and does not do for a sale of immovable property",
+            "body": "SözleşmeAI has no ready-made template for a sale of immovable property or a promise to sell it; both are bound to the official form the law requires. If what you describe is classified as a sale of immovable property, the contract screen shows a warning about the official deed required at the land registry. There is no separate type for a promise to sell; the on-screen warning refers to the official deed at the land registry and does not separately remind you that a promise must be drawn up by a notary. Either way, any text produced there does not replace the official deed or the notary process. The ready-made templates cover lease, employment, NDA and service agreements."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "Does a promise-to-sell agreement transfer ownership of the property?",
+            "answer": "No. A promise to sell is only a commitment to sell later and creates a personal right; ownership passes on registration in the land register, after the sale is made by official deed at the land registry."
+          },
+          "q2": {
+            "question": "Is a private written promise-to-sell agreement enough?",
+            "answer": "No, an ordinary written form is not enough. The law requires a promise to sell immovable property to be drawn up in official form (Code of Obligations art. 237); in practice it is drawn up by a notary as a notarial deed. A promise made without that form is, as a rule, not valid."
+          },
+          "q3": {
+            "question": "Can SözleşmeAI draft a sale agreement for immovable property?",
+            "answer": "SözleşmeAI has no ready-made template for a sale of immovable property or a promise to sell it. If what you describe is classified as a sale of immovable property, the screen shows a warning about the official deed required at the land registry; there is no separate warning for a promise to sell. Any text produced does not replace the official process."
+          }
+        },
+        "cta": {
+          "note": "SözleşmeAI has no ready-made template for a sale of immovable property, but it can turn a lease, employment, NDA or service agreement into a draft in a few minutes.",
+          "label": "See what SözleşmeAI can draft"
+        }
+      },
+      "employmentProbationPeriod": {
+        "title": "How long can a probation period in an employment contract be?",
+        "metaTitle": "How long can a probation period be?",
+        "metaDescription": "Under the Labour Act a probation period applies only if agreed in the contract, lasts at most two months and can reach four by collective agreement.",
+        "teaser": "The maximum length of a probation period, and how termination works during it.",
+        "answer": "A probation period exists only if the parties put a probation clause into the employment contract. For an employment contract under the Labour Act it can be at most two months; a collective labour agreement can extend it to up to four months (Labour Act art. 15). During the probation period either party may terminate without observing a notice period and without compensation; the employee's wages and other entitlements for days already worked are preserved.",
+        "sections": {
+          "s1": {
+            "heading": "The maximum length of a probation period",
+            "body": "A probation period does not apply automatically: the law says that when the parties put a probation clause into the employment contract, it can be at most two months. Only a collective labour agreement can extend it, up to four months; writing a longer probation period into an individual employment contract does not change that limit. These rules are for employment contracts under the Labour Act; working relationships governed by other statutes may follow different rules."
+          },
+          "s2": {
+            "heading": "How termination works during probation",
+            "body": "During the probation period, either party may terminate the employment contract without observing a notice period and without compensation. This fits the purpose of a probation period: it lets both sides test whether the working relationship suits them. Even so, the employee's wages and other entitlements for the days already worked remain due; termination does not mean unpaid work."
+          },
+          "s3": {
+            "heading": "How SözleşmeAI handles the probation period",
+            "body": "The term clause in SözleşmeAI's ready-made employment template mentions termination without notice during a probation period, but it does not agree a probation period or its length. Because a probation period does not apply automatically, if you want one you should state its length (at most two months) explicitly while editing the draft. If you describe your needs in your own words instead, the probation period can be asked as a separate piece of information. Every document of the employment contract type also carries a separate reminder of when written form is mandatory."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "What is the maximum length of a probation period?",
+            "answer": "At most two months, and only if the parties put a probation clause into the contract. A collective labour agreement can extend it to up to four months; agreeing a longer period in an individual employment contract does not change that limit."
+          },
+          "q2": {
+            "question": "Does an employee dismissed during probation get severance?",
+            "answer": "Termination during the probation period requires no notice period and carries no compensation; the employee's wages and other entitlements for days already worked are still owed."
+          },
+          "q3": {
+            "question": "Does SözleşmeAI add a probation clause to an employment contract?",
+            "answer": "The ready-made template's term clause mentions termination during a probation period, but it does not agree a probation period or state its length. If you want one, state its length explicitly while editing the draft, or provide it separately when describing your needs in your own words."
+          }
+        },
+        "cta": {
+          "note": "You can turn your employment contract into a draft with SözleşmeAI's ready-made template in a few minutes, and add clauses like the length of a probation period while editing.",
+          "label": "Browse the employment contract template"
+        }
+      },
+      "ndaBreachPenaltyClause": {
+        "title": "What happens if an NDA is breached, and what is a penalty clause?",
+        "metaTitle": "NDA breach and penalty clauses",
+        "metaDescription": "How compensation and a penalty clause work when an NDA is breached, and why a signed written copy matters for proving the breach.",
+        "teaser": "How compensation and a penalty clause work after a breach, and why a signed copy matters.",
+        "answer": "When a confidentiality agreement is breached, the disclosing party can require the breach to stop and claim compensation. If the agreement sets a penalty clause, once the breach is proven the penalty does not require proof of loss (Code of Obligations art. 180); but a judge reduces a penalty found excessive (Code of Obligations art. 182). Because transactions above the statutory value threshold must, as a rule, be proven in writing (Code of Civil Procedure art. 200), a signed written copy matters.",
+        "sections": {
+          "s1": {
+            "heading": "The consequences of a breach: compensation and a penalty clause",
+            "body": "The party that shared confidential information can claim compensation if it proves the other party breached the confidentiality obligation. If the agreement sets a penalty clause, the agreed penalty must be paid even if the creditor suffered no loss at all (Code of Obligations art. 180): proving the breach is enough, proving loss is not needed. If the loss exceeds the penalty, the excess can be claimed only by proving the other party's fault. Under the law, unless the agreement indicates otherwise, the creditor may claim either performance or the penalty (Code of Obligations art. 179); so the clause should state clearly whether the penalty is payable in addition to the confidentiality obligation continuing. A penalty is not unlimited either: a judge reduces, on its own motion, a penalty it finds excessive (Code of Obligations art. 182); if the debtor is a merchant and the obligation relates to its commercial business, it cannot, as a rule, ask the court for that reduction on the ground that the penalty is excessive."
+          },
+          "s2": {
+            "heading": "What happens without a penalty clause",
+            "body": "Even without a penalty clause, a compensation claim based on a breach of confidentiality can still be made; but the claimant must separately prove the amount of loss suffered. That can mean a longer and more costly process than one with a penalty clause, which is why NDAs commonly include one."
+          },
+          "s3": {
+            "heading": "Does SözleşmeAI's ready-made NDA template include a penalty clause",
+            "body": "Turkish law generally imposes no form requirement on contracts (Code of Obligations art. 12); an NDA does not have to be in writing. But because legal transactions above the statutory value threshold must, as a rule, be proven by a written instrument (Code of Civil Procedure art. 200), having a written, signed copy makes it easier to prove the agreement and the agreed penalty exist. The remedies clause in SözleşmeAI's ready-made NDA template lets the disclosing party require the breach to stop and claim compensation for the loss suffered; it does not set a pre-agreed penalty amount. If you want a penalty clause, you need to add it yourself while editing the draft."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "What rights arise if an NDA is breached?",
+            "answer": "The disclosing party can require the breach to stop and claim compensation for the loss suffered. If the agreement sets a penalty clause, once the breach is proven, claiming the penalty does not require separately proving that a loss occurred."
+          },
+          "q2": {
+            "question": "Can you claim compensation for an NDA breach without a penalty clause?",
+            "answer": "Yes, but then the claimant must separately prove the amount of loss suffered. A penalty clause removes the need for that proof up to the agreed amount, which is why many NDAs include one."
+          },
+          "q3": {
+            "question": "Does SözleşmeAI's NDA template include a penalty clause?",
+            "answer": "No, the ready-made template's remedies clause covers stopping the breach and claiming compensation for actual loss; it does not set a pre-agreed penalty amount. You can add a penalty clause yourself while editing the draft."
+          }
+        },
+        "cta": {
+          "note": "You can turn your NDA into a draft with SözleşmeAI's ready-made template in a few minutes, and add clauses like a penalty clause while editing.",
+          "label": "Browse the NDA template"
+        }
+      },
+      "freelanceIpTransfer": {
+        "title": "How is intellectual property transferred in a freelance service agreement?",
+        "metaTitle": "IP transfer in a freelance agreement",
+        "metaDescription": "Why transferring the economic rights in freelance work requires a written agreement listing each right, under the Intellectual and Artistic Works Act.",
+        "teaser": "Why the transfer of economic rights must be in writing, and why each right must be listed separately.",
+        "answer": "The economic rights in a work — such as reproduction, distribution or adaptation — can only be transferred by a written agreement that lists each transferred right separately; a general sentence like \"all rights are transferred\" may not satisfy that requirement. In a freelance agreement it is also advisable to state when the transfer takes effect, for example once payment is complete.",
+        "sections": {
+          "s1": {
+            "heading": "Why the transfer of economic rights must be in writing",
+            "body": "The Intellectual and Artistic Works Act requires that agreements and dispositions concerning the economic rights in a work be made in writing, listing the rights covered separately (art. 52). This is an exception to the general freedom of form (Code of Obligations art. 12): neither an oral agreement nor a general \"all rights are transferred\" sentence satisfies this requirement unless it lists which rights — reproduction, distribution, adaptation, communication to the public, and so on — are actually transferred."
+          },
+          "s2": {
+            "heading": "Which rights should be listed separately",
+            "body": "When the resulting work is software, a design, text or another work, the transferred economic rights (for example reproduction, distribution, adaptation, communication to the public) should be listed one by one in the agreement; it is also advisable to state clearly when the transfer takes effect, for example once payment is complete. Moral rights, such as being recognized as the work's author, are personal and, as a rule, are not transferred the way economic rights are; the subject of a transfer agreement is the economic rights."
+          },
+          "s3": {
+            "heading": "Intellectual property in SözleşmeAI's service template",
+            "body": "SözleşmeAI's ready-made service agreement template has no separate intellectual property clause; you need to add this while editing the draft and list which rights are being transferred. If you describe your needs in your own words instead and mention a rights transfer, a clause on it may be written into the draft; check yourself before signing that each transferred right is listed separately."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "Can intellectual property rights be transferred orally?",
+            "answer": "No. The transfer of economic rights in a work must be in writing, and the transferred rights (for example reproduction, distribution, adaptation) must be listed separately (Intellectual and Artistic Works Act art. 52); an oral agreement does not satisfy this."
+          },
+          "q2": {
+            "question": "Is the sentence \"all rights are transferred\" enough?",
+            "answer": "Usually not. The law requires the transferred rights to be listed separately; a general transfer sentence that does not state which rights (such as reproduction, distribution or adaptation) are covered may not satisfy that requirement."
+          },
+          "q3": {
+            "question": "Does SözleşmeAI add an intellectual property clause to a service agreement?",
+            "answer": "The ready-made template does not include one; you can add it yourself while editing the draft and list the transferred rights. In a contract created by describing your needs, a clause may be written into the draft if you mention a rights transfer; check before signing that each transferred right is listed separately."
+          }
+        },
+        "cta": {
+          "note": "You can try a service agreement on SözleşmeAI's demo with no account, and add clauses like an intellectual property transfer while editing the draft.",
+          "label": "Try the service agreement demo"
+        }
+      },
+      "missingFieldsInContract": {
+        "title": "What happens if a contract has missing information or a blank field?",
+        "metaTitle": "What if a contract has missing information?",
+        "metaDescription": "The problems a missing or unclear piece of information can cause in a contract, and why SözleşmeAI does not invent a value for a blank field.",
+        "teaser": "The problems a missing field can cause, and why SözleşmeAI does not invent a value for it.",
+        "answer": "If a contract leaves out or leaves unclear a core piece of information — such as the parties' identity, the subject, the price or a date — a dispute over that point becomes more likely and the contract becomes harder to apply. SözleşmeAI does not invent information it was not told, such as a party name, an amount or a date; in a ready-made template, a required field left blank is shown in the draft with a clear missing-information marker, so you can notice and complete it before signing.",
+        "sections": {
+          "s1": {
+            "heading": "What problems a missing piece of information can cause",
+            "body": "If a core piece of information — one party's identity, the contract's subject, the price or the term — is left out or stated unclearly, a dispute over that point becomes more likely, and how the contract applies to the actual situation can become contested. Which information must never be left out depends on the type of contract and the specific situation, so a single fixed list would be misleading."
+          },
+          "s2": {
+            "heading": "Why a written, signed copy matters",
+            "body": "Turkish law generally imposes no form requirement on contracts (Code of Obligations art. 12); but because legal transactions above the statutory value threshold must, as a rule, be proven by a written instrument (Code of Civil Procedure art. 200), writing a piece of information clearly into the contract makes it easier to prove that information later if a dispute arises. A field left blank or stated unclearly should be noticed and completed before signing."
+          },
+          "s3": {
+            "heading": "How SözleşmeAI marks missing information",
+            "body": "If you leave a required field blank in a ready-made template, that field appears in the draft with a clear missing-information marker instead of an invented value. The same principle applies to a contract created by describing your needs in your own words: the AI is instructed that, when it does not know a piece of information such as a party name, an amount or a date, it writes a placeholder and marks it as missing rather than inventing it. Even so, you should check every draft from start to finish before signing; the marker exists so you can notice and complete it before turning the draft into a PDF."
+          }
+        },
+        "faq": {
+          "q1": {
+            "question": "Is a contract still created if I do not know a piece of information?",
+            "answer": "Yes. SözleşmeAI does not invent information it does not know; it leaves that field blank and marks it clearly in the draft. The contract is still created, but that field should be completed before signing."
+          },
+          "q2": {
+            "question": "Does a missing field make the contract invalid?",
+            "answer": "That depends on which information is missing and the type of contract; stating a fixed rule would be misleading. The safe approach is to notice and complete every missing-information marker in the draft before signing."
+          },
+          "q3": {
+            "question": "Does SözleşmeAI fill in a field I leave blank on its own?",
+            "answer": "No. In a ready-made template, a required field you leave blank is not filled with an invented value; it appears in the draft with a clear missing-information marker."
+          }
+        },
+        "cta": {
+          "note": "If you leave a field blank in a ready-made template's form, you can see exactly how that looks in the live preview.",
+          "label": "Browse the ready-made templates"
+        }
       }
+    }
+  },
+  "aiDrafting": {
+    "metaTitle": "AI-Assisted Contract Drafting",
+    "metaDescription": "AI-assisted contract drafting asks for missing information, does not invent an unknown fact and never asks twice; try a draft with no account.",
+    "title": "AI-assisted contract drafting",
+    "lead": "SözleşmeAI is a contract drafting tool you can use by describing your needs in your own words or by filling in a ready-made template. It asks for missing information one step at a time, does not invent information it was not told — such as a party name, an amount or a date — and never asks the same thing twice; the draft you see on screen is exactly the document you download as a PDF.",
+    "how": {
+      "title": "How it works",
+      "items": {
+        "ask": {
+          "title": "Asks for missing information, one step at a time",
+          "body": "When you describe your needs in your own words, a structured interview asks for the missing pieces one at a time; you do not fill in a long form."
+        },
+        "neverInvent": {
+          "title": "Does not invent what it does not know",
+          "body": "It does not write into the draft information you did not provide, such as a party name, an amount or a date; a required field left blank is marked clearly in the document."
+        },
+        "neverAskTwice": {
+          "title": "Never asks the same thing twice",
+          "body": "Once you have given a piece of information, it is not asked again; the interview engine tracks what it already has."
+        },
+        "sameDocument": {
+          "title": "The preview and the PDF are the same document",
+          "body": "The A4 draft you edit on screen and the PDF you download come from the same document model; nothing differs between them."
+        },
+        "formWarning": {
+          "title": "Reminds you of a required form",
+          "body": "If the contract you describe is classified as one of the types bound by law to a special form — a sale of immovable property, a vehicle sale, a limited company share transfer or a surety — the contract screen shows a warning reminding you of the form required (for example a notary or an official deed at the land registry)."
+        },
+        "demo": {
+          "title": "Try it with no account",
+          "body": "Using a lease or a service agreement example, you can see exactly how a real A4 draft is produced without creating an account."
+        }
+      }
+    },
+    "templates": {
+      "title": "Start with a ready-made template",
+      "description": "Instead of describing your needs, you can also fill in a ready-made template: complete the fields and the draft is written instantly.",
+      "formNote": "There is no ready-made template for contract types bound to a special form by law — a sale of immovable property, a vehicle sale, a limited company share transfer, or a surety agreement. If what you describe is classified as one of these types, the contract screen shows a warning reminding you of the form required."
+    },
+    "pricing": {
+      "note": "Creating a draft, editing it and running a risk check are all free; the fee is charged only when the contract's PDF is generated, once per contract.",
+      "link": "See pricing"
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": {
+        "ready": {
+          "question": "How long does it take to get a contract draft?",
+          "answer": "Filling in a ready-made template produces a draft instantly; describing your needs produces one after a short interview of a few questions. The time depends on how many questions are asked."
+        },
+        "freeForm": {
+          "question": "Should I describe my contract or fill in a form?",
+          "answer": "If a ready-made template exists for your contract — lease, employment, NDA or service — filling in the form is faster. If your situation is different or the template does not fit, you can describe your needs in your own words instead."
+        },
+        "missing": {
+          "question": "What happens if I do not know a piece of information?",
+          "answer": "The system does not invent information it does not have; it leaves that field blank and marks it clearly as missing in the draft. You can add the information later by editing the draft."
+        },
+        "formBound": {
+          "question": "Can I draft a contract for a sale of immovable property or a vehicle sale?",
+          "answer": "There is no ready-made template for these types; the law requires them to be made in an official form, for example at the land registry or before a notary. If what you describe is classified as one of these types, the contract screen shows a warning reminding you of that form, but the resulting text does not replace the official process."
+        },
+        "price": {
+          "question": "When is the fee charged?",
+          "answer": "Creating a draft, editing it and running a risk check are all free; the fee is charged only when the contract's PDF is generated, once per contract. The current price is on the pricing section."
+        }
+      }
+    },
+    "relatedGuides": {
+      "title": "Related guides"
+    },
+    "guidesLink": "Browse the contract guide",
+    "cta": {
+      "title": "Ready to describe your contract?",
+      "body": "Create an account, describe your needs, or choose a ready-made template.",
+      "action": "Create an account"
     }
   },
   "legal": {

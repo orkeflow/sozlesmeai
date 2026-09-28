@@ -43,6 +43,23 @@ export function GuidesIndexView() {
           </li>
         ))}
       </ul>
+
+      {/*
+        Rehber dizininden ticari sayfaya bağlantı (2026-09-28, plan C) —
+        KIRMIZI YOK: bu sayfanın tek birincil eylemi zaten navbar'ın
+        `/signup` düğmesi, ikinci bir kırmızı design.md §3'ü ihlal ederdi.
+      */}
+      <div className="mt-10 rounded-[var(--radius)] border border-stone-200 bg-paper-100 p-6">
+        <p className="max-w-[60ch] text-body leading-relaxed text-stone-600">
+          {t("guides.index.commercialNote")}
+        </p>
+        <Link
+          href="/yapay-zeka-ile-sozlesme-hazirlama"
+          className="mt-3 inline-block font-medium text-ink-950 underline decoration-stone-400 underline-offset-4 hover:decoration-ink-950"
+        >
+          {t("guides.index.commercialCta")}
+        </Link>
+      </div>
     </Container>
   );
 }

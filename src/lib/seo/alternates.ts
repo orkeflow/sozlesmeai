@@ -24,7 +24,17 @@ import { GUIDE_SLUGS, type GuideSlug } from "@/components/guides/guides";
  * `/en/about`) — `routing.ts`te `pathnames` haritası yok ve eklemek ayrı bir
  * refactor. `""` landing.
  */
-const STATIC_ROUTES = ["", "/about", "/contact", "/terms", "/privacy", "/guides"] as const;
+const STATIC_ROUTES = [
+  "",
+  "/about",
+  "/contact",
+  "/terms",
+  "/privacy",
+  "/guides",
+  // Ticari niyet sayfası (2026-09-28, docs/seo/keywords.md C grubu) — rehber
+  // DEĞİL, bu yüzden `GUIDE_SLUGS`ten türemiyor, burada elle listeleniyor.
+  "/yapay-zeka-ile-sozlesme-hazirlama",
+] as const;
 export type StaticRoute = (typeof STATIC_ROUTES)[number];
 
 /**
