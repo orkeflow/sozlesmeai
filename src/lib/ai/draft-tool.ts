@@ -118,8 +118,13 @@ export function buildDraftSystemBlocks(args: {
   /** `contract_types.section_keys` — DB'den okunuyor, TS'e kopyalanmıyor. */
   sectionKeys: readonly string[];
   state: InterviewState;
+  /**
+   * Görüşme soru sınırında ya da tur kotasında bittiyse hâlâ eksik olan
+   * ZORUNLU alan kimlikleri. Boşsa blok hiç yazılmaz.
+   */
+  missingRequired: readonly string[];
 }): LlmSystemBlock[] {
-  const { locale, code, sectionKeys, state } = args;
+  const { locale, code, sectionKeys, state, missingRequired } = args;
   const tr = locale === "tr";
   const blocks: LlmSystemBlock[] = [{ text: tr ? RULES_TR : RULES_EN }];
 
@@ -155,6 +160,15 @@ export function buildDraftSystemBlocks(args: {
   if (assumptions.length > 0) {
     context.push(tr ? "\nVARSAYIMLAR (metne yedir, ama missing'e de yaz):" : "\nASSUMPTIONS (fold in, but also list in missing):");
     context.push(assumptions.map((a) => `- ${a.field} = ${jsonSafe(a.value)} (${a.reason})`).join("\n"));
+  }
+
+  if (missingRequired.length > 0) {
+    context.push(
+      tr
+        ? "\nEKSİK ZORUNLU BİLGİLER (görüşmede toplanamadı — UYDURMA, ilgili bölüme köşeli parantezli yer tutucu yaz ve missing'e ekle):"
+        : "\nMISSING REQUIRED INFORMATION (not collected in the interview — DO NOT invent it; write a bracketed placeholder in the relevant section and list it in missing):",
+    );
+    context.push(missingRequired.map((id) => `- ${id}`).join("\n"));
   }
 
   const open = state.ambiguities.filter((a) => !a.resolved);

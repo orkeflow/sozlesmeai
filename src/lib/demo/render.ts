@@ -137,7 +137,7 @@ export function applyDemoAnswer(
       questionText: null,
       questionField: field.id,
     },
-    field,
+    { kind: "field", field },
     answer,
   );
 }

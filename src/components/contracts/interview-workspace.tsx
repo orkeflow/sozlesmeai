@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 
 import {
   InterviewPanel,
+  type ContradictionItem,
+  type DraftError,
   type FactGroups,
   type FactItem,
   type InterviewError,
@@ -17,10 +19,13 @@ import {
 import { DocumentPreview } from "@/components/templates/document-preview";
 import {
   computeReadiness,
+  decideNextStep,
   getField,
   toContractTypeCode,
   MAX_INTERVIEW_QUESTIONS,
+  type InterviewDecision,
   type InterviewState,
+  type JsonValue,
 } from "@/lib/contracts/interview";
 import type { ContractSection } from "@/lib/contracts/schema";
 import type { AppLocale } from "@/i18n/routing";
@@ -53,7 +58,15 @@ type TurnResponse = {
   revision: number;
   status: InterviewState["status"];
   contractType: string | null;
-  question: { text: string; field: string | null; inputType: InterviewQuestion["inputType"] } | null;
+  decision: InterviewDecision["kind"];
+  facts: Record<string, JsonValue>;
+  contradictions: { fields: string[]; values: JsonValue[] }[];
+  question: {
+    kind: "field" | "clarify";
+    text: string;
+    field: string | null;
+    inputType: InterviewQuestion["inputType"];
+  } | null;
   readiness: {
     score: number;
     requiredComplete: boolean;
@@ -87,7 +100,7 @@ function InterviewWorkspace({
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<InterviewError>(null);
   const [generating, setGenerating] = React.useState(false);
-  const [draftError, setDraftError] = React.useState(false);
+  const [draftError, setDraftError] = React.useState<DraftError>(null);
   const [mobileTab, setMobileTab] = React.useState<"interview" | "preview">("interview");
 
   const [turns, setTurns] = React.useState<InterviewTurn[]>(() =>
@@ -138,7 +151,14 @@ function InterviewWorkspace({
   const [question, setQuestion] = React.useState<InterviewQuestion | null>(() => {
     const { lastQuestion, lastQuestionField } = initialState.interview;
     if (!lastQuestion || !lastQuestionField) return null;
-    const field = getField(toContractTypeCode(initialState.contractType), lastQuestionField);
+    // Son soru bir netleştirmeyse (spec §11) serbest metin — rota da öyle
+    // döndürüyor; alanın kendi girdi tipi iki değerden birini seçtirmez.
+    const clarifying = initialState.ambiguities.some(
+      (a) => !a.resolved && a.clarified && a.fields.includes(lastQuestionField),
+    );
+    const field = clarifying
+      ? undefined
+      : getField(toContractTypeCode(initialState.contractType), lastQuestionField);
     return {
       text: lastQuestion,
       field: lastQuestionField,
@@ -149,7 +169,22 @@ function InterviewWorkspace({
 
   const [questionCount, setQuestionCount] = React.useState(initialState.interview.questionCount);
   const [maxQuestions, setMaxQuestions] = React.useState(MAX_INTERVIEW_QUESTIONS);
-  const capped = questionCount >= maxQuestions;
+
+  /**
+   * "Soru sınırı" artık sayaçtan değil MOTORUN KARARINDAN: sorulacak alan
+   * kalmadığında da `capped` dönüyor ve o durumda da taslak yazılabilir
+   * (bkz. `/draft`in kapısı). İlk render'da aynı saf motor istemcide koşuyor.
+   */
+  const [decision, setDecision] = React.useState<InterviewDecision["kind"]>(
+    () => decideNextStep(toContractTypeCode(initialState.contractType), initialState).kind,
+  );
+  const capped = decision === "capped";
+
+  const [contradictions, setContradictions] = React.useState<TurnResponse["contradictions"]>(() =>
+    initialState.ambiguities
+      .filter((a) => !a.resolved)
+      .map((a) => ({ fields: a.fields, values: a.values })),
+  );
 
   /**
    * "İlk mesajından çıkarıldı" listesi bu kümeden türetiliyor — `fact.source`
@@ -179,6 +214,22 @@ function InterviewWorkspace({
     }
     return groups;
   }, [state.facts, code, t, initialFactIds]);
+
+  /** Açık çelişkiler, panelin okuyacağı biçimde: alan etiketi + değerler. */
+  const contradictionItems: ContradictionItem[] = React.useMemo(
+    () =>
+      contradictions.map((c, i) => ({
+        id: `${c.fields.join("+")}-${i}`,
+        label: c.fields
+          .map((id) => {
+            const field = getField(code, id);
+            return field ? t(field.labelKey) : id;
+          })
+          .join(", "),
+        values: c.values.map((v) => (typeof v === "string" ? v : JSON.stringify(v))),
+      })),
+    [contradictions, code, t],
+  );
 
   const answer = async (text: string) => {
     setError(null);
@@ -211,10 +262,22 @@ function InterviewWorkspace({
       setServerReadiness(data.readiness);
       setQuestionCount(data.questionCount);
       setMaxQuestions(data.maxQuestions);
+      setDecision(data.decision);
+      setContradictions(data.contradictions);
+      // Olgular her turda sunucudan: bu olmadan "Toplanan bilgiler" listesi
+      // sayfa yenilenene kadar boş kalıyordu. Kaynak/güven bilgisi yanıtta
+      // yok; bilinen olgununki korunuyor, yenisi `ai_extraction` — sunucuda da
+      // öyle damgalanıyor (`mergeInterviewStep`).
       setState((prev) => ({
         ...prev,
         status: data.status,
         contractType: data.contractType,
+        facts: Object.fromEntries(
+          Object.entries(data.facts).map(([id, value]) => [
+            id,
+            { ...(prev.facts[id] ?? { source: "ai_extraction" as const, confidence: 1 }), value },
+          ]),
+        ),
       }));
 
       if (data.question) {
@@ -240,7 +303,7 @@ function InterviewWorkspace({
   };
 
   const generateDraft = async () => {
-    setDraftError(false);
+    setDraftError(null);
     setGenerating(true);
     setPhase("generating");
     setSections([]);
@@ -252,7 +315,7 @@ function InterviewWorkspace({
       });
       const data = (await res.json()) as { error?: string; sections?: ContractSection[] };
       if (!res.ok) {
-        setDraftError(true);
+        setDraftError(data?.error === "not_ready" ? "notReady" : "failed");
         setPhase("interview");
         return;
       }
@@ -285,7 +348,7 @@ function InterviewWorkspace({
         );
       });
     } catch {
-      setDraftError(true);
+      setDraftError("failed");
       setPhase("interview");
     } finally {
       setGenerating(false);
@@ -334,14 +397,18 @@ function InterviewWorkspace({
           pending={pending}
           error={error}
           disabled={!canEdit}
-          demoteSend={readiness.requiredComplete || capped}
+          demoteSend={readiness.requiredComplete || capped || error === "limit"}
           onAnswer={answer}
           score={readiness.score}
           requiredComplete={readiness.requiredComplete}
           blockers={readiness.blockers}
           warnings={readiness.warnings}
           facts={facts}
+          contradictions={contradictionItems}
           capped={capped}
+          // Tur hakkı bittiğinde (429) de taslak yazılabilir — `/draft`in
+          // kapısı aynı durumu `interview_turn` kotasından okuyor.
+          canDraftAnyway={error === "limit"}
           generating={generating}
           draftError={draftError}
           onGenerateDraft={generateDraft}

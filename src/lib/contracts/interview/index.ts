@@ -37,6 +37,7 @@ export {
 export {
   CONTRACT_TYPE_CONFIDENCE_THRESHOLD,
   mergeInterviewStep,
+  type AskedTarget,
   type InterviewStep,
 } from "./merge";
 export {
@@ -44,8 +45,10 @@ export {
   decideNextStep,
   hasReachedQuestionCap,
   nextAskableFields,
+  nextClarification,
   nextField,
-  resolveQuestionField,
+  decisionTarget,
+  resolveAskedTarget,
   toContractTypeCode,
   type InterviewDecision,
   type Readiness,

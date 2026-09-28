@@ -9,7 +9,7 @@ import type { Ambiguity, Assumption, Fact, InterviewState, JsonValue, Party } fr
  * Modelden gelen şey `interviewStepInputSchema`ten geçmiş ham adım; buradaki
  * iş onu güvenli biçimde birleştirmek. İki şey BİLEREK modele bırakılmıyor:
  * `status` (readiness'ten türüyor) ve hangi alanın sorulduğu (motor seçiyor,
- * rota `resolveQuestionField` ile doğruluyor).
+ * rota `resolveAskedTarget` ile doğruluyor).
  */
 
 /** Tür tespitinin kesinleşme eşiği. Altındaysa tür null kalır ve tekrar denenir. */
@@ -51,14 +51,30 @@ function sameAmbiguity(a: Ambiguity, fields: readonly string[], type: Ambiguity[
   return a.type === type && a.fields.length === fields.length && a.fields.every((f, i) => f === fields[i]);
 }
 
+/**
+ * Bu turda motorun modele sordurduğu şey.
+ *
+ * - `field`: yeni bir alan (motorun seçtiği, rotanın `resolveAskedTarget`
+ *   ile doğruladığı). Soru sayacına girer, `askedFields`e eklenir.
+ * - `clarify`: `state.ambiguities[index]`in netleştirmesi (spec §11). Soru
+ *   sayacına GİRMEZ ve `askedFields`e eklenmez — alan zaten cevaplanmış,
+ *   sorulan şey iki cevaptan hangisinin geçerli olduğu. `field`, çelişkinin
+ *   registry'de tanınan ilk alanı; panel onu girdi tipi için kullanıyor.
+ */
+export type AskedTarget =
+  | { kind: "field"; field: InterviewField }
+  | { kind: "clarify"; index: number; field: InterviewField | null };
+
 export function mergeInterviewStep(
   prev: InterviewState,
   step: InterviewStep,
-  /** Motorun seçtiği (ve rotanın doğruladığı) alan; soru sorulmuyorsa null. */
-  askedField: InterviewField | null,
+  /** Bu turda sorulan şey; soru sorulmuyorsa null. */
+  asked: AskedTarget | null,
   /** Kullanıcının bu turdaki cevabı — transkripte girer. */
   userAnswer: string,
 ): InterviewState {
+  const askedField = asked?.kind === "field" ? asked.field : null;
+  const clarifyIndex = asked?.kind === "clarify" ? asked.index : null;
   const facts: Record<string, Fact> = { ...prev.facts };
   for (const f of step.extractedFacts) {
     if (!f.field.trim()) continue;
@@ -76,14 +92,29 @@ export function mergeInterviewStep(
   const ambiguities: Ambiguity[] = prev.ambiguities.map((a) =>
     !a.resolved && a.fields.some((f) => answeredNow.has(f)) ? { ...a, resolved: true } : a,
   );
+  // Netleştirme sorusu soruldu; cevap çözmese de bu çelişki bir daha sorulmaz.
+  // Daha önce netleştirilmiş ve cevabı BU turda gelmiş çelişkiler. Model aynı
+  // çelişkiyi (eski iki değeri anarak) yeniden bildirirse tekrar AÇILMAZ —
+  // yoksa kullanıcının seçimi hiçbir zaman kapanmazdı.
+  const settledNow = ambiguities.filter((a, i) => a.clarified && a.resolved && !prev.ambiguities[i].resolved);
   for (const incoming of step.ambiguities) {
     if (ambiguities.some((a) => !a.resolved && sameAmbiguity(a, incoming.fields, incoming.type))) continue;
+    if (settledNow.some((a) => sameAmbiguity(a, incoming.fields, incoming.type))) continue;
     ambiguities.push({
       type: incoming.type,
       fields: [...incoming.fields],
       values: incoming.valuesJson.map(parseValue),
       resolved: false,
+      clarified: false,
     });
+  }
+  // İşaret yeni çelişkiler eklendikten SONRA: netleştirilen çelişki çoğu
+  // zaman bu turda doğmuş olandır ve `index` onun eklendikten sonraki yeri
+  // (`resolveAskedTarget` aynı birleştirmenin geçici çıktısından okuyor).
+  // Önce yapıldığında o kayıt henüz yoktu, işaretlenmiyordu ve aynı
+  // netleştirme bir sonraki turda ikinci kez sorulabiliyordu (canlı test).
+  if (clarifyIndex !== null && ambiguities[clarifyIndex]) {
+    ambiguities[clarifyIndex] = { ...ambiguities[clarifyIndex], clarified: true };
   }
 
   // Varsayımlar alan başına tekil: aynı alan için yeni bir varsayım eskisini
@@ -128,8 +159,8 @@ export function mergeInterviewStep(
     assumptions,
     interview: {
       questionCount: prev.interview.questionCount + (askedField ? 1 : 0),
-      lastQuestion: askedField ? step.questionText : null,
-      lastQuestionField: askedField?.id ?? null,
+      lastQuestion: asked ? step.questionText : null,
+      lastQuestionField: asked?.field?.id ?? null,
       askedFields: askedField && !prev.interview.askedFields.includes(askedField.id)
         ? [...prev.interview.askedFields, askedField.id]
         : prev.interview.askedFields,
@@ -137,7 +168,7 @@ export function mergeInterviewStep(
     transcript: [
       ...prev.transcript,
       { role: "user" as const, text: userAnswer },
-      ...(askedField && step.questionText
+      ...(asked && step.questionText
         ? [{ role: "engine" as const, text: step.questionText }]
         : []),
     ].slice(-40), // prompt'u sınırsız büyütme; state zaten tüm olguları taşıyor

@@ -28,6 +28,7 @@
  * REHBER SLUG'LARI da elle aynalanıyor (`src/components/guides/guides.ts` →
  * `GUIDE_SLUGS`): yeni bir rehber eklenince bu liste de güncellenir.
  */
+import { readdirSync } from "node:fs";
 import { argv } from "node:process";
 
 const DEFAULT_URL = "https://sozlesmeai.com";
@@ -47,6 +48,16 @@ const GUIDE_SLUGS = [
   "sozlesmede-eksik-bilgi-bos-alan-ne-olur",
 ];
 
+/**
+ * Blog slug'ları ELLE AYNALANMIYOR: yazılar hafta içi her gün eklendiği için
+ * dosya adlarından okunuyor (`src/content/blog/<slug>.json`, dosya adı = slug —
+ * `check:blog` bunu zorunlu kılıyor). Not: canlı siteye karşı koşarken yerelde
+ * henüz dağıtılmamış bir yazı 404 verir — beklenen bir kırmızı.
+ */
+const BLOG_SLUGS = readdirSync(new URL("../src/content/blog/", import.meta.url))
+  .filter((name) => name.endsWith(".json"))
+  .map((name) => name.slice(0, -".json".length));
+
 /** Dizine girmesi BEKLENEN rotalar (locale öneki hariç). */
 const INDEXABLE_ROUTES = [
   "",
@@ -56,6 +67,8 @@ const INDEXABLE_ROUTES = [
   "/privacy",
   "/guides",
   ...GUIDE_SLUGS.map((slug) => `/guides/${slug}`),
+  "/blog",
+  ...BLOG_SLUGS.map((slug) => `/blog/${slug}`),
   // Ticari niyet sayfası (2026-09-28) — `src/lib/seo/alternates.ts`teki
   // `STATIC_ROUTES` ile elle aynı tutulur.
   "/yapay-zeka-ile-sozlesme-hazirlama",

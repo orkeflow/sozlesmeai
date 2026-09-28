@@ -278,6 +278,7 @@
       "pricing": "Pricing",
       "faq": "FAQ",
       "guides": "Guides",
+      "blog": "Blog",
       "about": "About",
       "contact": "Contact",
       "privacy": "Privacy",
@@ -389,6 +390,36 @@
         "generic": "The message could not be sent. You can email the address above directly."
       },
       "privacyLink": "Privacy Policy"
+    }
+  },
+  "blog": {
+    "index": {
+      "title": "Blog",
+      "metaTitle": "Contract blog: contracts under Turkish law",
+      "metaDescription": "Regular articles on the questions that come up when drafting a contract: form requirements, proof, missing information and what to watch for by contract type.",
+      "intro": "Articles on contracts, published on weekdays. Each one focuses on a single question, cites a statute only once it has been verified, and is for general information.",
+      "empty": "No articles have been published yet.",
+      "rss": "Follow via RSS"
+    },
+    "detail": {
+      "published": "Published: {date}",
+      "updated": "Updated: {date}",
+      "readingTime": "{minutes} min read",
+      "faqTitle": "Frequently asked questions",
+      "relatedGuides": "Related guides",
+      "relatedPosts": "Related articles",
+      "backToIndex": "Back to all articles"
+    },
+    "disclaimer": "This article is for general information only. It is not legal advice and does not guarantee any contract's validity. For questions specific to your situation, consult a legal professional.",
+    "cta": {
+      "demo": {
+        "note": "For lease and service contracts you can try the live demo without an account and watch the draft take shape on an A4 document.",
+        "label": "Try the live demo"
+      },
+      "templates": {
+        "note": "You can start from ready-made templates for lease, employment, confidentiality and service contracts; any field you leave empty is clearly marked in the document.",
+        "label": "Browse the ready-made templates"
+      }
     }
   },
   "guides": {
@@ -1949,8 +1980,12 @@
       "savedTitle": "Your draft has been created and saved.",
       "openContract": "Go to editing",
       "newContract": "New contract",
-      "cappedTitle": "Question limit reached.",
+      "cappedTitle": "No more questions to ask.",
       "cappedBody": "The items below are still missing. You can generate the draft anyway, or keep going by typing the missing details.",
+      "fallback": {
+        "ask": "Could you share this: {label}?",
+        "clarify": "You gave two different values for {label}: {values}. Which one applies?"
+      },
       "disclaimer": "This interview is not legal advice; the resulting draft carries no guarantee of validity.",
       "errors": {
         "generic": "Your answer could not be processed. Please try again.",

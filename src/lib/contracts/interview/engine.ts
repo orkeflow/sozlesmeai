@@ -1,6 +1,7 @@
 import { isContractTypeCode, type ContractTypeCode } from "./codes";
 import { compareFields, type InterviewField } from "./fields";
-import { getFields } from "./registry";
+import type { AskedTarget } from "./merge";
+import { getField, getFields } from "./registry";
 import { MAX_INTERVIEW_QUESTIONS, type Ambiguity, type InterviewState } from "./state";
 
 /**
@@ -106,18 +107,46 @@ export function nextField(
 }
 
 /**
- * Modelin döndürdüğü soru alanını doğrular. Registry'nin tanımadığı ya da
- * zaten sorulmuş bir alan geldiğinde motorun kendi seçimine düşer — sunucu
- * tarafı "tekrar sorma" kilidi budur.
+ * Modelin GERÇEKTEN sorduğu şeyi doğrular — kullanıcının bu turdaki cevabı
+ * state'e İŞLENDİKTEN SONRA. Geçerli iki hedef var: netleştirilmemiş açık bir
+ * çelişkinin alanı (→ `clarify`) ya da hâlâ sorulabilir bir alan (→ `field`).
+ * Başka bir şeyse `null` döner ve çağıran modelin metnini KULLANMAZ.
+ *
+ * Neden birleştirmeden sonra: soru alanı model çağrısından ÖNCE seçildiğinde
+ * kullanıcının o turdaki cevabını hesaba katamıyordu. Cevap yeni bir çelişki
+ * doğurduğunda model (haklı olarak) netleştirme sordu, sunucu ise bunu
+ * önceden seçtiği alanın sorusu diye kaydetti — o alan "soruldu" listesine
+ * girip hiç cevaplanmadan atlandı (canlı test, 2026-09-28: zorunlu `tenant`).
+ * Eskiden burada duran `resolveQuestionField` alanı değiştirip modelin
+ * metnini koruyordu; metin ile kayıt işte orada kopuyordu.
  */
-export function resolveQuestionField(
+export function resolveAskedTarget(
   code: ContractTypeCode | null,
-  state: Pick<InterviewState, "facts" | "interview">,
+  state: Pick<InterviewState, "facts" | "interview" | "ambiguities">,
   proposedFieldId: string | null,
-): InterviewField | null {
-  const askable = nextAskableFields(code, state);
-  const proposed = proposedFieldId ? askable.find((f) => f.id === proposedFieldId) : undefined;
-  return proposed ?? askable[0] ?? null;
+): AskedTarget | null {
+  if (!proposedFieldId) return null;
+  const index = state.ambiguities.findIndex(
+    (a) => !a.resolved && !a.clarified && a.fields.includes(proposedFieldId),
+  );
+  if (index >= 0) {
+    return { kind: "clarify", index, field: getField(code, proposedFieldId) ?? null };
+  }
+  const field = nextAskableFields(code, state).find((f) => f.id === proposedFieldId);
+  return field ? { kind: "field", field } : null;
+}
+
+/** Karar bir soru gerektiriyorsa motorun kendi hedefi — modelin hedefi geçersizken kullanılır. */
+export function decisionTarget(
+  code: ContractTypeCode | null,
+  decision: InterviewDecision,
+): AskedTarget | null {
+  if (decision.kind === "ask") return { kind: "field", field: decision.field };
+  if (decision.kind === "clarify") {
+    const field = decision.ambiguity.fields.map((id) => getField(code, id)).find(Boolean) ?? null;
+    return { kind: "clarify", index: decision.index, field };
+  }
+  return null;
 }
 
 export function hasReachedQuestionCap(state: Pick<InterviewState, "interview">): boolean {
@@ -125,12 +154,33 @@ export function hasReachedQuestionCap(state: Pick<InterviewState, "interview">):
 }
 
 /**
- * Görüşmenin bir sonraki adımı. Üç sonuç: soru sor, taslağa geç, ya da soru
- * sınırına takıldığımız hâlde hâlâ eksik var (spec §15 — eksikleri özetle,
- * kullanıcıya devam seçeneği sun).
+ * Henüz netleştirme sorusu sorulmamış ilk açık çelişki. Dizideki konumu da
+ * dönüyor: `mergeInterviewStep` hangi kaydı `clarified` işaretleyeceğini
+ * buradan biliyor.
+ */
+export function nextClarification(
+  state: Pick<InterviewState, "ambiguities">,
+): { ambiguity: Ambiguity; index: number } | null {
+  const index = state.ambiguities.findIndex((a) => !a.resolved && !a.clarified);
+  return index >= 0 ? { ambiguity: state.ambiguities[index], index } : null;
+}
+
+/**
+ * Görüşmenin bir sonraki adımı. Dört sonuç: soru sor, çelişkiyi netleştir,
+ * taslağa geç, ya da soru sınırına takıldığımız hâlde hâlâ eksik var (spec
+ * §15 — eksikleri özetle, kullanıcıya devam seçeneği sun).
+ *
+ * `clarify` (spec §11) yeni bir alan sormaktan ÖNCE gelir: çelişkili bir
+ * değerin üstüne yeni sorular yığmak, kullanıcıya hangisinin geçerli olduğunu
+ * hiç sormadan taslağı bloke etmek demekti. Netleştirme soru sayacına GİRMEZ
+ * (`MAX_INTERVIEW_QUESTIONS` yeni alanları sayar); maliyet tavanı yine
+ * `interview_turn` kotası (14 tur), ve her çelişki yalnızca bir kez sorulur.
+ * Soru sınırından SONRA kontrol ediliyor: sınır dolduysa arayüz çelişkiyi
+ * zaten listeliyor ve taslak onu yer tutucuyla yazıyor.
  */
 export type InterviewDecision =
   | { kind: "ask"; field: InterviewField }
+  | { kind: "clarify"; ambiguity: Ambiguity; index: number }
   | { kind: "ready" }
   | { kind: "capped"; blockers: readonly InterviewField[] };
 
@@ -141,6 +191,8 @@ export function decideNextStep(
   const readiness = computeReadiness(code, state);
   if (readiness.requiredComplete) return { kind: "ready" };
   if (hasReachedQuestionCap(state)) return { kind: "capped", blockers: readiness.blockers };
+  const clarification = nextClarification(state);
+  if (clarification) return { kind: "clarify", ...clarification };
   const field = nextField(code, state);
   // Sorulabilecek alan kalmadıysa (hepsi soruldu ama cevaplanmadı) ısrar
   // etmek yerine eksik listesini göster — sonsuz görüşme yok.

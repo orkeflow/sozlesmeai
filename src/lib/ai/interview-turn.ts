@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { createClient } from "@/lib/supabase/server";
@@ -10,13 +11,18 @@ import { buildInterviewSystemBlocks } from "@/lib/ai/interview-prompts";
 import {
   computeReadiness,
   decideNextStep,
+  decisionTarget,
   interviewStateSchema,
   mergeInterviewStep,
-  resolveQuestionField,
+  resolveAskedTarget,
   toContractTypeCode,
+  type ContractTypeCode,
   MAX_INTERVIEW_QUESTIONS,
+  type AskedTarget,
   type FieldInputType,
+  type InterviewDecision,
   type InterviewState,
+  type JsonValue,
 } from "@/lib/contracts/interview";
 import { consumeCreditsResultSchema, contractOperationQuotaResultSchema } from "@/lib/db/schemas";
 import { dbRpc } from "@/lib/db/safe";
@@ -52,12 +58,27 @@ export const MAX_ANSWER_LENGTH = 4000;
 /** Rotanın gövde şeması ve sunucu eyleminin ilk mesaj doğrulaması aynı sınır. */
 export const interviewAnswerSchema = z.string().trim().min(1).max(MAX_ANSWER_LENGTH);
 
-/** Rotanın bugünkü 200 gövdesi — birebir. */
+/**
+ * Rotanın 200 gövdesi. Son üç alan sonradan EKLENDİ (mevcutlar aynı):
+ *
+ * - `decision` — motorun bir sonraki kararı; master prompt'un `action`ının
+ *   (ASK_QUESTION / CLARIFY_CONTRADICTION / GENERATE_DRAFT) karşılığı. Panel
+ *   "soru sınırı" durumunu bundan okuyor, sayaçtan değil: sorulacak alan
+ *   kalmadığında da `capped` dönüyor.
+ * - `facts` — birleştirilmiş olgu değerleri. Bu olmadan "Toplanan bilgiler"
+ *   listesi sayfa yenilenene kadar hiç dolmuyordu.
+ * - `contradictions` — açık çelişkiler; taslağı bloke ettikleri için ekranda
+ *   görünmeleri gerekiyor.
+ */
 export type InterviewTurnData = {
   revision: number;
   status: InterviewState["status"];
   contractType: string | null;
-  question: { text: string; field: string | null; inputType: FieldInputType } | null;
+  decision: InterviewDecision["kind"];
+  facts: Record<string, JsonValue>;
+  contradictions: { fields: string[]; values: JsonValue[] }[];
+  /** `kind`: bu turda sorulan şey — yeni alan mı, çelişki netleştirmesi mi. */
+  question: { kind: "field" | "clarify"; text: string; field: string | null; inputType: FieldInputType } | null;
   readiness: {
     score: number;
     requiredComplete: boolean;
@@ -166,6 +187,7 @@ export async function runInterviewTurn({
   const decision = decideNextStep(code, state);
 
   let nextState: InterviewState;
+  let asked: AskedTarget | null;
   try {
     const result = await getLlmProvider("interview").createMessage({
       system: buildInterviewSystemBlocks({ locale, code, state, readiness, decision }),
@@ -203,16 +225,31 @@ export async function runInterviewTurn({
       return { ok: false, error: "generic", status: 500 };
     }
 
-    // SUNUCU TARAFI "TEKRAR SORMA" KİLİDİ. Model zaten sorulmuş ya da
-    // registry'nin tanımadığı bir alan önerirse motorun kendi seçimine
-    // düşülür. §3.2 ürünün tek çekirdek vaadi ve bir prompt kuralı yalnızca
-    // tavsiyedir.
-    const askedField =
-      decision.kind === "ask"
-        ? resolveQuestionField(code, state, parsedStep.data.questionField)
-        : null;
+    // SUNUCU TARAFI "TEKRAR SORMA" KİLİDİ — kullanıcının bu turdaki cevabı
+    // İŞLENDİKTEN SONRA. Önce soru kaydı olmadan birleştirilir (olgular,
+    // çelişkiler, tür), sonra modelin sorduğu hedef o duruma göre doğrulanır:
+    // bu turda cevaplanan alan artık sorulabilir değildir, bu turda doğan
+    // çelişki ise netleştirilebilir. Hedef geçersizse modelin metni ATILIR ve
+    // motorun kendi hedefi için deterministik bir soru yazılır — metin ile
+    // kaydedilen alan asla ayrışmaz. Ayrıntısı `resolveAskedTarget`te.
+    const step = parsedStep.data;
+    const provisional = mergeInterviewStep(state, step, null, answer);
+    const turnCode = toContractTypeCode(provisional.contractType ?? contract.contract_type);
+    const turnDecision = decideNextStep(turnCode, provisional);
 
-    nextState = mergeInterviewStep(state, parsedStep.data, askedField, answer);
+    asked = null;
+    let questionText = step.questionText;
+    if (turnDecision.kind === "ask" || turnDecision.kind === "clarify") {
+      asked = questionText?.trim()
+        ? resolveAskedTarget(turnCode, provisional, step.questionField)
+        : null;
+      if (!asked) {
+        asked = decisionTarget(turnCode, turnDecision);
+        questionText = asked ? await fallbackQuestion(state.language, turnCode, provisional, asked) : null;
+      }
+    }
+
+    nextState = mergeInterviewStep(state, { ...step, questionText }, asked, answer);
   } catch (error) {
     logAppError("contracts/interview", error);
     return { ok: false, error: "generic", status: 500 };
@@ -277,12 +314,23 @@ export async function runInterviewTurn({
       revision: updated.revision,
       status: nextState.status,
       contractType: nextState.contractType,
+      decision: nextDecision.kind,
+      facts: Object.fromEntries(Object.entries(nextState.facts).map(([id, f]) => [id, f.value])),
+      contradictions: nextReadiness.openAmbiguities.map((a) => ({ fields: a.fields, values: a.values })),
+      // Soru bu turda SORULDU (`asked`), karar ise bir SONRAKİ tur için. Metin,
+      // bir soru sorulduysa gösterilir — bir sonraki karar `capped` olsa bile
+      // (son netleştirme sorusu kaybolmasın); yalnızca `ready`de gizlenir,
+      // çünkü o noktada sorulan şey bloke etmeyen bir öneridir. Girdi tipi
+      // SORULAN alanınki — eskiden `nextDecision.field`ten okunuyordu, o ise
+      // bir sonraki turun alanı. Netleştirmede serbest metin: kullanıcı iki
+      // değerden birini seçebilir ya da üçüncüsünü yazabilir.
       question:
-        nextDecision.kind === "ask" && nextState.interview.lastQuestion
+        asked && nextDecision.kind !== "ready" && nextState.interview.lastQuestion
           ? {
               text: nextState.interview.lastQuestion,
               field: nextState.interview.lastQuestionField,
-              inputType: nextDecision.field.inputType,
+              kind: asked.kind,
+              inputType: asked.kind === "field" ? asked.field.inputType : "text",
             }
           : null,
       readiness: {
@@ -318,4 +366,37 @@ function dbFailure(result: { ok: false; code: string; reference: string }): Inte
     status: STATUS_BY_CODE[result.code] ?? 500,
     extra: { reference: result.reference },
   };
+}
+
+/**
+ * Modelin sorusu kullanılamadığında (hedefi geçersiz ya da metin boş) motorun
+ * hedefi için DETERMİNİSTİK soru. Güzel değil ama doğru: metin ile kaydedilen
+ * alan aynı şeyi söyler. Sözleşmenin dilinde (`state.language`), arayüzün
+ * değil — model sorusu da o dilde yazılıyor.
+ */
+async function fallbackQuestion(
+  language: AppLocale,
+  code: ContractTypeCode | null,
+  state: InterviewState,
+  target: AskedTarget,
+): Promise<string> {
+  const t = await getTranslations({ locale: language, namespace: "dashboard.interview" });
+  const label = target.field ? t(target.field.labelKey) : null;
+  if (target.kind === "field") {
+    return t("fallback.ask", { label: label ?? target.field.id });
+  }
+  const ambiguity = state.ambiguities[target.index];
+  return t("fallback.clarify", {
+    label: label ?? ambiguity?.fields.join(", ") ?? "",
+    values: (ambiguity?.values ?? []).map((v) => formatFactValue(v, language)).join(" / "),
+  });
+}
+
+/** Çelişki değerlerini soru metnine yazmak için: `{amount,currency}` → "25.000 TRY". */
+function formatFactValue(value: JsonValue, language: AppLocale): string {
+  if (value && typeof value === "object" && !Array.isArray(value) && typeof value.amount === "number") {
+    const amount = value.amount.toLocaleString(language === "tr" ? "tr-TR" : "en-US");
+    return typeof value.currency === "string" ? `${amount} ${value.currency}` : amount;
+  }
+  return typeof value === "string" ? value : JSON.stringify(value);
 }

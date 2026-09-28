@@ -278,6 +278,7 @@
       "pricing": "Fiyatlandırma",
       "faq": "SSS",
       "guides": "Rehber",
+      "blog": "Blog",
       "about": "Hakkımızda",
       "contact": "İletişim",
       "privacy": "Gizlilik",
@@ -389,6 +390,36 @@
         "generic": "Mesaj gönderilemedi. Yukarıdaki adrese doğrudan e-posta atabilirsin."
       },
       "privacyLink": "Gizlilik Politikası"
+    }
+  },
+  "blog": {
+    "index": {
+      "title": "Blog",
+      "metaTitle": "Sözleşme blogu: Türk hukukunda sözleşmeler",
+      "metaDescription": "Sözleşme hazırlarken karşılaşılan sorular üzerine düzenli yazılar: şekil şartları, ispat, eksik bilgi ve sözleşme türlerine göre dikkat edilecekler.",
+      "intro": "Sözleşmeler üzerine hafta içi yayımlanan yazılar. Her yazı tek bir soruya odaklanır, kanun maddesine yalnızca doğrulanmış olduğunda atıf yapar ve genel bilgilendirme amaçlıdır.",
+      "empty": "Henüz yayımlanmış bir yazı yok.",
+      "rss": "RSS ile takip et"
+    },
+    "detail": {
+      "published": "Yayımlandı: {date}",
+      "updated": "Güncellendi: {date}",
+      "readingTime": "{minutes} dk okuma",
+      "faqTitle": "Sık sorulan sorular",
+      "relatedGuides": "İlgili rehberler",
+      "relatedPosts": "İlgili yazılar",
+      "backToIndex": "Tüm yazılara dön"
+    },
+    "disclaimer": "Bu yazı genel bilgilendirme amaçlıdır, hukuki danışmanlık değildir ve hiçbir sözleşmenin geçerliliğini garanti etmez. Somut durumuna özgü sorularda bir hukuk profesyoneline danışmanın önerilir.",
+    "cta": {
+      "demo": {
+        "note": "Kira ve hizmet sözleşmesi için hesap açmadan canlı demoyu deneyebilir, taslağın A4 belgede nasıl oluştuğunu görebilirsin.",
+        "label": "Canlı demoyu dene"
+      },
+      "templates": {
+        "note": "Kira, iş, gizlilik ve hizmet sözleşmeleri için hazır şablonlarla başlayabilirsin; eksik bıraktığın alan belgede açıkça işaretlenir.",
+        "label": "Hazır şablonları incele"
+      }
     }
   },
   "guides": {
@@ -1949,8 +1980,12 @@
       "savedTitle": "Taslağın oluşturuldu ve kaydedildi.",
       "openContract": "Düzenlemeye geç",
       "newContract": "Yeni sözleşme",
-      "cappedTitle": "Soru sınırına ulaşıldı.",
+      "cappedTitle": "Sorulacak soru kalmadı.",
       "cappedBody": "Aşağıdaki bilgiler hâlâ eksik. Yine de taslağı oluşturabilir veya eksikleri yazarak devam edebilirsin.",
+      "fallback": {
+        "ask": "{label} bilgisini paylaşır mısın?",
+        "clarify": "{label} için iki farklı bilgi verdin: {values}. Hangisi geçerli?"
+      },
       "disclaimer": "Bu görüşme hukuki danışmanlık değildir; oluşturulan taslak bir geçerlilik garantisi taşımaz.",
       "errors": {
         "generic": "Cevabın işlenemedi. Lütfen tekrar dene.",

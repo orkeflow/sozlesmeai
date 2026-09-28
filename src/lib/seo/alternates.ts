@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { routing } from "@/i18n/routing";
 import { siteOrigin } from "@/lib/site-url";
 import { GUIDE_SLUGS, type GuideSlug } from "@/components/guides/guides";
+import { BLOG_SLUGS } from "@/lib/blog/posts";
 
 /**
  * Canonical + hreflang üretimi — ARAMA MOTORUNA AÇIK rotalar için.
@@ -31,6 +32,7 @@ const STATIC_ROUTES = [
   "/terms",
   "/privacy",
   "/guides",
+  "/blog",
   // Ticari niyet sayfası (2026-09-28, docs/seo/keywords.md C grubu) — rehber
   // DEĞİL, bu yüzden `GUIDE_SLUGS`ten türemiyor, burada elle listeleniyor.
   "/yapay-zeka-ile-sozlesme-hazirlama",
@@ -47,14 +49,23 @@ export type StaticRoute = (typeof STATIC_ROUTES)[number];
 export type GuideRoute = `/guides/${GuideSlug}`;
 
 /**
+ * Bir blog yazısının URL'i. Slug'lar JSON'dan geldiği için (bkz.
+ * `src/lib/blog/posts.ts`) literal bir birleşim yok — `string`. Tek kaynak yine
+ * tek: `BLOG_SLUGS`; `check-seo.mjs` aynı listeyi `src/content/blog/*.json`
+ * dosya adlarından okuyor, elle aynalamıyor.
+ */
+export type BlogRoute = `/blog/${string}`;
+
+/**
  * Dizine girecek rotaların TAMAMI. Burada olmayan her şey `robots.ts`te
  * kapalı ve ilgili layout'ta `noindex`.
  */
-export type IndexableRoute = StaticRoute | GuideRoute;
+export type IndexableRoute = StaticRoute | GuideRoute | BlogRoute;
 
 export const INDEXABLE_ROUTES: readonly IndexableRoute[] = [
   ...STATIC_ROUTES,
   ...GUIDE_SLUGS.map((slug): GuideRoute => `/guides/${slug}`),
+  ...BLOG_SLUGS.map((slug): BlogRoute => `/blog/${slug}`),
 ];
 
 /**

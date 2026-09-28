@@ -62,6 +62,12 @@ export type FactGroups = { extracted: FactItem[]; defaults: FactItem[]; collecte
 
 export type InterviewPhase = "prompt" | "interview" | "generating" | "done";
 
+/** Açık bir çelişki (spec §11): hangi alan, hangi değerler. */
+export type ContradictionItem = { id: string; label: string; values: string[] };
+
+/** `/draft` 400 `not_ready` ayrı: "tekrar dene" orada doğru cevap değil. */
+export type DraftError = "failed" | "notReady" | null;
+
 function fieldLabel(
   t: ReturnType<typeof useTranslations<"dashboard.interview">>,
   field: ReadinessField,
@@ -256,7 +262,9 @@ function InterviewPanel({
   blockers,
   warnings,
   facts,
+  contradictions,
   capped,
+  canDraftAnyway,
   generating,
   draftError,
   onGenerateDraft,
@@ -284,9 +292,12 @@ function InterviewPanel({
   blockers: ReadinessField[];
   warnings: ReadinessField[];
   facts: FactGroups;
+  contradictions: ContradictionItem[];
   capped: boolean;
+  /** Tur hakkı bitti: soru sınırı değil, ama taslak yine de yazılabilir. */
+  canDraftAnyway: boolean;
   generating: boolean;
-  draftError: boolean;
+  draftError: DraftError;
   onGenerateDraft: () => void;
   onOpenContract: () => void;
 }) {
@@ -337,6 +348,24 @@ function InterviewPanel({
           <div className="rounded-[var(--radius)] bg-state-warning-surface px-3.5 py-3">
             <p className="text-body font-medium text-state-warning-text">{t("cappedTitle")}</p>
             <p className="mt-1 text-helper text-state-warning-text">{t("cappedBody")}</p>
+          </div>
+        )}
+
+        {contradictions.length > 0 && phase !== "done" && (
+          <div>
+            <p className="text-helper font-semibold tracking-wider text-stone-400 uppercase">
+              {t("contradictionsTitle")}
+            </p>
+            <ul className="mt-2 space-y-1">
+              {contradictions.map((c) => (
+                <li
+                  key={c.id}
+                  className="rounded-[var(--radius)] bg-state-warning-surface px-3 py-1.5 text-helper text-state-warning-text"
+                >
+                  {c.label}: <span data-numeric>{c.values.join(" / ")}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 
@@ -422,10 +451,15 @@ function InterviewPanel({
               onSubmit={onAnswer}
             />
 
-            {(requiredComplete || capped) && (
+            {(requiredComplete || capped || canDraftAnyway) && (
               <>
                 {requiredComplete && <p className="text-body text-paper-50">{t("readyTitle")}</p>}
-                {draftError && <p className="text-helper text-brand-red-500">{t("errors.draftFailed")}</p>}
+                {draftError === "failed" && (
+                  <p className="text-helper text-brand-red-500">{t("errors.draftFailed")}</p>
+                )}
+                {draftError === "notReady" && (
+                  <p className="text-helper text-brand-red-500">{t("errors.notReady")}</p>
+                )}
                 <Button className="w-full" disabled={disabled || generating} onClick={onGenerateDraft}>
                   {t("generateDraft")}
                 </Button>

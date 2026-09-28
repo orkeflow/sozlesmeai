@@ -6,6 +6,7 @@ import { recordLlmUsage } from "@/lib/ai/usage";
 import { DRAFT_TOOL, buildDraftSystemBlocks, draftInputSchema } from "@/lib/ai/draft-tool";
 import {
   computeReadiness,
+  decideNextStep,
   interviewStateSchema,
   toContractTypeCode,
   type InterviewState,
@@ -45,7 +46,9 @@ const draftRequestSchema = z.object({
  *
  * 1. HAZIRLIK SUNUCUDA HESAPLANIYOR. Modelin kendi "hazırım" görüşü değil,
  *    `computeReadiness(...).requiredComplete`. Aksi hâlde spec §16 dekorasyon
- *    olurdu: model eksik zorunlu alanla taslağa geçebilirdi.
+ *    olurdu: model eksik zorunlu alanla taslağa geçebilirdi. Tek istisna
+ *    motorun kendi kararı: sorulacak bir şey kalmadıysa (`capped`) ya da tur
+ *    kotası bittiyse eksikler yer tutucuyla yazılır — aşağıda gerekçesi.
  * 2. `draft_generate` sözleşme başına 1 (20260913190000). Sınır tam oturuyor
  *    çünkü `create_contract_version` `version_no = 1`i zaten `draft_generate`e
  *    eşliyor. Bu olmadan bir "yeniden üret" düğmesi sınırsız opus harcaması
@@ -124,7 +127,29 @@ export const POST = withApiErrors("contracts/draft", async function POST(
 
   const code = toContractTypeCode(state.contractType ?? contract.contract_type);
   const readiness = computeReadiness(code, state);
-  if (!readiness.requiredComplete) {
+
+  /* Eksik zorunlu alanla taslak yalnızca motorun SORACAĞI BİR ŞEY
+     KALMADIĞINDA yazılır: soru sınırı doldu / sorulacak alan kalmadı
+     (`capped`) ya da `interview_turn` kotası bitti. Arayüz bu iki durumda
+     "yine de taslağı oluşturabilirsin" diyordu ve bu kapı onu reddediyordu.
+     Eksikler taslakta köşeli parantezli yer tutucu olur (PRD FR-04; taslak
+     prompt'u eksik listesini ayrıca alıyor). Karar hâlâ SUNUCUDA ve motordan,
+     modelin görüşünden değil; opus çağrısı `draft_generate` = 1 ile sınırlı. */
+  let draftable = readiness.requiredComplete || decideNextStep(code, state).kind === "capped";
+  if (!draftable) {
+    const turnQuota = await dbRpc(
+      "contracts/draft:interview_quota",
+      () =>
+        supabase.rpc("contract_operation_quota", {
+          p_contract_id: contractId,
+          p_operation: "interview_turn",
+        }),
+      contractOperationQuotaResultSchema,
+    );
+    if (!turnQuota.ok) return dbResultToResponse(turnQuota);
+    draftable = turnQuota.data[0]?.allowed === false;
+  }
+  if (!draftable) {
     return Response.json(
       {
         error: "not_ready",
@@ -173,7 +198,13 @@ export const POST = withApiErrors("contracts/draft", async function POST(
   let sections;
   try {
     const result = await getLlmProvider("draft").createMessage({
-      system: buildDraftSystemBlocks({ locale, code, sectionKeys, state }),
+      system: buildDraftSystemBlocks({
+        locale,
+        code,
+        sectionKeys,
+        state,
+        missingRequired: readiness.blockers.map((f) => f.id),
+      }),
       tools: [DRAFT_TOOL],
       // Garanti prompt'un "HER ZAMAN aracı çağır" kuralı + aşağıdaki
       // toolCalls[0] kontrolü.

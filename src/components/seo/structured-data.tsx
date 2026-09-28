@@ -4,6 +4,12 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { FAQ_ITEMS } from "@/components/landing/faq-section";
 import { AI_DRAFTING_FAQ_ITEMS } from "@/components/commercial/ai-drafting-faq";
 import type { Guide } from "@/components/guides/guides";
+import {
+  BLOG_POSTS,
+  postContent,
+  postWordCount,
+  type BlogPost,
+} from "@/lib/blog/posts";
 import { usdAmountFromLabel } from "@/lib/payments/try-display";
 import { localeUrl, type IndexableRoute } from "@/lib/seo/alternates";
 import { siteOrigin } from "@/lib/site-url";
@@ -210,29 +216,126 @@ export async function AiDraftingStructuredData({ locale }: { locale: string }) {
 }
 
 /**
+ * Blog indeksi: `Blog` düğümü + ekranda listelenen yazılar (`blogPost`).
+ * `@id` (`/blog#blog`) her yazının `isPartOf`u — yazılar tek bir bloga bağlanır.
+ */
+export async function BlogIndexStructuredData({ locale }: { locale: string }) {
+  const t = await getTranslations({ locale, namespace: "blog.index" });
+  const url = localeUrl(locale, "/blog");
+
+  return (
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        "@id": `${url}#blog`,
+        name: t("title"),
+        description: t("metaDescription"),
+        url,
+        inLanguage: locale,
+        publisher: { "@id": ORGANIZATION_ID },
+        blogPost: BLOG_POSTS.map((post) => {
+          const content = postContent(post, locale);
+          const postUrl = localeUrl(locale, `/blog/${post.slug}`);
+          return {
+            "@type": "BlogPosting",
+            "@id": `${postUrl}#article`,
+            headline: content.title,
+            description: content.excerpt,
+            url: postUrl,
+            datePublished: post.publishedAt,
+            dateModified: post.updatedAt,
+          };
+        }),
+      }}
+    />
+  );
+}
+
+/**
+ * Blog yazısı: `BlogPosting` + yazıya özgü `FAQPage`. `GuideStructuredData`in
+ * ikizi; tek fark metnin mesaj dosyasından değil yazının kendi JSON'undan
+ * gelmesi — ekrandaki `BlogPostView` ile aynı nesne, aynı alanlar.
+ */
+export async function BlogPostingStructuredData({
+  locale,
+  post,
+}: {
+  locale: string;
+  post: BlogPost;
+}) {
+  const content = postContent(post, locale);
+  const url = localeUrl(locale, `/blog/${post.slug}`);
+
+  return (
+    <JsonLd
+      data={[
+        {
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          "@id": `${url}#article`,
+          headline: content.title,
+          description: content.metaDescription,
+          abstract: content.answer,
+          inLanguage: locale,
+          datePublished: post.publishedAt,
+          dateModified: post.updatedAt,
+          wordCount: postWordCount(content),
+          author: { "@id": ORGANIZATION_ID },
+          publisher: { "@id": ORGANIZATION_ID },
+          isPartOf: { "@id": `${localeUrl(locale, "/blog")}#blog` },
+          mainEntityOfPage: url,
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "@id": `${url}#faq`,
+          inLanguage: locale,
+          mainEntity: content.faq.map((item) => ({
+            "@type": "Question",
+            name: item.question,
+            acceptedAnswer: { "@type": "Answer", text: item.answer },
+          })),
+        },
+      ]}
+    />
+  );
+}
+
+/**
  * `(site)` sayfaları için kırıntı yolu — arama sonucunda URL yerine
- * "SözleşmeAI › Hakkımızda" görünmesini sağlar.
+ * "SözleşmeAI › Hakkımızda" görünmesini sağlar. `parent` verilirse üç
+ * basamak olur ("SözleşmeAI › Blog › Yazı").
  */
 export async function BreadcrumbStructuredData({
   locale,
   path,
   label,
+  parent,
 }: {
   locale: string;
   path: Exclude<IndexableRoute, "">;
   label: string;
+  parent?: { path: Exclude<IndexableRoute, "">; label: string };
 }) {
   const tNav = await getTranslations({ locale, namespace: "nav" });
+
+  const trail = [
+    { name: tNav("brand"), item: localeUrl(locale, "") },
+    ...(parent ? [{ name: parent.label, item: localeUrl(locale, parent.path) }] : []),
+    { name: label, item: localeUrl(locale, path) },
+  ];
 
   return (
     <JsonLd
       data={{
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: tNav("brand"), item: localeUrl(locale, "") },
-          { "@type": "ListItem", position: 2, name: label, item: localeUrl(locale, path) },
-        ],
+        itemListElement: trail.map((entry, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          ...entry,
+        })),
       }}
     />
   );

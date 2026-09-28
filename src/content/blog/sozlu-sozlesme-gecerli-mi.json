@@ -1,0 +1,181 @@
+{
+  "slug": "sozlu-sozlesme-gecerli-mi",
+  "publishedAt": "2026-09-28",
+  "updatedAt": "2026-09-28",
+  "citations": ["TBK 12", "HMK 200", "İş K. 8/1", "İş K. 8/2", "2918 SK 20/d", "FSEK 52"],
+  "cta": "/#templates",
+  "relatedGuides": [
+    "sozlesmede-eksik-bilgi-bos-alan-ne-olur",
+    "arac-satis-sozlesmesi-noterde-mi-yapilmali",
+    "belirli-sureli-is-sozlesmesi-ne-zaman-yazili-olmali"
+  ],
+  "relatedPosts": [],
+  "content": {
+    "tr": {
+      "title": "Sözlü sözleşme geçerli mi? Yazılı yapmanın getirdiği fark",
+      "metaTitle": "Sözlü sözleşme geçerli mi? Yazılı sözleşmenin farkı",
+      "metaDescription": "Türk hukukunda sözlü sözleşme kural olarak geçerlidir. Hangi sözleşmeler yazılı ya da resmî şekle bağlıdır, sözlü anlaşmada ispat neden zorlaşır?",
+      "excerpt": "Şekil serbestisi kuralı, kanunun şekil aradığı istisnalar ve sözlü anlaşmanın asıl zayıf noktası olan ispat: imzalı bir nüshanın neden önemli olduğu.",
+      "answer": "Evet, Türk hukukunda kural şekil serbestisidir: kanun özel bir şekil öngörmedikçe sözlü sözleşme de geçerlidir (TBK m.12). İstisnalar vardır; örneğin tescilli bir aracın noterde yapılmayan satışı geçersizdir. Sözlü anlaşmanın asıl zayıflığı geçerlilik değil ispattır: değeri kanundaki sınırı aşan işlemler kural olarak senetle ispat edilmek zorundadır (HMK m.200).",
+      "sections": [
+        {
+          "id": "s1",
+          "heading": "Kural: sözleşmeler şekle bağlı değildir",
+          "paragraphs": [
+            "Türk Borçlar Kanunu'nun başlangıç noktası şekil serbestisidir: sözleşmelerin geçerliliği, kanunda aksi öngörülmedikçe hiçbir şekle bağlı değildir (TBK m.12). Yani iki kişi bir işin yapılması, bir eşyanın satılması ya da bir hizmetin verilmesi konusunda karşılıklı ve birbirine uygun iradelerle anlaştığında, bu anlaşma kâğıda dökülmemiş olsa da sözleşme kurulmuş olur.",
+            "Aynı kural iş ilişkileri için de geçerlidir: iş sözleşmesi, kanunda aksi belirtilmedikçe özel bir şekle tabi değildir (İş K. m.8/1). Bununla birlikte süresi bir yıl veya daha uzun olan iş sözleşmelerinin yazılı şekilde yapılması zorunludur (İş K. m.8/2). Bu yüzden \"sözlü sözleşme geçerli mi\" sorusunun dürüst cevabı her zaman aynı iki adımdan geçer: önce kural, sonra o sözleşme türü için kanunun bir istisna koyup koymadığı."
+          ]
+        },
+        {
+          "id": "s2",
+          "heading": "İstisna: kanunun şekil aradığı sözleşmeler",
+          "paragraphs": [
+            "Kanun bir sözleşme için özel bir şekil öngörmüşse bu şekil, kural olarak bir geçerlilik şeklidir ve o şekle uyulmadan yapılan sözleşme hüküm doğurmaz (TBK m.12). Bu durumda sözlü anlaşma yetmediği gibi, taraflarca imzalanmış sıradan bir kâğıt da yetmeyebilir. Uygulamada en sık karşılaşılan örnekler şunlardır:"
+          ],
+          "bullets": [
+            "Tescilli bir aracın satışı ve devri noterde yapılır; noterde yapılmayan her türlü satış ve devir geçersizdir (Karayolları Trafik Kanunu, 2918 m.20/d).",
+            "Taşınmaz satışı tapu müdürlüğünde düzenlenen resmî senetle yapılır; iki kişi arasında imzalanan bir satış kâğıdı mülkiyeti geçirmez.",
+            "Kefalet sözleşmesinde yazılı şeklin yanında azami miktar gibi bazı bilgilerin kefilin kendi el yazısıyla yazılması aranır.",
+            "Fikri haklara ilişkin mali hakları devreden sözleşmelerin yazılı olması ve devredilen hakların ayrı ayrı gösterilmesi şarttır (FSEK m.52)."
+          ]
+        },
+        {
+          "id": "s3",
+          "heading": "Sözlü anlaşmanın asıl sorunu: ispat",
+          "paragraphs": [
+            "Şekle bağlı olmayan bir sözleşme sözlü de kurulabilir; ama bir uyuşmazlık çıktığında ilk soru \"geçerli mi\" değil \"kanıtlanabilir mi\" olur. Hukuk Muhakemeleri Kanunu'na göre yapıldığı tarihteki değeri kanunda belirtilen sınırı aşan hukuki işlemlerin senetle ispat edilmesi gerekir; değer sonradan bu sınırın altına düşse bile kural değişmez (HMK m.200). Bu sınır her yıl yeniden değerleme ile güncellendiği için burada bir tutar yazmıyoruz.",
+            "Aynı hükme göre bu tür işlemlerde tanık dinlenebilmesi, karşı tarafın açık muvafakatine bağlıdır (HMK m.200). Pratikte bunun anlamı şudur: bedeli yüksek bir işi sözlü anlaşmayla yaptırdıysanız ve karşı taraf anlaşmayı inkâr ederse, \"orada bulunan arkadaşım da duydu\" demek çoğu zaman yeterli olmayacaktır.",
+            "İspatın ötesinde, sözlü anlaşmaların bir de hafıza sorunu vardır. Tarafların hiçbiri kötü niyetli olmasa bile teslim tarihi, ödemenin kaç taksitte yapılacağı ya da işin tam kapsamı aylar sonra farklı hatırlanabilir. Yazılı bir metin çoğu zaman bir davayı kazanmak için değil, o davanın hiç çıkmaması için değerlidir."
+          ]
+        },
+        {
+          "id": "s4",
+          "heading": "Yazılı bir sözleşmede neler netleşmeli?",
+          "paragraphs": [
+            "Şekil serbestisinin geçerli olduğu bir sözleşmeyi yazıya dökmek, kanunun istediği bir şeyi yerine getirmek değil, tarafların anlaştığı şeyi kalıcı hâle getirmektir. İyi bir yazılı metin en az şu soruları cevaplamalıdır:"
+          ],
+          "bullets": [
+            "Taraflar kimdir ve sözleşmedeki rolleri nedir?",
+            "Kim, neyi, ne zamana kadar ve hangi bedel karşılığında yapacak?",
+            "Sözleşme ne kadar sürecek ve nasıl sona erecek?",
+            "Bilinmeyen ya da henüz kararlaştırılmamış bir bilgi var mı? Varsa uydurulmak yerine açıkça eksik olarak işaretlenmeli.",
+            "Metin kaç nüsha imzalanacak? Her tarafın elinde imzalı bir nüsha bulunması, ispat açısından en pratik güvencedir."
+          ]
+        },
+        {
+          "id": "s5",
+          "heading": "Yazılı olmak her şeyi çözmez",
+          "paragraphs": [
+            "Yazılı bir sözleşme, içeriği hakkında bir güvence değildir. Kanunun özel şekil aradığı bir türde sıradan bir yazılı metin yetmez; şekle bağlı olmayan bir türde de metnin içindeki bir madde, kanunun emredici bir hükmüne aykırıysa sonuç doğurmayabilir. Bu yüzden hazır bir metni kullanırken ya da kendi metninizi yazarken, sözleşme türünüz için kanunun özel bir kural koyup koymadığına bakmak ilk adımdır.",
+            "SözleşmeAI bu ayrımı görünür kılmak için tasarlandı: kira, iş, gizlilik ve hizmet sözleşmeleri için düzenlenebilir taslaklar hazırlar, bilmediği bilgiyi uydurmaz ve eksik alanı belgenin içinde işaretler. Resmî şekle bağlı türler için ise metin üretmez; hangi makama gitmeniz gerektiğini söyler. Ürettiği her belge, gözden geçirilmesi gereken bir taslaktır."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "id": "q1",
+          "question": "Sözlü olarak yapılan bir anlaşma mahkemede geçerli sayılır mı?",
+          "answer": "Kanun o sözleşme türü için özel bir şekil öngörmüyorsa, sözlü anlaşma da geçerli bir sözleşmedir (TBK m.12). Mahkemedeki asıl mesele ispattır: değeri kanundaki sınırı aşan işlemler kural olarak senetle ispat edilmek zorundadır ve tanık dinlenmesi karşı tarafın açık muvafakatine bağlıdır (HMK m.200)."
+        },
+        {
+          "id": "q2",
+          "question": "Hangi sözleşmeler mutlaka yazılı ya da resmî şekilde yapılmalıdır?",
+          "answer": "Kanunun özel şekil aradığı sözleşmeler. En bilinen örnekler: tescilli araç satışı (noterde), taşınmaz satışı (tapu müdürlüğünde resmî senetle), kefalet (yazılı ve bazı bilgiler kefilin el yazısıyla), fikri haklara ilişkin mali hakların devri (yazılı ve haklar tek tek gösterilerek) ve süresi bir yıl ya da daha uzun olan iş sözleşmeleri (yazılı)."
+        },
+        {
+          "id": "q3",
+          "question": "İmzalı bir sözleşme her zaman geçerli midir?",
+          "answer": "Hayır. Kanun resmî senet ya da noter gibi özel bir şekil arıyorsa, taraflarca imzalanmış sıradan bir kâğıt o şekli karşılamaz. Şekle bağlı olmayan sözleşmelerde de kanunun emredici bir hükmüne aykırı bir madde, imzalanmış olsa bile sonuç doğurmayabilir."
+        },
+        {
+          "id": "q4",
+          "question": "Bir sözleşme kaç nüsha yapılmalıdır?",
+          "answer": "Kanun genel bir nüsha sayısı öngörmez. Uygulamadaki güvenli yol, sözleşmeyi taraf sayısı kadar nüsha olarak imzalamak ve her tarafa imzalı bir nüsha teslim etmektir; bir uyuşmazlıkta elinizdeki imzalı metin en güçlü ispat aracınızdır."
+        }
+      ]
+    },
+    "en": {
+      "title": "Is an oral contract valid? What putting it in writing changes",
+      "metaTitle": "Is an oral contract valid in Turkey? Oral vs written",
+      "metaDescription": "Under Turkish law an oral contract is valid as a rule. Which contracts need written or official form, and why is an oral agreement hard to prove?",
+      "excerpt": "The rule of form freedom, the exceptions where the law requires a form, and the real weak point of an oral agreement: proof, and why a signed copy matters.",
+      "answer": "Yes. Under Turkish law form freedom is the rule: unless the law prescribes a special form, an oral contract is valid (TBK art. 12). Exceptions exist; a registered vehicle sale not made before a notary is invalid. The real weakness is proof: transactions above the statutory threshold must, as a rule, be proven in writing (HMK art. 200).",
+      "sections": [
+        {
+          "id": "s1",
+          "heading": "The rule: contracts are not bound to a form",
+          "paragraphs": [
+            "The starting point of the Turkish Code of Obligations is form freedom: unless the law provides otherwise, the validity of a contract does not depend on any form (TBK art. 12). When two people agree, with mutual and matching intentions, that a job will be done, an item sold or a service provided, a contract exists even if nothing was put on paper.",
+            "The same rule applies to employment: an employment contract is not subject to a special form unless the law provides otherwise (Labour Act art. 8/1). That said, an employment contract with a term of one year or longer must be made in writing (Labour Act art. 8/2). So the honest answer to \"is an oral contract valid\" always takes the same two steps: first the rule, then whether the law makes an exception for that type of contract."
+          ]
+        },
+        {
+          "id": "s2",
+          "heading": "The exception: contracts the law requires a form for",
+          "paragraphs": [
+            "Where the law prescribes a special form for a contract, that form is, as a rule, a validity form, and a contract made without it has no effect (TBK art. 12). In those cases an oral agreement is not enough, and neither may be an ordinary paper signed by the parties. The most common examples in practice:"
+          ],
+          "bullets": [
+            "The sale and transfer of a registered vehicle is made before a notary; any sale or transfer not made by a notary is invalid (Highway Traffic Act, 2918 art. 20/d).",
+            "A sale of real property is made by an official deed at the land registry; a sale paper signed between two people does not transfer ownership.",
+            "A suretyship requires written form and, in addition, certain details such as the maximum amount in the surety's own handwriting.",
+            "A contract transferring economic rights in intellectual works must be in writing and must list each transferred right separately (FSEK art. 52)."
+          ]
+        },
+        {
+          "id": "s3",
+          "heading": "The real problem with an oral agreement: proof",
+          "paragraphs": [
+            "A contract that is not bound to a form can be made orally, but once a dispute arises the first question is not \"is it valid\" but \"can it be proven\". Under the Code of Civil Procedure, legal transactions whose value at the time they were made exceeds the threshold set in the law must be proven by a written instrument, even if the value later drops below it (HMK art. 200). The threshold is revalued every year, so we do not print an amount here.",
+            "Under the same provision, witnesses may be heard for such transactions only with the other party's express consent (HMK art. 200). In practice: if you had an expensive job done on an oral agreement and the other side denies the agreement, \"my friend was there and heard it\" will often not be enough.",
+            "Beyond proof, oral agreements also have a memory problem. Even when nobody acts in bad faith, the delivery date, the number of instalments or the exact scope of the work can be remembered differently months later. A written text is often valuable not for winning a dispute but for the dispute never arising."
+          ]
+        },
+        {
+          "id": "s4",
+          "heading": "What should a written contract settle?",
+          "paragraphs": [
+            "Putting a form-free contract in writing does not satisfy a legal requirement; it makes what the parties agreed on permanent. A good written text should answer at least these questions:"
+          ],
+          "bullets": [
+            "Who are the parties and what are their roles in the contract?",
+            "Who will do what, by when, and for what price?",
+            "How long will the contract run and how does it end?",
+            "Is any information unknown or not yet agreed? If so, it should be marked as missing rather than invented.",
+            "How many counterparts will be signed? Each party holding a signed copy is the most practical safeguard for proof."
+          ]
+        },
+        {
+          "id": "s5",
+          "heading": "Being in writing does not settle everything",
+          "paragraphs": [
+            "A written contract is no assurance about its content. For a type the law requires a special form for, an ordinary written text is not enough; and in a form-free type, a clause that contradicts a mandatory provision of the law may have no effect. So whether you use a ready-made text or write your own, the first step is to check whether the law sets a special rule for your type of contract.",
+            "SözleşmeAI was designed to make that distinction visible: it prepares editable drafts for lease, employment, confidentiality and service contracts, never invents information it does not have, and marks missing fields inside the document. For types bound to an official form it does not produce a text; it tells you which authority to go to. Every document it produces is a draft to be reviewed."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "id": "q1",
+          "question": "Does an oral agreement hold up in court?",
+          "answer": "If the law does not prescribe a special form for that type of contract, an oral agreement is a valid contract (TBK art. 12). The real issue in court is proof: transactions above the statutory threshold must, as a rule, be proven in writing, and witnesses may be heard only with the other party's express consent (HMK art. 200)."
+        },
+        {
+          "id": "q2",
+          "question": "Which contracts must be made in writing or in official form?",
+          "answer": "Those the law requires a special form for. The best-known examples: a registered vehicle sale (before a notary), a sale of real property (official deed at the land registry), a suretyship (written, with certain details in the surety's handwriting), a transfer of economic rights in intellectual works (written, listing each right) and an employment contract of one year or longer (written)."
+        },
+        {
+          "id": "q3",
+          "question": "Is a signed contract always valid?",
+          "answer": "No. Where the law requires a special form such as an official deed or a notary, an ordinary paper signed by the parties does not meet it. And in form-free contracts, a clause that contradicts a mandatory provision of the law may have no effect even though it was signed."
+        },
+        {
+          "id": "q4",
+          "question": "How many counterparts should a contract have?",
+          "answer": "The law sets no general number. The safe practice is to sign as many counterparts as there are parties and give each party a signed copy; in a dispute, the signed text in your hands is your strongest means of proof."
+        }
+      ]
+    }
+  }
+}

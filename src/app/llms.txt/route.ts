@@ -1,4 +1,5 @@
 import { siteOrigin } from "@/lib/site-url";
+import { BLOG_POSTS } from "@/lib/blog/posts";
 
 /**
  * `/llms.txt` — üretken arama motorlarına (ChatGPT, Perplexity, Claude)
@@ -22,6 +23,22 @@ import { siteOrigin } from "@/lib/site-url";
  */
 
 export const dynamic = "force-static";
+
+/**
+ * Son blog yazıları — rehber listesinin aksine ELLE YAZILMIYOR: yazılar hafta
+ * içi her gün bir rutinle ekleniyor ve her gün bu dosyaya da dokunmak, unutulan
+ * bir satır demek olurdu. `BLOG_POSTS` zaten yeniden eskiye sıralı.
+ */
+const LLMS_BLOG_LIMIT = 20;
+
+function blogSection(origin: string): string {
+  if (BLOG_POSTS.length === 0) return "";
+  const lines = BLOG_POSTS.slice(0, LLMS_BLOG_LIMIT).map(
+    (post) =>
+      `- [${post.content.tr.title}](${origin}/tr/blog/${post.slug}) (${post.publishedAt})`,
+  );
+  return `\n## Blog (son yazılar)\n\n${lines.join("\n")}\n`;
+}
 
 function body(origin: string): string {
   return `# SözleşmeAI
@@ -65,6 +82,8 @@ Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
   bilerek yapmadığı.
 - [Rehber](${origin}/tr/guides): sözleşme türleri hakkında sık sorulan
   sorulara kısa, doğrudan cevaplar.
+- [Blog](${origin}/tr/blog): sözleşmeler üzerine hafta içi yayımlanan, tek bir
+  soruya odaklanan yazılar. RSS: ${origin}/tr/blog/feed.xml
 - [Yapay zeka ile sözleşme hazırlama](${origin}/tr/yapay-zeka-ile-sozlesme-hazirlama):
   ürünün nasıl çalıştığının tek sayfalık özeti — hazır şablonlar, şekil şartı
   uyarısı, hesapsız demo.
@@ -87,6 +106,7 @@ Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
 - [Gizlilik sözleşmesi (NDA) ihlal edilirse ne olur, cezai şart nedir?](${origin}/tr/guides/gizlilik-sozlesmesi-ihlali-cezai-sart-ne-olur)
 - [Serbest çalışan sözleşmesinde fikri mülkiyet nasıl devredilir?](${origin}/tr/guides/serbest-calisan-sozlesmesinde-fikri-mulkiyet-nasil-devredilir)
 - [Sözleşmede eksik bilgi ya da boş bırakılan alan olursa ne olur?](${origin}/tr/guides/sozlesmede-eksik-bilgi-bos-alan-ne-olur)
+${blogSection(origin)}
 
 ## Nasıl çalışır
 

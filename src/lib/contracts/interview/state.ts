@@ -71,12 +71,21 @@ export const factSchema = z.object({
 });
 export type Fact = z.infer<typeof factSchema>;
 
-/** Spec §11. `resolved` olanlar geçmiş kaydı olarak kalır, yeniden sorulmaz. */
+/**
+ * Spec §11. `resolved` olanlar geçmiş kaydı olarak kalır, yeniden sorulmaz.
+ *
+ * `clarified`: motor bu çelişki için netleştirme sorusunu BİR KEZ sordu. Cevap
+ * çelişkiyi çözmediyse ikinci kez sorulmaz — sonsuz netleştirme döngüsü yok;
+ * çelişki arayüzde listelenir ve taslakta yer tutucu olur. `.default(false)`
+ * sayesinde alan eklenmeden önce yazılmış satırlar da parse ediliyor, yani
+ * `INTERVIEW_STATE_VERSION` artırılmadı.
+ */
 export const ambiguitySchema = z.object({
   type: z.enum(["contradiction", "ambiguous"]),
   fields: z.array(z.string().max(120)),
   values: z.array(jsonValueSchema),
   resolved: z.boolean(),
+  clarified: z.boolean().default(false),
 });
 export type Ambiguity = z.infer<typeof ambiguitySchema>;
 

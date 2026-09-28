@@ -9,6 +9,7 @@ import {
   type StaticRoute,
 } from "@/lib/seo/alternates";
 import { GUIDES } from "@/components/guides/guides";
+import { BLOG_POSTS } from "@/lib/blog/posts";
 
 /**
  * `/sitemap.xml`.
@@ -45,6 +46,7 @@ const STATIC_PRIORITY: Record<StaticRoute, number> = {
   "/terms": 0.3,
   "/privacy": 0.3,
   "/guides": 0.6,
+  "/blog": 0.6,
   // Ticari niyet sayfası — landing'in hemen altında, rehberlerle aynı ağırlık.
   "/yapay-zeka-ile-sozlesme-hazirlama": 0.7,
 };
@@ -57,6 +59,8 @@ const STATIC_CHANGE_FREQUENCY: Record<StaticRoute, MetadataRoute.Sitemap[number]
   "/terms": "yearly",
   "/privacy": "yearly",
   "/guides": "weekly",
+  // Hafta içi her gün yeni yazı (bkz. `.claude/skills/blog-post`).
+  "/blog": "daily",
   "/yapay-zeka-ile-sozlesme-hazirlama": "monthly",
 };
 const GUIDE_CHANGE_FREQUENCY: MetadataRoute.Sitemap[number]["changeFrequency"] = "monthly";
@@ -73,10 +77,18 @@ function changeFrequencyFor(path: IndexableRoute): MetadataRoute.Sitemap[number]
   return isStaticRoute(path) ? STATIC_CHANGE_FREQUENCY[path] : GUIDE_CHANGE_FREQUENCY;
 }
 
-/** Rehber yolu -> o rehberin kendi `updatedAt`i. Sabit rotalarda anahtar yok. */
-const GUIDE_UPDATED_AT: Partial<Record<IndexableRoute, string>> = Object.fromEntries(
-  GUIDES.map((guide) => [`/guides/${guide.slug}`, guide.updatedAt]),
-);
+/**
+ * Rehber/yazı yolu -> kendi `updatedAt`i. Sabit rotalarda anahtar yok — tek
+ * istisna `/blog`: indeksin içeriği en yeni yazıyla değiştiği için onun tarihini
+ * taşır (uydurma bir "derleme zamanı" değil, gerçek bir içerik değişikliği).
+ */
+const GUIDE_UPDATED_AT: Partial<Record<IndexableRoute, string>> = Object.fromEntries([
+  ...GUIDES.map((guide) => [`/guides/${guide.slug}`, guide.updatedAt]),
+  ...BLOG_POSTS.map((post) => [`/blog/${post.slug}`, post.updatedAt]),
+  ...(BLOG_POSTS.length > 0
+    ? [["/blog", BLOG_POSTS.map((post) => post.updatedAt).sort().at(-1)]]
+    : []),
+]);
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return INDEXABLE_ROUTES.flatMap((path) =>

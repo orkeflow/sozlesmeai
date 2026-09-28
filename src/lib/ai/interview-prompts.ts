@@ -6,6 +6,7 @@ import {
   CONTRACT_TYPE_CODES,
   MAX_INTERVIEW_QUESTIONS,
   getFields,
+  nextAskableFields,
   type ContractTypeCode,
   type InterviewDecision,
   type InterviewState,
@@ -78,16 +79,26 @@ Rules:
 const QUESTION_STRATEGY_TR = `Soru stratejisi:
 - Sorular kısa, doğal ve tek konulu olsun. "Tarafların adları, adresleri, ücret ve tarihi girin" KÖTÜ; "Hizmeti kim sağlayacak?" İYİ.
 - Önce ticari bilgiler (konu, ücret, ödeme, süre), sonra kritik hukuki bilgiler (fikri mülkiyet, gizlilik, fesih, uyuşmazlık).
-- Sistem sana bir sonraki turda hangi alanın sorulacağını SÖYLÜYOR. O alanı sor; kendi sıranı uydurma.
-- Açık bir çelişki varsa yeni alan sormak yerine önce onu netleştir.
-- Amaç maksimum soru sormak değil, gerekli bilgiyi EN AZ soruyla tamamlamak.`;
+- Sistem sana sorulacak alanları SIRALI bir aday listesi olarak veriyor. Listenin dışına çıkma; kendi sıranı uydurma.
+- Açık bir çelişki varsa yeni alan sormak yerine önce onu netleştir. Sistem bunu da sana söyler.
+- Bilinen bir alan için kullanıcı FARKLI bir değer verirse ve bunu açıkça düzeltme olarak söylemediyse ("aslında", "yanlış söyledim" gibi), iki değerden birini seçme: ambiguities listesine contradiction olarak yaz.
+- Amaç maksimum soru sormak değil, gerekli bilgiyi EN AZ soruyla tamamlamak.
+
+Ton:
+- Profesyonel, iş birlikçi ve cesaretlendirici ol; bir devlet formu gibi değil, dikkatle dinleyen titiz bir hukuk asistanı gibi konuş.
+- Gerekirse soruya kullanıcının son verdiği bilgiyi kısaca teyit eden TEK bir cümleyle başla (ör. "Anladım, aylık kira 25.000 TL."), sonra soruyu sor. Övgü, ünlem ve emoji kullanma.`;
 
 const QUESTION_STRATEGY_EN = `Question strategy:
 - Keep questions short, natural and single-topic. "Enter the parties' names, addresses, fee and date" is BAD; "Who will provide the service?" is GOOD.
 - Cover commercial facts first (subject, fee, payment, term), then critical legal ones (IP, confidentiality, termination, disputes).
-- The system tells you which field to ask next. Ask that field; do not invent your own ordering.
-- If there is an open contradiction, clarify it before asking for a new field.
-- The goal is not to ask the most questions, but to complete the needed information in the FEWEST.`;
+- The system gives you the fields to ask as an ORDERED candidate list. Stay within it; do not invent your own ordering.
+- If there is an open contradiction, clarify it before asking for a new field. The system tells you when.
+- If the user gives a DIFFERENT value for a known field without explicitly presenting it as a correction ("actually", "I misspoke"), do not pick one: record it in ambiguities as a contradiction.
+- The goal is not to ask the most questions, but to complete the needed information in the FEWEST.
+
+Tone:
+- Be professional, collaborative and encouraging; sound like a sharp legal assistant who listens carefully, not like a government form.
+- If useful, open with ONE short sentence confirming what the user just gave (e.g. "Got it, the monthly rent is 25,000 TL."), then ask the question. No praise, no exclamation marks, no emoji.`;
 
 const JURISDICTION_TR = `Yargı yeri:
 - Varsayılan bağlam Türkiye hukuku ve Türkçe sözleşme pratiğidir.
@@ -146,7 +157,7 @@ function jsonSafe(value: unknown): string {
  * eksik, ve kullanıcı az önce söylediği kira bedelini yeniden sorulacaktı —
  * yani ürünün "aynı şeyi iki kez sormam" vaadi kırılıyordu.
  *
- * `resolveQuestionField` yalnızca SORULACAK alanı doğruluyor; çıkarılan
+ * `resolveAskedTarget` yalnızca SORULAN hedefi doğruluyor; çıkarılan
  * olguların kimliğini doğrulayan bir kapı yok ve olmamalı da — bilinmeyen
  * kimlikli bir olguyu atmak kullanıcının verdiği bilgiyi sessizce çöpe atmak
  * olurdu. Doğru çözüm kapı değil, sözlük.
@@ -197,6 +208,7 @@ function buildVocabularyBlock(locale: AppLocale, code: ContractTypeCode | null):
  */
 function buildStateBlock(
   locale: AppLocale,
+  code: ContractTypeCode | null,
   state: InterviewState,
   readiness: Readiness,
   decision: InterviewDecision,
@@ -241,6 +253,11 @@ function buildStateBlock(
   if (open.length > 0) {
     lines.push(tr ? "\nÇÖZÜLMEMİŞ ÇELİŞKİLER:" : "\nUNRESOLVED CONTRADICTIONS:");
     lines.push(open.map((a) => `- ${a.fields.join(", ")}: ${a.values.map(jsonSafe).join(" / ")}`).join("\n"));
+    lines.push(
+      tr
+        ? "Kullanıcı bunlardan birini seçerse seçilen değeri extractedFacts'e yaz ve aynı çelişkiyi ambiguities'e TEKRAR yazma."
+        : "If the user picks one of these, put the chosen value in extractedFacts and do NOT report the same contradiction in ambiguities again.",
+    );
   }
 
   if (state.interview.askedFields.length > 0) {
@@ -262,24 +279,49 @@ function buildStateBlock(
   );
 
   // Motorun kararı. Sıralamaya model DEĞİL, saf TS karar veriyor (plan
-  // kararı 4) — modele yalnızca "şunu sor" deniyor.
+  // kararı 4). Ama karar kullanıcının BU mesajından ÖNCE verildi: mesaj ilk
+  // adayı zaten cevaplamış ya da yeni bir çelişki doğurmuş olabilir. Bu
+  // yüzden modele tek alan değil SIRALI aday listesi veriliyor ve sunucu,
+  // mesaj işlendikten sonra modelin gerçekten sorduğu hedefi doğruluyor
+  // (`resolveAskedTarget`); geçersizse modelin metni atılıyor.
   lines.push(tr ? "\n=== BU TURDA YAPMAN GEREKEN ===" : "\n=== WHAT TO DO THIS TURN ===");
-  if (decision.kind === "ask") {
+  lines.push(
+    tr
+      ? "1. Önce kullanıcının son mesajından çıkarabildiğin TÜM bilgileri çıkar."
+      : "1. First extract EVERY fact you can from the user's last message.",
+  );
+  const newContradictionRule = tr
+    ? "Son mesaj BİLİNEN bir olguyla çelişiyorsa (ve açıkça düzeltme değilse): çelişkiyi ambiguities'e yaz, başka bir şey sormadan onu netleştir — soruda iki değeri de an; questionField = o alanın kimliği."
+    : "If the last message CONTRADICTS a known fact (and is not explicitly a correction): record it in ambiguities and clarify it instead of asking anything else — mention both values; questionField = that field's id.";
+
+  if (decision.kind === "ask" || decision.kind === "clarify") {
+    const candidates: string[] = [];
+    if (decision.kind === "clarify") {
+      const { fields, values } = decision.ambiguity;
+      candidates.push(
+        tr
+          ? `- ÇELİŞKİ ${fields[0] ?? ""}: ${values.map(jsonSafe).join(" / ")} → iki değeri de anarak hangisinin geçerli olduğunu sor`
+          : `- CONTRADICTION ${fields[0] ?? ""}: ${values.map(jsonSafe).join(" / ")} → ask which of the two values applies, mentioning both`,
+      );
+    }
+    for (const f of nextAskableFields(code, state).slice(0, 3)) {
+      candidates.push(`- ${f.id} (${f.inputType})`);
+    }
     lines.push(
       tr
-        ? `Önce kullanıcının son mesajından çıkarabildiğin TÜM bilgileri çıkar. Sonra şu alanı sor: "${decision.field.id}". questionField alanına tam olarak bu kimliği yaz.`
-        : `First extract EVERY fact you can from the user's last message. Then ask about this field: "${decision.field.id}". Put exactly this id in questionField.`,
+        ? `2. ${newContradictionRule}\n3. Yoksa aşağıdaki SIRALI adaylardan, son mesajın ZATEN CEVAPLAMADIĞI İLKİNİ sor (tek soru):\n${candidates.join("\n")}`
+        : `2. ${newContradictionRule}\n3. Otherwise ask the FIRST of these ORDERED candidates that the last message did NOT already answer (one question):\n${candidates.join("\n")}`,
     );
     lines.push(
       tr
-        ? `Bu alanın beklenen cevap tipi: ${decision.field.inputType}. Soruyu buna uygun sor.`
-        : `Expected answer type for this field: ${decision.field.inputType}. Phrase the question accordingly.`,
+        ? "questionField alanına TAM OLARAK sorduğun şeyin kimliğini yaz. Soru metni ile questionField farklı şeyleri anlatırsa sorun kullanılmaz."
+        : "Put EXACTLY the id of what you are asking in questionField. If the question text and questionField describe different things, your question is discarded.",
     );
   } else if (decision.kind === "ready") {
     lines.push(
       tr
-        ? "Gerekli bilgiler tamamlandı. Son mesajdan kalan bilgileri çıkar ve questionText'i null bırak."
-        : "The required information is complete. Extract anything left from the last message and leave questionText null.",
+        ? `2. ${newContradictionRule}\n3. Yoksa: gerekli bilgiler tamamlandı; questionText'i null bırak.`
+        : `2. ${newContradictionRule}\n3. Otherwise: the required information is complete; leave questionText null.`,
     );
   } else {
     lines.push(
@@ -333,7 +375,7 @@ export function buildInterviewSystemBlocks(args: {
   blocks.push({ text: tr ? QUESTION_STRATEGY_TR : QUESTION_STRATEGY_EN, cacheable: true });
 
   // EN SONDA ve cacheable DEĞİL — yukarıdaki önbellek notuna bakın.
-  blocks.push({ text: buildStateBlock(locale, state, readiness, decision) });
+  blocks.push({ text: buildStateBlock(locale, code, state, readiness, decision) });
 
   return blocks;
 }
