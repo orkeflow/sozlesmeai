@@ -282,7 +282,9 @@
       "about": "About",
       "contact": "Contact",
       "privacy": "Privacy",
-      "terms": "Terms of use"
+      "terms": "Terms of use",
+      "acceptableUse": "Acceptable use",
+      "refunds": "Refund policy"
     },
     "rights": "All rights reserved.",
     "disclaimer": "This product does not provide legal advice."
@@ -345,9 +347,11 @@
     },
     "data": {
       "title": "Data and rules",
-      "body": "Where contract text is stored, which service providers are involved, how share links behave, and the rules covering your account and charges are all written down in two documents. This page is not a summary of them; for the detail, read those texts directly.",
+      "body": "Where contract text is stored, which service providers are involved, how share links behave, the rules covering your account and charges, and which uses are prohibited are all written down in the documents below. This page is not a summary of them; for the detail, read those texts directly.",
+      "aiModels": "SözleşmeAI is an independent software product. Its AI features run on Claude language models from Anthropic, a third-party provider. SözleşmeAI is not affiliated with, sponsored by or endorsed by Anthropic.",
       "privacyLink": "Privacy Policy",
-      "termsLink": "Terms of Use"
+      "termsLink": "Terms of Use",
+      "acceptableUseLink": "Acceptable Use Policy"
     },
     "cta": {
       "title": "Try it yourself",
@@ -912,14 +916,16 @@
     "backHome": "Back to home",
     "tocTitle": "Contents",
     "effectiveDateLabel": "Effective date",
-    "effectiveDate": "9 September 2026",
+    "effectiveDate": "29 September 2026",
     "entity": {
+      "ownerNameLabel": "Name",
+      "ownerName": "Seccat Buğra Aygün",
       "legalNameLabel": "Legal name",
       "legalName": "",
       "tradeNameLabel": "Trading name",
       "tradeName": "SözleşmeAI",
       "addressLabel": "Address",
-      "address": "",
+      "address": "Muratbey Mah. 3530. Sokak Yeşilvadi Evleri 37/2 D Blok Kat 2 No 5, Torbalı / İzmir, Türkiye",
       "mersisLabel": "MERSIS number",
       "mersis": "",
       "taxOfficeLabel": "Tax office and number",
@@ -979,7 +985,8 @@
           "i4": "Sending requests beyond ordinary use through automated tools, overloading the system, or attempting to circumvent security measures.",
           "i5": "Sharing the account or credentials with third parties, or transferring or renting the account.",
           "i6": "Using the Service in a way that prevents other users from benefiting from it.",
-          "p2": "Where a breach of these rules is identified, the Company reserves the right to remove the content concerned, restrict access, or suspend the account."
+          "p2": "Where a breach of these rules is identified, the Company reserves the right to remove the content concerned, restrict access, or suspend the account.",
+          "p3": "The detailed list of prohibited content and uses is set out in the Acceptable Use Policy, which forms an integral part of these Terms."
         },
         "plans": {
           "title": "Credits and fees",
@@ -988,7 +995,14 @@
           "p3": "On account creation a one-off trial credit may be granted to the User's personal workspace. This credit does not constitute a commitment and its scope is determined by the Company.",
           "p4": "Credits are assigned to a Workspace; they are non-transferable and cannot be exchanged for money. Credits do not expire.",
           "p5": "The Company reserves the right to change the unit fee; such a change does not affect the validity of credits already loaded. For Users who qualify as consumers, the rights of withdrawal and refund arising under the Turkish Consumer Protection Act No. 6502 and related legislation are reserved.",
-          "p6": "Credits are purchased through Creem. Creem acts as the merchant of record for these sales; collection of payment, invoicing, and sales tax/VAT obligations are handled by Creem, and the payment document is issued by Creem. Refund and withdrawal requests are processed through that channel. Card details are neither processed nor stored by the Company."
+          "p6": "Credits are purchased through Creem. Creem acts as the merchant of record for these sales; collection of payment, invoicing, and sales tax/VAT obligations are handled by Creem, and the payment document is issued by Creem. Refund and withdrawal requests are made as set out in the \"Refund policy\" article; refunds are carried out by Creem. Card details are neither processed nor stored by the Company."
+        },
+        "refunds": {
+          "title": "Refund policy",
+          "p1": "If payment has been completed but the contract's PDF document could not be generated, or could not be delivered to the User because of a technical error, the User may request a full refund of the fee paid within fourteen days of the payment date.",
+          "p2": "Payment is made under the Buyer Terms of Creem, the merchant of record. When completing payment, the User expressly consents to the digital content being delivered immediately and acknowledges that the right of withdrawal ends upon delivery. Accordingly, once the PDF document has been generated and delivered to the User, the right of withdrawal cannot be exercised and no refund is made for that document.",
+          "p3": "A refund request is sent to the email address in the \"Contact\" article below, stating the payment date and the contract concerned. A refund that meets these conditions is made by Creem, as merchant of record, to the payment method used.",
+          "p4": "This article does not limit the rights that Users who qualify as consumers have under the applicable legislation, in particular their rights where the service is not performed at all or is performed defectively."
         },
         "ip": {
           "title": "Intellectual property",
@@ -1037,6 +1051,52 @@
           "title": "Contact",
           "p1": "The Company's contact details for questions and notices relating to these Terms are set out below.",
           "p2": "The Company sends notices to the User at the email address registered on the account or by an announcement within the Service."
+        }
+      }
+    },
+    "acceptableUse": {
+      "title": "Acceptable Use Policy",
+      "metaDescription": "Which content and uses are prohibited on SözleşmeAI, which AI models power its features, and how to report a violation.",
+      "intro": "This policy sets out the purpose for which the Service may be used and which content and conduct are prohibited. It forms an integral part of the Terms of Use; where the two texts conflict, the more restrictive provision applies.",
+      "articles": {
+        "scope": {
+          "title": "Scope",
+          "p1": "This policy applies to every User of the Service and to all content entered into the Service or produced through it.",
+          "p2": "The Service may be used to prepare, edit and review contract drafts. Using the Service for any other purpose is a breach of this policy."
+        },
+        "prohibitedContent": {
+          "title": "Prohibited content",
+          "p1": "Content of the following kinds may not be entered into the Service, and the Service may not be used to produce it.",
+          "i1": "Sexual, obscene or adult (NSFW) content. Any sexual content involving minors is strictly prohibited.",
+          "i2": "Content that promotes or glorifies violence, terrorism or self-harm.",
+          "i3": "Hate speech, discrimination, harassment or threats based on race, ethnic origin, religion, sex, sexual orientation, disability or similar characteristics.",
+          "i4": "Fake, misleading or fraudulent documents: texts that present an agreement that was never made as if it had been, that are intended to deceive a person, or that imitate an official document.",
+          "i5": "Documents that impersonate another person or organisation, or that are drawn up on someone else's behalf without authority.",
+          "i6": "Contracts that concern or facilitate a criminal or unlawful act, such as trade in illegal goods or services, money laundering or unlicensed gambling.",
+          "i7": "Content that infringes third parties' intellectual property rights, personality rights or personal data."
+        },
+        "prohibitedUse": {
+          "title": "Prohibited use",
+          "p1": "The following uses are also prohibited.",
+          "i1": "Attempting to circumvent the Service's security measures, content rules or usage limits.",
+          "i2": "Sending requests beyond ordinary use through automated tools, or overloading the system.",
+          "i3": "Reverse engineering the Service, or collecting its outputs in bulk to train another AI model.",
+          "i4": "Reselling access to the Service, or transferring or renting an account."
+        },
+        "aiModels": {
+          "title": "AI models used",
+          "p1": "SözleşmeAI is an independent software product. Its AI features run on Claude language models from Anthropic, a third-party provider.",
+          "p2": "SözleşmeAI is not affiliated with, sponsored by or endorsed by Anthropic. Claude is a trademark of Anthropic.",
+          "p3": "Content entered into the Service is also subject to the model provider's own usage policies. Which data is sent to the model provider, and for what purpose, is explained in the Privacy Policy."
+        },
+        "enforcement": {
+          "title": "Breaches",
+          "p1": "The Company reserves the right to remove content that breaches this policy, stop the operation concerned, restrict access, or suspend or close the account.",
+          "p2": "Cases suspected of being unlawful may be reported to the competent authorities."
+        },
+        "reporting": {
+          "title": "Reporting and contact",
+          "p1": "Use suspected of breaching this policy may be reported to the Company using the contact details below."
         }
       }
     },
@@ -1942,9 +2002,10 @@
         "errorPaymentUnavailable": "Payments are currently unavailable. Please try again shortly; your contract stays exactly as it is.",
         "checkout": {
           "title": "Pay for the PDF",
-          "description": "Enter your card details here — you are not leaving this page. The PDF downloads by itself once the payment is confirmed.",
+          "description": "Payment is made on Creem's secure checkout page. Once the payment is confirmed you return to this contract and the PDF downloads by itself.",
           "item": "This contract's PDF",
-          "frameFallback": "Open in a new tab if the payment window does not load",
+          "proceed": "Continue to payment",
+          "withdrawalNotice": "When you complete payment, the PDF is generated and delivered immediately and the right of withdrawal for this PDF ends. Payment is subject to <creem>Creem's Buyer Terms</creem>; refund rules are in the <refunds>Refund policy</refunds>.",
           "confirming": "Payment received, preparing your PDF…",
           "slow": "Your payment has not reached us yet. Press Download PDF again in a few minutes; if the payment arrived you will not be charged twice."
         }

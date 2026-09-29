@@ -65,6 +65,7 @@ const INDEXABLE_ROUTES = [
   "/contact",
   "/terms",
   "/privacy",
+  "/acceptable-use",
   "/guides",
   ...GUIDE_SLUGS.map((slug) => `/guides/${slug}`),
   "/blog",

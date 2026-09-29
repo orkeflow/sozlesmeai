@@ -48,6 +48,9 @@ function body(origin: string): string {
 > doldurur; eksik bilgiler sorulur, düzenlenebilir bir taslak üretilir ve PDF
 > olarak indirilir. Türk hukuku bağlamına göre yazılmıştır.
 
+Bağımsız bir üründür; yapay zekâ özellikleri Anthropic'in Claude dil modelleri
+üzerinde çalışır. Anthropic ile bağlantılı değildir.
+
 ## Ne yapar
 
 - Hazır şablonlar: kira, iş, gizlilik (NDA) ve hizmet sözleşmesi.
@@ -88,7 +91,10 @@ Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
   ürünün nasıl çalıştığının tek sayfalık özeti — hazır şablonlar, şekil şartı
   uyarısı, hesapsız demo.
 - [Fiyatlandırma](${origin}/tr#pricing): güncel fiyat yalnızca burada yazar.
-- [Kullanım koşulları](${origin}/tr/terms)
+- [Kullanım koşulları](${origin}/tr/terms), iade politikası dâhil:
+  ${origin}/tr/terms#refunds
+- [Kabul edilebilir kullanım](${origin}/tr/acceptable-use): yasak içerik ve
+  kullanımlar.
 - [Gizlilik](${origin}/tr/privacy)
 - [İletişim](${origin}/tr/contact)
 

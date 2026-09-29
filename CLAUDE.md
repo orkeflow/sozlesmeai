@@ -134,7 +134,7 @@ messages/{tr,en}.json                # ALL visible text
 
 ### Public pages — `(site)` group
 - `/about`, `/terms`, `/privacy`, `/contact` and `/llms.txt` make factual claims: changing what the product does is a copy edit there too (esp. the `/llms.txt` "Ne YAPMAZ" list).
-- `legal.entity.*` is the single fill-in point for company identity; `legalName` stays empty until a company exists.
+- `legal.entity.*` is the single fill-in point for seller identity; `legalName` stays empty until a company exists — until then the individual seller is `ownerName`.
 - No prices, credit counts, team/"we", lawyer-review mention or future tense on these pages. No response-time claim on `/contact`.
 - About/Contact are footer-only (navbar is four landing sections). A link with no page behind it is not added.
 - `TS2307 … .next/types` after moving a route is stale generated types, not a broken import.
@@ -211,7 +211,7 @@ messages/{tr,en}.json                # ALL visible text
 - **Only the webhook moves a balance**; credits resolved from `product_id`, `metadata.credits` is a cross-check (smaller wins). Signature: HMAC-SHA256 of raw body, `timingSafeEqual`.
 - Response codes: 400 bad signature/body, 200 ignored event, **500 unmapped product or our failure** (keep retries alive). Idempotency = Creem order id.
 - `grant_purchased_credits` granted to `service_role` only. `CREEM_MODE` defaults to test.
-- ⚠️ The embedded form (`pdf-checkout-dialog.tsx`) must not be deployed until the exit condition in `docs/payments-creem.md` is met.
+- Checkout is Creem's **hosted page (redirect)**: `pdf-checkout-dialog.tsx` shows price + the pre-payment withdrawal notice, then links out; `success_url` returns to `/contracts/[id]`, whose `checkout_id` only starts the PDF poll. ⚠️ The embedded iframe version (git `5a7cc75`) must not come back until the exit condition in `docs/payments-creem.md` is met.
 
 ## Email — Resend
 - Auth mail: Supabase SMTP via Resend, templates `supabase/templates/*.html` pasted into the Supabase dashboard. App mail: `src/lib/email/` REST, no SDK, `EmailConfigError` when unset. Sender `EMAIL_FROM` = `destek@sozlesmeai.com`.
@@ -237,4 +237,4 @@ messages/{tr,en}.json                # ALL visible text
 
 ## Open items
 
-Full list: **`docs/open-items.md`**. Launch blockers: the `rental` template's `deposit` (TBK 342) and `term` (TBK 347/1) clauses are wrong; `legal.entity.address` is empty (KVKK art. 10); the embedded Creem checkout is not deployable yet.
+Full list: **`docs/open-items.md`**. Launch blockers: the `rental` template's `deposit` (TBK 342) and `term` (TBK 347/1) clauses are wrong; Creem live payments await account re-review.

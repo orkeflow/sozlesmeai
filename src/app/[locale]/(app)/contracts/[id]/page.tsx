@@ -26,7 +26,10 @@ import type { AppLocale } from "@/i18n/routing";
  * design.md §8 — sözleşme oluşturma/düzenleme ekranı. RLS zaten başka bir
  * workspace'in sözleşmesini döndürmez (getContract → null → notFound).
  */
-export default async function ContractDetailPage({ params }: PageProps<"/[locale]/contracts/[id]">) {
+export default async function ContractDetailPage({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/contracts/[id]">) {
   const { locale, id } = await params;
   setRequestLocale(locale);
 
@@ -119,6 +122,11 @@ export default async function ContractDetailPage({ params }: PageProps<"/[locale
 
   const heading = contract.title || t("untitled");
 
+  /* Creem ödeme sayfasından dönüş: `success_url` bu sayfa ve Creem sonuna
+     `checkout_id` ekliyor. Yalnızca "PDF'i bekle" demek; hiçbir şey
+     kanıtlamaz (krediyi webhook yazar). Bkz. contract-workspace.tsx. */
+  const returnedFromCheckout = typeof (await searchParams).checkout_id === "string";
+
   return (
     <div>
       <h1 className="mb-4 text-page-title font-heading text-ink-950">{heading}</h1>
@@ -134,6 +142,7 @@ export default async function ContractDetailPage({ params }: PageProps<"/[locale
         initialShares={shares}
         initialFormRequirement={formRequirement}
         pdfCredits={pdfCredits}
+        returnedFromCheckout={returnedFromCheckout}
       />
     </div>
   );

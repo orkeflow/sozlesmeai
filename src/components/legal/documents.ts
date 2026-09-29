@@ -38,10 +38,17 @@ export type LegalArticle = {
   blocks: readonly LegalBlock[];
 };
 
-/** Madde 1'deki kimlik künyesi — `legal.entity` tek doldurma noktasıdır. */
+/**
+ * Madde 1'deki kimlik künyesi — `legal.entity` tek doldurma noktasıdır.
+ *
+ * `ownerName` bireysel satıcının ad soyadı (2026-09-29, Creem hesabı bireysel
+ * açıldı). `legalName` (ticaret unvanı) ondan AYRI ve şirket kurulana kadar boş
+ * kalıyor; şirket kurulunca `legalName` dolar, `ownerName` boşaltılır.
+ */
 const ENTITY_IDENTITY: LegalBlock = {
   kind: "dl",
   rows: [
+    { label: "legal.entity.ownerNameLabel", value: "legal.entity.ownerName" },
     { label: "legal.entity.legalNameLabel", value: "legal.entity.legalName" },
     { label: "legal.entity.tradeNameLabel", value: "legal.entity.tradeName" },
     { label: "legal.entity.addressLabel", value: "legal.entity.address" },
@@ -62,6 +69,7 @@ const ENTITY_IDENTITY: LegalBlock = {
 const ENTITY_CONTACT: LegalBlock = {
   kind: "dl",
   rows: [
+    { label: "legal.entity.ownerNameLabel", value: "legal.entity.ownerName" },
     { label: "legal.entity.legalNameLabel", value: "legal.entity.legalName" },
     { label: "legal.entity.tradeNameLabel", value: "legal.entity.tradeName" },
     { label: "legal.entity.addressLabel", value: "legal.entity.address" },
@@ -145,6 +153,7 @@ export const TERMS_ARTICLES: readonly LegalArticle[] = [
         ],
       },
       { kind: "p", key: "legal.terms.articles.acceptableUse.p2" },
+      { kind: "p", key: "legal.terms.articles.acceptableUse.p3" },
     ],
   },
   {
@@ -160,6 +169,18 @@ export const TERMS_ARTICLES: readonly LegalArticle[] = [
       { kind: "p", key: "legal.terms.articles.plans.p4" },
       { kind: "p", key: "legal.terms.articles.plans.p5" },
       { kind: "p", key: "legal.terms.articles.plans.p6" },
+    ],
+  },
+  {
+    // Çapa (`#refunds`) footer'daki "İade politikası" bağlantısının hedefi —
+    // Creem hesap incelemesi (2026-09-29) açık bir iade kuralı istiyor.
+    id: "refunds",
+    title: "legal.terms.articles.refunds.title",
+    blocks: [
+      { kind: "p", key: "legal.terms.articles.refunds.p1" },
+      { kind: "p", key: "legal.terms.articles.refunds.p2" },
+      { kind: "p", key: "legal.terms.articles.refunds.p3" },
+      { kind: "p", key: "legal.terms.articles.refunds.p4" },
     ],
   },
   {
@@ -464,12 +485,94 @@ export const PRIVACY_ARTICLES: readonly LegalArticle[] = [
   },
 ];
 
+/**
+ * Kabul Edilebilir Kullanım Politikası — Creem'in AI ürünleri için istediği
+ * ayrı sayfa (docs.creem.io ai-wrapper-compliance: NSFW/zararlı içerik yasağı
+ * açıkça yazılı + üçüncü taraf model beyanı). Terms'teki `acceptable-use`
+ * maddesi buraya yönlendirir.
+ */
+export const ACCEPTABLE_USE_ARTICLES: readonly LegalArticle[] = [
+  {
+    id: "scope",
+    title: "legal.acceptableUse.articles.scope.title",
+    blocks: [
+      { kind: "p", key: "legal.acceptableUse.articles.scope.p1" },
+      { kind: "p", key: "legal.acceptableUse.articles.scope.p2" },
+    ],
+  },
+  {
+    id: "prohibited-content",
+    title: "legal.acceptableUse.articles.prohibitedContent.title",
+    blocks: [
+      { kind: "p", key: "legal.acceptableUse.articles.prohibitedContent.p1" },
+      {
+        kind: "ul",
+        items: [
+          "legal.acceptableUse.articles.prohibitedContent.i1",
+          "legal.acceptableUse.articles.prohibitedContent.i2",
+          "legal.acceptableUse.articles.prohibitedContent.i3",
+          "legal.acceptableUse.articles.prohibitedContent.i4",
+          "legal.acceptableUse.articles.prohibitedContent.i5",
+          "legal.acceptableUse.articles.prohibitedContent.i6",
+          "legal.acceptableUse.articles.prohibitedContent.i7",
+        ],
+      },
+    ],
+  },
+  {
+    id: "prohibited-use",
+    title: "legal.acceptableUse.articles.prohibitedUse.title",
+    blocks: [
+      { kind: "p", key: "legal.acceptableUse.articles.prohibitedUse.p1" },
+      {
+        kind: "ul",
+        items: [
+          "legal.acceptableUse.articles.prohibitedUse.i1",
+          "legal.acceptableUse.articles.prohibitedUse.i2",
+          "legal.acceptableUse.articles.prohibitedUse.i3",
+          "legal.acceptableUse.articles.prohibitedUse.i4",
+        ],
+      },
+    ],
+  },
+  {
+    id: "ai-models",
+    title: "legal.acceptableUse.articles.aiModels.title",
+    blocks: [
+      { kind: "p", key: "legal.acceptableUse.articles.aiModels.p1" },
+      { kind: "p", key: "legal.acceptableUse.articles.aiModels.p2" },
+      { kind: "p", key: "legal.acceptableUse.articles.aiModels.p3" },
+    ],
+  },
+  {
+    id: "enforcement",
+    title: "legal.acceptableUse.articles.enforcement.title",
+    blocks: [
+      { kind: "p", key: "legal.acceptableUse.articles.enforcement.p1" },
+      { kind: "p", key: "legal.acceptableUse.articles.enforcement.p2" },
+    ],
+  },
+  {
+    id: "contact",
+    title: "legal.acceptableUse.articles.reporting.title",
+    blocks: [
+      { kind: "p", key: "legal.acceptableUse.articles.reporting.p1" },
+      ENTITY_CONTACT,
+    ],
+  },
+];
+
 /** Belge kimliği -> madde listesi. Sayfalar bunu `document` propuyla seçer. */
 export const LEGAL_DOCUMENTS = {
   terms: {
     articles: TERMS_ARTICLES,
     title: "legal.terms.title",
     intro: "legal.terms.intro",
+  },
+  acceptableUse: {
+    articles: ACCEPTABLE_USE_ARTICLES,
+    title: "legal.acceptableUse.title",
+    intro: "legal.acceptableUse.intro",
   },
   privacy: {
     articles: PRIVACY_ARTICLES,

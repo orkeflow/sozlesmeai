@@ -121,7 +121,9 @@ below.
 
 | Provision | Effect | Used by | Status |
 | --- | --- | --- | --- |
-| 6502 SK | Consumer protection. | `legal.terms` article text | `repo-asserted` |
+| 6502 SK | Consumer protection. Art. 48: distance contracts; 14-day withdrawal right without reason; details (exceptions, information duties) delegated to the regulation. | `legal.terms.articles.plans.p5` names the Act; `refunds` deliberately says "ilgili mevzuat" | `verified 2026-09-29` — identity of the Act and art. 48 substance only; secondary sources (tuketici.ticaret.gov.tr compilation listing, Lexpera, law-firm summaries), not the mevzuat.gov.tr text |
+| Mesafeli Sözleşmeler Yönetmeliği art. 15 | Withdrawal-right exceptions, incl. services performed instantly in electronic form / intangible goods delivered instantly, and services started with the consumer's approval before the withdrawal period ends. | Proposal `Hazır Şablonlar/_oneriler/2026-09-29-aup-refunds.md` (refund p2) — not cited in shipped text | `verified 2026-09-29` — **substance only, cite without the bent letter**: original RG 27.11.2014 text read (items ğ, h); the 2022 amendment re-lettered the article and Danıştay annulled some added items, and Lexpera / hukukcularevi.com disagree on current letters; mevzuat.gov.tr PDF could not be parsed |
+| Mesafeli Sözleşmeler Yönetmeliği art. 5 | Pre-contract information must include, where an art. 15 exception applies, that the consumer cannot withdraw or under which conditions the right is lost. | Same proposal (consent step) | `verified 2026-09-29` — original RG 2014 text; current item letter not confirmed, cite without it |
 | KVKK 5/2-ç (with GDPR 6/1-c) | Processing necessary to comply with a legal obligation. | `legal.privacy` article text | `repo-asserted` |
 | KVKK 10 | Duty to inform — requires the controller's identity, including an address. | **Launch blocker.** `legal.entity.address` is still empty; `legal.entity.legalName` is deliberately empty because no company is registered yet. | `repo-asserted` |
 

@@ -7,10 +7,9 @@ import { PDF_PRODUCT, creemApiKey, creemBaseUrl, creemProductId } from "./config
 /**
  * Creem checkout oturumu oluşturur ve ödeme formunun adresini döndürür.
  *
- * Bu adres artık BİR YERE YÖNLENDİRME DEĞİL: `pdf-checkout-dialog.tsx` onu
- * Creem'in gömülü çerçevesine (`@creem_io/react`) veriyor ve form bizim
- * modalımızın içinde çiziliyor. Sunucu tarafı yine de değişmiyor — oturumu
- * gizli anahtarla burada üretmek, fiyat bütünlüğünü sunucuda tutan şey.
+ * YÖNLENDİRME AKIŞI (2026-09-29): kullanıcı bu adrese, Creem'in barındırdığı
+ * ödeme sayfasına gider ve ödemeden sonra `successUrl`e döner. Oturumu gizli
+ * anahtarla burada üretmek, fiyat bütünlüğünü sunucuda tutan şey.
  *
  * `metadata` BURADA, sunucuda set edilir ve webhook'ta aynen geri gelir —
  * webhook'un "hangi cüzdana yazacağım" sorusunu cevaplamasının tek yolu bu.
@@ -45,6 +44,8 @@ export async function createPdfCheckout(input: {
    *  webhook'ta geri verir. Defter idempotency'si order id'ye bağlı olduğu için
    *  bu alan izleme/log amaçlıdır, çift harcama koruması DEĞİL. */
   requestId: string;
+  /** Ödemeden sonra Creem'in döneceği mutlak adres — sözleşmenin sayfası. */
+  successUrl: string;
 }): Promise<CreemCheckout> {
   const response = await fetch(`${creemBaseUrl()}/checkouts`, {
     method: "POST",
@@ -57,14 +58,11 @@ export async function createPdfCheckout(input: {
       request_id: input.requestId,
       // Adet hep 1: kaç kredi verileceğini ÜRÜN belirliyor, `units` değil.
       units: 1,
-      /* `success_url` KASITLI OLARAK GÖNDERİLMİYOR (2026-09-23) ve bu bir
-         eksiklik değil, gömülü çerçevenin çalışma şartı. `@creem_io/embed`'in
-         `subscribe()`'ı, ödeme bittiğinde gelen mesajda `redirectUrl` varsa
-         3 sn sonra `window.location.href = url` diyor — yani bir dönüş adresi
-         verdiğimiz anda SDK üst pencereyi kendi gezdiriyor ve modal da,
-         bakiyeyi bekleyen yoklama da havaya uçuyor. Adres yoksa zamanlayıcı
-         hiç kurulmuyor; ödeme sonrası ekranı tamamen biz yönetiyoruz.
-         Kullanıcıyı bir sayfaya taşımadığımız için zaten dönecek yer de yok. */
+      /* Yönlendirme akışının dönüş adresi. 2026-09-23'teki canlı test-kartı
+         alımı `success_url` TAŞIYAN gövdeyle koştu; kanıtlanmış gövde bu.
+         (Gömülü çerçeve sürümü bunu bilerek göndermiyordu — SDK dönüş adresi
+         görünce üst pencereyi kendisi gezdiriyordu; bkz. git 5a7cc75.) */
+      success_url: input.successUrl,
       ...(input.email ? { customer: { email: input.email } } : {}),
       metadata: {
         workspace_id: input.workspaceId,

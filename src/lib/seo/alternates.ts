@@ -31,6 +31,7 @@ const STATIC_ROUTES = [
   "/contact",
   "/terms",
   "/privacy",
+  "/acceptable-use",
   "/guides",
   "/blog",
   // Ticari niyet sayfası (2026-09-28, docs/seo/keywords.md C grubu) — rehber

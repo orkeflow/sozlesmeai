@@ -282,7 +282,9 @@
       "about": "Hakkımızda",
       "contact": "İletişim",
       "privacy": "Gizlilik",
-      "terms": "Kullanım koşulları"
+      "terms": "Kullanım koşulları",
+      "acceptableUse": "Kabul edilebilir kullanım",
+      "refunds": "İade politikası"
     },
     "rights": "Tüm hakları saklıdır.",
     "disclaimer": "Bu ürün hukuki danışmanlık hizmeti değildir."
@@ -345,9 +347,11 @@
     },
     "data": {
       "title": "Veriler ve kurallar",
-      "body": "Sözleşme metinlerinin nerede saklandığı, hangi hizmet sağlayıcıların devrede olduğu, paylaşım bağlantılarının nasıl çalıştığı ve hesabınla ücretlendirmeye dair kurallar iki belgede yazılı. Bu sayfa onların özeti değil; ayrıntı için doğrudan o metinlere bak.",
+      "body": "Sözleşme metinlerinin nerede saklandığı, hangi hizmet sağlayıcıların devrede olduğu, paylaşım bağlantılarının nasıl çalıştığı, hesabınla ücretlendirmeye dair kurallar ve hangi kullanımların yasak olduğu aşağıdaki belgelerde yazılı. Bu sayfa onların özeti değil; ayrıntı için doğrudan o metinlere bak.",
+      "aiModels": "SözleşmeAI bağımsız bir yazılım ürünüdür. Yapay zekâ özellikleri, üçüncü taraf bir sağlayıcı olan Anthropic'in Claude dil modelleri üzerinde çalışır. SözleşmeAI, Anthropic ile bağlantılı değildir ve Anthropic tarafından desteklenmez veya onaylanmaz.",
       "privacyLink": "Gizlilik Politikası",
-      "termsLink": "Kullanım Koşulları"
+      "termsLink": "Kullanım Koşulları",
+      "acceptableUseLink": "Kabul Edilebilir Kullanım Politikası"
     },
     "cta": {
       "title": "Kendin dene",
@@ -912,14 +916,16 @@
     "backHome": "Ana sayfaya dön",
     "tocTitle": "İçindekiler",
     "effectiveDateLabel": "Yürürlük tarihi",
-    "effectiveDate": "9 Eylül 2026",
+    "effectiveDate": "29 Eylül 2026",
     "entity": {
+      "ownerNameLabel": "Ad soyad",
+      "ownerName": "Seccat Buğra Aygün",
       "legalNameLabel": "Ticaret unvanı",
       "legalName": "",
       "tradeNameLabel": "İşletme adı",
       "tradeName": "SözleşmeAI",
       "addressLabel": "Adres",
-      "address": "",
+      "address": "Muratbey Mah. 3530. Sokak Yeşilvadi Evleri 37/2 D Blok Kat 2 No 5, Torbalı / İzmir",
       "mersisLabel": "MERSİS numarası",
       "mersis": "",
       "taxOfficeLabel": "Vergi dairesi ve numarası",
@@ -979,7 +985,8 @@
           "i4": "Otomatik araçlarla olağan kullanımın ötesinde istek göndermek, sistemi aşırı yüklemek veya güvenlik önlemlerini aşmaya çalışmak.",
           "i5": "Hesabı veya erişim bilgilerini üçüncü kişilerle paylaşmak, hesabı devretmek ya da kiralamak.",
           "i6": "Hizmet'i, diğer kullanıcıların Hizmet'ten yararlanmasını engelleyecek biçimde kullanmak.",
-          "p2": "Şirket, bu kurallara aykırılık tespit ettiği hâllerde ilgili içeriği kaldırma, erişimi kısıtlama veya hesabı askıya alma hakkını saklı tutar."
+          "p2": "Şirket, bu kurallara aykırılık tespit ettiği hâllerde ilgili içeriği kaldırma, erişimi kısıtlama veya hesabı askıya alma hakkını saklı tutar.",
+          "p3": "Yasak içerik ve kullanımların ayrıntılı listesi, bu Koşullar'ın ayrılmaz parçası olan Kabul Edilebilir Kullanım Politikası'nda yer alır."
         },
         "plans": {
           "title": "Krediler ve ücretler",
@@ -988,7 +995,14 @@
           "p3": "Hesap oluşturulurken Kullanıcı'nın kişisel çalışma alanına tek seferlik deneme kredisi tanımlanabilir. Bu kredi bir taahhüt niteliğinde değildir ve kapsamı Şirket tarafından belirlenir.",
           "p4": "Krediler Çalışma Alanı'na tanımlıdır; devredilemez ve nakde çevrilemez. Kredilerin kullanım süresi sınırlı değildir.",
           "p5": "Şirket, birim ücreti değiştirme hakkını saklı tutar; değişiklik önceden yüklenmiş kredilerin geçerliliğini etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır.",
-          "p6": "Kredi satın alımları Creem altyapısı üzerinden yapılır. Creem bu satışlarda kayıtlı satıcı (merchant of record) sıfatıyla hareket eder; ödemenin tahsili, faturalandırma ve satış vergisi/KDV yükümlülükleri Creem tarafından yerine getirilir ve ödemeye ilişkin belge Creem tarafından düzenlenir. İade ve cayma talepleri bu kanal üzerinden işletilir. Kart bilgileri Şirket tarafından işlenmez ve saklanmaz."
+          "p6": "Kredi satın alımları Creem altyapısı üzerinden yapılır. Creem bu satışlarda kayıtlı satıcı (merchant of record) sıfatıyla hareket eder; ödemenin tahsili, faturalandırma ve satış vergisi/KDV yükümlülükleri Creem tarafından yerine getirilir ve ödemeye ilişkin belge Creem tarafından düzenlenir. İade ve cayma talepleri \"İade politikası\" maddesinde belirtilen şekilde iletilir; kabul edilen iadeler Creem tarafından gerçekleştirilir. Kart bilgileri Şirket tarafından işlenmez ve saklanmaz."
+        },
+        "refunds": {
+          "title": "İade politikası",
+          "p1": "Ödeme tamamlandığı hâlde ilgili sözleşmenin PDF belgesi oluşturulamamış veya teknik bir hata nedeniyle Kullanıcı'ya teslim edilememişse, Kullanıcı ödeme tarihinden itibaren on dört gün içinde ödediği ücretin tamamının iadesini talep edebilir.",
+          "p2": "Ödeme, kayıtlı satıcı Creem'in Alıcı Koşulları kapsamında yapılır. Kullanıcı ödemeyi tamamlarken dijital içeriğin hemen teslim edilmesine açıkça onay verir ve teslimle birlikte cayma hakkının sona ereceğini kabul eder. Bu nedenle PDF belgesi oluşturulup Kullanıcı'ya teslim edildikten sonra, aynı belge için cayma hakkı kullanılamaz ve ücret iadesi yapılmaz.",
+          "p3": "İade talebi, ödeme tarihi ve ilgili sözleşme belirtilerek aşağıdaki \"İletişim\" maddesindeki e-posta adresine iletilir. Koşulları sağlanan iade, kayıtlı satıcı sıfatıyla Creem tarafından ödemenin yapıldığı yönteme gerçekleştirilir.",
+          "p4": "Bu madde, tüketici sıfatını haiz Kullanıcılar'ın ilgili mevzuattan doğan haklarını, özellikle hiç ifa edilmeyen veya ayıplı ifa edilen hizmete ilişkin haklarını sınırlamaz."
         },
         "ip": {
           "title": "Fikri mülkiyet",
@@ -1037,6 +1051,52 @@
           "title": "İletişim",
           "p1": "Bu Koşullar'a ilişkin soru ve bildirimler için Şirket'in iletişim bilgileri aşağıdadır.",
           "p2": "Şirket, Kullanıcı'ya yapacağı bildirimleri hesapta kayıtlı e-posta adresine veya Hizmet içi duyuru yoluyla gönderir."
+        }
+      }
+    },
+    "acceptableUse": {
+      "title": "Kabul Edilebilir Kullanım Politikası",
+      "metaDescription": "SözleşmeAI'da yasak olan içerik ve kullanımlar, yapay zekâ özelliklerinin hangi modellerle çalıştığı ve aykırılıkların nasıl bildirileceği.",
+      "intro": "Bu politika, Hizmet'in hangi amaçla kullanılabileceğini ve hangi içerik ile davranışların yasak olduğunu belirler. Kullanım Koşulları'nın ayrılmaz parçasıdır; iki metin arasında çelişki bulunursa daha kısıtlayıcı hüküm uygulanır.",
+      "articles": {
+        "scope": {
+          "title": "Kapsam",
+          "p1": "Bu politika, Hizmet'i kullanan her Kullanıcı'ya ve Hizmet'e girilen ya da Hizmet aracılığıyla üretilen tüm içeriğe uygulanır.",
+          "p2": "Hizmet, sözleşme taslağı hazırlamak, düzenlemek ve incelemek amacıyla kullanılabilir. Hizmet'in bu amaç dışında kullanılması bu politikaya aykırılık oluşturur."
+        },
+        "prohibitedContent": {
+          "title": "Yasak içerik",
+          "p1": "Hizmet'e aşağıdaki nitelikte içerik girilemez ve Hizmet bu nitelikte içerik üretmek için kullanılamaz.",
+          "i1": "Cinsel içerikli, müstehcen veya yetişkinlere yönelik (NSFW) içerik. Reşit olmayanları konu alan her türlü cinsel içerik kesinlikle yasaktır.",
+          "i2": "Şiddeti, terörü veya kendine zarar vermeyi teşvik eden ya da öven içerik.",
+          "i3": "Irk, etnik köken, din, cinsiyet, cinsel yönelim, engellilik veya benzeri özelliklere dayalı nefret söylemi, ayrımcılık, taciz veya tehdit içeren içerik.",
+          "i4": "Sahte, yanıltıcı veya dolandırıcılık amaçlı belgeler: gerçekte kurulmamış bir anlaşmayı kurulmuş gibi gösteren, bir kişiyi aldatmaya yönelik ya da resmî bir belgeyi taklit eden metinler.",
+          "i5": "Bir başka kişinin veya kurumun kimliğine bürünen ya da yetki olmaksızın başkası adına düzenlenen belgeler.",
+          "i6": "Suç teşkil eden veya hukuka aykırı bir işlemi konu alan ya da kolaylaştıran sözleşmeler; yasa dışı mal veya hizmet ticareti, kara para aklama ve izinsiz şans oyunları bunlara örnektir.",
+          "i7": "Üçüncü kişilerin fikrî mülkiyet haklarını, kişilik haklarını veya kişisel verilerini ihlal eden içerik."
+        },
+        "prohibitedUse": {
+          "title": "Yasak kullanım",
+          "p1": "Aşağıdaki kullanımlar da yasaktır.",
+          "i1": "Hizmet'in güvenlik önlemlerini, içerik kurallarını veya kullanım sınırlarını aşmaya çalışmak.",
+          "i2": "Otomatik araçlarla olağan kullanımın ötesinde istek göndermek veya sistemi aşırı yüklemek.",
+          "i3": "Hizmet'i tersine mühendisliğe tabi tutmak ya da çıktılarını başka bir yapay zekâ modelini eğitmek amacıyla toplu olarak toplamak.",
+          "i4": "Hizmet'e erişimi yeniden satmak, hesabı devretmek veya kiralamak."
+        },
+        "aiModels": {
+          "title": "Kullanılan yapay zekâ modelleri",
+          "p1": "SözleşmeAI bağımsız bir yazılım ürünüdür. Yapay zekâ özellikleri, üçüncü taraf bir sağlayıcı olan Anthropic'in Claude dil modelleri üzerinde çalışır.",
+          "p2": "SözleşmeAI, Anthropic ile bağlantılı değildir ve Anthropic tarafından desteklenmez veya onaylanmaz. Claude, Anthropic'in markasıdır.",
+          "p3": "Hizmet'e girilen içerik, model sağlayıcının kendi kullanım politikalarına da tabidir. Model sağlayıcıya hangi verilerin hangi amaçla iletildiği Gizlilik Politikası'nda açıklanır."
+        },
+        "enforcement": {
+          "title": "Aykırılık hâlinde",
+          "p1": "Şirket, bu politikaya aykırı içeriği kaldırma, ilgili işlemi durdurma, erişimi kısıtlama, hesabı askıya alma veya kapatma hakkını saklı tutar.",
+          "p2": "Hukuka aykırılık şüphesi taşıyan durumlar yetkili makamlara bildirilebilir."
+        },
+        "reporting": {
+          "title": "Bildirim ve iletişim",
+          "p1": "Bu politikaya aykırı olduğu düşünülen bir kullanım aşağıdaki iletişim bilgileri üzerinden Şirket'e bildirilebilir."
         }
       }
     },
@@ -1942,9 +2002,10 @@
         "errorPaymentUnavailable": "Ödeme şu anda kullanılamıyor. Kısa süre sonra tekrar dene; sözleşmen olduğu gibi duruyor.",
         "checkout": {
           "title": "PDF için ödeme",
-          "description": "Kart bilgilerini bu pencerede gir; sayfadan ayrılmıyorsun. Ödeme onaylanınca PDF kendiliğinden iner.",
+          "description": "Ödeme, Creem'in güvenli ödeme sayfasında yapılır. Ödeme onaylanınca bu sözleşmeye geri dönersin ve PDF kendiliğinden iner.",
           "item": "Bu sözleşmenin PDF'i",
-          "frameFallback": "Ödeme penceresi açılmadıysa yeni sekmede aç",
+          "proceed": "Ödemeye geç",
+          "withdrawalNotice": "Ödemeyi tamamladığında PDF hemen oluşturulup teslim edilir ve bu PDF için cayma hakkı sona erer. Ödeme <creem>Creem Alıcı Koşulları</creem>'na tabidir; iade kuralları <refunds>İade politikası</refunds>'nda.",
           "confirming": "Ödemen alındı, PDF'in hazırlanıyor…",
           "slow": "Ödemen henüz bize ulaşmadı. Birkaç dakika sonra PDF indir düğmesine tekrar bas; ödemen geldiyse ikinci kez ücret alınmaz."
         }

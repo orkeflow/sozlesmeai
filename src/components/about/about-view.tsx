@@ -177,6 +177,14 @@ export function AboutView() {
           {t("data.body")}
         </p>
         {/*
+          Model sağlayıcı beyanı: Creem'in AI ürünü kuralı ("independent wrapper
+          on third-party models", 2026-09-29) bunu herkese açık bir sayfada
+          istiyor. Ayrıntısı /acceptable-use#ai-models maddesinde.
+        */}
+        <p className="mt-4 max-w-[68ch] text-body leading-relaxed text-stone-600">
+          {t("data.aiModels")}
+        </p>
+        {/*
           Gizlilik ayrıntıları (barındırma bölgesi, paylaşım bağlantısının
           davranışı, arşiv silme değildir) burada PARAFRAZ EDİLMİYOR: o metinler
           olgusal iddialar taşıyor ve buradaki bir özet, bölge ya da sağlayıcı
@@ -194,6 +202,12 @@ export function AboutView() {
             className="font-medium text-ink-950 underline decoration-stone-400 underline-offset-4 hover:decoration-ink-950"
           >
             {t("data.termsLink")}
+          </Link>
+          <Link
+            href="/acceptable-use"
+            className="font-medium text-ink-950 underline decoration-stone-400 underline-offset-4 hover:decoration-ink-950"
+          >
+            {t("data.acceptableUseLink")}
           </Link>
         </p>
       </section>

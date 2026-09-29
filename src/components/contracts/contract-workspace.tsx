@@ -83,6 +83,7 @@ function ContractWorkspace({
   initialShares,
   initialFormRequirement,
   pdfCredits,
+  returnedFromCheckout,
 }: {
   contractId: string;
   contractTitle: string;
@@ -101,6 +102,9 @@ function ContractWorkspace({
    * uyarı, yanlış bir rakamdan iyidir.
    */
   pdfCredits: number | null;
+  /** Creem ödeme sayfasından `checkout_id` ile dönüldü: PDF bekleme fazıyla
+   *  açılır (sayfa `searchParams`ten okur). */
+  returnedFromCheckout: boolean;
 }) {
   const tChat = useTranslations("dashboard.contractScreen.chat");
   const tDraft = useTranslations("dashboard.contractScreen.draft");
@@ -158,7 +162,9 @@ function ContractWorkspace({
   const [downloadingPdf, setDownloadingPdf] = React.useState(false);
   const [pdfError, setPdfError] = React.useState<PdfErrorKind>(null);
   const [checkoutUrl, setCheckoutUrl] = React.useState<string | null>(null);
-  const [checkoutPhase, setCheckoutPhase] = React.useState<PdfCheckoutPhase | null>(null);
+  const [checkoutPhase, setCheckoutPhase] = React.useState<PdfCheckoutPhase | null>(
+    returnedFromCheckout ? "confirming" : null,
+  );
 
   const latestSections = versions[0]?.sections ?? [];
   const viewingVersion = versions.find((v) => v.id === viewingVersionId) ?? null;
@@ -442,7 +448,7 @@ function ContractWorkspace({
         return;
       }
       setCheckoutUrl(data.url);
-      setCheckoutPhase("paying");
+      setCheckoutPhase("confirm");
     } catch {
       setPdfError("generic");
     }
@@ -473,11 +479,20 @@ function ContractWorkspace({
     }
   };
 
-  /* Boş bağımlılık ZORUNLU: CreemCheckoutInline ilk verilen kapanışı ömrü
-     boyunca tutuyor (bkz. pdf-checkout-dialog.tsx). Yalnızca fazı ilerletir. */
-  const handleCheckoutComplete = React.useCallback(() => {
-    setCheckoutPhase("confirming");
-  }, []);
+  /* Creem'den DÖNÜŞ: `success_url` bu sözleşmenin sayfası ve Creem sonuna
+     `checkout_id`, `order_id`, `signature`… ekliyor; sayfa bunu görüp
+     `returnedFromCheckout` geçiyor ve faz "confirming" ile başlıyor. Aşağıdaki
+     yoklama PDF'i webhook krediyi yazınca indirir. Parametre hiçbir şey
+     KANITLAMAZ (imzası doğrulanmıyor, bkz. docs/payments-creem.md) —
+     yalnızca "bekle" der; krediyi yine webhook yazar, PDF'i yine 402/200
+     belirler.
+     Adres `history.replaceState` ile temizlenir: yenilemede yoklama yeniden
+     başlamasın. `router.replace` DEĞİL — bu bileşen bilerek yeniden
+     render/refresh tetiklemiyor. */
+  React.useEffect(() => {
+    if (!returnedFromCheckout) return;
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [returnedFromCheckout]);
 
   const closeCheckout = () => {
     setCheckoutPhase(null);
@@ -589,7 +604,6 @@ function ContractWorkspace({
       <PdfCheckoutDialog
         checkoutUrl={checkoutUrl}
         phase={checkoutPhase}
-        onComplete={handleCheckoutComplete}
         onClose={closeCheckout}
       />
     </div>

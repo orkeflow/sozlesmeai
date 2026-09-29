@@ -2,6 +2,39 @@
 
 Newest first.
 
+## 2026-09-29 — audit: Acceptable Use Policy, refund article, AI-model notice
+
+Mode: `audit`, scoped to today's uncommitted legal copy prepared for Creem's account review:
+`legal.acceptableUse.*`, `legal.terms.articles.refunds.*`, `plans.p6` (edited sentence),
+`acceptableUse.p3`, `about.data.aiModels`. No message file, code, template or migration
+touched. Deliverable: `Hazır Şablonlar/_oneriler/2026-09-29-aup-refunds.md` (not a
+template id, so `export:templates` ignores it).
+
+**Gates.** `check:templates` green; `check:i18n` green (1435 keys).
+
+**Finding (open, not a shipped-template defect).** The refund article's "no refund once the
+PDF is delivered" relies on the Distance Contracts Regulation's instant-electronic-performance /
+consent-based withdrawal exceptions, but the PDF checkout dialog neither informs the consumer
+that withdrawal is lost nor collects consent, and nothing records it. Recommended: a required
+checkbox in the checkout dialog plus a server-side consent record (needs a migration). Until
+then the current p2 (with its statutory reservation) must stay as is. Also: move the consumer
+reservation to a standalone p4; align `plans.p6` with refunds p3 (requests go to the support
+email, not "through Creem"). Applicability of Turkish MSY when a foreign MoR sells — lawyer
+confirmation needed.
+
+**Follow-up (same day).** Consent gap closed via Creem Buyer Terms (read 2026-09-29: seller
+Armitage Labs OÜ; buyer gives prior express consent to digital-content delivery within the
+14 days and acknowledges loss of withdrawal; accepted by completing the purchase) instead of
+an own checkbox. Re-read `refunds.p2` (OK) and `checkout.withdrawalNotice` (OK in wording; EN
+"our" dropped for parity suggested). Remaining: the notice renders *below* the card frame in
+`pdf-checkout-dialog.tsx` — move it above; no own record of which notice text was shown;
+MSY applicability to a foreign MoR still needs a lawyer.
+
+**Citations.** 6502 SK upgraded to `verified 2026-09-29` (Act identity + art. 48, secondary
+sources). MSY art. 15 and art. 5 added, `verified 2026-09-29` for substance only — current
+bent letters disputed between sources after the 2022 amendment and Danıştay annulments; cite
+without a letter. mevzuat.gov.tr PDF unparseable from this machine.
+
 ## 2026-09-28 — audit: second guide batch + `/yapay-zeka-ile-sozlesme-hazirlama`
 
 Mode: `audit`, scoped to the five new uncommitted guides

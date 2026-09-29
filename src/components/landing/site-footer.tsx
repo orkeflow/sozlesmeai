@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 const COLUMNS = [
   { title: "productTitle", links: ["how", "pricing", "faq"] },
   { title: "companyTitle", links: ["guides", "blog", "about", "contact"] },
-  { title: "legalTitle", links: ["privacy", "terms"] },
+  { title: "legalTitle", links: ["privacy", "terms", "acceptableUse", "refunds"] },
 ] as const;
 
 const HREFS: Record<string, string> = {
@@ -20,6 +20,10 @@ const HREFS: Record<string, string> = {
   contact: "/contact",
   privacy: "/privacy",
   terms: "/terms",
+  acceptableUse: "/acceptable-use",
+  // Ayrı sayfa değil, Koşullar'ın `refunds` maddesi (documents.ts) — ödeme
+  // sağlayıcısı incelemesi iade kuralını footer'dan bulunabilir istiyor.
+  refunds: "/terms#refunds",
 };
 
 /** `#...` sayfa içi çapa, geri kalanı locale önekli gerçek route. */

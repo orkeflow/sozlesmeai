@@ -45,6 +45,7 @@ const STATIC_PRIORITY: Record<StaticRoute, number> = {
   "/contact": 0.5,
   "/terms": 0.3,
   "/privacy": 0.3,
+  "/acceptable-use": 0.3,
   "/guides": 0.6,
   "/blog": 0.6,
   // Ticari niyet sayfası — landing'in hemen altında, rehberlerle aynı ağırlık.
@@ -58,6 +59,7 @@ const STATIC_CHANGE_FREQUENCY: Record<StaticRoute, MetadataRoute.Sitemap[number]
   "/contact": "yearly",
   "/terms": "yearly",
   "/privacy": "yearly",
+  "/acceptable-use": "yearly",
   "/guides": "weekly",
   // Hafta içi her gün yeni yazı (bkz. `.claude/skills/blog-post`).
   "/blog": "daily",

@@ -1,20 +1,34 @@
-# Creem — embedded checkout, and how the live test was run
+# Creem — checkout flow, and how the live test was run
 
 The rules live in `CLAUDE.md` → "Payments — Creem, merchant of record". This file holds
-the mechanism behind the embedded payment form and the record of the one live run.
+the mechanism behind the payment flow and the record of the one live run.
 
-**Since 2026-09-26 the form opens from the contract screen, not from `/settings`**: the
+**Since 2026-09-26 payment starts from the contract screen, not from `/settings`**: the
 packs are gone, the one product is a contract's PDF, and `PdfCheckoutDialog`
 (`src/components/billing/pdf-checkout-dialog.tsx`) opens when `POST /api/contracts/[id]/pdf`
-answers 402. `POST /api/credits/checkout` takes `{ contractId }`, gates on admin/editor of
-that contract's workspace (the PDF route's own gate) and answers 409 `already_paid` when the
+answers 402. `POST /api/credits/checkout` takes `{ contractId, locale }`, gates on admin/editor
+of that contract's workspace (the PDF route's own gate) and answers 409 `already_paid` when the
 balance or an earlier `pdf:<contract_id>` charge already covers it.
 
-⚠️ **The embedded form is NOT deployed and must not be.** The exit condition below is the
-gate; until it is met, the shipped path is Creem's own redirect flow, one `git revert`
-away.
+## The shipped path: redirect (since 2026-09-29)
 
-## Why no `success_url` is sent
+The dialog's `confirm` phase shows the price and `checkout.withdrawalNotice`, and its one
+button is a plain same-tab link to Creem's hosted checkout. `createPdfCheckout` sends
+`success_url = <getBaseUrl()>/<locale>/contracts/<id>` — the body shape the 2026-09-23 live
+run proved. Creem appends `checkout_id` (and `order_id`, `signature`, …) on return; the page
+reads it from `searchParams` and passes `returnedFromCheckout`, which starts the dialog in
+`confirming` and runs the same PDF poll described below; the query string is then stripped
+with `history.replaceState` so a reload does not restart the poll. **`checkout_id` proves
+nothing** (the return signature is not verified — see "The webhook is the only thing that moves a balance" below) and
+grants nothing: it only means "wait"; the webhook still writes the credit and the PDF route
+still decides 402/200.
+
+Switched from the embedded frame on 2026-09-29 because the site had to deploy for Creem's
+account review while the exit condition below was still unmet. `@creem_io/react` stays in
+`package.json`, unused, so the embedded version (git `5a7cc75`) can return without a
+dependency change.
+
+## The embedded version (not shipped) — why no `success_url` was sent there
 
 Omitting it is what makes the modal possible, not an oversight. `@creem_io/embed`'s
 `subscribe()` reads `redirectUrl` off the completion message and does
@@ -45,6 +59,21 @@ The balance-polling server action the `/settings` version used was deleted with 
 **`CreemCheckoutInline`'s effect deps are `[checkoutUrl, theme, locale]` and `onComplete`
 is not among them**, so the mounted frame keeps the first closure it was given — the
 handler must stay free of state it reads.
+
+## Withdrawal consent is Creem's
+
+"No refund once the PDF is delivered" (`legal.terms.articles.refunds.p2`) is only sound if the
+consumer was told before paying and expressly consented to immediate delivery. **There is no
+consent checkbox and no consent table here, on purpose:** Creem is the seller, and its Buyer Terms
+(https://www.creem.io/buyer-terms) take the consumer's prior express consent to delivery of digital
+content before the 14-day period ends and the acknowledgement that the right of withdrawal is lost;
+completing the purchase accepts them, and Creem holds that record. What this codebase adds is the
+*prior information* half: `checkout.withdrawalNotice`, one helper-line sentence in the `confirm`
+phase of `PdfCheckoutDialog`, linking Creem's Buyer Terms and `/terms#refunds`. It sits **above**
+the "continue to payment" button, the last screen before the redirect. (In the embedded version
+it must sit above the frame: below it, it hides behind a tall card form and is not read before
+paying.) Proof of consent is Creem's record; this app keeps no record of which notice text was
+shown.
 
 ## CSP
 
@@ -149,7 +178,7 @@ _The sections below were moved verbatim from `CLAUDE.md` on 2026-09-29._
 - **How many credits to write is resolved from Creem's `product_id`, not from our own `metadata`.** Both travel in the signed event, but `metadata` is *our claim*, written when we created the checkout, while `product_id` is the fact of which SKU the money was taken for. `metadata.credits` is sent and used **only as a cross-check** — if the two disagree the **smaller** is written and the discrepancy logged, so a price/id edit in the Creem dashboard cannot pass silently. `units` and any `amount` field are never read.
 - **An unmapped product returns 500, not 400.** The money was taken and no credit was written; 400 stops Creem's retries and leaves the customer paying for nothing, while 500 keeps the 5-attempt window open — long enough to add a missing env and redeploy, after which the payment completes itself.
 - **The webhook is the only thing that moves a balance.** `POST /api/credits/webhook` verifies `creem-signature` (HMAC-SHA256 hex of the **raw body**, `timingSafeEqual`), parses `checkout.completed` with zod, and calls `grant_purchased_credits`. `POST /api/credits/checkout` only mints a checkout URL and writes nothing. A return-URL signature verifier was written and deleted rather than shipped unused: Creem's scheme depends on the *arrival order* of the query parameters, which cannot be reproduced from Next's `searchParams`, and no page makes a claim that would need protecting.
-- ⚠️ **The embedded payment form is written but NOT deployed, and must not be.** `pdf-checkout-dialog.tsx` renders Creem's card fields inside our own `Dialog` on the contract screen, with **no `success_url` sent** — that omission is what makes the modal possible, not an oversight. The gate is unmet: the `success_url`-free request body has never gone out to Creem and 3-D Secure inside an iframe is unproven here. **Exit condition, SDK mechanics, the CSP requirement (`frame-src https://*.creem.io`) and the two measured geometry traps are in `docs/payments-creem.md`** — read it before touching that component. The fallback is the redirect flow, one `git revert` away.
+- **Checkout is Creem's hosted page, reached by redirect (2026-09-29).** `pdf-checkout-dialog.tsx` no longer embeds card fields: it shows the price and the pre-payment withdrawal notice and links to the checkout URL in the same tab; `success_url` is `/<locale>/contracts/<id>`, and the `checkout_id` Creem appends only starts the PDF poll. The embedded iframe version (git `5a7cc75`) is not deployable until the exit condition in `docs/payments-creem.md` is met — read it before bringing that version back.
 - **`grant_purchased_credits` is granted to `service_role` and to nothing else.** `admin_add_credits` can afford to be open to `authenticated` because it checks `private.is_platform_admin()` inside; the webhook has **no session at all**, so the grant list is the entire security boundary. This is the second justified `@/lib/supabase/admin` call site, and the `no-restricted-imports` disable in the route carries that reasoning.
 - **Idempotency is the Creem order id**, not a fresh UUID — Creem retries a failed delivery 5 times (30s, 5m, 30m, 6h) and every retry carries the same order, so the RPC short-circuits on the duplicate key and returns the balance unchanged. Same discipline as `pdf:<contract_id>`.
 - **Response codes are chosen for the retry machine**: 400 on a bad signature or unparseable body (nothing written, no point retrying), 200 on an event type we ignore (a 4xx would make Creem retry five times for nothing), 500 when our own side failed (we *want* the retry — the money was taken and the credit is missing).

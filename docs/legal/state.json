@@ -1,9 +1,9 @@
 {
-  "lastRun": "2026-09-28",
-  "lastRunMode": "audit (second guide batch + aiDrafting.* commercial page, both locales)",
+  "lastRun": "2026-09-29",
+  "lastRunMode": "audit (legal.acceptableUse, terms refunds/plans.p6/acceptableUse.p3, about.data.aiModels, both locales)",
   "draftingFlow": "docs/legal/drafting-flow.md",
   "engineSpec": "ai-contract-interview-engine.md (restored 2026-09-24 from cb8a260; deleted in 134eb0a; cited by section number from src/lib/contracts/interview/*)",
-  "lastGateResult": "check:templates green; check:i18n green (1396 keys, none added by this run); tsc --noEmit exit 0 after rm tsconfig.tsbuildinfo (an intermediate run showed 2 transient errors in another session's blog/feed.xml route); eslint clean on guides.ts",
+  "lastGateResult": "check:templates green; check:i18n green (1435 keys); no code or messages touched",
   "sectionKeysVerifiedAt": "2026-09-24",
   "jurisdiction": "TR",
   "templates": {
@@ -143,5 +143,17 @@
       "Noterlik K. 89"
     ],
     "caveat": "verbatim reproductions (mehmettokar.av.tr, av-saimincekas.com, app.e-uyar.com, lawindex.com.tr); mevzuat.gov.tr not reached. Re-check when reachable."
-  }
+  },
+  "siteCopyOpenFindings": [
+    {
+      "date": "2026-09-29",
+      "proposal": "Hazır Şablonlar/_oneriler/2026-09-29-aup-refunds.md",
+      "items": [
+        "refunds.p2 no-refund-after-delivery needs a checkout consent step (checkbox + server-side record, migration) before the proposed p2 can ship; keep current p2 until then",
+        "refunds: add standalone consumer-rights reservation p4",
+        "plans.p6: requests go to support email per refunds.p3, not through Creem",
+        "lawyer confirmation: MSY applicability when a foreign merchant of record sells to a Turkish consumer"
+      ]
+    }
+  ]
 }

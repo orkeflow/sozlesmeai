@@ -9,6 +9,7 @@ import { PDF_OPERATION } from "@/lib/credits/operations";
 import { CreemConfigError } from "@/lib/payments/creem/config";
 import { createPdfCheckout } from "@/lib/payments/creem/checkout";
 import { logAppError } from "@/lib/dev/error-log";
+import { getBaseUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +25,8 @@ export const dynamic = "force-dynamic";
  * adresi; bakiye yalnızca `checkout.completed` webhook'u geldiğinde
  * (src/app/api/credits/webhook) değişir. Kullanıcı formu kapatabilir, kartı
  * reddedilebilir, ya da ödeyip ekranı terk edebilir — üçünde de doğru
- * davranış "istemcinin dediğine göre kredi yazmamak"tır. Creem'in kendi
- * dokümanı da `onComplete`i "yalnızca ekran içindir" diye işaretliyor.
+ * davranış "istemcinin dediğine göre kredi yazmamak"tır. Dönüş adresindeki
+ * `checkout_id` de yalnızca ekran içindir; krediyi o değil webhook yazar.
  *
  * YETKİ PDF rotasıyla AYNI: sözleşmenin workspace'inde admin ya da editor.
  * Ödemenin tek amacı o PDF'i almak; PDF'i alabilen herkes onun parasını
@@ -58,7 +59,7 @@ export const POST = withApiErrors("credits/checkout", async function POST(reques
     return Response.json({ error: "invalid_input" }, { status: 400 });
   }
   const { contractId } = parsed.data;
-  // Yalnızca "ödemen alındı" e-postasının dili için; pdf/route.ts'teki desen.
+  // "Ödemen alındı" e-postasının ve dönüş adresinin dili; pdf/route.ts'teki desen.
   const locale =
     parsed.data.locale && hasLocale(routing.locales, parsed.data.locale)
       ? parsed.data.locale
@@ -120,6 +121,9 @@ export const POST = withApiErrors("credits/checkout", async function POST(reques
       userId,
       email: profile?.email ?? undefined,
       requestId: crypto.randomUUID(),
+      // Ödemeden sonra sözleşmenin kendi sayfasına dönülür; istemci oradaki
+      // `checkout_id` parametresini görüp PDF'i bekler (contract-workspace.tsx).
+      successUrl: `${await getBaseUrl()}/${locale}/contracts/${contractId}`,
     });
 
     return Response.json({ url: checkout.checkoutUrl });
