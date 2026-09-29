@@ -538,7 +538,7 @@ export default async function StyleGuidePage() {
           <h2 className="font-heading text-subsection text-ink-950">E-postalar</h2>
           <p className="mt-2 max-w-[68ch] text-body leading-relaxed text-stone-600">
             <code>src/lib/email/layout.ts</code> kabuğu, örnek verilerle. E-posta başına tek
-            kırmızı düğme; görsel yok, wordmark metin.
+            kırmızı düğme; tek görsel üst şeritteki logo, engellenirse alt metni okunur.
           </p>
           <div className="mt-6 grid gap-6 lg:grid-cols-3">
             {emails.map(({ name, email }) => (

@@ -40,6 +40,7 @@ export async function buildPdfReadyEmail(input: {
 
   const { html, text } = renderEmail({
     locale: input.locale,
+    origin: siteOrigin(),
     preheader: t("preheader"),
     heading: t("heading"),
     paragraphs: [t("p1"), t("p2")],
@@ -66,6 +67,7 @@ export async function buildShareEmail(input: {
 
   const { html, text } = renderEmail({
     locale: input.locale,
+    origin: siteOrigin(),
     preheader: t("preheader", { sender }),
     heading: t("heading", { sender }),
     paragraphs: [t("p1"), t("p2")],
@@ -89,6 +91,7 @@ export async function buildContactEmail(input: {
 
   const { html, text } = renderEmail({
     locale,
+    origin: siteOrigin(),
     preheader: t("preheader", { name: input.name }),
     heading: t("heading"),
     paragraphs: [t("p1")],
