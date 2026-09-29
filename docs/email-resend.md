@@ -13,9 +13,15 @@ to create at the registrar; they are account-specific, so copy them from that sc
 | Type | Name (host) | What it is |
 | --- | --- | --- |
 | `TXT` | `resend._domainkey` | DKIM public key |
-| `MX` | `send` | bounce handling for the sending subdomain |
-| `TXT` | `send` | SPF (`v=spf1 include:amazonses.com ~all`) |
-| `TXT` | `_dmarc` | recommended: start with `v=DMARC1; p=none; rua=mailto:admin@sozlesmeai.com` |
+| `CNAME` | `send` | return path → `send.forge.rmta.net` (Resend's own MTA, "Forge") |
+| `CNAME` | `rsend` | second return path → `rsend.forge.rmta.net`; with only one of the two the domain stays *partially verified* |
+| `TXT` | `_dmarc` | **exactly one** record: `v=DMARC1;p=none;rua=mailto:admin@sozlesmeai.com;` |
+
+Resend moved off Amazon SES in 2026: older guides (and this file, before 2026-09-29) list an
+`MX send` + `TXT send` SPF pair pointing at `amazonses.com` — that is the retired setup; the
+two CNAMEs replace it. **GoDaddy adds its own `_dmarc` record** (`p=quarantine`,
+`rua=…@onsecureserver.net`); two DMARC records make receivers ignore DMARC, so delete
+GoDaddy's. State read back 2026-09-29: all four records correct, domain **Verified**.
 
 **Two addresses, two jobs:**
 
@@ -66,6 +72,10 @@ into the body and set the subject:
 | Reset password | `supabase/templates/reset-password.html` | `Parolanı sıfırla / Reset your password — SözleşmeAI` |
 | Change email address | `supabase/templates/change-email.html` | `Yeni e-posta adresini doğrula / Confirm your new email — SözleşmeAI` |
 
+The header logo is loaded from `{{ .SiteURL }}/brand/email-logo.png`, so the image must be
+**deployed before** a template carrying it is pasted, or the mail shows a broken image (the
+`alt` still reads "SözleşmeAI").
+
 Why the links look the way they do: they are built from `{{ .SiteURL }}` and
 `{{ .TokenHash }}`, verified by `src/app/auth/confirm/route.ts`'s `token_hash` branch. That
 removes the PKCE requirement that the link be opened in the browser which started signup.
@@ -86,3 +96,22 @@ A user created some other way (dashboard invite) has no `locale` and gets Turkis
 4. `/contact` form → arrives at `destek@`, Reply goes to the visitor.
 5. A real PDF purchase → one "Payment received" email (Creem's redeliveries do not duplicate it).
 6. Resend → Emails: each shows **Delivered**; in Gmail "Show original": SPF and DKIM **PASS**.
+
+
+---
+
+_The sections below were moved verbatim from `CLAUDE.md` on 2026-09-29._
+
+## Email — Resend (added 2026-09-26)
+
+**Two senders, one provider.** Account email (signup confirmation, password reset, email change) is sent by **Supabase Auth through Resend's SMTP** — a dashboard setting, no code. Application email (payment received, share-by-email, contact form) is sent by **`src/lib/email/`** through Resend's REST API. Both use the same API key and the sender `EMAIL_FROM` (`SözleşmeAI <destek@sozlesmeai.com>` — the same address as `legal.entity.email`, so a reply to any mail we send lands in the support inbox; `admin@sozlesmeai.com` is internal only, account ownership and DMARC reports, and appears nowhere in code or copy); the domain must be verified in Resend (`npm run check:email`, GET only). **DNS records, SMTP settings and how the templates are pasted into the dashboard are in `docs/email-resend.md`** — the dashboard is the only live copy of the auth side.
+
+- **`src/lib/email/` mirrors the Creem integration:** no SDK (one `POST /emails`), env read on first call, `EmailConfigError` when unset. Unset means share and contact answer "unavailable" and the payment email is skipped — the app still boots, the same property the lazy LLM client has.
+- **`layout.ts` is the one visual shell** (pure, no React): table layout with inline styles because email clients ignore `<style>`/flex/grid, `ink-950` brand strip carrying the **logo image** `public/brand/email-logo.png` (440×90, shown at 220×45; replaced the text wordmark on 2026-09-29 at the owner's request). Most clients block remote images by default, so the `<img>`'s `alt` is styled white/bold on the dark strip and reads as the old text wordmark when blocked; it is the only image in any email. **At most one red button per email** with the same URL repeated as text, no gradients/shadows/icons, a plain-text part always. Every dynamic value goes through `escapeHtml` — titles, share notes and contact messages are user text. **`supabase/templates/*.html` copy that shell by hand** (Go templates cannot be generated from TS; `scripts` has no generator), so a visual change is made in both.
+- **Copy lives in the root `email` namespace**, resolved with `getTranslations({ locale, namespace })` — the PDF's pattern — because the webhook has no request locale and a share email's language is the sender's. Links use `siteOrigin()`, never `getBaseUrl()`: in the webhook the `Host` header is Creem's.
+- **Auth templates build the link from `{{ .SiteURL }}` + `{{ .TokenHash }}`** (`/auth/confirm?token_hash=…&type=email|recovery|email_change&next=/<locale>/…`), with the locale from `{{ .Data.locale }}` (written by `signupAction`). This removes the PKCE "open it in the same browser" limitation, and does **not** rely on `{{ .RedirectTo }}`, which carries no query string when an email is triggered from the dashboard. Subjects cannot branch, so they are bilingual.
+- **Payment received:** the Creem webhook sends it *after* `grant_purchased_credits` succeeds, to the profile email of `metadata.user_id` (not the address typed into Creem), language from `metadata.locale` (checkout writes it, `hasLocale`-validated). **It never throws and never changes the status code** — the email is a notice, not part of the payment. `Idempotency-Key: pdf-ready:<order_id>` makes Creem's redeliveries one email. It says "paid, press Download PDF", not "your PDF is ready": the webhook can land before the render.
+- **Share by email** (`sendShareEmailAction`): the same gates as `createShareAction`, plus the share row must be active *and belong to this contract* (the client's token is not trusted). `reply_to` is the sender. **Contact form** (`sendContactAction`): to `legal.entity.email`, `reply_to` the visitor, honeypot `website` → silent success, **no auto-reply** (it would turn the form into a tool for mailing arbitrary addresses from our domain).
+- **Abuse quota in the database** (`20260926120000_email_send_quota.sql`, `public.claim_email_send`): `share` 10 per user per 24h with the key forced to `auth.uid()`; `contact` 3 per IP-hash per hour, key `sha256` of the IP computed server-side (no raw IP stored). Counter in `private.email_sends`, pruned after 2 days. Same shape as the daily contract limit.
+- **Legal moved with it:** Resend is sub-processor `r6` in the Privacy document, Supabase `r1` no longer claims email delivery, the sharing article gained `p4` (recipient address processing), data categories `i8` (contact form data, hashed IP), transfers `p2` names the email provider. A `/lawyer` read of those paragraphs is recommended.
+- **Previews:** `/style-guide` renders the three application emails from the real builders in sandboxed iframes.

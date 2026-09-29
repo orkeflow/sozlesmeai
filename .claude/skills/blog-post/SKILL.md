@@ -11,7 +11,7 @@ Metin hukuki iddia taşır: aşağıdaki sınırlar pazarlık konusu değildir.
 
 ## 0. Hazırlık
 
-1. `CLAUDE.md`'nin "SEO / GEO / AEO" bölümünü, `docs/blog/topics.md`'yi ve
+1. `CLAUDE.md`'nin "SEO / GEO / AEO" bölümünü (kurallar) ve `docs/seo/README.md`'deki aynı başlıklı bölümü (gerekçeler), `docs/blog/topics.md`'yi ve
    `docs/legal/statutes.md`'yi oku.
 2. Bugünün tarihini al (`TZ=Europe/Istanbul date +%F`). Bugün hafta sonuysa dur.
 3. `git fetch origin` — `origin/main`'de ya da açık bir PR'da (`gh pr list --search "blog/"`)

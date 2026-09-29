@@ -23,6 +23,19 @@ before touching `logo-mark.tsx`, `brand-lockup.tsx`, `auth-shell.tsx`, or anythi
   asked for the source lockup as-is, so **the product shows two different reds** —
   accepted.
 
+## The email logo is a third raster
+
+`public/brand/email-logo.png` (**440 × 90**, ~9 KB, shown at 220 × 45 — 2× for retina) is
+the header of every email: `src/lib/email/layout.ts` and the three
+`supabase/templates/*.html` load it from the site origin. It is `sozlesmeai-logo.png`
+resized, tagline included, so it inherits that file's derived alpha and white-on-dark
+colours — it only works on the `ink-950` strip. The 178 KB source was too heavy for an
+email. Regenerate after any change to the source:
+
+```
+node -e "require('sharp')('public/brand/sozlesmeai-logo.png').resize({width:440}).png({compressionLevel:9,palette:true,quality:90}).toFile('public/brand/email-logo.png')"
+```
+
 ## The three browser icons are generated
 
 `npm run export:icons` (`scripts/export-brand-icons.mjs`) parses the single `viewBox` + `d`
@@ -52,3 +65,15 @@ Four decisions are load-bearing:
 
 `[locale]/layout.tsx` deliberately declares **no** `icons` metadata field — the file
 convention emits those tags and a hand-written field would be a second source.
+
+
+---
+
+_The sections below were moved verbatim from `CLAUDE.md` on 2026-09-29._
+
+## Brand
+
+The product is **SözleşmeAI** in both locales — a proper noun, so `nav.brand` carries the same value in `tr.json` and `en.json`, and the header wordmark, footer wordmark, `© {year}` line and the public share page all read that one key. **Four copies are hardcoded** because they have no translation context: `src/lib/ai/prompts.ts` (`RULES_TR`/`RULES_EN` name the product to the model), `buildContractFooterTemplate()` in `src/lib/pdf/contract-html.ts` (a parameterless pure function), the email logo's `alt` text in `src/lib/email/layout.ts`, and the same `alt` in `supabase/templates/*.html` (the logo itself is `email-logo.png`, re-exported with the artwork). A rename means all of them, plus the `email.*` copy, plus `legal.entity.tradeName` in both message files, plus re-exporting the artwork — the auth screens carry the name as pixels, not text. The earlier names **Cntrsign** and **agreefork** are retired; the repo is `orkeflow/sozlesmeai`.
+
+- **The three browser icons are GENERATED from `logo-mark.tsx` by `npm run export:icons`, never hand-edited**, and `[locale]/layout.tsx` deliberately declares **no** `icons` metadata field, because the file convention emits those tags and a hand-written field would be a second source. The vector lockup is navbar-only; the auth shell renders the raster PNG through this project's only `next/image` call site. **Why the `.ico` exists at all, the raster's missing alpha channel, the `next/image` traps and the four icon decisions are in `docs/brand-assets.md`** — read it before touching either file.
+- `src/components/ui/radio-group.tsx` is a primitive **no screen currently uses** — built for the consent step before it moved to checkboxes. It stays in the kit, is documented in `/style-guide`, and `field.tsx`'s `asGroup` prop (label as a `<p>` wired by `aria-labelledby`, since a `div[role="radiogroup"]` isn't labelable) exists for it. `CheckboxField` is a separate file because it needs a click handler — `field.tsx` must stay server-safe for `/style-guide`.
