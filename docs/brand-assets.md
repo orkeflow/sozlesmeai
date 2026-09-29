@@ -25,15 +25,22 @@ before touching `logo-mark.tsx`, `brand-lockup.tsx`, `auth-shell.tsx`, or anythi
 
 ## The email logo is a third raster
 
-`public/brand/email-logo.png` (**440 × 90**, ~9 KB, shown at 220 × 45 — 2× for retina) is
-the header of every email: `src/lib/email/layout.ts` and the three
-`supabase/templates/*.html` load it from the site origin. It is `sozlesmeai-logo.png`
-resized, tagline included, so it inherits that file's derived alpha and white-on-dark
-colours — it only works on the `ink-950` strip. The 178 KB source was too heavy for an
-email. Regenerate after any change to the source:
+`public/brand/email-logo.png` (**440 × 90**, ~16 KB, shown at 220 × 45 — 2× for retina) is
+the header of every email: `src/lib/email/layout.ts`, the seven Resend templates and the
+three `supabase/templates/*.html` load it from the site origin, so its size is fixed —
+changing it means editing all of those.
+
+It is built from the **master** `brand/sozlesmeai-logo.png` (1774 × 887, 24bpp, black
+ground, tagline included), **not** from the derived `public/brand/sozlesmeai-logo.png`: the
+first version (2026-09-29, morning) used the derived file and its black-ground alpha left
+the emblem invisible in the owner's mail client. The email raster is therefore **opaque**:
+black margins trimmed, every channel lifted to at least `#0d0d0f` so the ground is exactly
+the `ink-950` strip, then fitted into 440 × 90 on that colour and palette-compressed. No
+alpha means nothing for a client to drop; it only works on the dark strip. Regenerate after
+any change to the master:
 
 ```
-node -e "require('sharp')('public/brand/sozlesmeai-logo.png').resize({width:440}).png({compressionLevel:9,palette:true,quality:90}).toFile('public/brand/email-logo.png')"
+node -e "const s=require('sharp');(async()=>{const {data,info}=await s('brand/sozlesmeai-logo.png').trim({background:'#000000',threshold:30}).toBuffer({resolveWithObject:true});const l=await s(data).composite([{input:{create:{width:info.width,height:info.height,channels:3,background:'#0d0d0f'}},blend:'lighten'}]).toBuffer();const o=await s(l).resize(440,90,{fit:'contain',background:'#0d0d0f'}).removeAlpha().png().toBuffer();await s(o).png({compressionLevel:9,palette:true,colours:64}).toFile('public/brand/email-logo.png')})()"
 ```
 
 ## The three browser icons are generated
