@@ -237,4 +237,4 @@ messages/{tr,en}.json                # ALL visible text
 
 ## Open items
 
-Full list: **`docs/open-items.md`**. Launch blockers: the `rental` template's `deposit` (TBK 342) and `term` (TBK 347/1) clauses are wrong; Creem live payments await account re-review.
+Full list: **`docs/open-items.md`**. Launch blockers: the `rental` template's `deposit` (TBK 342) and `term` (TBK 347/1) clauses are wrong; `legal.entity.address` is empty (KVKK art. 10) — hidden on the owner's decision 2026-09-29; Creem live payments await account re-review.
