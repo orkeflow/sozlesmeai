@@ -4,28 +4,35 @@ import { getTranslations } from "next-intl/server";
 
 import type { AppLocale } from "@/i18n/routing";
 import { siteOrigin } from "@/lib/site-url";
-import { renderEmail } from "./layout";
+import { escapeHtml, escapeMultiline } from "./layout";
+import { templateAlias, type TemplateKind, type TemplateVariables } from "./resend-templates";
+import type { EmailTemplateRef } from "./send";
 
 /**
- * Uygulama e-postaları. Metinler `messages/*.json` → `email` ad alanında;
- * `getTranslations({ locale, namespace })` açık dil biçimiyle çağrılıyor, çünkü
- * çağıranların ikisi `[locale]` segmentinin dışında (Creem webhook'u) ya da
- * alıcının dili isteğin dilinden farklı olabiliyor — PDF'in
- * `contract-html.ts`'teki deseni.
+ * Uygulama e-postaları. 2026-09-29'dan beri gövde (tasarım + metin) Resend
+ * panelindeki şablonlarda; burada yalnızca hangi şablonun seçileceği, değişken
+ * değerleri ve konu satırı var. Konu kodda kalıyor, çünkü değişken taşıyor
+ * (`{title}`, `{sender}`) ve Resend konuya değişken koydurmuyor. Konular
+ * `messages/*.json` → `email.*.subject`; `getTranslations({ locale, namespace })`
+ * açık dil biçimiyle çağrılıyor, çünkü çağıranlardan biri `[locale]` segmentinin
+ * dışında (Creem webhook'u) ve alıcının dili isteğin dilinden farklı olabiliyor.
+ *
+ * Değişken değerleri ŞABLONA HAM BASILIYOR (`{{{VAR}}}`), bu yüzden kullanıcı
+ * metni burada kaçışlanıyor: sözleşme adı, gönderen adı, not, iletişim mesajı.
+ * Konu satırı HTML değil, orada kaçışlama yok.
  *
  * Bağlantılar `siteOrigin()`den kurulur, `getBaseUrl()`den değil: webhook'ta
  * istek başlığı Creem'in, kullanıcının değil.
  */
 
-export type BuiltEmail = { subject: string; html: string; text: string };
+export type BuiltEmail = { subject: string; template: EmailTemplateRef };
 
-async function common(locale: AppLocale) {
-  const t = await getTranslations({ locale, namespace: "email.common" });
-  return {
-    fallbackHint: t("fallbackHint"),
-    automated: t("automated"),
-    draftNotice: t("draftNotice"),
-  };
+function template<K extends TemplateKind>(
+  kind: K,
+  locale: AppLocale,
+  variables: TemplateVariables<K>,
+): EmailTemplateRef {
+  return { id: templateAlias(kind, locale), variables };
 }
 
 /** Ödeme alındı — Creem webhook'u `grant` başarılı olduktan sonra. */
@@ -35,20 +42,15 @@ export async function buildPdfReadyEmail(input: {
   contractTitle: string;
 }): Promise<BuiltEmail> {
   const t = await getTranslations({ locale: input.locale, namespace: "email.pdfReady" });
-  const c = await common(input.locale);
   const url = `${siteOrigin()}/${input.locale}/contracts/${input.contractId}`;
 
-  const { html, text } = renderEmail({
-    locale: input.locale,
-    origin: siteOrigin(),
-    preheader: t("preheader"),
-    heading: t("heading"),
-    paragraphs: [t("p1"), t("p2")],
-    details: [{ label: t("contractLabel"), value: input.contractTitle }],
-    cta: { label: t("cta"), url, fallbackHint: c.fallbackHint },
-    footer: [t("receipt"), c.draftNotice, c.automated],
-  });
-  return { subject: t("subject", { title: input.contractTitle }), html, text };
+  return {
+    subject: t("subject", { title: input.contractTitle }),
+    template: template("pdfReady", input.locale, {
+      CONTRACT_TITLE: escapeHtml(input.contractTitle),
+      CTA_URL: escapeHtml(url),
+    }),
+  };
 }
 
 /** Sözleşmeyi e-postayla paylaş — alıcı, gönderenin seçtiği adres. */
@@ -61,22 +63,20 @@ export async function buildShareEmail(input: {
   note: string | null;
 }): Promise<BuiltEmail> {
   const t = await getTranslations({ locale: input.locale, namespace: "email.share" });
-  const c = await common(input.locale);
   const url = `${siteOrigin()}/${input.locale}/s/${input.token}`;
-  const sender = input.senderName;
+  const base = {
+    SENDER: escapeHtml(input.senderName),
+    SENDER_EMAIL: escapeHtml(input.senderEmail),
+    CONTRACT_TITLE: escapeHtml(input.contractTitle),
+    CTA_URL: escapeHtml(url),
+  };
 
-  const { html, text } = renderEmail({
-    locale: input.locale,
-    origin: siteOrigin(),
-    preheader: t("preheader", { sender }),
-    heading: t("heading", { sender }),
-    paragraphs: [t("p1"), t("p2")],
-    details: [{ label: t("contractLabel"), value: input.contractTitle }],
-    quote: input.note ? { label: t("noteLabel", { sender }), text: input.note } : undefined,
-    cta: { label: t("cta"), url, fallbackHint: c.fallbackHint },
-    footer: [t("sentBy", { sender, email: input.senderEmail }), c.draftNotice],
-  });
-  return { subject: t("subject", { sender, title: input.contractTitle }), html, text };
+  return {
+    subject: t("subject", { sender: input.senderName, title: input.contractTitle }),
+    template: input.note
+      ? template("shareNote", input.locale, { ...base, NOTE: escapeMultiline(input.note) })
+      : template("share", input.locale, base),
+  };
 }
 
 /** İletişim formu — destek kutusuna. Dili sabit: kutuyu okuyan taraf. */
@@ -89,19 +89,13 @@ export async function buildContactEmail(input: {
   const locale: AppLocale = "tr";
   const t = await getTranslations({ locale, namespace: "email.contact" });
 
-  const { html, text } = renderEmail({
-    locale,
-    origin: siteOrigin(),
-    preheader: t("preheader", { name: input.name }),
-    heading: t("heading"),
-    paragraphs: [t("p1")],
-    details: [
-      { label: t("nameLabel"), value: input.name },
-      { label: t("emailLabel"), value: input.email },
-      { label: t("localeLabel"), value: input.visitorLocale },
-    ],
-    quote: { label: t("messageLabel"), text: input.message },
-    footer: [t("footer")],
-  });
-  return { subject: t("subject", { name: input.name }), html, text };
+  return {
+    subject: t("subject", { name: input.name }),
+    template: template("contact", locale, {
+      NAME: escapeHtml(input.name),
+      VISITOR_EMAIL: escapeHtml(input.email),
+      VISITOR_LOCALE: escapeHtml(input.visitorLocale),
+      MESSAGE: escapeMultiline(input.message),
+    }),
+  };
 }

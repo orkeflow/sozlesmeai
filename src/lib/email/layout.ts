@@ -1,11 +1,18 @@
 /**
- * Uygulama e-postalarının ORTAK kabuğu — HTML ve düz metin sürümü birlikte.
+ * E-posta kabuğu — 2026-09-29'dan beri UYGULAMA ÇALIŞIRKEN KULLANILMIYOR.
  *
- * Saf modül (React yok, `server-only` yok, next-intl yok): metinler çağırandan
- * çözülmüş olarak gelir, bu dosya yalnızca yerleşimi ve kaçışlamayı yapar.
+ * Uygulama e-postaları artık Resend Templates'ten gidiyor ve tasarımın canlı
+ * kopyası Resend panelinde (bkz. docs/email-resend.md "Resend Templates"). Bu
+ * dosyanın iki işi kaldı: `scripts/seed-resend-templates.mjs` panelde henüz
+ * olmayan bir şablonu buradan tohumlar (değişkenler `{{{VAR}}}` olarak
+ * geçirilir), `escapeHtml`/`escapeMultiline` ise gönderimde değişken
+ * değerlerini kaçışlar (`templates.ts`). Burada yapılan bir tasarım değişikliği
+ * panelde VAR OLAN şablonlara yansımaz.
+ *
+ * Saf modül (React yok, `server-only` yok, next-intl yok, import yok): düz
+ * Node seed betiği bu dosyayı TypeScript olarak doğrudan içe aktarıyor.
  * `supabase/templates/*.html` (hesap e-postaları) AYNI görsel dili elle taşır;
- * orada Go şablonu var, buradan üretilemiyor — birini değiştiren ikisini de
- * değiştirir (bkz. docs/email-resend.md).
+ * orada Go şablonu var, buradan üretilemiyor.
  *
  * TASARIM (design.md §1/§3/§12'nin e-postaya çevirisi):
  * - Tablo tabanlı düzen + satır içi stil: e-posta istemcileri (Outlook başta)
@@ -45,7 +52,7 @@ export function escapeHtml(value: string): string {
 }
 
 /** Çok satırlı kullanıcı metni: kaçışla, satır sonlarını koru. */
-function escapeMultiline(value: string): string {
+export function escapeMultiline(value: string): string {
   return escapeHtml(value).replace(/\r?\n/g, "<br>");
 }
 

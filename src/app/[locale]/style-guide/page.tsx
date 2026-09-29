@@ -21,7 +21,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { buildContactEmail, buildPdfReadyEmail, buildShareEmail } from "@/lib/email/templates";
+import { TEMPLATE_LOCALES, templateAlias, type TemplateKind } from "@/lib/email/resend-templates";
 
 /**
  * DAHİLİ GELİŞTİRİCİ REFERANSI — son kullanıcıya yönelik bir sayfa değildir.
@@ -142,42 +142,15 @@ function Swatches({
 }
 
 /**
- * E-posta önizlemeleri (2026-09-26, Resend). Gerçek şablon fonksiyonlarıyla,
- * örnek verilerle üretiliyor — gönderilen HTML'in aynısı, `iframe srcDoc` içinde.
- * Hesap e-postaları (supabase/templates/*.html) Go şablonu taşıdığı için burada
- * çizilmiyor; aynı kabuğu elle kopyalıyorlar.
+ * E-postalar (2026-09-29'dan beri Resend Templates). Tasarımın canlı kopyası
+ * Resend panelinde; burada yalnızca uygulamanın hangi alias'ları beklediği
+ * listeleniyor (resend-templates.ts). Önizleme Resend → Templates'te.
  */
-async function emailPreviews() {
-  const [pdfReady, share, contact] = await Promise.all([
-    buildPdfReadyEmail({
-      locale: "tr",
-      contractId: "00000000-0000-0000-0000-000000000000",
-      contractTitle: "Kira Sözleşmesi — Kadıköy",
-    }),
-    buildShareEmail({
-      locale: "tr",
-      senderName: "Ayşe Korkmaz",
-      senderEmail: "ayse@example.com",
-      contractTitle: "Gizlilik Sözleşmesi",
-      token: "ornek-token",
-      note: "Merhaba, 4. madde hakkındaki görüşünü bekliyorum.",
-    }),
-    buildContactEmail({
-      name: "Mehmet Yılmaz",
-      email: "mehmet@example.com",
-      message: "PDF'te tarih biçimi hakkında bir sorum var.",
-      visitorLocale: "tr",
-    }),
-  ]);
-  return [
-    { name: "Ödeme alındı", email: pdfReady },
-    { name: "E-postayla paylaşım", email: share },
-    { name: "İletişim formu (destek kutusuna)", email: contact },
-  ];
-}
+const EMAIL_TEMPLATES = (Object.keys(TEMPLATE_LOCALES) as TemplateKind[]).flatMap((kind) =>
+  TEMPLATE_LOCALES[kind].map((locale) => templateAlias(kind, locale)),
+);
 
-export default async function StyleGuidePage() {
-  const emails = await emailPreviews();
+export default function StyleGuidePage() {
   return (
     <main className="bg-paper-100 py-14">
       <Container className="space-y-14">
@@ -537,24 +510,20 @@ export default async function StyleGuidePage() {
         <section className="mt-16">
           <h2 className="font-heading text-subsection text-ink-950">E-postalar</h2>
           <p className="mt-2 max-w-[68ch] text-body leading-relaxed text-stone-600">
-            <code>src/lib/email/layout.ts</code> kabuğu, örnek verilerle. E-posta başına tek
-            kırmızı düğme; tek görsel üst şeritteki logo, engellenirse alt metni okunur.
+            Uygulama e-postaları Resend → Templates&apos;te düzenlenir ve önizlenir; kod
+            yalnızca aşağıdaki alias&apos;ları ve değişkenleri gönderir. Hesap e-postaları
+            (kayıt, parola, e-posta değişikliği) Supabase panelindedir:{" "}
+            <code>supabase/templates/*.html</code>.
           </p>
-          <div className="mt-6 grid gap-6 lg:grid-cols-3">
-            {emails.map(({ name, email }) => (
-              <figure key={name}>
-                <figcaption className="text-helper text-stone-600">
-                  {name} — <span className="text-ink-950">{email.subject}</span>
-                </figcaption>
-                <iframe
-                  title={name}
-                  srcDoc={email.html}
-                  sandbox=""
-                  className="mt-2 h-[640px] w-full rounded-[var(--radius)] border border-stone-200 bg-paper-100"
-                />
-              </figure>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {EMAIL_TEMPLATES.map((alias) => (
+              <li key={alias}>
+                <code className="rounded-[var(--radius)] border border-stone-200 bg-paper-50 px-2 py-1 text-helper text-ink-950">
+                  {alias}
+                </code>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       </Container>
     </main>

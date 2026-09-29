@@ -4,11 +4,22 @@ import { z } from "zod";
 
 import { RESEND_API_URL, emailFrom, resendApiKey } from "./config";
 
+/**
+ * Resend'de YAYINLANMIŞ bir şablon. `id` şablonun kimliği ya da alias'ı
+ * (`pdf-ready-tr` gibi, bkz. templates.ts). Şablonda kullanılan her değişken
+ * burada olmalı, yoksa Resend 422 döner. Değerler HTML'e ham basılır:
+ * kullanıcı metni çağıranda kaçışlanır.
+ */
+export type EmailTemplateRef = {
+  id: string;
+  variables: Record<string, string>;
+};
+
 export type EmailMessage = {
   to: string;
+  /** Şablonun varsayılan konusunu ezer; Resend'de konu değişken taşıyamıyor. */
   subject: string;
-  html: string;
-  text: string;
+  template: EmailTemplateRef;
   /** Yanıtın gideceği adres — gönderen adresimiz posta almıyor. */
   replyTo?: string;
   /**
@@ -40,8 +51,9 @@ export async function sendEmail(message: EmailMessage): Promise<{ id: string }> 
       from: emailFrom(),
       to: [message.to],
       subject: message.subject,
-      html: message.html,
-      text: message.text,
+      // `template` ile html/text birlikte gönderilemez; düz metin sürümünü
+      // Resend şablonun HTML'inden üretir.
+      template: message.template,
       ...(message.replyTo ? { reply_to: message.replyTo } : {}),
     }),
     cache: "no-store",

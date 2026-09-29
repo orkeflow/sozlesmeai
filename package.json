@@ -19,7 +19,8 @@
     "test:e2e:report": "playwright show-report",
     "create:admin": "node scripts/create-admin.mjs",
     "export:icons": "node scripts/export-brand-icons.mjs",
-    "export:templates": "node scripts/export-templates.mjs"
+    "export:templates": "node scripts/export-templates.mjs",
+    "seed:email-templates": "node scripts/seed-resend-templates.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",

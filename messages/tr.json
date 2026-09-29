@@ -2193,42 +2193,14 @@
     "adminLink": "Yönetici paneli"
   },
   "email": {
-    "common": {
-      "fallbackHint": "Düğme çalışmıyorsa bu adresi tarayıcına yapıştır:",
-      "automated": "Bu e-posta SözleşmeAI tarafından otomatik olarak gönderildi.",
-      "draftNotice": "SözleşmeAI ile hazırlanan belgeler taslaktır ve hukuki geçerlilik garantisi taşımaz; önemli işlemlerde bir hukukçuya danışman önerilir."
-    },
     "pdfReady": {
-      "subject": "Ödemen alındı — {title}",
-      "preheader": "Sözleşmenin PDF'ini artık indirebilirsin.",
-      "heading": "Ödemen alındı",
-      "p1": "Bu sözleşmenin PDF ücreti ödendi. Sözleşme ekranında PDF indir'e bastığında belgen iner.",
-      "p2": "PDF'i istediğin zaman yeniden indirebilirsin; aynı sözleşme için tekrar ödeme istenmez.",
-      "contractLabel": "Sözleşme",
-      "cta": "Sözleşmeye git",
-      "receipt": "Ödeme belgen, satıcı sıfatıyla işlemi yürüten Creem tarafından ayrıca e-postayla gönderilir."
+      "subject": "Ödemen alındı — {title}"
     },
     "share": {
-      "subject": "{sender} seninle bir sözleşme paylaştı: {title}",
-      "preheader": "{sender} bir sözleşmeyi seninle paylaştı.",
-      "heading": "{sender} seninle bir sözleşme paylaştı",
-      "p1": "Aşağıdaki bağlantıdan sözleşmenin güncel metnini hesap açmadan görüntüleyebilirsin.",
-      "p2": "Bağlantı, paylaşan kişi iptal edene kadar geçerlidir.",
-      "contractLabel": "Sözleşme",
-      "noteLabel": "{sender} şu notu ekledi:",
-      "cta": "Sözleşmeyi görüntüle",
-      "sentBy": "Bu e-postayı {sender} ({email}) SözleşmeAI üzerinden gönderdi. Yanıtladığında yanıtın doğrudan ona gider."
+      "subject": "{sender} seninle bir sözleşme paylaştı: {title}"
     },
     "contact": {
-      "subject": "İletişim formu: {name}",
-      "preheader": "{name} iletişim formundan yazdı.",
-      "heading": "Yeni iletişim mesajı",
-      "p1": "Bu mesaj sozlesmeai.com iletişim formundan geldi. Yanıtla dediğinde yanıt doğrudan gönderene gider.",
-      "nameLabel": "Ad",
-      "emailLabel": "E-posta",
-      "localeLabel": "Arayüz dili",
-      "messageLabel": "Mesaj",
-      "footer": "İletişim formu — SözleşmeAI"
+      "subject": "İletişim formu: {name}"
     }
   }
 }

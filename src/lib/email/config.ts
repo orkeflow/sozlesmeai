@@ -6,7 +6,7 @@ import "server-only";
  * Anahtar yokken uygulama boot olabilmeli; e-posta yapılandırılmamış bir ortamda
  * paylaşım ve iletişim 503 döner, ödeme e-postası yalnızca atlanır.
  *
- * SDK KULLANILMIYOR: entegrasyonun tamamı tek bir `POST /emails` ve bir
+ * SDK KULLANILMIYOR: entegrasyonun tamamı tek bir `POST /emails` (şablonla) ve bir
  * `GET /domains` (check:email). Bağımlılık eklemek, sürüm yükseltmelerinde
  * taşınacak bir yüzey yaratırdı — Creem'deki gerekçenin aynısı.
  */

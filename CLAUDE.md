@@ -214,8 +214,8 @@ messages/{tr,en}.json                # ALL visible text
 - ⚠️ The embedded form (`pdf-checkout-dialog.tsx`) must not be deployed until the exit condition in `docs/payments-creem.md` is met.
 
 ## Email — Resend
-- Auth mail: Supabase SMTP via Resend (dashboard). App mail: `src/lib/email/` REST, no SDK, `EmailConfigError` when unset. Sender `EMAIL_FROM` = `destek@sozlesmeai.com`.
-- `layout.ts` is the one shell; `supabase/templates/*.html` copy it by hand. Max one red button, one image only (the header logo `public/brand/email-logo.png`, `alt` readable on the dark strip), plain-text part, `escapeHtml` on all dynamic values. Copy in root `email` namespace; links via `siteOrigin()`.
+- Auth mail: Supabase SMTP via Resend, templates `supabase/templates/*.html` pasted into the Supabase dashboard. App mail: `src/lib/email/` REST, no SDK, `EmailConfigError` when unset. Sender `EMAIL_FROM` = `destek@sozlesmeai.com`.
+- **App mail bodies live in Resend Templates (dashboard = source of truth, since 2026-09-29).** Code sends only alias + variables + subject; aliases/variables are the one list in `resend-templates.ts`. No conditionals or locales in Resend → one template per locale, `share-note-*` separate. Variables print raw: escape user text in `templates.ts`. Subjects stay in `messages/*.json` `email.*.subject`. `seed:email-templates` only creates missing aliases (never overwrites the dashboard). `layout.ts` is seed-only now. Max one red button, one image (header logo). Links via `siteOrigin()`.
 - Payment email never throws or changes the webhook status. Contact form: no auto-reply. Send quotas in DB (`claim_email_send`). Setup: `docs/email-resend.md`.
 
 ## Product principles

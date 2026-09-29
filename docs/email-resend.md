@@ -86,7 +86,50 @@ no query string, so `&token_hash=` would break the URL). **Site URL must be exac
 The language comes from `{{ .Data.locale }}`, which `signupAction` writes into user metadata.
 A user created some other way (dashboard invite) has no `locale` and gets Turkish.
 
-## 4. Verifying the whole chain
+## 4. Resend Templates (application emails)
+
+Since 2026-09-29 the three application emails (payment received, share, contact) are
+**Resend Templates**, edited in Resend → Templates. The code sends only the alias, the
+variables and the subject (`src/lib/email/templates.ts`); the design and body copy live in
+the dashboard, which is the only live copy.
+
+| Alias | Sent by | Variables |
+| --- | --- | --- |
+| `pdf-ready-tr`, `pdf-ready-en` | Creem webhook | `CONTRACT_TITLE`, `CTA_URL` |
+| `share-tr`, `share-en` | share without a note | `SENDER`, `SENDER_EMAIL`, `CONTRACT_TITLE`, `CTA_URL` |
+| `share-note-tr`, `share-note-en` | share with a note | the above + `NOTE` |
+| `contact-tr` | contact form → `destek@` | `NAME`, `VISITOR_EMAIL`, `VISITOR_LOCALE`, `MESSAGE` |
+
+The list is `src/lib/email/resend-templates.ts`; the app and the seed script both read it.
+
+**Rules that come from Resend, not from us:**
+- Variables are written `{{{NAME}}}` and print **raw**, so `templates.ts` escapes every
+  user-supplied value (`escapeHtml`; notes and messages through `escapeMultiline`, which
+  also turns newlines into `<br>`). Do not add escaping in the dashboard.
+- **No conditionals, no locales.** Hence one template per language, and the note variant is
+  its own template so a share without a note shows no empty quote box.
+- Every variable a template uses **must** be sent, or Resend refuses the email (422). A
+  variable added in the dashboard is therefore a code change too.
+- Only **published** templates send; a draft edit is invisible until published.
+- The **subject cannot carry variables**, so subjects stay in `messages/*.json` →
+  `email.*.subject` and override the template's default subject on every send.
+- `template` cannot be combined with `html`/`text`; Resend derives the plain-text part
+  from the HTML.
+
+**Failure behaviour is unchanged:** a missing or unpublished alias is a Resend 4xx, so share
+and contact answer "generic", and the payment email is logged and skipped without touching
+the webhook status.
+
+**Seeding.** `npm run seed:email-templates` builds each template from `layout.ts`'s
+`renderEmail()` and the frozen seed copy `scripts/resend-template-seed.json` (the body copy
+was taken out of `messages/*.json` the same day), then creates and publishes **only the
+aliases the dashboard does not have**. It never overwrites. To rebuild one from code, delete
+it in the dashboard first. `-- --dry-run` writes the HTML to `scratch/resend-templates/`
+instead. It needs `RESEND_ADMIN_API_KEY`, a **Full access** key kept in `.env` only: the
+app's `RESEND_API_KEY` is sending-only and cannot create templates. **Order matters on a
+fresh setup: seed first, then deploy**, or the live app sends to aliases that do not exist.
+
+## 5. Verifying the whole chain
 
 1. Sign up with a fresh address (a Gmail `+tag` works) → the confirmation arrives from
    `destek@sozlesmeai.com`, in the signup locale, and the link works when opened **on a
@@ -107,11 +150,11 @@ _The sections below were moved verbatim from `CLAUDE.md` on 2026-09-29._
 **Two senders, one provider.** Account email (signup confirmation, password reset, email change) is sent by **Supabase Auth through Resend's SMTP** — a dashboard setting, no code. Application email (payment received, share-by-email, contact form) is sent by **`src/lib/email/`** through Resend's REST API. Both use the same API key and the sender `EMAIL_FROM` (`SözleşmeAI <destek@sozlesmeai.com>` — the same address as `legal.entity.email`, so a reply to any mail we send lands in the support inbox; `admin@sozlesmeai.com` is internal only, account ownership and DMARC reports, and appears nowhere in code or copy); the domain must be verified in Resend (`npm run check:email`, GET only). **DNS records, SMTP settings and how the templates are pasted into the dashboard are in `docs/email-resend.md`** — the dashboard is the only live copy of the auth side.
 
 - **`src/lib/email/` mirrors the Creem integration:** no SDK (one `POST /emails`), env read on first call, `EmailConfigError` when unset. Unset means share and contact answer "unavailable" and the payment email is skipped — the app still boots, the same property the lazy LLM client has.
-- **`layout.ts` is the one visual shell** (pure, no React): table layout with inline styles because email clients ignore `<style>`/flex/grid, `ink-950` brand strip carrying the **logo image** `public/brand/email-logo.png` (440×90, shown at 220×45; replaced the text wordmark on 2026-09-29 at the owner's request). Most clients block remote images by default, so the `<img>`'s `alt` is styled white/bold on the dark strip and reads as the old text wordmark when blocked; it is the only image in any email. **At most one red button per email** with the same URL repeated as text, no gradients/shadows/icons, a plain-text part always. Every dynamic value goes through `escapeHtml` — titles, share notes and contact messages are user text. **`supabase/templates/*.html` copy that shell by hand** (Go templates cannot be generated from TS; `scripts` has no generator), so a visual change is made in both.
-- **Copy lives in the root `email` namespace**, resolved with `getTranslations({ locale, namespace })` — the PDF's pattern — because the webhook has no request locale and a share email's language is the sender's. Links use `siteOrigin()`, never `getBaseUrl()`: in the webhook the `Host` header is Creem's.
+- _Superseded 2026-09-29 by §4 "Resend Templates": `layout.ts` now only seeds new templates; the dashboard is the live design._ **`layout.ts` is the one visual shell** (pure, no React): table layout with inline styles because email clients ignore `<style>`/flex/grid, `ink-950` brand strip carrying the **logo image** `public/brand/email-logo.png` (440×90, shown at 220×45; replaced the text wordmark on 2026-09-29 at the owner's request). Most clients block remote images by default, so the `<img>`'s `alt` is styled white/bold on the dark strip and reads as the old text wordmark when blocked; it is the only image in any email. **At most one red button per email** with the same URL repeated as text, no gradients/shadows/icons, a plain-text part always. Every dynamic value goes through `escapeHtml` — titles, share notes and contact messages are user text. **`supabase/templates/*.html` copy that shell by hand** (Go templates cannot be generated from TS; `scripts` has no generator), so a visual change is made in both.
+- _Since 2026-09-29 only `email.*.subject` remains in the namespace; body copy is in the Resend templates (§4)._ **Copy lives in the root `email` namespace**, resolved with `getTranslations({ locale, namespace })` — the PDF's pattern — because the webhook has no request locale and a share email's language is the sender's. Links use `siteOrigin()`, never `getBaseUrl()`: in the webhook the `Host` header is Creem's.
 - **Auth templates build the link from `{{ .SiteURL }}` + `{{ .TokenHash }}`** (`/auth/confirm?token_hash=…&type=email|recovery|email_change&next=/<locale>/…`), with the locale from `{{ .Data.locale }}` (written by `signupAction`). This removes the PKCE "open it in the same browser" limitation, and does **not** rely on `{{ .RedirectTo }}`, which carries no query string when an email is triggered from the dashboard. Subjects cannot branch, so they are bilingual.
 - **Payment received:** the Creem webhook sends it *after* `grant_purchased_credits` succeeds, to the profile email of `metadata.user_id` (not the address typed into Creem), language from `metadata.locale` (checkout writes it, `hasLocale`-validated). **It never throws and never changes the status code** — the email is a notice, not part of the payment. `Idempotency-Key: pdf-ready:<order_id>` makes Creem's redeliveries one email. It says "paid, press Download PDF", not "your PDF is ready": the webhook can land before the render.
 - **Share by email** (`sendShareEmailAction`): the same gates as `createShareAction`, plus the share row must be active *and belong to this contract* (the client's token is not trusted). `reply_to` is the sender. **Contact form** (`sendContactAction`): to `legal.entity.email`, `reply_to` the visitor, honeypot `website` → silent success, **no auto-reply** (it would turn the form into a tool for mailing arbitrary addresses from our domain).
 - **Abuse quota in the database** (`20260926120000_email_send_quota.sql`, `public.claim_email_send`): `share` 10 per user per 24h with the key forced to `auth.uid()`; `contact` 3 per IP-hash per hour, key `sha256` of the IP computed server-side (no raw IP stored). Counter in `private.email_sends`, pruned after 2 days. Same shape as the daily contract limit.
 - **Legal moved with it:** Resend is sub-processor `r6` in the Privacy document, Supabase `r1` no longer claims email delivery, the sharing article gained `p4` (recipient address processing), data categories `i8` (contact form data, hashed IP), transfers `p2` names the email provider. A `/lawyer` read of those paragraphs is recommended.
-- **Previews:** `/style-guide` renders the three application emails from the real builders in sandboxed iframes.
+- **Previews:** Resend → Templates (since 2026-09-29). `/style-guide` lists only the aliases the app expects.

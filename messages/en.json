@@ -2193,42 +2193,14 @@
     "adminLink": "Admin panel"
   },
   "email": {
-    "common": {
-      "fallbackHint": "If the button does not work, paste this address into your browser:",
-      "automated": "This email was sent automatically by SözleşmeAI.",
-      "draftNotice": "Documents prepared with SözleşmeAI are drafts and carry no guarantee of legal validity; for important matters we recommend consulting a lawyer."
-    },
     "pdfReady": {
-      "subject": "Payment received — {title}",
-      "preheader": "You can now download your contract's PDF.",
-      "heading": "Payment received",
-      "p1": "The PDF fee for this contract has been paid. Press Download PDF on the contract screen and your document will download.",
-      "p2": "You can download the PDF again at any time; you will not be asked to pay again for the same contract.",
-      "contractLabel": "Contract",
-      "cta": "Go to the contract",
-      "receipt": "Your payment receipt is sent separately by Creem, which handles the sale as merchant of record."
+      "subject": "Payment received — {title}"
     },
     "share": {
-      "subject": "{sender} shared a contract with you: {title}",
-      "preheader": "{sender} shared a contract with you.",
-      "heading": "{sender} shared a contract with you",
-      "p1": "Use the link below to view the current text of the contract, no account needed.",
-      "p2": "The link stays valid until the person who shared it revokes it.",
-      "contractLabel": "Contract",
-      "noteLabel": "{sender} added a note:",
-      "cta": "View the contract",
-      "sentBy": "{sender} ({email}) sent this email through SözleşmeAI. If you reply, your reply goes straight to them."
+      "subject": "{sender} shared a contract with you: {title}"
     },
     "contact": {
-      "subject": "Contact form: {name}",
-      "preheader": "{name} wrote through the contact form.",
-      "heading": "New contact message",
-      "p1": "This message came from the sozlesmeai.com contact form. Replying goes straight to the sender.",
-      "nameLabel": "Name",
-      "emailLabel": "Email",
-      "localeLabel": "Interface language",
-      "messageLabel": "Message",
-      "footer": "Contact form — SözleşmeAI"
+      "subject": "Contact form: {name}"
     }
   }
 }
