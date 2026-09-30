@@ -16,8 +16,8 @@ import { routing } from "@/i18n/routing";
 import {
   uuidSchema,
   createContractVersionResultSchema,
-  consumeCreditsResultSchema,
   contractOperationQuotaResultSchema,
+  voidRpcResultSchema,
 } from "@/lib/db/schemas";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
@@ -62,11 +62,10 @@ type TurnEvent =
  * komşu yerde). dal.ts'teki verifySession() KULLANILMAZ — o redirect() atar,
  * bir Route Handler içinde anlamsızdır.
  *
- * Güvenlik sertleştirmesi: kredi düşümü + sürüm yazımı artık TEK
- * `create_contract_version` RPC'sinde (B6 — telafisiz kredi kaybı kapatıldı,
- * B5 — idempotency anahtarı ile çift harcama önlendi). Bakiye kapısı
- * 2026-09-26'da kaldırıldı (ödeme PDF'te); LLM harcamasının sınırı aşağıdaki
- * sözleşme başına tur kotası.
+ * Güvenlik sertleştirmesi: sayaç satırı + sürüm yazımı TEK
+ * `create_contract_version` RPC'sinde (B6; B5 — idempotency anahtarı ile çift
+ * yazım önlendi). Ödeme kapısı yok (ödeme sözleşmenin ilk PDF'inde); LLM
+ * harcamasının sınırı aşağıdaki sözleşme başına tur kotası.
  */
 export const POST = withApiErrors("contracts/turn", async function POST(
   request: Request,
@@ -147,7 +146,7 @@ export const POST = withApiErrors("contracts/turn", async function POST(
   /* Sözleşme başına tur sınırı (20260919120000). /interview, /draft, /review ve
      /suggest bu kapıdan geçiyordu; /turn geçmiyordu ve beş rotanın en pahalı
      şekline sahip olan oydu. Bakiye kapısı kalktığından beri (2026-09-26)
-     sağlayıcı harcamasının tek sınırı bu. Sayaç credit_ledger — aşağıdaki 0 kredilik
+     sağlayıcı harcamasının tek sınırı bu. Sayaç contract_operation_runs — aşağıdaki
      'ai_turn' satırı o sayacın kendisi. */
   const quotaResult = await dbRpc(
     "contracts/turn:quota",
@@ -167,10 +166,9 @@ export const POST = withApiErrors("contracts/turn", async function POST(
     );
   }
 
-  /* Bakiye kapısı YOK (2026-09-26, PDF'te ödeme): bu işlem ücretsiz ve
-     sıfır bakiyeli bir hesap da kullanabiliyor — ödeme yalnızca PDF'te
-     alınıyor. Sağlayıcı harcamasının tek sınırı yukarıdaki
-     sözleşme başına kota (operation_costs.per_contract_limit). */
+  /* Ödeme kapısı YOK: bu işlem ücretsiz — ödeme yalnızca sözleşmenin ilk
+     PDF'inde alınıyor. Sağlayıcı harcamasının tek sınırı yukarıdaki
+     sözleşme başına kota (operation_limits.per_contract_limit). */
 
   const { error: insertUserMessageError } = await supabase
     .from("contract_messages")
@@ -256,8 +254,8 @@ export const POST = withApiErrors("contracts/turn", async function POST(
 
           // Anahtar tool call BAŞINA benzersiz olmak zorunda: tek bir tur iki
           // upsert_sections çağırırsa, aynı anahtarla giden ikinci çağrıda
-          // consume_credits mükerrer sayıp erken döner (credit_integrity.sql:86)
-          // ama create_contract_version sürümü yine de yazar — sürüm var, defter
+          // record_contract_operation mükerrer sayıp satır yazmaz ama
+          // create_contract_version sürümü yine de yazar — sürüm var, sayaç
           // satırı yok. Sağlayıcının tool call id'si bir retry'da aynı gelmediği
           // için indeks kullanılıyor; kapatılması gereken çakışma tek istek içi.
           for (const [toolIndex, toolCall] of toolCalls.entries()) {
@@ -300,30 +298,25 @@ export const POST = withApiErrors("contracts/turn", async function POST(
           .from("contract_messages")
           .insert({ contract_id: contractId, role: "assistant", content: persistedText });
 
-        /* Kota sayacının defter satırı — LLM BAŞARILI olduktan sonra, /interview
-           ile aynı sıra. 0 kredi: bakiyeyi hareket ettirmiyor, yalnızca
-           contract_operation_quota'nın saydığı satırı yazıyor.
-           MUAFİYET UYGULANMAZ (lib/credits/billing-exempt.ts başlığındaki kural):
+        /* Kota sayacının satırı — LLM BAŞARILI olduktan sonra, /interview ile
+           aynı sıra. contract_operation_quota'nın saydığı satırı yazıyor.
+           MUAFİYET UYGULANMAZ (lib/billing/billing-exempt.ts başlığındaki kural):
            muaf hesabı buradan geçirmek sayacı körleştirir ve sınırı kaldırırdı. */
-        const consumeResult = await dbRpc(
-          "contracts/turn:consume_credits",
+        const runResult = await dbRpc(
+          "contracts/turn:record_contract_operation",
           () =>
-            supabase.rpc("consume_credits", {
-              p_workspace_id: contract.workspace_id,
-              p_operation: "ai_turn",
+            supabase.rpc("record_contract_operation", {
               p_contract_id: contractId,
+              p_operation: "ai_turn",
               p_idempotency_key: `${idemBase}:ai_turn`,
             }),
-          consumeCreditsResultSchema,
+          voidRpcResultSchema,
         );
-        /* Defter satırı yazılamazsa tur DÜŞÜRÜLMEZ: metin zaten üretildi ve
+        /* Sayaç satırı yazılamazsa tur DÜŞÜRÜLMEZ: metin zaten üretildi ve
            kullanıcıya akıtıldı, kaydedildi. recordLlmUsage ile aynı disiplin —
            sayaç, ürettiği çıktıyı geri alamaz. Kaydı hata günlüğüne düşer. */
-        if (!consumeResult.ok) {
-          logAppError(
-            "contracts/turn: ai_turn ledger",
-            `${consumeResult.code} (${consumeResult.reference})`,
-          );
+        if (!runResult.ok) {
+          logAppError("contracts/turn: ai_turn run", `${runResult.code} (${runResult.reference})`);
         }
 
         emit({ type: "done" });
@@ -405,9 +398,9 @@ async function executeTool(params: {
       // kısmi diziyi değil — RPC her sürümü sıfırdan yazar.
       const merged = upsertSections(currentSections, parsed.data.sections, "ai");
 
-      // Kredi düşümü + sürüm yazımı AYNI transaction'da (B6): biri olmadan
+      // Sayaç satırı + sürüm yazımı AYNI transaction'da (B6): biri olmadan
       // diğeri olmaz. version_no de RPC içinde kilitli hesaplanır (B5/yarış).
-      // İlk sürüm "ai_draft" (draft_generate maliyeti), sonrakiler "ai_edit"
+      // İlk sürüm "ai_draft" (draft_generate sayacı), sonrakiler "ai_edit"
       // (bugüne kadarki davranışla birebir aynı ayrım).
       const source = latestVersionNo === 0 ? "ai_draft" : "ai_edit";
       const result = await dbRpc(
@@ -423,17 +416,12 @@ async function executeTool(params: {
       );
 
       if (!result.ok) {
-        // İki etiket BİLEREK ayrı tutuluyor: sistem prompt'u (src/lib/ai/prompts.ts)
-        // tam olarak bu ikisine göre yazılı. Tek bir "db_error" etiketi
-        // verildiğinde model elindeki TEK hata senaryosunu (kredi) uydurup
-        // kullanıcıya "paketinizi yükseltin" diyordu — oysa gerçek hata 42702
-        // (create_contract_version'daki isim çakışması) idi ve bakiye yerindeydi
-        // (2026-09-11). Ham hata + reference kodu dbRpc tarafından zaten sunucu
-        // loguna yazılıyor; modele giden etiket yalnızca "ne söylenmeli"yi seçer.
-        return {
-          output: result.code === "insufficient_credits" ? "insufficient_credits" : "save_failed",
-          isError: true,
-        };
+        // Modele tek bir teknik etiket gider; sistem prompt'u (src/lib/ai/prompts.ts)
+        // ona göre yazılı ve modelin ödeme ya da paket gibi bir sebep uydurmasını
+        // açıkça yasaklıyor — 2026-09-11'de "paketinizi yükseltin" demişti, oysa
+        // gerçek hata 42702 idi. Ham hata + reference kodu dbRpc tarafından
+        // zaten sunucu loguna yazılıyor.
+        return { output: "save_failed", isError: true };
       }
 
       return { output: "ok", updatedSections: merged };

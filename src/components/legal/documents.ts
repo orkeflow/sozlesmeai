@@ -105,8 +105,8 @@ export const TERMS_ARTICLES: readonly LegalArticle[] = [
           "legal.terms.articles.definitions.i4",
           "legal.terms.articles.definitions.i5",
           // i7 ("Paket") kaldırıldı — abonelik kademesi diye bir şey kalmadı.
-          // i6 ("Kredi") kaldırıldı (2026-09-30): yasal metin ödemeyi kredi
-          // diliyle değil "tek bir sözleşmenin PDF'i" olarak anlatıyor.
+          // i6 kaldırıldı (2026-09-30): yasal metin ödemeyi bir birimle
+          // değil "tek bir sözleşmenin PDF'i" olarak anlatıyor.
         ],
       },
     ],
@@ -163,25 +163,29 @@ export const TERMS_ARTICLES: readonly LegalArticle[] = [
     // Çapa (`#plans`) BİLEREK korunuyor: madde kimlikleri dilden bağımsız
     // derin bağlantılardır, paylaşılmış bir /terms#plans linki kırılmamalı.
     // İçerik paket/abonelikten kullanım başına ücrete göre yeniden yazıldı;
-    // metin kredi/bakiye sözcüklerini kullanmaz (2026-09-30). `p4` kaldırıldı,
-    // kalan anahtarlar yeniden numaralanmadı.
+    // metin bakiye sözcüğünü kullanmaz (2026-09-30). `p4` ve `p3`
+    // ("ilk PDF ücretsiz olabilir") kaldırıldı, kalan anahtarlar yeniden
+    // numaralanmadı.
     id: "plans",
     title: "legal.terms.articles.plans.title",
     blocks: [
       { kind: "p", key: "legal.terms.articles.plans.p1" },
       { kind: "p", key: "legal.terms.articles.plans.p2" },
-      { kind: "p", key: "legal.terms.articles.plans.p3" },
       { kind: "p", key: "legal.terms.articles.plans.p5" },
       { kind: "p", key: "legal.terms.articles.plans.p6" },
     ],
   },
   {
     // İade kuralı 2026-09-30'da kendi sayfasına taşındı (`REFUNDS_ARTICLES`,
-    // `/refunds`); bu madde yalnızca oraya yönlendiriyor. Çapa (`#refunds`)
-    // paylaşılmış bağlantılar kırılmasın diye duruyor.
+    // `/refunds`); bu madde oraya yönlendiriyor ve dijital içerik istisnasını
+    // tek cümleyle anıyor. Çapa (`#refunds`) paylaşılmış bağlantılar kırılmasın
+    // diye duruyor.
     id: "refunds",
     title: "legal.terms.articles.refunds.title",
-    blocks: [{ kind: "p", key: "legal.terms.articles.refunds.p1" }],
+    blocks: [
+      { kind: "p", key: "legal.terms.articles.refunds.p1" },
+      { kind: "p", key: "legal.terms.articles.refunds.p2" },
+    ],
   },
   {
     id: "intellectual-property",
@@ -284,6 +288,7 @@ export const PRIVACY_ARTICLES: readonly LegalArticle[] = [
           "legal.privacy.articles.dataCategories.i6",
           "legal.privacy.articles.dataCategories.i7",
           "legal.privacy.articles.dataCategories.i8",
+          "legal.privacy.articles.dataCategories.i9",
         ],
       },
       { kind: "p", key: "legal.privacy.articles.dataCategories.p2" },
@@ -565,37 +570,49 @@ export const ACCEPTABLE_USE_ARTICLES: readonly LegalArticle[] = [
  * İade Politikası — ayrı sayfa (`/refunds`): ödeme sağlayıcısının site
  * incelemesi Koşullar, Gizlilik ve İade'yi gezinmeden erişilen ayrı sayfalar
  * olarak istiyor. Terms'teki `refunds` maddesi buraya yönlendirir.
+ *
+ * Metin sahibin 2026-09-30 metni (`/lawyer` okumasından geçti). SIRA YÜKLÜ:
+ * 3. madde "4. maddede sayılan hâller ve 7. madde" diye numarayla atıf
+ * yapıyor ve numaralar bu dizinin sırasından üretiliyor — madde eklemek ya da
+ * yer değiştirmek o cümleyi de değiştirmeyi gerektirir. Kimlik bloğu yok:
+ * satıcı adı başlığın altındaki satırda (`intro`, `{ownerName}`), iletişim
+ * adresi 5. maddede.
  */
 export const REFUNDS_ARTICLES: readonly LegalArticle[] = [
   {
-    id: "scope",
-    title: "legal.refunds.articles.scope.title",
-    blocks: [
-      { kind: "p", key: "legal.refunds.articles.scope.p1" },
-      { kind: "p", key: "legal.refunds.articles.scope.p2" },
-    ],
+    id: "payment",
+    title: "legal.refunds.articles.payment.title",
+    blocks: [{ kind: "p", key: "legal.refunds.articles.payment.p1" }],
+  },
+  {
+    id: "chargeable",
+    title: "legal.refunds.articles.chargeable.title",
+    blocks: [{ kind: "p", key: "legal.refunds.articles.chargeable.p1" }],
+  },
+  {
+    id: "digital-content",
+    title: "legal.refunds.articles.digitalContent.title",
+    blocks: [{ kind: "p", key: "legal.refunds.articles.digitalContent.p1" }],
   },
   {
     id: "eligibility",
     title: "legal.refunds.articles.eligibility.title",
     blocks: [
       { kind: "p", key: "legal.refunds.articles.eligibility.p1" },
-      { kind: "p", key: "legal.refunds.articles.eligibility.p2" },
-    ],
-  },
-  {
-    id: "delivered-documents",
-    title: "legal.refunds.articles.deliveredDocuments.title",
-    blocks: [
-      { kind: "p", key: "legal.refunds.articles.deliveredDocuments.p1" },
-      { kind: "p", key: "legal.refunds.articles.deliveredDocuments.p2" },
+      {
+        kind: "ul",
+        items: [
+          "legal.refunds.articles.eligibility.i1",
+          "legal.refunds.articles.eligibility.i2",
+          "legal.refunds.articles.eligibility.i3",
+        ],
+      },
     ],
   },
   {
     id: "how-to-request",
     title: "legal.refunds.articles.request.title",
     blocks: [
-      { kind: "p", key: "legal.refunds.articles.request.p1" },
       {
         kind: "ul",
         items: [
@@ -604,21 +621,17 @@ export const REFUNDS_ARTICLES: readonly LegalArticle[] = [
           "legal.refunds.articles.request.i3",
         ],
       },
-      { kind: "p", key: "legal.refunds.articles.request.p2" },
     ],
   },
   {
-    id: "consumer-rights",
-    title: "legal.refunds.articles.consumerRights.title",
-    blocks: [{ kind: "p", key: "legal.refunds.articles.consumerRights.p1" }],
+    id: "abuse",
+    title: "legal.refunds.articles.abuse.title",
+    blocks: [{ kind: "p", key: "legal.refunds.articles.abuse.p1" }],
   },
   {
-    id: "contact",
-    title: "legal.refunds.articles.contact.title",
-    blocks: [
-      { kind: "p", key: "legal.refunds.articles.contact.p1" },
-      ENTITY_CONTACT,
-    ],
+    id: "statutory-rights",
+    title: "legal.refunds.articles.statutoryRights.title",
+    blocks: [{ kind: "p", key: "legal.refunds.articles.statutoryRights.p1" }],
   },
 ];
 

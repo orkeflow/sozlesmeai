@@ -20,8 +20,8 @@ import {
  * bağlamayın.
  *
  * KURALIN TERSİ GEÇERLİ DEĞİL: "onay modalı ⇒ danger buton" demiyor.
- * Yıkıcı olmayan ama geri dönüşü olan bir eylem de (PDF üretimi: kredi düşer
- * ve şekle bağlı bir sözleşmede kullanıcı uyarıyı bir kez okumalı) onay
+ * Yıkıcı olmayan ama geri dönüşü olan bir eylem de (PDF üretimi: ilk PDF
+ * ücretli ve şekle bağlı bir sözleşmede kullanıcı uyarıyı bir kez okumalı) onay
  * isteyebilir. `confirmVariant` bunun için var ve varsayılanı `danger` —
  * yukarıdaki kural bozulmadan kalsın diye.
  */

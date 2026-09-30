@@ -57,9 +57,9 @@ const draftRequestSchema = z.object({
  *    çıktı maliyeti tavanı; 16k'ya sığmayan bir sözleşmeyi bu ürünün tek
  *    seferde üretmemesi gerekiyor.
  *
- * Kredi düşümü AYRI yapılmıyor: `create_contract_version` RPC'si
- * `consume_credits`i kendi transaction'ı içinde çağırıyor, yani "kredi
- * düşüldü ama sürüm yazılamadı" boşluğu yapısal olarak yok.
+ * Sayaç satırı AYRI yazılmıyor: `create_contract_version` RPC'si
+ * `record_contract_operation`ı kendi transaction'ı içinde çağırıyor, yani
+ * "sayıldı ama sürüm yazılamadı" boşluğu yapısal olarak yok.
  */
 export const POST = withApiErrors("contracts/draft", async function POST(
   request: Request,
@@ -177,10 +177,8 @@ export const POST = withApiErrors("contracts/draft", async function POST(
     );
   }
 
-  /* Bakiye kapısı YOK (2026-09-26, PDF'te ödeme): bu işlem ücretsiz ve
-     sıfır bakiyeli bir hesap da kullanabiliyor — ödeme yalnızca PDF'te
-     alınıyor. Sağlayıcı harcamasının tek sınırı yukarıdaki
-     sözleşme başına kota (operation_costs.per_contract_limit). */
+  /* Ödeme kapısı YOK: bu işlem ücretsiz. Sağlayıcı harcamasının tek sınırı
+     yukarıdaki sözleşme başına kota (operation_limits.per_contract_limit). */
 
   // `section_keys` DB'den okunuyor, TS'e kopyalanmıyor — `/suggest`in
   // yaptığının aynısı (suggest/route.ts). Şablondan doğan bir sözleşmede bu
@@ -247,8 +245,8 @@ export const POST = withApiErrors("contracts/draft", async function POST(
     return Response.json({ error: "generic" }, { status: 500 });
   }
 
-  // Kredi düşümü bu RPC'nin İÇİNDE, aynı transaction'da. `version_no = 1`
-  // olduğu için işlem `draft_generate`e eşleniyor (0 kredi) — enum ya da RPC
+  // Sayaç satırı bu RPC'nin İÇİNDE, aynı transaction'da. `version_no = 1`
+  // olduğu için işlem `draft_generate`e eşleniyor — enum ya da RPC
   // değişikliği gerekmiyor.
   const versionResult = await dbRpc(
     "contracts/draft:create_contract_version",

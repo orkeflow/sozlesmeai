@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils";
  * sorumluluğu: `indicatorClassName` ile `bg-ink-800` → `bg-state-warning` →
  * `bg-brand-red-500` geçişi kurulur.
  *
- * NOT: Tek kullanıcısı olan `dashboard/usage-meter.tsx`, aylık kredi tahsisi
- * kavramıyla birlikte kaldırıldı (kullandıkça-öde geçişi). Primitif kitapta
+ * NOT: Tek kullanıcısı olan `dashboard/usage-meter.tsx`, aylık kullanım
+ * tahsisi kavramıyla birlikte kaldırıldı (kullandıkça-öde geçişi). Primitif kitapta
  * ve /style-guide'da duruyor; şu an ekranlarda kullanılmıyor.
  */
 function Progress({

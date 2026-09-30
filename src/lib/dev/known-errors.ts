@@ -101,14 +101,14 @@ export const KNOWN_ERRORS: readonly KnownError[] = [
       "rota globu değişmiş olabilir.",
   },
   {
-    id: "provider-out-of-credit",
+    id: "provider-out-of-balance",
     test: /credit balance is too low|credit_balance/i,
     solution:
       "Anthropic hesabında **bakiye yok** (`400 credit balance is too low`). Kod, tool şeması ya " +
       "da prompt hatası değil: istek şema değerlendirilmeden önce reddediliyor, dolayısıyla bu " +
       "hata adaptör hakkında hiçbir şey kanıtlamaz. Çözüm hesabı fonlamak. NOT: 2026-09-18'den " +
       "beri BEŞ LLM yolu da bu tek hesaba bağlı (cross-provider yedekleme kaldırıldı), yani " +
-      "bakiye bitince sohbet, görüşme, taslak, risk kontrolü ve madde önerisi aynı anda durur.",
+      "bakiye bitince sohbet, görüşme, taslak, tutarlılık kontrolü ve madde önerisi aynı anda durur.",
   },
   {
     id: "pg-42702-ambiguous-column",
@@ -119,17 +119,6 @@ export const KNOWN_ERRORS: readonly KnownError[] = [
       "başvurursan 42702 fırlar. Kolonu nitele (`cv.version_no`), OUT adını DEĞİŞTİRME — " +
       "PostgREST yanıt şekli ve zod şemaları ona bağlı. `create_contract_version` tam olarak " +
       "bu yüzden üç gün boyunca her çağrıda patlamıştı.",
-  },
-  {
-    id: "pg-23514-balance-nonneg",
-    test: /workspace_credits_balance_nonneg|\b23514\b/i,
-    solution:
-      "CHECK ihlali. `workspace_credits.balance >= 0` ise sebep büyük ihtimalle `ON CONFLICT`: " +
-      "Postgres CHECK'i **teklif edilen tuple üzerinde**, çakışma çözülmeden önce değerlendirir, " +
-      "yani negatif bir `amount` `(workspace_id, -1)` olarak test edilip patlar. Doğrusu " +
-      "`tg_credit_ledger_apply()`'deki iki adımlı biçim: önce satırı var et " +
-      "(`values (workspace_id, 0) on conflict do nothing`), sonra `UPDATE`. Gerçek bir bakiye " +
-      "aşımına buradan ulaşılmaz — `consume_credits` önce `insufficient_credits` (P0001 → 402) atar.",
   },
   {
     id: "pg-42p17-rls-recursion",
@@ -181,7 +170,7 @@ export const KNOWN_ERRORS: readonly KnownError[] = [
     id: "pg-42501-insufficient-privilege",
     test: /\b42501\b|append_only|immutable_column/i,
     solution:
-      "Yetki reddi. `append_only` ise ekle-yalnız bir denetim tablosuna (`credit_ledger`, " +
+      "Yetki reddi. `append_only` ise ekle-yalnız bir tabloya (`contract_operation_runs`, " +
       "`workspace_activity`, `admin_audit_log`) UPDATE/DELETE/TRUNCATE denendi — bu kasıtlı, " +
       "düzeltme mantığı değiştirmekle olur, tetikleyiciyi kapatmakla değil. `immutable_column` " +
       "ise değiştirilemez bir kolona yazılıyor. Yoksa RLS politikası ya da grant eksik: " +

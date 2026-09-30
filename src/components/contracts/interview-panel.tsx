@@ -73,8 +73,7 @@ function fieldLabel(
   field: ReadinessField,
 ): string {
   // Model registry'nin tanımadığı bir alan kimliği üretebilir; o zaman ham
-  // kimliğe düşülür (src/lib/credits/reasons.ts'teki isKnownReason ile aynı
-  // gerekçe: izin listesi asla eksiksiz olamaz).
+  // kimliğe düşülür: izin listesi asla eksiksiz olamaz.
   if (!field.labelKey) return field.id;
   return t(field.labelKey as InterviewMessageKey);
 }

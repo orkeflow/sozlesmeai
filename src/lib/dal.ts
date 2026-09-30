@@ -95,23 +95,9 @@ export const getWorkspaceContext = cache(async () => {
   const matched = workspaces.find((w) => w.id === requested);
   const active = matched ?? workspaces.find((w) => w.isPersonal) ?? workspaces[0];
 
-  const supabase = await createClient();
-
-  // Paket/abonelik yok (20260910120000_pay_as_you_go.sql): tek okunacak şey
-  // cüzdan bakiyesi. `maybeSingle` bilinçli — workspace_credits satırı ilk
-  // harcamada consume_credits tarafından yaratılır, o ana kadar yoktur.
-  const { data: credits, error: creditsError } = await supabase
-    .from("workspace_credits")
-    .select("balance")
-    .eq("workspace_id", active.id)
-    .maybeSingle();
-
-  if (creditsError) throw new DbError("dal:getWorkspaceContext", creditsError);
-
   return {
     workspace: active,
     workspaces,
-    credits: { balance: credits?.balance ?? 0 },
   };
 });
 
@@ -251,38 +237,34 @@ export const getContractFormRequirement = cache(async (code: string | null) => {
 });
 
 /**
- * PDF'in kredi maliyeti — `operation_costs.credits`.
+ * Sözleşmenin PDF'i ödenmiş mi — `contract_payments` (2026-09-30).
  *
- * RAKAM İSTEMCİYE KOPYALANMIYOR, okunuyor. 10 ve 3 bir ürün politikası ve
- * 20260907160000'den beri VERİ olarak yaşıyor: değiştirmek bir migration,
- * bir deploy değil. Bunu TS'e sabit yazmak, onay diyaloğundaki "kaç kredi
- * düşecek" cümlesinin bir migration'dan sonra sessizce yalan söylemesi
- * demek olurdu — ve o cümle kullanıcının parasıyla ilgili.
+ * Ödenmiş (iade edilmemiş) bir satır varsa sonraki PDF'ler ücretsizdir;
+ * yoksa PDF isteği 402 alır ve ekran onay + ödeme adımını açar. Bu okuma
+ * yalnızca ekrandaki ücret cümlesini seçmek için: kapı PDF rotasında.
  *
- * `operation_costs_select` politikası `using (true)`, yani bu okuma için ek
- * bir yetki yüzeyi açılmıyor; tablo zaten `authenticated`a açık.
- *
- * FIRLATMIYOR ve `null` dönebiliyor — getContractFormRequirement /
- * getContractInterview ile aynı gerekçe: bu da sözleşme ekranının
- * `Promise.all`'ı içinde ve kaybedilen şey bir cümledeki rakam, kazanılan şey
- * ekranın ayakta kalması. Çağıran `null` gelirse ücret cümlesini hiç
- * göstermez; eksik bir uyarı, yanlış bir rakamdan iyidir.
+ * FIRLATMIYOR — sözleşme ekranının `Promise.all`'ı içinde (bkz.
+ * getContractInterview). Hata olursa `false`: en kötü ihtimalle ödenmiş bir
+ * sözleşmede "ücret bu adımda alınır" cümlesi görünür; kapı yine doğru karar
+ * verir.
  */
-export const getOperationCredits = cache(async (operation: string) => {
+export const getContractPaid = cache(async (contractId: string) => {
   await verifySession();
   const supabase = await createClient();
 
   const { data, error } = await supabase
-    .from("operation_costs")
-    .select("credits")
-    .eq("operation", operation)
+    .from("contract_payments")
+    .select("id")
+    .eq("contract_id", contractId)
+    .eq("status", "paid")
+    .limit(1)
     .maybeSingle();
 
   if (error) {
-    logAppError("dal: getOperationCredits", error.code, error.message);
-    return null;
+    logAppError("dal: getContractPaid", error.code, error.message);
+    return false;
   }
-  return data?.credits ?? null;
+  return data !== null;
 });
 
 export const getArchivedContracts = cache(async (workspaceId: string, limit = 50) => {
@@ -298,21 +280,6 @@ export const getArchivedContracts = cache(async (workspaceId: string, limit = 50
     .limit(limit);
 
   if (error) throw new DbError("dal:getArchivedContracts", error);
-  return data ?? [];
-});
-
-export const getCreditLedger = cache(async (workspaceId: string, limit = 20) => {
-  await verifySession();
-  const supabase = await createClient();
-
-  const { data, error } = await supabase
-    .from("credit_ledger")
-    .select("id, entry_type, amount, reason, created_at")
-    .eq("workspace_id", workspaceId)
-    .order("created_at", { ascending: false })
-    .limit(limit);
-
-  if (error) throw new DbError("dal:getCreditLedger", error);
   return data ?? [];
 });
 
@@ -413,58 +380,6 @@ export const getContractFindings = cache(async (contractId: string) => {
 
   if (error) throw new DbError("dal:getContractFindings", error);
   return data ?? [];
-});
-
-/**
- * Son `windowDays` gün içinde harcanan kredi. Cüzdan modelinde "bu ay" diye
- * bir dönem yok (aylık yenileme kalktı), o yüzden pencere gün cinsinden verilir.
- *
- * Filtre veritabanında yapılır: eskiden dashboard bunu getCreditLedger'ın
- * VARSAYILAN 20 SATIRLIK sayfasından hesaplıyordu, yani 20 hareketten eski
- * harcamalar sessizce toplama girmiyordu.
- */
-export const getCreditsSpent = cache(async (workspaceId: string, windowDays: number) => {
-  await verifySession();
-  const supabase = await createClient();
-
-  const since = new Date(Date.now() - windowDays * 24 * 60 * 60 * 1000).toISOString();
-
-  const { data, error } = await supabase
-    .from("credit_ledger")
-    .select("amount")
-    .eq("workspace_id", workspaceId)
-    .eq("entry_type", "consume")
-    .gte("created_at", since);
-
-  if (error) throw new DbError("dal:getCreditsSpent", error);
-  return (data ?? []).reduce((sum, row) => sum + Math.abs(row.amount), 0);
-});
-
-/** Son 8 hafta için işaretli/nötr seri — §7.3 tek kırmızı vurgu grafiği. */
-export const getCreditSeries = cache(async (workspaceId: string) => {
-  const ledger = await getCreditLedger(workspaceId, 500);
-
-  const weeks: { weekStart: Date; consumed: number }[] = [];
-  const now = new Date();
-  for (let i = 7; i >= 0; i--) {
-    const weekStart = new Date(now);
-    weekStart.setDate(weekStart.getDate() - i * 7 - weekStart.getDay());
-    weekStart.setHours(0, 0, 0, 0);
-    weeks.push({ weekStart, consumed: 0 });
-  }
-
-  for (const entry of ledger) {
-    if (entry.entry_type !== "consume") continue;
-    const created = new Date(entry.created_at);
-    for (let i = weeks.length - 1; i >= 0; i--) {
-      if (created >= weeks[i].weekStart) {
-        weeks[i].consumed += Math.abs(entry.amount);
-        break;
-      }
-    }
-  }
-
-  return weeks.map((w) => ({ weekStart: w.weekStart.toISOString(), consumed: w.consumed }));
 });
 
 export const getWorkspaceActivity = cache(async (workspaceId: string, limit = 12) => {

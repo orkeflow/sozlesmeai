@@ -21,7 +21,6 @@ export default async function AdminUsersPage({ params }: PageProps<"/[locale]/ad
             <TableHead>{t("table.email")}</TableHead>
             <TableHead>{t("table.locale")}</TableHead>
             <TableHead>{t("table.joined")}</TableHead>
-            <TableHead>{t("table.balance")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -31,11 +30,6 @@ export default async function AdminUsersPage({ params }: PageProps<"/[locale]/ad
               <TableCell>{user.email}</TableCell>
               <TableCell className="uppercase">{user.locale}</TableCell>
               <TableCell data-numeric>{new Date(user.createdAt).toLocaleDateString()}</TableCell>
-              {/* Tire = satır, sayfaya bakan admin'in kendisi. Ondan ücret
-                  alınmadığı için bakiyesi bir sınır değil; sayı basmak onu
-                  başkalarınınkiyle aynı anlamda gösterirdi. Aynı işaret
-                  src/lib/admin/audit.ts'teki actorLabel'da da kullanılıyor. */}
-              <TableCell data-numeric>{user.balance ?? "—"}</TableCell>
             </TableRow>
           ))}
         </TableBody>

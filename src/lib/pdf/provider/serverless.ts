@@ -33,8 +33,8 @@ import { PdfRenderError, type PdfProvider, type PdfRenderRequest, type PdfRender
  *
  * O yüzden burada model dürüstçe basit: İSTEK BAŞINA AÇ, İSTEK BİTİNCE KAPAT.
  * Bedeli PDF başına ~3-5 sn soğuk başlangıç. Kabul edilebilir, çünkü PDF
- * sözleşme başına BİR kez üretiliyor (`pdf:<contract_id>` idempotency anahtarı)
- * ve kredi render'dan SONRA düşüyor — render patlarsa kullanıcı para kaybetmez.
+ * sözleşme başına genellikle BİR kez üretiliyor ve ödenmiş bir sözleşmede
+ * render patlarsa kullanıcı hiçbir şey kaybetmeden tekrar dener.
  *
  * ─── ALTBİLGİ FONTU: PAKETİN KENDİSİ ÇÖZÜYOR ───
  *

@@ -2,7 +2,7 @@
  * Hazır sözleşme şablonlarının yapısal bütünlüğünü denetler.
  *
  * `check-i18n` / `check-pdf` / `check-seo` ailesinin sözleşme METNİ üyesi:
- * düz Node, uygulama yok, DB yok, ağ yok, kredi yok. `contract-lawyer`
+ * düz Node, uygulama yok, DB yok, ağ yok, ödeme yok. `contract-lawyer`
  * ajanının her koşuda İLK çalıştırdığı kapı budur.
  *
  * Denetlediği değişmezler bugüne kadar yalnızca yorum satırlarında yazılıydı:

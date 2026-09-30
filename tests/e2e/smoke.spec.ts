@@ -13,6 +13,9 @@ const PUBLIC_ROUTES = [
   "/tr/contact",
   "/tr/terms",
   "/tr/privacy",
+  "/tr/acceptable-use",
+  "/tr/refunds",
+  "/en/refunds",
   "/tr/login",
   "/tr/signup",
 ];
@@ -48,6 +51,29 @@ test.describe("Açık yüzey", () => {
     const body = await res.text();
     // GEO'nun taşıyıcısı bu liste: imza, dilekçe ve şekle bağlı türler.
     expect(body.toLowerCase()).toContain("imza");
+  });
+
+  test("footer'daki dört yasal bağlantı açılıyor", async ({ page }) => {
+    await page.goto("/tr");
+    const footer = page.locator("footer");
+    for (const [name, href] of [
+      ["Gizlilik", "/tr/privacy"],
+      ["Kullanım koşulları", "/tr/terms"],
+      ["Kabul edilebilir kullanım", "/tr/acceptable-use"],
+      ["İade politikası", "/tr/refunds"],
+    ] as const) {
+      const link = footer.getByRole("link", { name, exact: true });
+      await expect(link).toHaveAttribute("href", href);
+      const response = await page.request.get(href);
+      expect(response.status(), href).toBe(200);
+    }
+  });
+
+  test("iade politikası satıcıyı ve tarihi başlığın altında söylüyor", async ({ page }) => {
+    await page.goto("/tr/refunds");
+    await expect(
+      page.getByText("Seccat Buğra Aygün tarafından işletilen SözleşmeAI için geçerlidir. Son güncelleme: 30 Eylül 2026."),
+    ).toBeVisible();
   });
 
   test("landing'de tek bir birincil kırmızı CTA var (design.md §3)", async ({ page }) => {

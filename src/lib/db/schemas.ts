@@ -15,18 +15,12 @@ export const shareTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{22,128}$/);
 
 export const idempotencyKeySchema = z.string().min(8).max(200);
 
-export const addCreditsSchema = z.object({
-  workspaceId: uuidSchema,
-  amount: z.int().min(1).max(1_000_000),
-});
-
 /** RPC dönüş şekilleri — dbRpc'nin ikinci doğrulama katmanı. */
 export const createContractVersionResultSchema = z
   .array(
     z.object({
       version_id: z.uuid(),
       version_no: z.number().int(),
-      balance: z.number().int(),
     }),
   )
   .length(1);
@@ -46,9 +40,12 @@ export const contractOperationQuotaResultSchema = z
   )
   .max(1);
 
-export const consumeCreditsResultSchema = z.number().int();
+/** `returns void` RPC'leri (record_contract_operation, mark_pdf_delivered) —
+ *  PostgREST gövdesi boş, supabase-js `null` döndürür. */
+export const voidRpcResultSchema = z.null().or(z.literal("")).or(z.undefined());
 
-export const adminAddCreditsResultSchema = z.number().int();
+/** `record_pdf_consent` — yeni onay satırının kimliği. */
+export const recordPdfConsentResultSchema = z.uuid();
 
 export const sharedContractResultSchema = z
   .array(

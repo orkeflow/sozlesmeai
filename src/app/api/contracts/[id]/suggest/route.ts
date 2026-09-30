@@ -14,8 +14,8 @@ import { sectionsSchema } from "@/lib/contracts/schema";
 import { routing } from "@/i18n/routing";
 import {
   uuidSchema,
-  consumeCreditsResultSchema,
   contractOperationQuotaResultSchema,
+  voidRpcResultSchema,
 } from "@/lib/db/schemas";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
@@ -45,8 +45,8 @@ const suggestRequestSchema = z.object({
  *     isimlendirme icat etmez (bkz. 20260912100000_template_contract_types).
  *   - İstek gövdesi locale taşır: öneri metni BELGEYE girecek, sözleşmenin
  *     dilinde olmak zorunda.
- *   - Kredi düşümünden sonra başarısız olabilecek bir yazma adımı YOK
- *     (öneriler kalıcılaşmıyor), bu yüzden `refund_credits` dalı da yok.
+ *   - Sayaç satırından sonra başarısız olabilecek bir yazma adımı YOK
+ *     (öneriler kalıcılaşmıyor).
  *
  * Öneriyi taslağa yazan yol burası değil: kullanıcı kartta "ekle" dediğinde
  * `applySuggestionAction` (src/actions/contracts.ts) çalışır.
@@ -128,11 +128,6 @@ export const POST = withApiErrors("contracts/suggest", async function POST(
     standardSectionKeys = contractType?.section_keys ?? [];
   }
 
-  // Öneri üretimi 0 kredi (ücret PDF'te düşüyor), o yüzden kapı PDF'in
-  // işlemini sorar — turn/review rotalarındakiyle aynı gerekçe: sıfır bakiyeli
-  // bir hesabın sınırsız LLM token'ı yakmasını engellemek. Kapı "çıktının
-  // parası ödenebilecek mi" diye sorar, bu işlemin maliyetini değil. Tek
-  // fiyatta sorulan işlem `pdf_generate` (5 kredi).
   /* Sözleşme başına çalıştırma sınırı — gerekçe için bkz. review/route.ts. */
   const quotaResult = await dbRpc(
     "contracts/suggest:quota",
@@ -152,10 +147,8 @@ export const POST = withApiErrors("contracts/suggest", async function POST(
     );
   }
 
-  /* Bakiye kapısı YOK (2026-09-26, PDF'te ödeme): bu işlem ücretsiz ve
-     sıfır bakiyeli bir hesap da kullanabiliyor — ödeme yalnızca PDF'te
-     alınıyor. Sağlayıcı harcamasının tek sınırı yukarıdaki
-     sözleşme başına kota (operation_costs.per_contract_limit). */
+  /* Ödeme kapısı YOK: bu işlem ücretsiz. Sağlayıcı harcamasının tek sınırı
+     yukarıdaki sözleşme başına kota (operation_limits.per_contract_limit). */
 
   let suggestions: SuggestionInput[] = [];
   try {
@@ -193,21 +186,18 @@ export const POST = withApiErrors("contracts/suggest", async function POST(
     return Response.json({ error: "generic" }, { status: 500 });
   }
 
-  // LLM BAŞARILI oldu — 0 maliyetli de olsa denetim izi için defter satırı
-  // yazılır (CLAUDE.md "Billing model"). Bundan sonra başarısız olabilecek
-  // bir kalıcılaştırma adımı yok, o yüzden telafi (refund) dalı da yok.
-  const consumeResult = await dbRpc(
-    "contracts/suggest:consume_credits",
+  // LLM BAŞARILI oldu — kota sayacının satırı yazılır (CLAUDE.md "Billing model").
+  const runResult = await dbRpc(
+    "contracts/suggest:record_contract_operation",
     () =>
-      supabase.rpc("consume_credits", {
-        p_workspace_id: contract.workspace_id,
-        p_operation: "ai_suggest",
+      supabase.rpc("record_contract_operation", {
         p_contract_id: contractId,
+        p_operation: "ai_suggest",
         p_idempotency_key: crypto.randomUUID(),
       }),
-    consumeCreditsResultSchema,
+    voidRpcResultSchema,
   );
-  if (!consumeResult.ok) return dbResultToResponse(consumeResult);
+  if (!runResult.ok) return dbResultToResponse(runResult);
 
   return Response.json({ suggestions });
 });

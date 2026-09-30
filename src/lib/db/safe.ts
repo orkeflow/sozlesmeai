@@ -32,7 +32,7 @@ export async function dbQuery<T>(
 /**
  * `.rpc(...)` çağrısı için aynısı, ARTI dönüş şeklinin Zod ile doğrulanması
  * — RPC'lerimiz artık satır/skaler döndürüyor (create_contract_version,
- * consume_credits vb.), DB'den gelen şekil de sınırda doğrulanır.
+ * contract_operation_quota vb.), DB'den gelen şekil de sınırda doğrulanır.
  */
 export async function dbRpc<T>(
   scope: string,
@@ -60,7 +60,6 @@ const STATUS_BY_CODE: Record<PublicErrorCode, number> = {
   not_found: 404,
   conflict: 409,
   invalid_input: 400,
-  insufficient_credits: 402,
   generic: 500,
 };
 

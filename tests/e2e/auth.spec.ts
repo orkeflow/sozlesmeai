@@ -6,8 +6,8 @@ import { expect, test } from "@playwright/test";
  * İkinci adım Supabase GoTrue'ya GERÇEK bir istek atar (var olmayan bir
  * hesapla), sağlayıcı maliyeti sıfırdır. Oturum açan bir test yok: bu depoda
  * paylaşılabilir bir test hesabı tutulmuyor ve kayıt e-posta doğrulaması
- * açıkken (2026-09-17'de doğrulandı) test içinde hesap açmak kredi basardı —
- * `credit_ledger` append-only, basılan kredi geri alınamaz.
+ * açıkken (2026-09-17'de doğrulandı) test içinde hesap açmak canlı veritabanına
+ * silinemeyen kayıtlar bırakırdı (append-only etkinlik ve sayaç tabloları).
  */
 test.describe("Kimlik doğrulama", () => {
   test("boş gönderim ve yanlış kimlik (plan 06)", async ({ page }) => {
@@ -35,7 +35,7 @@ test.describe("Kimlik doğrulama", () => {
     await expect(page.getByRole("heading", { name: "Giriş yap" })).toBeVisible();
 
     // Panel içeriğinden hiçbir iz olmamalı.
-    await expect(page.getByText("Kredi bakiyesi")).toHaveCount(0);
+    await expect(page.getByText("Toplam sözleşme")).toHaveCount(0);
     await expect(page.getByRole("navigation")).toHaveCount(0);
   });
 

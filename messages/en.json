@@ -167,7 +167,7 @@
       },
       "riskCheck": {
         "title": "Consistency check",
-        "body": "Mismatched party names, conflicting dates, payment schedules that don't add up, and empty critical fields are flagged."
+        "body": "Differences in party names, conflicting dates, payment schedules that do not add up and empty required fields are flagged. This is a consistency check, not a legal assessment."
       },
       "versions": {
         "title": "Version history",
@@ -201,7 +201,8 @@
       }
     },
     "cta": "Try it free",
-    "ctaNote": "Signing up, the interview, drafting, editing and the consistency check are free. You pay only when you download the PDF, and later PDFs of the same contract are free. You can also try the product in the demo above, without an account."
+    "ctaNote": "Signing up, the interview, drafting, editing and the consistency check are free. You pay only when you download the PDF, and later PDFs of the same contract are free. You can also try the product in the demo above, without an account.",
+    "paddleNote": "Payments are taken through Paddle. No refund is made once the PDF has been downloaded. A full refund is made in case of a technical error or a duplicate payment. <link>Refund Policy</link>"
   },
   "trust": {
     "title": "Control stays with you",
@@ -242,13 +243,9 @@
         "question": "Which contract types are supported?",
         "answer": "There are ready-made templates for rental, employment, confidentiality (NDA) and services. Fill one in and the contract is created. If none of them fits, describe what you need instead: the system suggests a type, and you can accept or change that suggestion. Both routes cost the same and both include the AI features."
       },
-      "credits": {
+      "payment": {
         "question": "When am I charged?",
         "answer": "Chatting, generating a draft, editing and the consistency check are all free. You pay only when you download the contract's PDF: one price per contract, whichever way it was prepared. Further PDFs of the same contract are not charged again."
-      },
-      "team": {
-        "question": "Can I use this with my team?",
-        "answer": "Contracts belong to a workspace, not to a person. In a shared workspace members work according to their role, and everyone only reaches the data they are authorised for."
       }
     }
   },
@@ -343,6 +340,10 @@
       "termsLink": "Terms of Use",
       "acceptableUseLink": "Acceptable Use Policy"
     },
+    "whoOperates": {
+      "title": "Who operates SözleşmeAI?",
+      "body": "SözleşmeAI is a software product independently developed and operated by {ownerName}. It is not a law firm and does not provide legal advice. Contact: destek@sozlesmeai.com"
+    },
     "cta": {
       "title": "Try it yourself",
       "body": "The shortest way to explain what the product does is to produce a draft. Describe what you need in a few sentences, or fill in a ready-made template.",
@@ -405,6 +406,7 @@
       "backToIndex": "Back to all articles"
     },
     "disclaimer": "This article is for general information only. It is not legal advice and does not guarantee any contract's validity. For questions specific to your situation, consult a legal professional.",
+    "infoBox": "This article is for general information only and is not legal advice.",
     "cta": {
       "demo": {
         "note": "For lease and service contracts you can try the live demo without an account and watch the draft take shape on an A4 document.",
@@ -426,6 +428,7 @@
       "commercialCta": "See how AI-assisted contract drafting works"
     },
     "disclaimer": "This guide is for general information only. It is not legal advice and does not guarantee any contract's validity. For questions specific to your situation, consult a legal professional.",
+    "infoBox": "This article is for general information only and is not legal advice.",
     "detail": {
       "faqTitle": "Frequently asked questions",
       "relatedTitle": "Related guides",
@@ -962,7 +965,7 @@
           "title": "AI output and user responsibility",
           "p1": "Every output produced in the Service is a draft and is subject to the User's approval. Outputs are editable, and no text is treated as final until the User approves it.",
           "p2": "The system does not invent information it has not been given. Fields that remain missing or ambiguous are marked explicitly in the text, and resolving those markers is the User's responsibility.",
-          "p3": "The consistency check offered by the Service is an automated review intended to draw attention to possible issues. It is not a legal opinion, it does not claim to identify every inconsistency or risk, and it does not confirm the validity of the text.",
+          "p3": "The consistency check offered by the Service is an automated review intended to draw attention to possible issues. It is not a legal opinion, it does not claim to identify every inconsistency in the text, and it does not confirm the validity of the text.",
           "p4": "Language models can produce output that is incorrect, incomplete or unsuited to the context. Reviewing the generated text, verifying its accuracy and deciding whether to use it rest with the User."
         },
         "acceptableUse": {
@@ -980,14 +983,14 @@
         "plans": {
           "title": "Fees",
           "p1": "The Service is charged per use rather than by subscription. A single unit fee applies regardless of how the contract was prepared. The applicable unit fee is published on the Service's pricing page, which forms an annex to these Terms. Fees are denominated in US dollars.",
-          "p2": "Creating, editing and consistency-checking a contract draft is not charged. The chargeable operation is generating the contract's PDF document. Each payment corresponds to generating the PDF document of a single contract. Payment is taken when the PDF is generated; later PDFs of the same contract are free of charge.",
-          "p3": "The PDF of the first contract may be free of charge; this is not a commitment.",
+          "p2": "Preparing, editing, previewing and consistency-checking a contract draft is not charged. The only chargeable operation is generating a contract's PDF document for the first time; payment is taken through Paddle at that stage. Each payment corresponds to a single contract. Later PDF documents of the same contract are free of charge.",
           "p5": "The Company reserves the right to change the unit fee; such a change does not affect contracts that have already been paid for. For Users who qualify as consumers, the rights of withdrawal and refund arising under the Turkish Consumer Protection Act No. 6502 and related legislation are reserved.",
           "p6": "Purchases of the Service are made through Paddle.com, the Company's online reseller. Paddle.com Market Limited and, depending on the buyer's country, its group companies (“Paddle”) act as the Merchant of Record for those purchases: Paddle collects the payment, calculates and collects applicable taxes, and issues the invoice or receipt for the transaction. Card details are collected directly by Paddle; they are neither processed nor stored by the Company. In addition to these Terms, purchases are subject to Paddle's Buyer Terms (paddle.com/legal/buyer-terms)."
         },
         "refunds": {
           "title": "Refund policy",
-          "p1": "The conditions that apply to refund and withdrawal requests are set out in the Refund Policy, which forms an integral part of these Terms."
+          "p1": "The conditions that apply to refund and withdrawal requests are set out in the Refund Policy, which forms an integral part of these Terms.",
+          "p2": "Once the PDF has been downloaded, no refund is made because of the digital content exception. The exceptions and details are set out in the Refund Policy."
         },
         "ip": {
           "title": "Intellectual property",
@@ -1088,38 +1091,40 @@
     "refunds": {
       "title": "Refund Policy",
       "metaDescription": "When the fee paid on SözleşmeAI is refunded, what applies once the PDF document has been delivered, and how to send a refund request through Paddle or by email.",
-      "intro": "This policy sets out when and how the fee paid for the Service is refunded. It forms an integral part of the Terms of Use.",
+      "intro": "Applies to {tradeName}, operated by {ownerName}. Last updated: 30 September 2026.",
       "articles": {
-        "scope": {
-          "title": "Scope and seller",
-          "p1": "This policy applies to the fee paid for generating a contract's PDF document on the Service. Creating, editing and consistency-checking a draft is not charged, so no refund arises for those operations.",
-          "p2": "Purchases of the Service are made through Paddle.com (“Paddle”), the Company's online reseller, which acts as the Merchant of Record for the purchase. Because Paddle collects the payment, refunds are also made by Paddle; this policy applies together with Paddle's Buyer Terms (paddle.com/legal/buyer-terms) and Refund Policy (paddle.com/legal/refund-policy)."
+        "payment": {
+          "title": "Payment and seller",
+          "p1": "Purchases are made through Paddle.com Market Limited and its group companies (\"Paddle\"). As the Merchant of Record, Paddle collects the payment, applies taxes and issues the invoice. Refunds are also made by Paddle. This policy applies together with Paddle's Buyer Terms and Paddle's Refund Policy."
+        },
+        "chargeable": {
+          "title": "The chargeable operation",
+          "p1": "Preparing and editing a draft is free of charge. A fee is charged only when a contract's PDF document is generated for the first time. Later PDFs of the same contract are free of charge."
+        },
+        "digitalContent": {
+          "title": "Digital content exception",
+          "p1": "The product purchased is a digital PDF document that is generated and delivered immediately after payment. You acknowledge that, before payment, you consented to the immediate delivery of the document and that you therefore lose your right of withdrawal. Subject to the cases listed in section 4 and to section 7, no refund is made once the PDF document has been generated and downloaded."
         },
         "eligibility": {
-          "title": "When a refund may be requested",
-          "p1": "If payment has been completed but the PDF could not be generated or could not be delivered because of a technical error, a refund may be requested within 14 days of the payment date.",
-          "p2": "In that case the fee paid is refunded in full."
-        },
-        "deliveredDocuments": {
-          "title": "Delivered documents",
-          "p1": "The PDF document is digital content that is generated and delivered to the User immediately in electronic form.",
-          "p2": "Once a document has been generated and delivered to the User, no refund is made for that document, to the extent the applicable legislation and Paddle's Refund Policy allow."
+          "title": "When a refund is made",
+          "p1": "The payment is refunded in full in the following cases:",
+          "i1": "Payment was completed but the PDF could not be generated or could not be delivered because of a technical error",
+          "i2": "More than one payment was taken for the same operation",
+          "i3": "The PDF has never been downloaded and no more than 14 days have passed since the payment date"
         },
         "request": {
           "title": "How to request a refund",
-          "p1": "A refund request is sent in one of the following ways.",
-          "i1": "Through the support link in the receipt that Paddle sends by email.",
-          "i2": "At paddle.net, using the “Request refund” option.",
-          "i3": "By writing to the email address in the “Contact” article below, stating the payment date and the contract concerned.",
-          "p2": "Under Paddle's Refund Policy, an approved refund is made to the payment method used where possible, and within fourteen days of approval."
+          "i1": "Through the support link in Paddle's receipt email",
+          "i2": "At paddle.net, using \"Request refund\"",
+          "i3": "By emailing destek@sozlesmeai.com, stating the payment date and the contract concerned"
         },
-        "consumerRights": {
-          "title": "Consumer rights",
-          "p1": "This policy does not limit the rights that Users who qualify as consumers have under the applicable legislation, in particular the right of withdrawal and their rights where the service is not performed at all or is performed defectively."
+        "abuse": {
+          "title": "Abuse",
+          "p1": "Paddle reserves the right to refuse requests where fraud or clear abuse is suspected."
         },
-        "contact": {
-          "title": "Contact",
-          "p1": "The Company's contact details for questions and refund requests relating to this policy are set out below."
+        "statutoryRights": {
+          "title": "Statutory rights",
+          "p1": "This policy does not limit the rights you have under consumer legislation that cannot be excluded."
         }
       }
     },
@@ -1140,10 +1145,11 @@
           "i2": "Contact data: email address.",
           "i3": "Security data: session information, an irreversible hash of your password, and server access logs.",
           "i4": "User content: the instructions and chat messages you enter, the text of the contract sections produced, the versions retained on every edit, and the PDF files generated.",
-          "i5": "Transaction and usage records: credit entries, workspace activity records and audit logs of administrator actions.",
+          "i5": "Transaction and usage records: the number of times AI operations have been run for each contract, workspace activity records and audit logs of administrator actions.",
           "i6": "Preference data: interface language and the workspace you last used.",
           "i7": "Consent records: the time at which you accepted the Terms of Use and this Privacy Policy.",
           "i8": "Contact form data: the name, email address and message you send through the contact form; an irreversible hash of your IP address is kept briefly to prevent abuse.",
+          "i9": "Payment and consent records: payment records received from Paddle (transaction number, paid or refunded status and the relevant dates; no card details) and the record of the consent concerning the right of withdrawal that you give before payment (user, contract, time of consent, version of the text consented to and the Paddle transaction number).",
           "p2": "The Service is not intended to collect special categories of personal data. We recommend not entering such data into contract texts; the content you enter remains under your control."
         },
         "collection": {
@@ -1156,7 +1162,7 @@
           "p1": "Your personal data is processed for the following purposes, on the legal bases indicated.",
           "i1": "Creating the account, authenticating you and providing the Service — necessary for entering into and performing the contract (KVKK art. 5/2-c; GDPR art. 6(1)(b)).",
           "i2": "Preparing, editing and versioning contract drafts and producing PDF output — performance of the contract (KVKK art. 5/2-c; GDPR art. 6(1)(b)).",
-          "i3": "Tracking credit usage and keeping the records that underpin billing — performance of the contract and compliance with a legal obligation (KVKK art. 5/2-c and 5/2-ç; GDPR art. 6(1)(b) and 6(1)(c)).",
+          "i3": "Matching payments to the contract concerned, applying per-contract operation limits and assessing refund requests — performance of the contract and compliance with a legal obligation (KVKK art. 5/2-c and 5/2-ç; GDPR art. 6(1)(b) and 6(1)(c)). Keeping the record of the consent concerning the right of withdrawal — establishment, exercise or protection of a right (KVKK art. 5/2-e; GDPR art. 6(1)(f)).",
           "i4": "Keeping the Service secure, preventing misuse and diagnosing faults — legitimate interests (KVKK art. 5/2-f; GDPR art. 6(1)(f)).",
           "i5": "Meeting statutory retention and disclosure obligations — compliance with a legal obligation (KVKK art. 5/2-ç; GDPR art. 6(1)(c)).",
           "i6": "Sending service messages that are necessary for the Service — performance of the contract (KVKK art. 5/2-c; GDPR art. 6(1)(b)).",
@@ -1193,7 +1199,7 @@
           "title": "Retention periods",
           "p1": "Your personal data is retained for as long as your account is open and the data is needed to provide the Service.",
           "p2": "You can archive your contracts. Archiving removes a record from your lists; it does not mean the data is deleted. Earlier versions of a contract, the chat history and the generated PDF files are unaffected by archiving.",
-          "p3": "Credit entries, workspace activity records and administrator action logs are kept in an unalterable form for accountability purposes. These records cannot be deleted or corrected through the Service.",
+          "p3": "Payment records, records of consent concerning the right of withdrawal, workspace activity records and administrator action logs are kept for accountability purposes and cannot be deleted or corrected through the Service. Workspace activity records and administrator action logs are additionally kept in an unalterable form.",
           "p4": "Records that must be retained for a set period under applicable law are kept for that period. Once the reason for retention no longer applies, data is deleted, destroyed or anonymised."
         },
         "sharing": {
@@ -1427,9 +1433,7 @@
       "drafts": "Drafts",
       "ready": "Ready",
       "createdThisMonth": "Created this month",
-      "activeMembers": "Active members",
-      "remainingCredits": "Remaining credits",
-      "remainingContracts": "Contracts left"
+      "activeMembers": "Active members"
     },
     "empty": {
       "contracts": {
@@ -1451,58 +1455,7 @@
         "title": "No members yet",
         "body": "Members who join the workspace will be listed here.",
         "cta": "Go to contracts"
-      },
-      "ledger": {
-        "title": "No transactions yet",
-        "body": "Your credit transactions will be listed here.",
-        "cta": "Go to contracts"
       }
-    },
-    "credits": {
-      "title": "Credit summary",
-      "ledgerTitle": "Credit activity",
-      "balance": "Balance",
-      "balanceValue": "{count} credits",
-      "spentLast30Days": "Last 30 days",
-      "equivalent": {
-        "some": "Enough for {count} contracts",
-        "none": "Not enough for any contract's PDF"
-      },
-      "chargeNote": "You are charged only when you generate a PDF; later PDFs of the same contract are free.",
-      "ledger": {
-        "date": "Date",
-        "description": "Transaction",
-        "amount": "Amount",
-        "balance": "Balance"
-      },
-      "reasons": {
-        "signup_grant": "Signup credit",
-        "purchase": "Credit purchase",
-        "signup_starter_grant": "Signup credit",
-        "adjustment": "Manual adjustment",
-        "refund": "Refund",
-        "draft_generate": "AI draft generated",
-        "interview_turn": "Interview turn",
-        "ai_turn": "Chat turn",
-        "ai_edit": "Edited with AI",
-        "risk_check": "Consistency check run",
-        "ai_suggest": "AI clause suggestion",
-        "pdf_generate": "PDF generated",
-        "manual_edit": "Edited manually",
-        "admin_adjustment": "Admin",
-        "operation_failed": "Failed operation refund",
-        "document_row_failed": "PDF record failed: refund",
-        "findings_delete_failed": "Consistency check failed: refund",
-        "findings_insert_failed": "Consistency check failed: refund",
-        "other": "Other"
-      }
-    },
-    "chart": {
-      "title": "Weekly usage",
-      "legendCurrent": "This month",
-      "legendPrevious": "Last month",
-      "noData": "No data yet.",
-      "srCaption": "Credit usage by week"
     },
     "contracts": {
       "table": {
@@ -1548,8 +1501,8 @@
         "contract_created": "{name} created a new contract",
         "contract_status_changed": "A contract's status changed",
         "plan_changed": "Plan changed",
-        "credits_granted": "Credits granted",
-        "credits_consumed": "Credits spent"
+        "pdf_refunded": "A contract's PDF payment was refunded",
+        "pdf_paid": "A contract's PDF payment was received"
       }
     },
     "filters": {
@@ -1936,7 +1889,7 @@
         },
         "confirm": {
           "title": "Download the PDF?",
-          "charge": "The PDF is paid for at this step; later PDFs of the same contract are free.",
+          "charge": "This contract's first PDF is paid; payment is taken in the next step. Later PDFs of the same contract are free.",
           "action": "Download anyway",
           "cancel": "Cancel"
         }
@@ -2020,8 +1973,11 @@
         "error": "Couldn't prepare the PDF. Please try again.",
         "errorBusy": "The server is generating another PDF right now. Try again in a few seconds; you have not been charged.",
         "errorPaymentUnavailable": "Payments cannot be taken right now, so the PDF cannot be downloaded. Your contract stays exactly as it is; you have not been charged.",
-        "consentLabel": "I agree that the PDF document will be delivered immediately and that my right of withdrawal will therefore end.",
-        "proceedToPayment": "Continue to payment"
+        "paymentPending": "Your payment was received. The PDF will be ready in a few seconds; press \"Download PDF\" again shortly.",
+        "consentLabel": "I agree that the PDF document will be generated and delivered immediately after payment. I understand that, because the digital content is delivered, I will lose my right of withdrawal. <link>Refund Policy</link>",
+        "proceedToPayment": "Continue to payment",
+        "previewFreeNote": "You can preview your draft free of charge before paying.",
+        "opensInNewTab": "(opens in a new tab)"
       }
     },
     "interview": {
@@ -2158,7 +2114,6 @@
       "users": "Users",
       "contracts": "Contracts",
       "auditLog": "Activity logs",
-      "billing": "Credits & usage management",
       "navLabel": "Admin navigation"
     },
     "overview": {
@@ -2180,8 +2135,7 @@
         "name": "Name",
         "email": "Email",
         "locale": "Language",
-        "joined": "Joined",
-        "balance": "Balance"
+        "joined": "Joined"
       }
     },
     "workspaces": {
@@ -2213,7 +2167,7 @@
         "totalContracts": "Total contracts",
         "totalVersions": "Total AI/manual versions",
         "totalMessages": "Total chat messages",
-        "creditsConsumed": "Total credits consumed"
+        "pdfsPaid": "Paid PDFs"
       }
     },
     "auditLog": {
@@ -2226,34 +2180,7 @@
         "resource": "Resource",
         "detail": "Detail"
       },
-      "empty": "No entries yet.",
-      "actions": {
-        "add_credits": "Credits added"
-      },
-      "detailCredits": "{amount} credits"
-    },
-    "billing": {
-      "title": "Credits & usage management",
-      "description": "Credit balances by workspace.",
-      "workspacesEmpty": "No workspace to show.",
-      "addCredits": "Add credits",
-      "dialog": {
-        "title": "Add credits",
-        "description": "This action cannot be undone and is recorded in the activity log.",
-        "subject": "Recipient: {subject}",
-        "amountLabel": "Amount",
-        "confirm": "Add",
-        "cancel": "Cancel"
-      },
-      "ledger": {
-        "title": "Platform credit ledger",
-        "date": "Date",
-        "workspace": "Workspace",
-        "reason": "Operation",
-        "amount": "Amount",
-        "actor": "Actor",
-        "empty": "No credit activity yet."
-      }
+      "empty": "No entries yet."
     },
     "unauthorizedNote": "Only platform administrators can access this area.",
     "adminLink": "Admin panel"

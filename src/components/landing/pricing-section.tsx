@@ -20,9 +20,10 @@ import { approxTryFromUsdLabel } from "@/lib/payments/try-display";
  * KIRMIZI DİSİPLİNİ (design.md §3/§5): kartta düğme yok. Bölümün tek kırmızı
  * CTA'sı kartın ALTINDA.
  *
- * PAKETLER KALDIRILDI (2026-09-26, PDF'te ödeme): önceden kredi yükleme yok,
- * satılan tek şey bir sözleşmenin PDF'i. Kartın altındaki paket listesi ve
- * kredi satırı bu yüzden gitti; kredi artık yalnızca iç muhasebe birimi.
+ * PAKETLER KALDIRILDI (2026-09-26, PDF'te ödeme): önceden yükleme yok, satılan
+ * tek şey bir sözleşmenin ilk PDF'i. Kartın hemen altındaki not ödemenin
+ * Paddle'dan alındığını ve iade kuralını söylüyor, İade Politikası'na bağlanıyor
+ * (2026-09-30, Paddle incelemesi).
  *
  * `FEATURE_KEYS` kısa ("f1") değil TAM yol tutar: `.map` içinde şablon
  * literaliyle kurulan yollar tip düzeyinde çapraz çarpıma dönüşüp var olmayan
@@ -101,6 +102,15 @@ export function PricingSection() {
               ))}
             </ul>
           </div>
+          <p className="mt-3 text-center text-helper leading-relaxed text-stone-600">
+            {t.rich("paddleNote", {
+              link: (chunks) => (
+                <Link href="/refunds" className="font-medium text-ink-950 underline underline-offset-2 hover:text-brand-red-700">
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </p>
         </div>
 
         {/* Bölümün TEK kırmızı eylemi. */}

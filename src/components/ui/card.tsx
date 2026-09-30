@@ -4,8 +4,8 @@ import { cn, cnType } from "@/lib/utils";
 
 /**
  * design.md §5 — "Border, gölgeden baskındır." Varsayılan kart border
- * tabanlıdır, gölge yoktur. `tone="dark"`, §7.3'ün kredi özeti kartı gibi
- * ink-950 yüzeyler için (dark mode değil — marka yüzeyi, bkz. globals.css).
+ * tabanlıdır, gölge yoktur. `tone="dark"`, ink-950 marka
+ * yüzeyleri için (dark mode değil — marka yüzeyi, bkz. globals.css).
  */
 function Card({
   className,

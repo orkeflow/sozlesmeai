@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 /** design.md §9 admin sidebar navigasyonu — minimalist: az öğe, sessiz kabuk.
  *
- * "Yakında" satırları (Şablonlar, Sistem bildirimleri, Destek talepleri)
+ * Arkası boş satırlar (Şablonlar, Sistem bildirimleri, Destek talepleri)
  * SİLİNDİ, gizlenmedi: arkalarında tablo, DAL fonksiyonu veya route yoktu ve
  * CLAUDE.md'nin kuralı net — arkasında hiçbir şey olmayan nav öğesi stub'lanmaz,
  * silinir ("Hatırlatmalar" 2026-09-12'de aynı gerekçeyle gitmişti). Özellik
@@ -36,7 +36,6 @@ export function AdminNavLinks() {
     { href: "/admin/users" as const, label: t("users"), exact: false },
     { href: "/admin/contracts" as const, label: t("contracts"), exact: false },
     { href: "/admin/audit-log" as const, label: t("auditLog"), exact: false },
-    { href: "/admin/billing" as const, label: t("billing"), exact: false },
   ];
 
   return (

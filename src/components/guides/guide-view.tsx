@@ -1,3 +1,4 @@
+import { Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Container } from "@/components/landing/container";
@@ -33,6 +34,15 @@ export function GuideView({ guide }: { guide: Guide }) {
         <h1 className="font-heading text-page-title text-ink-950">
           {t(guide.titleKey)}
         </h1>
+        {/* Bilgi kutusu (2026-09-30, Paddle incelemesi): her yazının başında,
+            cevap kutusundan ÖNCE. Alttaki uzun sorumluluk notu yerinde kalıyor. */}
+        <p
+          role="note"
+          className="mt-4 flex items-start gap-2 rounded-[var(--radius)] border border-stone-200 px-4 py-3 text-helper leading-relaxed text-stone-600"
+        >
+          <Info className="mt-0.5 size-4 shrink-0 text-stone-500" aria-hidden="true" />
+          <span>{t("guides.infoBox")}</span>
+        </p>
         <p className="mt-6 rounded-[var(--radius)] border border-stone-200 bg-paper-100 p-5 text-body font-medium leading-relaxed text-ink-950">
           {t(guide.answerKey)}
         </p>

@@ -24,7 +24,7 @@ import {
   type InterviewState,
   type JsonValue,
 } from "@/lib/contracts/interview";
-import { consumeCreditsResultSchema, contractOperationQuotaResultSchema } from "@/lib/db/schemas";
+import { contractOperationQuotaResultSchema, voidRpcResultSchema } from "@/lib/db/schemas";
 import { dbRpc } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
 import type { AppLocale } from "@/i18n/routing";
@@ -177,10 +177,8 @@ export async function runInterviewTurn({
     };
   }
 
-  /* Bakiye kapısı YOK (2026-09-26, PDF'te ödeme): bu işlem ücretsiz ve
-     sıfır bakiyeli bir hesap da kullanabiliyor — ödeme yalnızca PDF'te
-     alınıyor. Sağlayıcı harcamasının tek sınırı yukarıdaki
-     sözleşme başına kota (operation_costs.per_contract_limit). */
+  /* Ödeme kapısı YOK: bu işlem ücretsiz. Sağlayıcı harcamasının tek sınırı
+     yukarıdaki sözleşme başına kota (operation_limits.per_contract_limit). */
 
   const code = toContractTypeCode(state.contractType ?? contract.contract_type);
   const readiness = computeReadiness(code, state);
@@ -290,23 +288,21 @@ export async function runInterviewTurn({
       .eq("id", contractId);
   }
 
-  // Defter satırı LLM BAŞARILI olduktan sonra. `/review`un tersine önce state
-  // yazılıyor, sonra kredi: burada kalıcılaşan şey 0 maliyetli denetim
-  // satırından daha değerli ve yazma adımının gerçekçi bir başarısızlık yolu
-  // yok (üyelik doğrulandı, maliyet 0). Bunu `/review`a benzetmek için
-  // ters çevirmeyin.
-  const consumeResult = await dbRpc(
-    "contracts/interview:consume_credits",
+  // Sayaç satırı LLM BAŞARILI olduktan sonra. `/review`un tersine önce state
+  // yazılıyor, sonra sayaç: burada kalıcılaşan şey sayaç satırından daha
+  // değerli ve yazma adımının gerçekçi bir başarısızlık yolu yok (üyelik
+  // doğrulandı). Bunu `/review`a benzetmek için ters çevirmeyin.
+  const runResult = await dbRpc(
+    "contracts/interview:record_contract_operation",
     () =>
-      supabase.rpc("consume_credits", {
-        p_workspace_id: contract.workspace_id,
-        p_operation: "interview_turn",
+      supabase.rpc("record_contract_operation", {
         p_contract_id: contractId,
+        p_operation: "interview_turn",
         p_idempotency_key: crypto.randomUUID(),
       }),
-    consumeCreditsResultSchema,
+    voidRpcResultSchema,
   );
-  if (!consumeResult.ok) return dbFailure(consumeResult);
+  if (!runResult.ok) return dbFailure(runResult);
 
   return {
     ok: true,
@@ -355,7 +351,6 @@ const STATUS_BY_CODE: Record<string, number> = {
   not_found: 404,
   conflict: 409,
   invalid_input: 400,
-  insufficient_credits: 402,
   generic: 500,
 };
 

@@ -66,10 +66,9 @@ function buildValuesSchema(template: ContractTemplate) {
  * bırakır. Buradan sonrası zaten var: AI ile düzenleme, risk kontrolü, onay,
  * PDF, arşiv, paylaşım — hiçbiri yeniden yazılmadı.
  *
- * Kredi notu: bu yol LLM çağırmaz ve `create_contract_version`ın 'manual'
- * kaynağı `manual_edit` işlemine eşlenir (maliyet 0, bkz.
- * 20260910120000_pay_as_you_go.sql). Bakiye kapısı yok; ücret, her zamanki
- * gibi, PDF adımında alınır.
+ * Ücret notu: bu yol LLM çağırmaz ve `create_contract_version`ın 'manual'
+ * kaynağı `manual_edit` işlemine eşlenir (sınırsız). Ödeme kapısı yok; ücret,
+ * her zamanki gibi, sözleşmenin ilk PDF'inde alınır.
  */
 export async function createFromTemplateAction(
   templateId: string,

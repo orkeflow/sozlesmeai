@@ -1,10 +1,10 @@
 import { useTranslations } from "next-intl";
 import {
   CircleSlash,
-  CreditCard,
   Eye,
   MessagesSquare,
   PencilLine,
+  Receipt,
 } from "lucide-react";
 
 import { Container } from "@/components/landing/container";
@@ -16,7 +16,7 @@ const APPROACH_ITEMS = [
   { key: "neverInvent", Icon: CircleSlash },
   { key: "draft", Icon: PencilLine },
   { key: "sameDocument", Icon: Eye },
-  { key: "payAtPdf", Icon: CreditCard },
+  { key: "payAtPdf", Icon: Receipt },
 ] as const;
 
 const BOUNDARY_ITEMS = ["signature", "legalAdvice", "compliance"] as const;
@@ -48,15 +48,17 @@ const BOUNDARY_ITEMS = ["signature", "legalAdvice", "compliance"] as const;
  * tamamı boş (tescilli şirket yok, CLAUDE.md bunu bilinçli bir açık madde
  * olarak kaydediyor). Bu yüzden sayfada kuruluş yılı, ekip, adres ya da unvan
  * iddiası YOK ve künye bloğu da yok — künyenin tek yeri `legal.entity.*` ve
- * onu basan iki yasal belge.
+ * onu basan yasal belgeler. Tek istisna "kim işletiyor" bölümü (2026-09-30,
+ * sahibin metni, Paddle incelemesi): bireysel satıcının adını `{ownerName}`
+ * ile `legal.entity.ownerName`dan alır, elle yazmaz.
  *
  * RAKAM YOK. `payAtPdf` ücretin PDF'te ve sözleşme başına bir kez alındığını
- * söylüyor ama kaç kredi/kaç dolar olduğunu yazmıyor; fiyatın tek yeri
+ * söylüyor ama kaç dolar olduğunu yazmıyor; fiyatın tek yeri
  * `pricing.tier.price`. İkinci bir kopya, bir migration'dan sonra arayüzün
  * yalan söyleyeceği yer olurdu; bunun yerine `/#pricing`e bağlanıyor.
  *
  * "YAPMADIKLARI" BLOĞU GELECEK ZAMAN KULLANMIYOR: e-imza ERTELENMİŞ değil
- * İPTAL, dolayısıyla hiçbir yüzeyde "yakında" denmiyor.
+ * İPTAL, dolayısıyla hiçbir yüzeyde gelecek vaadi yok.
  *
  * KIRMIZI DAĞILIMI (design.md §3): sayfa gövdesindeki tek kırmızı, sınırlar
  * bloğunun sol çizgisi — CTA değil önem işareti, aynı kalıp `trust-section` ve
@@ -73,6 +75,7 @@ const BOUNDARY_ITEMS = ["signature", "legalAdvice", "compliance"] as const;
  */
 export function AboutView() {
   const t = useTranslations("about");
+  const tEntity = useTranslations("legal.entity");
 
   return (
     <Container className="max-w-[720px] py-16 sm:py-20">
@@ -207,6 +210,15 @@ export function AboutView() {
           >
             {t("data.acceptableUseLink")}
           </Link>
+        </p>
+      </section>
+
+      <section className="mt-14">
+        <h2 className="font-heading text-subsection text-ink-950">
+          {t("whoOperates.title")}
+        </h2>
+        <p className="mt-4 max-w-[68ch] text-body leading-relaxed text-stone-600">
+          {t("whoOperates.body", { ownerName: tEntity("ownerName") })}
         </p>
       </section>
 

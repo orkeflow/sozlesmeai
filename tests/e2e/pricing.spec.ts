@@ -24,7 +24,7 @@ test.describe("Fiyatlandırma", () => {
     expect(text.toLowerCase()).not.toContain("aylık abonelik");
   });
 
-  test("ödeme PDF'te, paket ve hediye kredi yok", async ({ page }) => {
+  test("ödeme PDF'te ve Paddle üzerinden, paket yok", async ({ page }) => {
     await page.goto("/tr");
     const pricing = page.locator("#pricing");
     await pricing.scrollIntoViewIfNeeded();
@@ -32,5 +32,10 @@ test.describe("Fiyatlandırma", () => {
     expect(text).toContain("PDF");
     expect(text).not.toContain("Sözleşme paketleri");
     expect(text).not.toContain("hediye");
+    expect(text.toLowerCase()).not.toContain("kredi");
+
+    // Kartın altındaki not (2026-09-30): Paddle + iade kuralı + politika bağlantısı.
+    await expect(pricing.getByText("Ödemeler Paddle üzerinden alınır.", { exact: false })).toBeVisible();
+    await expect(pricing.getByRole("link", { name: "İade Politikası" })).toHaveAttribute("href", "/tr/refunds");
   });
 });

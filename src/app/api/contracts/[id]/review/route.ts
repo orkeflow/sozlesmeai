@@ -6,15 +6,15 @@ import { REVIEW_TOOL, buildReviewSystemPrompt, reviewFindingsInputSchema } from 
 import { sectionsSchema } from "@/lib/contracts/schema";
 import {
   uuidSchema,
-  consumeCreditsResultSchema,
   contractOperationQuotaResultSchema,
+  voidRpcResultSchema,
 } from "@/lib/db/schemas";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
 /**
- * Vercel fonksiyon süresi. Varsayılan sınır bu iş için yetersiz: risk kontrolü tek ama uzun bir opus çağrısı (maxTokens 16000).
+ * Vercel fonksiyon süresi. Varsayılan sınır bu iş için yetersiz: tutarlılık kontrolü tek ama uzun bir opus çağrısı (maxTokens 16000).
  * `maxDuration` ayarlanmazsa istek sağlayıcı cevap vermeden kesilir ve
  * kullanıcı sebebi anlaşılmayan bir hata görür.
  *
@@ -23,15 +23,13 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 /**
- * POST /api/contracts/[id]/review — FR-07 risk/tutarlılık kontrolü.
+ * POST /api/contracts/[id]/review — FR-07 tutarlılık kontrolü.
  * Akış GEREKTİRMEZ (plan B3): tek, sınırlı büyüklükte bir tool çağrısı.
  *
- * Güvenlik sertleştirmesi: kredi artık LLM çağrısından ÖNCE değil, LLM
- * BAŞARIYLA sonuçlandıktan SONRA düşülür (B7'nin bu rotadaki karşılığı —
- * başarısız bir LLM çağrısı için kredi harcanmaz). `contract_findings`
- * yazımı kredi düşümünden SONRAKİ adımda başarısız olursa `refund_credits`
- * ile telafi edilir (B6). Düşüm `consume_credits`'te — idempotency anahtarı
- * çift harcamayı önler (B5). Bakiye ön kapısı yok (2026-09-26, ödeme PDF'te).
+ * Sayaç satırı LLM BAŞARIYLA sonuçlandıktan SONRA yazılır (başarısız bir LLM
+ * çağrısı kotadan düşmez). Bulgu yazımı sonradan başarısız olsa da satır
+ * kalır: token'lar yanmıştır ve kota bir maliyet sınırıdır. Ödeme kapısı yok —
+ * ödeme yalnızca sözleşmenin ilk PDF'inde.
  */
 export const POST = withApiErrors("contracts/review", async function POST(
   _request: Request,
@@ -85,9 +83,7 @@ export const POST = withApiErrors("contracts/review", async function POST(
   }
 
   /* Sözleşme başına çalıştırma sınırı (20260913170000). Sağlayıcı
-     token'ı yanmadan ÖNCE. Fark şu — bu
-     işlem 0 kredi olduğu için arkada telafi edici bir düşüm yok, yani bu
-     kapı bir ön kontrol değil, sınırın KENDİSİ. */
+     token'ı yanmadan ÖNCE. Bu kapı bir ön kontrol değil, sınırın KENDİSİ. */
   const quotaResult = await dbRpc(
     "contracts/review:quota",
     () =>
@@ -106,15 +102,13 @@ export const POST = withApiErrors("contracts/review", async function POST(
     );
   }
 
-  /* Bakiye kapısı YOK (2026-09-26, PDF'te ödeme): bu işlem ücretsiz ve
-     sıfır bakiyeli bir hesap da kullanabiliyor — ödeme yalnızca PDF'te
-     alınıyor. Sağlayıcı harcamasının tek sınırı yukarıdaki
-     sözleşme başına kota (operation_costs.per_contract_limit). */
+  /* Ödeme kapısı YOK: bu işlem ücretsiz. Sağlayıcı harcamasının tek sınırı
+     yukarıdaki sözleşme başına kota (operation_limits.per_contract_limit). */
 
   let findings: { code: string; severity: string; sectionKey: string | null; detail: string }[] = [];
   try {
     // Bu yol opus'ta çalışır (provider/index.ts → TASK_MODELS.review): çıktısı
-    // kullanıcıya "risk" diye sunulduğu için yanılma maliyeti yüksek.
+    // kullanıcıya bulgu olarak sunulduğu için yanılma maliyeti yüksek.
     //
     // `report_findings`in her koşulda çağrılmasını sistem promptu ("HER ZAMAN
     // report_findings çağır", bkz. buildReviewSystemPrompt) garanti eder;
@@ -148,31 +142,22 @@ export const POST = withApiErrors("contracts/review", async function POST(
     return Response.json({ error: "generic" }, { status: 500 });
   }
 
-  // LLM BAŞARILI oldu — kredi burada düşülür. idempotencyKey bu isteğe
-  // özgü; bir sonraki adım (bulgu yazımı) başarısız olursa aynı anahtarla
-  // refund_credits çağrılır.
-  const idempotencyKey = crypto.randomUUID();
-  const consumeResult = await dbRpc(
-    "contracts/review:consume_credits",
+  // LLM BAŞARILI oldu — kota sayacı burada yazılır (anahtar bu isteğe özgü).
+  const runResult = await dbRpc(
+    "contracts/review:record_contract_operation",
     () =>
-      supabase.rpc("consume_credits", {
-        p_workspace_id: contract.workspace_id,
-        p_operation: "risk_check",
+      supabase.rpc("record_contract_operation", {
         p_contract_id: contractId,
-        p_idempotency_key: idempotencyKey,
+        p_operation: "risk_check",
+        p_idempotency_key: crypto.randomUUID(),
       }),
-    consumeCreditsResultSchema,
+    voidRpcResultSchema,
   );
-  if (!consumeResult.ok) return dbResultToResponse(consumeResult);
+  if (!runResult.ok) return dbResultToResponse(runResult);
 
   // Önceki bulgular temizlenir — yeniden kontrol her zaman GÜNCEL durumu yansıtır.
   const { error: deleteError } = await supabase.from("contract_findings").delete().eq("contract_id", contractId);
   if (deleteError) {
-    await supabase.rpc("refund_credits", {
-      p_workspace_id: contract.workspace_id,
-      p_idempotency_key: idempotencyKey,
-      p_reason: "findings_delete_failed",
-    });
     return Response.json({ error: "generic" }, { status: 500 });
   }
 
@@ -188,13 +173,7 @@ export const POST = withApiErrors("contracts/review", async function POST(
       })),
     );
     if (insertError) {
-      // Kredi düşüldü ama bulgular yazılamadı — telafi et (B6). `status`
-      // bilerek "review"a çevrilmez: kullanıcı hiçbir güncel bulgu görmez.
-      await supabase.rpc("refund_credits", {
-        p_workspace_id: contract.workspace_id,
-        p_idempotency_key: idempotencyKey,
-        p_reason: "findings_insert_failed",
-      });
+      // `status` bilerek "review"a çevrilmez: kullanıcı hiçbir güncel bulgu görmez.
       return Response.json({ error: "generic" }, { status: 500 });
     }
   }

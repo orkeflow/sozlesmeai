@@ -80,7 +80,7 @@ function FinanceKpiCard({
       {bars && bars.length > 0 && max > 0 && (
         <div className="mt-auto pt-1">
           {barsLabel && <p className="sr-only">{barsLabel}</p>}
-          {/* credit-chart.tsx'teki gibi CSS sütunlar, kütüphane yok. Tek seri
+          {/* CSS sütunlar, kütüphane yok. Tek seri
               ve bilgi amaçlı: kırmızı değil ink — ekrandaki tek kırmızı zarar
               değerine ve sidebar'ın aktif öğesine ayrılmış. */}
           <div className="flex h-10 items-end gap-px" aria-hidden="true">

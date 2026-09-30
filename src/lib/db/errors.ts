@@ -16,11 +16,10 @@ export type PublicErrorCode =
   | "not_found"
   | "conflict"
   | "invalid_input"
-  | "insufficient_credits"
   | "generic";
 
 /**
- * PostgreSQL SQLSTATE → public kod. `.includes("insufficient_credits")`
+ * PostgreSQL SQLSTATE → public kod. `.includes("<etiket>")`
  * gibi mesaj-string eşlemesi YERİNE — mesaj metni değişirse (lokalizasyon,
  * Postgres sürümü) sessizce bozulmaz, kod sabit kalır.
  * Bkz. https://www.postgresql.org/docs/current/errcodes-appendix.html
@@ -33,11 +32,8 @@ const PG_CODE_MAP: Record<string, PublicErrorCode> = {
   "22023": "invalid_input", // invalid_parameter_value (RPC'lerimizin unknown_operation/invalid_amount'ı)
   "42501": "forbidden", // insufficient_privilege (RPC'lerimizin unauthorized/immutable_column/append_only'si)
   // P0001 Postgres'in GENEL raise_exception kodudur, bir ürün sinyali değil:
-  // errcode'u açıkça verilmemiş her `raise exception` buraya düşer. Eskiden
-  // "insufficient_credits"e eşleniyordu; alakasız bir RPC hatası kullanıcıya
-  // "krediniz yetmiyor" diye görünebiliyordu. Gerçek kredi hatası kaybolmuyor:
-  // consume_credits tam olarak 'insufficient_credits' metnini atıyor ve
-  // aşağıdaki MESSAGE_ALLOWLIST eşlemesi onu doğru koda daraltıyor.
+  // errcode'u açıkça verilmemiş her `raise exception` buraya düşer. Kendi
+  // etiketlerimiz aşağıdaki MESSAGE_ALLOWLIST eşlemesiyle daraltılır.
   "P0001": "generic",
   "P0002": "not_found", // raise exception 'not_found'
   PGRST116: "not_found", // PostgREST: .single() sıfır/çoklu satır
@@ -51,11 +47,10 @@ const PG_CODE_MAP: Record<string, PublicErrorCode> = {
  * eklenmez, yalnızca yukarıdaki PG_CODE_MAP'teki SQLSTATE ile sınıflandırılır.
  */
 const MESSAGE_ALLOWLIST = new Set([
-  "insufficient_credits",
   "unauthorized",
   "unknown_operation",
   "invalid_amount",
-  "invalid_input", // grant_purchased_credits: idempotency anahtarı boş
+  "invalid_input", // record_pdf_consent / record_contract_payment: boş ya da aşırı uzun girdi
   "not_found",
   "append_only",
   "immutable_column",
@@ -104,7 +99,6 @@ function narrow(code: PublicErrorCode, message: string | undefined): PublicError
   const label = (message ?? "").trim();
   if (!MESSAGE_ALLOWLIST.has(label)) return code;
 
-  if (label === "insufficient_credits") return "insufficient_credits";
   if (label === "unauthorized") return "forbidden";
   if (label === "not_found") return "not_found";
   if (label === "unknown_operation" || label === "invalid_amount" || label === "invalid_input") {

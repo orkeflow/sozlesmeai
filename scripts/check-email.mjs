@@ -3,7 +3,7 @@
  * npm run check:email — Resend kurulum sondası.
  *
  * YALNIZCA GET. Hiç e-posta göndermez: bir sonda, ölçtüğü şeyi değiştirmemeli.
- * Uygulamaya, veritabanına ve krediye dokunmaz.
+ * Uygulamaya, veritabanına ve ödemelere dokunmaz.
  *
  *   1. RESEND_API_KEY ve EMAIL_FROM tanımlı mı?
  *   2. EMAIL_FROM'daki alan adı Resend hesabında var mı ve `verified` mı?

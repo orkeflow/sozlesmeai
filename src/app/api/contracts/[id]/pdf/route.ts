@@ -1,5 +1,4 @@
 import { hasLocale } from "next-intl";
-import { z } from "zod";
 
 import { routing, type AppLocale } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
@@ -7,10 +6,9 @@ import { isFormRequirement, type FormRequirement } from "@/lib/contracts/form-re
 import { renderContractPdf } from "@/lib/pdf/render";
 import { PdfRenderError } from "@/lib/pdf/provider";
 import { sectionsSchema } from "@/lib/contracts/schema";
-import { uuidSchema, consumeCreditsResultSchema } from "@/lib/db/schemas";
-import { PDF_OPERATION } from "@/lib/credits/operations";
-import { isBillingExempt } from "@/lib/credits/billing-exempt";
-import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
+import { uuidSchema, voidRpcResultSchema } from "@/lib/db/schemas";
+import { isBillingExempt } from "@/lib/billing/billing-exempt";
+import { dbRpc, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
@@ -66,9 +64,14 @@ function pdfFileName(title: string, versionNo: number): string {
  * Güvenlik sertleştirmesi: `storage_path` artık İSTEMCİDEN gönderilmiyor —
  * `contract_documents_normalize_path` tetikleyicisi contract_id + version_no
  * üzerinden sunucuda yeniden hesaplıyor (B1 — çapraz-kiracı dosya sızıntısı
- * zincirinin kökü kapatıldı). Kredi, render+upload BAŞARILI olduktan SONRA
- * düşülür (B6 — render/upload patlarsa kredi hiç yanmaz); idempotency
- * anahtarı çift harcamayı önler (B5).
+ * zincirinin kökü kapatıldı).
+ *
+ * ÖDEME (2026-09-30): bir sözleşmenin İLK PDF'i ücretlidir ve Paddle üzerinden
+ * ÖNCEDEN ödenir (checkout rotası + webhook). Bu rota para almaz; yalnızca
+ * sözleşmenin ödenmiş (iade edilmemiş) bir `contract_payments` satırı var mı
+ * diye bakar. Yoksa 402 — ekran onay kutusunu ve ödeme adımını açar. Varsa
+ * bu ve sonraki bütün PDF'ler ücretsizdir. Paddle'dan iade gelirse satır
+ * `refunded` olur ve kapı yeniden kapanır.
  *
  * DİL (2026-09-14): belge, kullanıcının o an okuduğu arayüzün dilinde
  * basılır. Bu rota `[locale]` segmentinin DIŞINDA ve src/proxy.ts `/api`'yi
@@ -143,40 +146,25 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
     return Response.json({ error: "no_draft" }, { status: 400 });
   }
 
-  /* Platform yöneticisi ücret ödemez (bkz. lib/credits/billing-exempt.ts).
-     Muafiyet hem ön kapıyı hem tahsilatı atlar: kapının sorusu "çıktının
-     bedelini ödeyebilecek mi", muaf kullanıcı zaten ödemiyor. */
+  /* Platform yöneticisi ücret ödemez (bkz. lib/billing/billing-exempt.ts):
+     kapı sorulmaz, ödeme penceresi hiç açılmaz. */
   const billingExempt = await isBillingExempt();
-  const idempotencyKey = `pdf:${contractId}`;
-
-  /* Bu sözleşmenin ücreti daha önce alındıysa ön kapı SORULMAZ (2026-09-26).
-     PDF'te ödeme modelinde bakiye ödemeden hemen sonra yine 0'a iner; kapı
-     sorulsaydı parası ödenmiş sözleşmenin ikinci indirmesi 402 alır ve
-     kullanıcıdan AYNI sözleşme için ikinci kez para istenirdi. consume_credits
-     zaten aynı anahtarda kısa devre yapıyor; bu okuma yalnızca kapıyı ona
-     hizalıyor. credit_ledger_select RLS'i satırları üyenin workspace'lerine
-     kapsıyor. */
-  let alreadyCharged = false;
   if (!billingExempt) {
-    const { data: chargeRow } = await supabase
-      .from("credit_ledger")
+    /* contract_payments_select RLS'i satırları üyenin workspace'lerine
+       kapsıyor; sözleşmeye erişimi olan herkes ödemesini de görür. */
+    const { data: payment, error: paymentError } = await supabase
+      .from("contract_payments")
       .select("id")
-      .eq("workspace_id", contract.workspace_id)
-      .eq("idempotency_key", idempotencyKey)
+      .eq("contract_id", contractId)
+      .eq("status", "paid")
       .limit(1)
       .maybeSingle();
-    alreadyCharged = chargeRow !== null;
-  }
-
-  if (!billingExempt && !alreadyCharged) {
-    const affordResult = await dbRpc(
-      "contracts/pdf:can_afford",
-      () => supabase.rpc("can_afford", { p_workspace_id: contract.workspace_id, p_operation: PDF_OPERATION }),
-      z.boolean(),
-    );
-    if (!affordResult.ok) return dbResultToResponse(affordResult);
-    if (!affordResult.data) {
-      return Response.json({ error: "insufficient_credits" }, { status: 402 });
+    if (paymentError) {
+      logAppError("contracts/pdf: payment read", paymentError.message);
+      return Response.json({ error: "generic" }, { status: 500 });
+    }
+    if (!payment) {
+      return Response.json({ error: "payment_required" }, { status: 402 });
     }
   }
 
@@ -208,8 +196,8 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
   } catch (error) {
     logAppError("contracts/pdf: render", error);
     // `busy` (havuz dolu) ve `launch` (Chromium açılmıyor) KAPASİTE ya da
-    // KURULUM boşluğudur, kod hatası değil — bu yüzden 503. Kredi bu noktada henüz
-    // düşülmedi, yani kullanıcı hiçbir şey kaybetmeden tekrar deneyebilir.
+    // KURULUM boşluğudur, kod hatası değil — bu yüzden 503. Ödenmiş bir
+    // sözleşmede kullanıcı hiçbir şey kaybetmeden tekrar deneyebilir.
     const kind = error instanceof PdfRenderError ? error.kind : null;
     if (kind === "busy" || kind === "launch") {
       return Response.json({ error: "unavailable" }, { status: 503 });
@@ -237,39 +225,8 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
       download: pdfFileName(contract.title, latestVersion.version_no),
     });
   if (signError || !signed) {
-    // Kredi HENÜZ düşülmedi (tahsilat aşağıda) — telafi gerekmiyor.
     logAppError("contracts/pdf: signed url", signError?.message);
     return Response.json({ error: "generic" }, { status: 500 });
-  }
-
-  // Ücretin düştüğü tek an burası: kullanıcı sözleşmesinin PDF'ini alıyor.
-  // Sohbet, taslak, düzenleme ve risk kontrolü 0 kredi (operation_costs,
-  // 20260910120000_pay_as_you_go.sql).
-  //
-  // TUTAR tek: sözleşme nasıl doğmuş olursa olsun aynı işlem, aynı kredi
-  // (2026-09-20, tek fiyat). "Sözleşme başına BİR kez" kuralı değişmedi.
-  //
-  // Anahtar SÖZLEŞMEYE sabit, rastgele değil: aynı sözleşmenin ikinci PDF'i
-  // consume_credits'in idempotency kısa devresine takılır ve ücretsiz geçer.
-  // "Sözleşme başına bir kez" kuralı böylece uygulamada değil VERİTABANINDA
-  // duruyor — buradan atlanamaz.
-  //
-  // Muaf kullanıcıda bu çağrı hiç yapılmaz — "0 kredi" değil, defter satırı
-  // YOK. Sonucu billing-exempt.ts'te yazılı: anahtar yanmadığı için aynı
-  // sözleşmenin PDF'ini sonra muaf olmayan bir üye alırsa ondan ücret alınır.
-  if (!billingExempt) {
-    const consumeResult = await dbRpc(
-      "contracts/pdf:consume_credits",
-      () =>
-        supabase.rpc("consume_credits", {
-          p_workspace_id: contract.workspace_id,
-          p_operation: PDF_OPERATION,
-          p_contract_id: contractId,
-          p_idempotency_key: idempotencyKey,
-        }),
-      consumeCreditsResultSchema,
-    );
-    if (!consumeResult.ok) return dbResultToResponse(consumeResult);
   }
 
   const { error: docError } = await supabase.from("contract_documents").upsert(
@@ -286,21 +243,23 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
     { onConflict: "version_id" },
   );
   if (docError) {
-    // Kredi düşüldü ama belge satırı yazılamadı — telafi edilir.
-    // BİLİNEN SINIRLI SIZINTI: iade sonrası anahtar (`pdf:<id>`) defterde
-    // yanmış kalır, dolayısıyla bu nadir daldan sonraki deneme ücretsiz
-    // geçer. Kapatmak PDF satırı yazımını da consume ile aynı transaction'a,
-    // yani bir RPC'ye taşımayı gerektirir (bkz. create_contract_version).
     logAppError("contracts/pdf: document row", docError.message);
-    // Muaf kullanıcıda düşülmüş bir kredi yok, iade edilecek bir şey de yok.
-    if (!billingExempt) {
-      await supabase.rpc("refund_credits", {
-        p_workspace_id: contract.workspace_id,
-        p_idempotency_key: idempotencyKey,
-        p_reason: "document_row_failed",
-      });
-    }
     return Response.json({ error: "generic" }, { status: 500 });
+  }
+
+  /* İlk teslim anı — iade politikasındaki "PDF hiç indirilmediyse" koşulunun
+     kanıtı. Yalnızca bir kez yazılır (RPC `first_delivered_at is null` iken
+     günceller). Muaf hesapta ödeme satırı yok, çağrı da yok. Yazılamazsa PDF
+     yine teslim edilir: kayıt kullanıcının aleyhine bir kapı olmamalı. */
+  if (!billingExempt) {
+    const delivered = await dbRpc(
+      "contracts/pdf:mark_pdf_delivered",
+      () => supabase.rpc("mark_pdf_delivered", { p_contract_id: contractId }),
+      voidRpcResultSchema,
+    );
+    if (!delivered.ok) {
+      logAppError("contracts/pdf: mark_pdf_delivered", `${delivered.code} (${delivered.reference})`);
+    }
   }
 
   return Response.json({ url: signed.signedUrl, path: storagePath });

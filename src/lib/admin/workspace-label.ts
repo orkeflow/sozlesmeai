@@ -1,10 +1,9 @@
 /**
  * Bir çalışma alanının admin ekranlarında görünen adı.
  *
- * Kişisel workspace'in `name` alanı KİMSEYİ tanımlamıyor: /admin/billing'de
- * bütün kişisel satırlar "Kişisel" yazıyordu, iki satır birbirinden ayırt
- * edilemiyordu ve admin kredinin kime gittiğini bilmeden onaylıyordu. Artık
- * sahibinin adıyla — adı boşsa e-postasıyla — yazılır; kural yeni değil,
+ * Kişisel workspace'in `name` alanı KİMSEYİ tanımlamıyor: bütün kişisel
+ * satırlar "Kişisel" yazıyordu ve iki satır birbirinden ayırt edilemiyordu.
+ * Artık sahibinin adıyla — adı boşsa e-postasıyla — yazılır; kural yeni değil,
  * `profileNames()`'in (dal.ts) zaten uyguladığı `full_name || email`.
  *
  * i18n fallback'i DIŞARIDAN alır: bu dosya hem sunucu bileşenlerinden

@@ -1,3 +1,4 @@
+import { Info } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Container } from "@/components/landing/container";
@@ -56,6 +57,15 @@ export function BlogPostView({ post }: { post: BlogPost }) {
             {t("blog.detail.readingTime", { minutes: postReadingMinutes(content) })}
           </p>
           <h1 className="mt-3 font-heading text-page-title text-ink-950">{content.title}</h1>
+          {/* Bilgi kutusu (2026-09-30, Paddle incelemesi): her yazının başında,
+              cevap kutusundan ÖNCE. Alttaki uzun sorumluluk notu yerinde kalıyor. */}
+          <p
+            role="note"
+            className="mt-4 flex items-start gap-2 rounded-[var(--radius)] border border-stone-200 px-4 py-3 text-helper leading-relaxed text-stone-600"
+          >
+            <Info className="mt-0.5 size-4 shrink-0 text-stone-500" aria-hidden="true" />
+            <span>{t("blog.infoBox")}</span>
+          </p>
           <p className="mt-6 rounded-[var(--radius)] border border-stone-200 bg-paper-100 p-5 text-body font-medium leading-relaxed text-ink-950">
             {content.answer}
           </p>

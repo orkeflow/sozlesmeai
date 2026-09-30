@@ -15,7 +15,7 @@ import {
  * (`src/lib/demo/scenarios.ts`) ama KARAR VEREN yarısı gerçek motor
  * (`src/lib/contracts/interview/`), dolayısıyla burada ölçülen şey taklit
  * değil: soru sırası, hazırlık yüzdesi ve "aynı şeyi iki kez sormama" kilidi.
- * Hiçbir ağ çağrısı yapılmaz, hiçbir kredi harcanmaz.
+ * Hiçbir ağ çağrısı yapılmaz, hiçbir sağlayıcı harcaması olmaz.
  */
 test.describe("Landing demosu — YZ yolu", () => {
   test("olgu grupları cevaplarla karışmıyor (plan 01)", async ({ page }) => {

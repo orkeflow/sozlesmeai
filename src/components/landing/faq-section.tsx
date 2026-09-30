@@ -14,8 +14,7 @@ export const FAQ_ITEMS = [
   "accuracy",
   "signature",
   "types",
-  "credits",
-  "team",
+  "payment",
 ] as const;
 
 /**

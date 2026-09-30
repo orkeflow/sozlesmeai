@@ -3,7 +3,21 @@
 Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to the rules. The rule lives there; the reasoning, history and measurements live here. Headings keep their original names so code comments citing `CLAUDE.md "<section>"` still find them.
 
 
-## Billing model — prepaid credits, one price, charged at the PDF
+## Billing model — first PDF of a contract, paid through Paddle (since 2026-09-30)
+
+**This section is the current model; the one after it is history.** The owner removed the credit system on 2026-09-30 for the Paddle application (`20260930120000_remove_credits_paddle_payments.sql`, applied live the same day): the ledger, the balances, the admin grant and every credit surface are gone, with the 38 ledger rows and the 15 units left in two workspaces deleted knowingly.
+
+- **What is paid.** Drafting, editing, previewing and every AI operation are free. A contract's **first PDF** is paid through Paddle ($6.49 — the label is `pricing.tier.price`, the charging copy is the Paddle price behind `PADDLE_PRICE_ID`); later PDFs of the same contract are free.
+- **What "paid" means in the database.** A `contract_payments` row for the contract with `status = 'paid'`. Members can only read it; the webhook writes it (`record_contract_payment`, idempotent on the Paddle transaction id) and revokes it (`record_contract_refund` → `refunded`) through two `SECURITY DEFINER` RPCs granted to `service_role` only. The PDF route reads the row and answers 402 `payment_required` without it — it never charges anything itself. The one historical PDF payment was carried over as `legacy:<ledger id>`.
+- **The refund closes the free-PDF right.** An approved full refund or a chargeback (`adjustment.created` / `adjustment.updated`) turns the row `refunded`; the next PDF request is a 402 again and a new purchase is possible. A partial refund only logs — on a single-price item it is an operator decision, not a reason to take the PDF away.
+- **Delivery is recorded.** `first_delivered_at` is written once, on the first PDF delivered after payment (`mark_pdf_delivered`). The refund policy's "PDF never downloaded within 14 days" case rests on it. It records the signed URL being issued, which is the closest the server can see to a download.
+- **Consent is recorded server-side.** The checkout route refuses without `consent: true` and the current `PDF_CONSENT_POLICY_VERSION`, then writes `pdf_payment_consents` (user, contract, time, policy version) before creating the Paddle transaction; the webhook binds the transaction id to that consent row. `policy_version` resolves to the refund policy and the checkbox text live on that date — change either in substance and bump the version.
+- **The transaction is created on the server.** `custom_data` set from the browser is editable; created through the Paddle API with our `custom_data` (contract, consent, user, locale), it is ours, and Paddle.js only opens its id. The webhook still checks the transaction contains `PADDLE_PRICE_ID` before tying it to a contract.
+- **Per-contract AI limits survived, on a new counter.** `operation_costs` became `operation_limits` (the `credits` column dropped, `pdf_generate` removed, limits unchanged: `ai_turn` 30, `interview_turn` 14, `risk_check` 5, `ai_suggest` 5, `draft_generate` 1). The counter moved from the ledger's `amount = 0` rows to `contract_operation_runs` (append-only, backfilled with the 34 existing runs so no open contract's quota reset). Everything the history below says about *why* the limits exist and why the counter is not `llm_usage` still holds.
+- **Exemption.** The platform admin still gets PDFs without paying (`src/lib/billing/billing-exempt.ts`): no 402, no payment row — so a later non-exempt member of the same workspace is asked to pay.
+- **Activity kinds.** `activity_kind.credits_consumed` / `credits_granted` were renamed (not dropped — enum values cannot be) to `pdf_paid` / `pdf_refunded`; the webhook RPCs write them.
+
+## History — prepaid credits, one price, charged at the PDF (until 2026-09-30)
 
 There is **no subscription.** The wallet was decided 2026-09-10 (`20260910120000_pay_as_you_go.sql`), went dollar-denominated and two-tier on 2026-09-15, and became **single-price** on 2026-09-20 (`20260920100000_single_pdf_price.sql`).
 

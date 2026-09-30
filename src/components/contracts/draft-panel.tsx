@@ -12,16 +12,18 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CheckboxField } from "@/components/ui/checkbox-field";
+import { Link } from "@/i18n/navigation";
 import { ContractDocument } from "@/components/contracts/contract-document";
 import { SuggestionPanel, type SuggestState } from "@/components/contracts/suggestion-panel";
 import { A4 } from "@/lib/contracts/document-model";
 import { requiresExternalForm, type FormRequirement } from "@/lib/contracts/form-requirement";
 import type { ContractSection } from "@/lib/contracts/schema";
 
-/** PDF üretiminin üç ayrı başarısızlık sebebi — bkz. aşağıdaki render.
- *  `paymentUnavailable` = 402: bakiye bu PDF'i karşılamıyor ve bağlı bir
- *  ödeme sağlayıcısı olmadığı için ödeme de başlatılamıyor (2026-09-30). */
-export type PdfErrorKind = "paymentUnavailable" | "busy" | "generic" | null;
+/** PDF üretiminin ayrı başarısızlık sebepleri — bkz. aşağıdaki render.
+ *  `paymentUnavailable` = ödeme penceresi açılamadı (Paddle yapılandırılmamış
+ *  ya da betiği yüklenemedi). `paymentPending` = ödeme tamamlandı ama webhook
+ *  henüz gelmedi; PDF birazdan hazır olur. */
+export type PdfErrorKind = "paymentUnavailable" | "paymentPending" | "busy" | "generic" | null;
 
 export type VersionEntry = {
   id: string;
@@ -75,7 +77,7 @@ function DraftPanel({
   reviewing,
   reviewError,
   suggest,
-  pdfCredits,
+  pdfFree,
   onApprove,
   approving,
   shareSlot,
@@ -107,8 +109,8 @@ function DraftPanel({
    * suggestion-panel.tsx → SuggestState).
    */
   suggest: SuggestState;
-  /** PDF'in kredi maliyeti; `null` ise ücret cümlesi gösterilmez. */
-  pdfCredits: number | null;
+  /** Bu sözleşmenin PDF'i ücretsiz mi; değilse onay diyaloğu ücret cümlesini ekler. */
+  pdfFree: boolean;
   onApprove: () => void;
   approving: boolean;
   shareSlot?: React.ReactNode;
@@ -494,7 +496,7 @@ function DraftPanel({
                       }
                       title={t("formRequirement.confirm.title")}
                       description={
-                        pdfCredits === null
+                        pdfFree
                           ? t(`formRequirement.kinds.${formRequirement}`)
                           : `${t(`formRequirement.kinds.${formRequirement}`)} ${t("formRequirement.confirm.charge")}`
                       }
@@ -523,6 +525,9 @@ function DraftPanel({
           {status === "ready" && pdfError === "paymentUnavailable" && (
             <p className="w-full text-helper text-state-error">{t("pdf.errorPaymentUnavailable")}</p>
           )}
+          {status === "ready" && pdfError === "paymentPending" && (
+            <p className="w-full text-helper text-stone-600">{t("pdf.paymentPending")}</p>
+          )}
           {status === "ready" && pdfError === "busy" && (
             <p className="w-full text-helper text-state-error">{t("pdf.errorBusy")}</p>
           )}
@@ -536,12 +541,17 @@ function DraftPanel({
 }
 
 /**
- * Ödeme penceresinden ÖNCE zorunlu cayma hakkı onayı: kutu işaretlenmeden devam
- * düğmesi kapalı kalır. Düğme `secondary` — ekranın tek birincil eylemi hâlâ
- * "PDF indir" (design.md §3).
+ * Ödeme penceresinden ÖNCE zorunlu cayma hakkı onayı: kutu işaretlenmeden
+ * ödeme düğmesi kapalı kalır. Kutu, düğmenin HEMEN ÜSTÜNDE. Düğme `secondary` —
+ * ekranın tek birincil eylemi hâlâ "PDF indir" (design.md §3).
  *
  * Ayrı bileşen, çünkü kutunun durumu adımla birlikte doğup ölmeli: adım her
  * açıldığında kutu BOŞ başlar, onay önceki bir ödeme denemesinden devralınmaz.
+ *
+ * Onay yalnızca burada değil: checkout rotası `consent: true` ve politika
+ * sürümü gelmeden ödeme penceresini açmaz ve onayı kaydeder
+ * (`pdf_payment_consents`). Metin değişirse `PDF_CONSENT_POLICY_VERSION` da
+ * değişir (src/lib/payments/consent.ts).
  */
 function PaymentConsent({ onProceed }: { onProceed: () => void }) {
   const t = useTranslations("dashboard.contractScreen");
@@ -549,12 +559,31 @@ function PaymentConsent({ onProceed }: { onProceed: () => void }) {
 
   return (
     <div className="w-full space-y-3 rounded-[var(--radius)] border border-stone-200 bg-paper-50 p-3">
-      <CheckboxField id="pdf-withdrawal-consent" required label={t("pdf.consentLabel")}>
+      <CheckboxField
+        id="pdf-withdrawal-consent"
+        required
+        label={t.rich("pdf.consentLabel", {
+          link: (chunks) => (
+            <Link
+              href="/refunds"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-brand-red-600 hover:text-brand-red-700"
+            >
+              {chunks}
+              <span className="sr-only"> {t("pdf.opensInNewTab")}</span>
+            </Link>
+          ),
+        })}
+      >
         <Checkbox checked={consent} onCheckedChange={(checked) => setConsent(checked === true)} />
       </CheckboxField>
-      <Button variant="secondary" size="sm" onClick={onProceed} disabled={!consent}>
-        {t("pdf.proceedToPayment")}
-      </Button>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Button variant="secondary" size="sm" onClick={onProceed} disabled={!consent}>
+          {t("pdf.proceedToPayment")}
+        </Button>
+        <p className="text-helper text-stone-600">{t("pdf.previewFreeNote")}</p>
+      </div>
     </div>
   );
 }

@@ -46,34 +46,9 @@ export const isPlatformAdmin = cache(async () => {
   return !!data;
 });
 
-/**
- * Kullanıcı listesi + kişisel çalışma alanının kredi bakiyesi.
- *
- * İki sorgu, çünkü PostgREST `profiles` -> `workspaces` embed'i YAPAMAZ:
- * `workspaces.owner_id` FK'si `auth.users`'a bakar, `profiles`'a değil.
- * Eşleme `owner_id` üzerinden JS'te yapılıyor.
- *
- * `balance` NULL OLABİLİR ve tek anlamı "uygulanamaz": satır, sayfaya BAKAN
- * platform yöneticisinin kendisi. Ondan ücret alınmıyor (bkz.
- * `src/lib/credits/billing-exempt.ts`), dolayısıyla bakiyesi bir sınır değil
- * ve operatör listesinde bir sayı olarak basılması yanıltıcı olurdu. Kişisel
- * çalışma alanı olmayan bir profil eskisi gibi `0` döner — yani null ile 0
- * karışmaz.
- *
- * ⚠️ BU YALNIZCA *BAKAN* ADMİNİ GİZLER, "her platform yöneticisini" değil.
- * `platform_admins` üzerindeki RLS politikası `platform_admins_select_self`
- * (`20260907190000_platform_admin_and_audit_log.sql:21`) bir kullanıcının
- * yalnızca KENDİ satırını okumasına izin veriyor, yani uygulama admin
- * listesini hiç göremiyor. İkinci bir platform yöneticisi eklenirse onun
- * bakiyesi bu listede sayı olarak görünür; bunu kapatmak bir migration ister
- * (ya yeni bir policy ya da `private.` altında SECURITY DEFINER bir yardımcı).
- * Bugün tek admin hesabı olduğu için ikisi aynı sonucu veriyor.
- *
- * `personalWorkspaceId` BİLEREK GERİ GELMEDİ: tek tüketicisi 2026-09-19'da
- * kaldırılan kredi ekleme diyaloguydu.
- */
+/** Kullanıcı listesi. */
 export const getAdminUsers = cache(async () => {
-  const { userId } = await requirePlatformAdmin();
+  await requirePlatformAdmin();
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -83,70 +58,12 @@ export const getAdminUsers = cache(async () => {
 
   if (error) throw new DbError("admin/dal:getAdminUsers", error);
 
-  const { data: personal, error: personalError } = await supabase
-    .from("workspaces")
-    .select("owner_id, workspace_credits(balance)")
-    .eq("is_personal", true);
-
-  if (personalError) throw new DbError("admin/dal:getAdminUsers:workspaces", personalError);
-
-  const balanceByOwner = new Map(
-    (personal ?? []).map((w) => [w.owner_id, w.workspace_credits?.balance ?? 0]),
-  );
-
   return (data ?? []).map((u) => ({
     id: u.id,
     email: u.email,
     fullName: u.full_name,
     locale: u.locale,
     createdAt: u.created_at,
-    balance: u.id === userId ? null : (balanceByOwner.get(u.id) ?? 0),
-  }));
-});
-
-export const getAdminWorkspaces = cache(async () => {
-  const { userId } = await requirePlatformAdmin();
-  const supabase = await createClient();
-
-  /* `created_at` yalnızca SIRALAMA için: PostgREST seçilmemiş bir sütuna göre
-     sıralayabilir, o yüzden select'te yeri yok. Üyelik embed'i de kaldırıldı —
-     tek tüketicisi silinen /admin/workspaces ekranıydı ve platform genelindeki
-     her üyelik için bir satır çekiyordu. */
-  const { data, error } = await supabase
-    .from("workspaces")
-    .select("id, name, owner_id, is_personal, workspace_credits(balance)")
-    .order("created_at", { ascending: false });
-
-  if (error) throw new DbError("admin/dal:getAdminWorkspaces", error);
-
-  /* OPERATÖRÜN KENDİ KİŞİSEL ALANI LİSTEDE YOK. Bu listeler müşteri ölçüyor:
-     "kimin kaç kredisi var", "kimin kredisi bitti". Platform yöneticisinden
-     ücret alınmıyor (bkz. src/lib/credits/billing-exempt.ts), yani onun
-     bakiyesi ne bir sınır ne de bir gelir — müşteri bakiyelerinin yanında bir
-     sayı olarak durması iki farklı anlamı tek kolona koyardı.
-
-     Yalnızca KİŞİSEL alan süzülür: admin'in sahibi olduğu bir ekip çalışma
-     alanı varsa onun kredisi gerçektir ve listede kalır.
-
-     ⚠️ Süzme yalnızca SAYFAYA BAKAN admini kapsar, "her platform yöneticisini"
-     değil. `platform_admins` üzerindeki `platform_admins_select_self`
-     politikası (20260907190000_platform_admin_and_audit_log.sql:21) bir
-     kullanıcıya yalnızca KENDİ satırını okutuyor, yani uygulama admin
-     listesini hiç göremiyor. İkinci bir platform yöneticisi eklenirse onun
-     alanı bu listelerde görünür; kapatmak migration ister. */
-  const rows = (data ?? []).filter((w) => !(w.is_personal && w.owner_id === userId));
-
-  /* Kişisel workspace'in `name` alanı kimseyi tanımlamaz; sahibi ayrıca
-     çözülür — bkz. src/lib/admin/workspace-label.ts. Embed edilemiyor:
-     `owner_id` FK'si `auth.users`'a bakıyor, `profiles`'a değil. */
-  const owners = await profileNames(supabase, rows.map((w) => w.owner_id));
-
-  return rows.map((w) => ({
-    id: w.id,
-    name: w.name,
-    isPersonal: w.is_personal,
-    ownerLabel: owners.get(w.owner_id) ?? null,
-    balance: w.workspace_credits?.balance ?? 0,
   }));
 });
 
@@ -172,19 +89,18 @@ export const getAdminUsageStats = cache(async () => {
     totalContracts: row?.total_contracts ?? 0,
     totalVersions: row?.total_versions ?? 0,
     totalMessages: row?.total_messages ?? 0,
-    creditsConsumed: row?.credits_consumed ?? 0,
+    pdfsPaid: row?.pdfs_paid ?? 0,
   };
 });
 
 /**
  * Aktör/çalışma alanı adlarını JS'te eşlemek için ortak yardımcılar.
  *
- * PostgREST embed'i burada ÇALIŞMAZ: `credit_ledger.actor_id` ve
- * `admin_audit_log.actor_id` append-only kuralı gereği FK'siz düz uuid
- * (20260908110000 — silinen bir profil geçmiş bir defter satırını yeniden
- * yazmasın diye), `contracts.created_by` ise `auth.users`'a bakar,
- * `profiles`'a değil. Üçünde de embed sözdizimi hata verir; çözüm ayrı
- * sorgu + Map — getAdminUsers'daki kalıbın aynısı.
+ * PostgREST embed'i burada ÇALIŞMAZ: `admin_audit_log.actor_id` append-only
+ * kuralı gereği FK'siz düz uuid (20260908110000 — silinen bir profil geçmiş
+ * bir satırı yeniden yazmasın diye), `contracts.created_by` ise `auth.users`'a
+ * bakar, `profiles`'a değil. İkisinde de embed sözdizimi hata verir; çözüm
+ * ayrı sorgu + Map.
  */
 type AdminClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -195,11 +111,10 @@ type AdminClient = Awaited<ReturnType<typeof createClient>>;
  * ondan ÖNCE de `db-max-rows` (Supabase varsayılanı 1000) sonucu sessizce
  * KIRPAR. Kırpılan bir `profiles` sonucu hata vermez, yalnızca sahibi
  * çözülemez gösterir ve workspaceLabel genel "Kişisel" etiketine düşer (bkz.
- * workspace-label.ts) — yani admin, kredinin kime gittiğini görmeden onaylar.
+ * workspace-label.ts).
  *
  * Bu yüzden sınır çağıranda değil BURADA: hiçbir çağıran girdi boyutunu
- * sınırlamıyor (getAdminWorkspaces bütün workspace'leri, getAdminContracts
- * bütün sözleşmeleri limitsiz çeker). 100'lük parça ~3,7 kB'lık bir sorgu
+ * sınırlamıyor (getAdminContracts bütün sözleşmeleri limitsiz çeker). 100'lük parça ~3,7 kB'lık bir sorgu
  * dizesi demek ve her parça satır sınırının çok altında kalır.
  */
 const IN_CHUNK_SIZE = 100;
@@ -257,8 +172,8 @@ async function workspaceRows(supabase: AdminClient, ids: string[]): Promise<Work
   return pages.flat();
 }
 
-/* getAdminWorkspaces ile aynı gerekçe: kişisel workspace sahibinin adıyla
-   yazılır, `name` ("Kişisel") ile değil. */
+/* Kişisel workspace sahibinin adıyla yazılır, `name` ("Kişisel") ile değil —
+   o ad kimseyi tanımlamaz (bkz. src/lib/admin/workspace-label.ts). */
 function toWorkspaceLabels(rows: WorkspaceRow[], owners: Map<string, string>) {
   return new Map<string, WorkspaceLabel>(
     rows.map(
@@ -315,62 +230,7 @@ export const getAdminContracts = cache(async () => {
 });
 
 /**
- * Platform geneli kredi defteri. `credit_ledger` de admin'e RLS ile açık
- * (20260907190000:72) ama bugüne dek hiçbir ekran okumuyordu — admin yalnızca
- * admin_usage_stats()'ın topladığı TEK sayıyı görebiliyordu.
- *
- * `idempotency_key` bilerek seçilmez: operasyonel bir değeri yok.
- */
-export const getAdminCreditLedger = cache(async (limit = 100) => {
-  const { userId } = await requirePlatformAdmin();
-  const supabase = await createClient();
-
-  const { data, error } = await supabase
-    .from("credit_ledger")
-    .select("id, workspace_id, actor_id, entry_type, amount, reason, created_at")
-    .order("created_at", { ascending: false })
-    .limit(limit);
-
-  if (error) throw new DbError("admin/dal:getAdminCreditLedger", error);
-  const rows = data ?? [];
-
-  /* getAdminContracts ile aynı şekilde tek `profiles` sorgusu — aktörler ve
-     workspace sahipleri aynı birleşimden çözülür. */
-  const wsRows = await workspaceRows(supabase, rows.map((r) => r.workspace_id));
-  const names = await profileNames(supabase, [
-    ...rows.map((r) => r.actor_id),
-    ...wsRows.map((w) => w.owner_id),
-  ]);
-  const workspaces = toWorkspaceLabels(wsRows, names);
-
-  /* getAdminWorkspaces ile aynı gerekçe: operatörün kendi kişisel alanının
-     hareketleri bu deftere ait değil. `wsRows` zaten `owner_id` ve
-     `is_personal` taşıdığı için ek sorgu gerekmiyor.
-
-     İNCELİK: `limit` süzmeden ÖNCE, sorguda uygulanıyor. Yani liste "son
-     ${limit} hareket" değil, "son ${limit} hareketin operatöre ait
-     olmayanları". Tek operatör hesabıyla fark birkaç satır; hacim büyürse
-     çözüm limiti sorgudan alıp süzmeden sonra uygulamak. */
-  const ownWorkspaceIds = new Set(
-    wsRows.filter((w) => w.is_personal && w.owner_id === userId).map((w) => w.id),
-  );
-
-  return rows
-    .filter((row) => !ownWorkspaceIds.has(row.workspace_id))
-    .map((row) => ({
-      id: row.id,
-      createdAt: row.created_at,
-      entryType: row.entry_type,
-      amount: row.amount,
-      reason: row.reason,
-      actorName: row.actor_id ? (names.get(row.actor_id) ?? null) : null,
-      workspace: workspaces.get(row.workspace_id) ?? null,
-    }));
-});
-
-/**
- * `detail` (jsonb) de seçilir: `admin_add_credits` oraya {amount} yazıyor ve
- * o sayı olmadan "kredi eklendi" satırı kaç kredi olduğunu söylemiyordu.
+ * `detail` (jsonb) de seçilir: aksiyonun yükü.
  *
  * `actorName` null dönebilir — `actor_id` FK'siz düz uuid olduğundan profili
  * silinmiş bir aktörün adı çözülemez; çağıran taraf kısaltılmış UUID'ye düşer.
@@ -422,9 +282,9 @@ function toTokenTotals(
  * pencere, yan yana.
  *
  * YALNIZCA GİDER (2026-09-30): gelir ödeme sağlayıcısının gerçek işlem
- * listesinden okunuyordu ve bağlı bir sağlayıcı kalmadı. Gelir `credit_ledger`
- * üzerinden TÜRETİLMEZ (defter kredi sayar, para değil; repoda satış fiyatı
- * yok) — yeni sağlayıcı bağlanana kadar gelir/kâr kartı yok.
+ * listesinden okunuyordu. Gelir `contract_payments` üzerinden TÜRETİLMEZ (tablo
+ * tutar taşımıyor; repoda satış fiyatının ikinci bir kopyası olmamalı) — gelir
+ * kartı Paddle'ın işlem listesi okunabildiğinde geri gelir.
  *
  * Gider `admin_llm_usage_summary` üzerinden: RPC tek bir `p_since` alıyor, o
  * yüzden önceki pencere = (2×pencere toplamı) − (son pencere toplamı), model

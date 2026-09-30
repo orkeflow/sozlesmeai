@@ -1,11 +1,11 @@
 /**
  * Chromium bu makinede/sunucuda PDF basabiliyor mu?
  *
- * NEDEN BU SCRIPT VAR: PDF yolunun uygulamaya ait yarısı (auth, kredi, Storage)
+ * NEDEN BU SCRIPT VAR: PDF yolunun uygulamaya ait yarısı (auth, ödeme kapısı, Storage)
  * ile ORTAMA ait yarısı (Chromium açılıyor mu, fontlar Türkçe dizilebiliyor mu)
  * tamamen ayrı iki arıza sınıfı ve rotadan gelen 500 ikisini birbirinden
  * ayırmıyor. Yeni bir sunucuya çıkarken ilk çalıştırılacak şey bu: uygulamaya,
- * veritabanına, oturuma ve krediye hiç dokunmadan cevap veriyor.
+ * veritabanına, oturuma ve ödemelere hiç dokunmadan cevap veriyor.
  *
  * 2026-09-14'teki `spawn UNKNOWN` vakası tam olarak böyle — düz `node` ile —
  * teşhis edilmişti; script o tek seferlik denemeyi kalıcı hale getiriyor.

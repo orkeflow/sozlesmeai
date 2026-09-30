@@ -22,15 +22,27 @@ import {
 export function LegalDocument({ document }: { document: LegalDocumentId }) {
   const t = useTranslations();
   const { articles, title, intro } = LEGAL_DOCUMENTS[document];
+  /* İade Politikası'nın başlık altı satırı kendi "Son güncelleme" tarihini
+     taşıyor (sahibin metni, 2026-09-30); ortak yürürlük satırı orada ikinci
+     bir tarih olurdu. */
+  const ownDateLine = document === "refunds";
 
   return (
     <Container className="max-w-[720px] py-16 sm:py-20">
       <header>
         <h1 className="font-heading text-page-title text-ink-950">{t(title)}</h1>
-        <p className="mt-2 text-helper text-stone-600">
-          {t("legal.effectiveDateLabel")}: {t("legal.effectiveDate")}
-        </p>
-        <p className="mt-6 max-w-[68ch] text-body leading-relaxed text-stone-600">
+        {!ownDateLine && (
+          <p className="mt-2 text-helper text-stone-600">
+            {t("legal.effectiveDateLabel")}: {t("legal.effectiveDate")}
+          </p>
+        )}
+        <p
+          className={
+            ownDateLine
+              ? "mt-2 max-w-[68ch] text-helper text-stone-600"
+              : "mt-6 max-w-[68ch] text-body leading-relaxed text-stone-600"
+          }
+        >
           {t(intro, {
             ownerName: t("legal.entity.ownerName"),
             tradeName: t("legal.entity.tradeName"),

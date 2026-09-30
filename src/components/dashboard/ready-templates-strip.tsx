@@ -16,8 +16,8 @@ const STRIP_LIMIT = 4;
  * tek satırlık liste biçimi ise aynı bölümün "sakin, düşük yoğunluk"
  * kuralını korur — galerinin tam hâli `/templates`te.
  *
- * Tek bir kırmızı öge yok: ekranın birincil aksiyonu dashboard'da kredi
- * kartıdır, burası bir kestirme.
+ * Tek bir kırmızı öge yok: ekranın birincil aksiyonu başlıktaki "yeni
+ * sözleşme" düğmesidir, burası bir kestirme.
  */
 function ReadyTemplatesStrip() {
   const t = useTranslations("dashboard.templates");

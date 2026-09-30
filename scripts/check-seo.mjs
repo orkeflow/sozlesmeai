@@ -6,7 +6,7 @@
  * karşılıklı olduğu, `/s/[token]`in gerçekten `noindex` döndüğü gibi şeylerin
  * hiçbiri derlemede görünmez — yalnızca HTTP yanıtına bakarak anlaşılır. Bu
  * dosya `check-i18n`/`check-pdf` ile aynı rolü oynar: uygulamaya, veri
- * tabanına, oturuma ve krediye DOKUNMADAN "bu ortam doğru mu" sorusunu
+ * tabanına, oturuma ve ödemelere DOKUNMADAN "bu ortam doğru mu" sorusunu
  * cevaplar. YALNIZCA GET yapar.
  *
  * EN KRİTİK İKİ KONTROL:

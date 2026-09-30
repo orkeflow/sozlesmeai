@@ -10,13 +10,12 @@ import { getAdminFinancials, getAdminUsageStats } from "@/lib/admin/dal";
  * 2026-09-26: sayfa FİNANS odaklı yeniden düzenlendi, iki blok kaldı:
  *   1. Finansal genel bakış
  *   2. Kullanım istatistikleri — platformun büyüklüğü
- * Görüşme hunisi, sözleşme durum dağılımı, "kredisi tükenenler" ve "son admin
- * işlemleri" kartları kullanıcı kararıyla kaldırıldı; işlem günlüğü
- * /admin/audit-log'da, bakiyeler /admin/billing'de duruyor.
+ * Görüşme hunisi, sözleşme durum dağılımı ve "son admin işlemleri" kartları
+ * kullanıcı kararıyla kaldırıldı; işlem günlüğü /admin/audit-log'da duruyor.
  *
  * 2026-09-30: finans bloğunda yalnızca API maliyeti kaldı. Net gelir, net kâr
  * ve ödeme yapan hesap kartları ödeme sağlayıcısının işlem listesinden
- * besleniyordu; bağlı sağlayıcı yok ve gelir defterden türetilmiyor (gerekçe
+ * besleniyordu; gelir kendi tablolarımızdan türetilmiyor (gerekçe
  * `getAdminFinancials`ta ve CLAUDE.md'de).
  */
 export default async function AdminOverviewPage({ params }: PageProps<"/[locale]/admin">) {
@@ -46,7 +45,7 @@ export default async function AdminOverviewPage({ params }: PageProps<"/[locale]
     { key: "totalContracts", value: stats.totalContracts },
     { key: "totalVersions", value: stats.totalVersions },
     { key: "totalMessages", value: stats.totalMessages },
-    { key: "creditsConsumed", value: stats.creditsConsumed },
+    { key: "pdfsPaid", value: stats.pdfsPaid },
   ] as const;
 
   return (

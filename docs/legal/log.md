@@ -2,6 +2,43 @@
 
 Newest first.
 
+## 2026-09-30 (fifth run) — review: owner's Paddle texts, credit system removed
+
+Mode: `review`, read-only; the caller applied the edits. Proposal file:
+`Hazır Şablonlar/_oneriler/2026-09-30-paddle-uyum-okumasi.md` (per-item verdicts, EN
+translations, Privacy/Terms replacements).
+
+**The owner's decision supersedes the earlier "keep it weak" note.** The refund policy is
+replaced by the owner's text: Paddle as merchant of record, the chargeable operation (a
+contract's first PDF), a digital-content exception with an express pre-payment consent, full
+refund in three listed cases (not generated/delivered; duplicate payment; never downloaded
+within 14 days), request channels, abuse, statutory rights. The consent is now a mandatory
+checkbox recorded server-side per purchase (user, contract, time, policy version
+`2026-09-30`, Paddle transaction id), which is what makes the "you acknowledge that you
+consented" sentence legitimate.
+
+**Three minimal changes, applied on the owner's choice:** article 3's last sentence opens
+with "4. maddede sayılan hâller ve 7. madde saklı kalmak kaydıyla" (the absolute wording
+contradicted the duplicate-payment refund); the Terms sentence ends "İstisnalar ve
+ayrıntılar İade Politikası'ndadır"; the price-card note says "Teknik hata veya mükerrer
+ödeme durumunda tam iade edilir".
+
+**Residual risk, unchanged by wording.** Paddle Refund Policy s. 2.3 lists Turkey with a
+14-day right and writes the express-consent exception only for EU/EEA/CH/UK (s. 2.2.4);
+s. 2.1 lets unwaivable local rights override. MSY art. 15 (verified, substance) means the
+rule does not contradict Turkish mandatory law, but Paddle decides refunds and may refund a
+Turkish buyer after delivery; the policy says it applies together with Paddle's.
+
+**Privacy and Terms.** Credit wording removed: `dataCategories.i5` (AI run counts), new
+`i9` (payment and consent records, no card data), `purposes.i3` (adds KVKK 5/2-e for the
+consent record — row added to `statutes.md`), `retention.p3` (the caller narrowed
+"değiştirilemez" to the activity and admin logs, since payment rows change status on a
+refund; the lawyer's note asked for exactly that). Terms `plans.p2` rewritten to the new
+model, `plans.p3` deleted, `aiOutput.p3` no longer says "riskleri".
+
+**Not changed:** `review-tool.ts` still says "risk" in the tool description — a `prompts`
+edit and an unproven tool-schema change, left for its own run.
+
 ## 2026-09-30 (fourth run) — review: "Risk kontrolü" → "Tutarlılık kontrolü" rename
 
 Mode: `review`, read-only; the caller applied the edits. The feature name "Risk kontrolü" /

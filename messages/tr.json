@@ -167,7 +167,7 @@
       },
       "riskCheck": {
         "title": "Tutarlılık kontrolü",
-        "body": "Taraf adlarındaki farklılıklar, çelişen tarihler, tutmayan ödeme takvimi ve boş kritik alanlar işaretlenir."
+        "body": "Taraf adlarındaki farklılıklar, çelişen tarihler, tutmayan ödeme takvimi ve boş zorunlu alanlar işaretlenir. Bu bir tutarlılık kontrolüdür, hukuki değerlendirme değildir."
       },
       "versions": {
         "title": "Sürüm geçmişi",
@@ -201,7 +201,8 @@
       }
     },
     "cta": "Ücretsiz dene",
-    "ctaNote": "Hesap açmak, görüşme, taslak, düzenleme ve tutarlılık kontrolü ücretsiz. Ödeme yalnızca PDF'i indirirken alınır ve aynı sözleşmenin sonraki PDF'leri ücretsizdir. Ürünü hesap açmadan yukarıdaki demoda da deneyebilirsin."
+    "ctaNote": "Hesap açmak, görüşme, taslak, düzenleme ve tutarlılık kontrolü ücretsiz. Ödeme yalnızca PDF'i indirirken alınır ve aynı sözleşmenin sonraki PDF'leri ücretsizdir. Ürünü hesap açmadan yukarıdaki demoda da deneyebilirsin.",
+    "paddleNote": "Ödemeler Paddle üzerinden alınır. PDF indirildikten sonra iade yapılmaz. Teknik hata veya mükerrer ödeme durumunda tam iade edilir. <link>İade Politikası</link>"
   },
   "trust": {
     "title": "Kontrol sende kalır",
@@ -242,13 +243,9 @@
         "question": "Hangi sözleşme türleri destekleniyor?",
         "answer": "Kira, iş, gizlilik (NDA) ve hizmet için hazır şablonlar var; alanları doldurup sözleşmeyi oluşturabilirsin. Uygun bir şablon yoksa ihtiyacını anlatarak başla: sistem uygun türü önerir, kabul edebilir ya da değiştirebilirsin. İki yol da aynı ücrete tabidir ve ikisinde de AI özellikleri açıktır."
       },
-      "credits": {
+      "payment": {
         "question": "Ücret ne zaman alınır?",
         "answer": "Sohbet, taslak üretimi, düzenleme ve tutarlılık kontrolü ücretsizdir. Ödeme yalnızca sözleşmenin PDF'ini indirdiğinde alınır: nasıl hazırlandığından bağımsız olarak sözleşme başına tek bir ücret. Aynı sözleşmenin sonraki PDF'leri için tekrar ücret alınmaz."
-      },
-      "team": {
-        "question": "Ekibimle birlikte kullanabilir miyim?",
-        "answer": "Sözleşmeler kişiye değil çalışma alanına bağlı. Paylaşılan bir çalışma alanında üyeler rollerine göre çalışır ve herkes yalnızca yetkili olduğu verilere erişir."
       }
     }
   },
@@ -343,6 +340,10 @@
       "termsLink": "Kullanım Koşulları",
       "acceptableUseLink": "Kabul Edilebilir Kullanım Politikası"
     },
+    "whoOperates": {
+      "title": "SözleşmeAI'ı kim işletiyor?",
+      "body": "SözleşmeAI, {ownerName} tarafından bağımsız olarak geliştirilen ve işletilen bir yazılım ürünüdür. Hukuk bürosu değildir ve hukuki danışmanlık sunmaz. İletişim: destek@sozlesmeai.com"
+    },
     "cta": {
       "title": "Kendin dene",
       "body": "Ürünün ne yaptığını anlatmanın en kısa yolu bir taslak çıkarmak. İhtiyacını birkaç cümleyle anlat ya da hazır bir şablonu doldur.",
@@ -405,6 +406,7 @@
       "backToIndex": "Tüm yazılara dön"
     },
     "disclaimer": "Bu yazı genel bilgilendirme amaçlıdır, hukuki danışmanlık değildir ve hiçbir sözleşmenin geçerliliğini garanti etmez. Somut durumuna özgü sorularda bir hukuk profesyoneline danışmanın önerilir.",
+    "infoBox": "Bu yazı genel bilgilendirme amaçlıdır, hukuki danışmanlık değildir.",
     "cta": {
       "demo": {
         "note": "Kira ve hizmet sözleşmesi için hesap açmadan canlı demoyu deneyebilir, taslağın A4 belgede nasıl oluştuğunu görebilirsin.",
@@ -426,6 +428,7 @@
       "commercialCta": "Yapay zeka ile sözleşme hazırlamayı incele"
     },
     "disclaimer": "Bu rehber genel bilgilendirme amaçlıdır, hukuki danışmanlık değildir ve hiçbir sözleşmenin geçerliliğini garanti etmez. Somut durumuna özgü sorularda bir hukuk profesyoneline danışmanın önerilir.",
+    "infoBox": "Bu yazı genel bilgilendirme amaçlıdır, hukuki danışmanlık değildir.",
     "detail": {
       "faqTitle": "Sık sorulan sorular",
       "relatedTitle": "İlgili rehberler",
@@ -962,7 +965,7 @@
           "title": "Yapay zekâ çıktısı ve kullanıcı sorumluluğu",
           "p1": "Hizmet'te üretilen her çıktı taslak niteliğindedir ve Kullanıcı'nın onayına tabidir. Çıktılar düzenlenebilir; Kullanıcı onaylamadığı sürece hiçbir metin nihai kabul edilmez.",
           "p2": "Sistem, kendisine bildirilmeyen bilgileri tamamlamaz. Eksik veya belirsiz kalan alanlar metin içinde açıkça işaretlenir; bu işaretlerin giderilmesi Kullanıcı'nın sorumluluğundadır.",
-          "p3": "Hizmet'in sunduğu tutarlılık kontrolü, dikkat çekmeyi amaçlayan otomatik bir incelemedir. Bu inceleme hukuki görüş değildir, metindeki tüm tutarsızlıkları veya riskleri tespit ettiği iddiasını taşımaz ve metnin geçerliliğine ilişkin bir teyit oluşturmaz.",
+          "p3": "Hizmet'in sunduğu tutarlılık kontrolü, dikkat çekmeyi amaçlayan otomatik bir incelemedir. Bu kontrol hukuki görüş değildir, metindeki tüm tutarsızlıkları tespit ettiği iddiasını taşımaz ve metnin geçerliliğine ilişkin bir teyit oluşturmaz.",
           "p4": "Yapay zekâ modelleri hatalı, eksik veya bağlama uymayan çıktı üretebilir. Üretilen metnin gözden geçirilmesi, doğruluğunun denetlenmesi ve kullanılmasına ilişkin nihai karar Kullanıcı'ya aittir."
         },
         "acceptableUse": {
@@ -980,14 +983,14 @@
         "plans": {
           "title": "Ücretler",
           "p1": "Hizmet, abonelik yerine kullanım başına ücretlendirilir. Sözleşmenin hangi yolla hazırlandığına bakılmaksızın tek bir birim ücret uygulanır. Geçerli birim ücret Hizmet'in fiyatlandırma sayfasında yayımlanır ve bu Koşullar'ın eki niteliğindedir. Ücretler ABD doları cinsinden belirlenir.",
-          "p2": "Sözleşme taslağının oluşturulması, düzenlenmesi ve tutarlılık kontrolü ücrete tabi değildir. Ücrete tabi olan işlem, sözleşmenin PDF belgesinin oluşturulmasıdır. Her ödeme, tek bir sözleşmenin PDF belgesinin oluşturulmasına karşılık gelir. Ödeme PDF oluşturulurken alınır; aynı sözleşmenin sonraki PDF'leri ücretsizdir.",
-          "p3": "İlk sözleşmenin PDF'i ücretsiz olabilir; bu bir taahhüt değildir.",
+          "p2": "Sözleşme taslağının hazırlanması, düzenlenmesi, önizlenmesi ve tutarlılık kontrolü ücrete tabi değildir. Ücrete tabi olan tek işlem, bir sözleşmenin PDF belgesinin ilk kez oluşturulmasıdır; ödeme bu aşamada Paddle üzerinden alınır. Her ödeme tek bir sözleşmeye karşılık gelir. Aynı sözleşmenin sonraki PDF belgeleri ücretsizdir.",
           "p5": "Şirket, birim ücreti değiştirme hakkını saklı tutar; değişiklik, ödemesi daha önce yapılmış sözleşmeleri etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır.",
           "p6": "Hizmet'e ilişkin satın alımlar, Şirket'in çevrim içi yeniden satıcısı Paddle.com üzerinden yapılır. Paddle.com Market Limited ve alıcının bulunduğu ülkeye göre grup şirketleri (“Paddle”), bu satın alımlarda kayıtlı satıcı (Merchant of Record) sıfatıyla hareket eder: ödemeyi tahsil eder, uygulanabilir vergileri hesaplayıp tahsil eder ve işleme ilişkin fatura veya makbuzu düzenler. Kart bilgileri doğrudan Paddle tarafından toplanır; Şirket tarafından işlenmez ve saklanmaz. Satın alımlar, bu Koşullar'a ek olarak Paddle'ın Alıcı Koşulları'na (paddle.com/legal/buyer-terms) tabidir."
         },
         "refunds": {
           "title": "İade politikası",
-          "p1": "İade ve cayma taleplerine ilişkin koşullar, bu Koşullar'ın ayrılmaz parçası olan İade Politikası'nda yer alır."
+          "p1": "İade ve cayma taleplerine ilişkin koşullar, bu Koşullar'ın ayrılmaz parçası olan İade Politikası'nda yer alır.",
+          "p2": "PDF indirildikten sonra dijital içerik istisnası nedeniyle iade yapılmaz. İstisnalar ve ayrıntılar İade Politikası'ndadır."
         },
         "ip": {
           "title": "Fikri mülkiyet",
@@ -1087,39 +1090,41 @@
     },
     "refunds": {
       "title": "İade Politikası",
-      "metaDescription": "SözleşmeAI'da ödenen ücretin hangi hâllerde iade edildiği, PDF belgesi teslim edildikten sonraki durum ve iade talebinin Paddle veya e-posta ile nasıl iletileceği.",
-      "intro": "Bu politika, Hizmet için ödenen ücretin hangi hâllerde ve nasıl iade edildiğini belirler. Kullanım Koşulları'nın ayrılmaz parçasıdır.",
+      "metaDescription": "SözleşmeAI'da ödenen ücretin hangi hâllerde iade edildiği, PDF teslim edildikten sonraki durum ve iade talebinin Paddle veya e-posta ile nasıl iletileceği.",
+      "intro": "{ownerName} tarafından işletilen {tradeName} için geçerlidir. Son güncelleme: 30 Eylül 2026.",
       "articles": {
-        "scope": {
-          "title": "Kapsam ve satıcı",
-          "p1": "Bu politika, Hizmet'te bir sözleşmenin PDF belgesinin oluşturulması için ödenen ücrete uygulanır. Taslağın oluşturulması, düzenlenmesi ve tutarlılık kontrolü ücrete tabi olmadığından bu işlemler bakımından iade söz konusu olmaz.",
-          "p2": "Hizmet'e ilişkin satın alımlar, Şirket'in çevrim içi yeniden satıcısı olan ve satın alma işleminde kayıtlı satıcı (Merchant of Record) sıfatıyla hareket eden Paddle.com (“Paddle”) üzerinden yapılır. Ödemeyi Paddle tahsil ettiği için iadeler de Paddle tarafından gerçekleştirilir; bu politika, Paddle'ın Alıcı Koşulları (paddle.com/legal/buyer-terms) ve İade Politikası (paddle.com/legal/refund-policy) ile birlikte uygulanır."
+        "payment": {
+          "title": "Ödeme ve satıcı",
+          "p1": "Satın alımlar Paddle.com Market Limited ve grup şirketleri (\"Paddle\") aracılığıyla gerçekleştirilir. Paddle kayıtlı satıcı (Merchant of Record) olarak ödemeyi tahsil eder, vergileri uygular ve faturayı düzenler. İadeler de Paddle tarafından yapılır. Bu politika, Paddle Alıcı Şartları ve Paddle İade Politikası ile birlikte uygulanır."
+        },
+        "chargeable": {
+          "title": "Ücretlendirilen işlem",
+          "p1": "Taslak hazırlamak ve düzenlemek ücretsizdir. Ücret yalnızca bir sözleşmenin PDF belgesi ilk kez oluşturulurken alınır. Aynı sözleşmeden sonraki PDF'ler ücretsizdir."
+        },
+        "digitalContent": {
+          "title": "Dijital içerik istisnası",
+          "p1": "Satın alınan ürün, ödemeden hemen sonra oluşturulan ve teslim edilen dijital bir PDF belgesidir. Ödeme öncesinde belgenin hemen teslim edilmesine onay verdiğinizi ve bu nedenle cayma hakkınızı kaybettiğinizi kabul edersiniz. 4. maddede sayılan hâller ve 7. madde saklı kalmak kaydıyla, PDF belgesi oluşturulup indirildikten sonra iade yapılmaz."
         },
         "eligibility": {
-          "title": "İade talep edilebilecek hâller",
-          "p1": "Ödeme tamamlandığı hâlde PDF oluşturulamamış veya teknik bir hata nedeniyle teslim edilememişse, ödeme tarihinden itibaren 14 gün içinde iade talep edilebilir.",
-          "p2": "Bu hâlde ödenen ücretin tamamı iade edilir."
-        },
-        "deliveredDocuments": {
-          "title": "Teslim edilen belgeler",
-          "p1": "PDF belgesi, elektronik ortamda oluşturulup Kullanıcı'ya anında teslim edilen dijital içeriktir.",
-          "p2": "Belge oluşturulup Kullanıcı'ya teslim edildikten sonra, ilgili mevzuatın ve Paddle'ın İade Politikası'nın izin verdiği ölçüde, aynı belge için ücret iadesi yapılmaz."
+          "title": "İade yapılan durumlar",
+          "p1": "Aşağıdaki durumlarda ödemenin tamamı iade edilir:",
+          "i1": "Ödeme tamamlandığı hâlde PDF oluşturulamamış veya teknik bir hata nedeniyle teslim edilememişse",
+          "i2": "Aynı işlem için birden fazla ödeme alınmışsa",
+          "i3": "PDF hiç indirilmemişse ve ödeme tarihinden itibaren 14 gün geçmemişse"
         },
         "request": {
-          "title": "İade talebinin iletilmesi",
-          "p1": "İade talebi aşağıdaki yollardan biriyle iletilir.",
-          "i1": "Paddle'ın e-postayla gönderdiği makbuzda yer alan destek bağlantısı üzerinden.",
-          "i2": "paddle.net adresinde “Request refund” (iade talebi) seçeneği kullanılarak.",
-          "i3": "Ödeme tarihi ve ilgili sözleşme belirtilerek, aşağıdaki “İletişim” maddesinde yer alan e-posta adresine yazılarak.",
-          "p2": "Paddle'ın İade Politikası uyarınca onaylanan iade, mümkün olduğu ölçüde ödemenin yapıldığı yönteme ve onay tarihinden itibaren on dört gün içinde yapılır."
+          "title": "İade nasıl talep edilir?",
+          "i1": "Paddle makbuz e-postasındaki destek bağlantısı",
+          "i2": "paddle.net üzerinden \"Request refund\"",
+          "i3": "destek@sozlesmeai.com adresine ödeme tarihi ve ilgili sözleşme belirtilerek e-posta"
         },
-        "consumerRights": {
-          "title": "Tüketici hakları",
-          "p1": "Bu politika, tüketici sıfatını haiz Kullanıcılar'ın ilgili mevzuattan doğan haklarını, özellikle cayma hakkını ve hiç ifa edilmeyen veya ayıplı ifa edilen hizmete ilişkin haklarını sınırlamaz."
+        "abuse": {
+          "title": "Kötüye kullanım",
+          "p1": "Paddle, dolandırıcılık veya açık kötüye kullanım şüphesi olan talepleri reddetme hakkını saklı tutar."
         },
-        "contact": {
-          "title": "İletişim",
-          "p1": "Bu politikaya ilişkin sorular ve iade talepleri için Şirket'in iletişim bilgileri aşağıdadır."
+        "statutoryRights": {
+          "title": "Yasal haklar",
+          "p1": "Bu politika, tüketici mevzuatından doğan ve kaldırılamayan haklarınızı sınırlamaz."
         }
       }
     },
@@ -1140,10 +1145,11 @@
           "i2": "İletişim bilgisi: e-posta adresi.",
           "i3": "İşlem güvenliği bilgisi: oturum bilgileri, parolanın geri döndürülemez biçimde saklanan özeti ve sunucu erişim kayıtları.",
           "i4": "Kullanıcı içeriği: Hizmet'e girdiğiniz talimatlar ve sohbet mesajları, oluşturulan sözleşme bölümlerinin metinleri, her düzenlemede saklanan sürümler ve üretilen PDF dosyaları.",
-          "i5": "İşlem ve kullanım kayıtları: kredi hareketleri, çalışma alanı etkinlik kayıtları ve yönetici işlemlerine ilişkin denetim kayıtları.",
+          "i5": "İşlem ve kullanım kayıtları: her sözleşme için yapay zekâ işlemlerinin çalıştırılma sayıları, çalışma alanı etkinlik kayıtları ve yönetici işlemlerine ilişkin denetim kayıtları.",
           "i6": "Tercih bilgisi: arayüz dili ve son kullanılan çalışma alanı.",
           "i7": "Onay kayıtları: Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul ettiğiniz ana ilişkin zaman bilgisi.",
           "i8": "İletişim formu verileri: iletişim formu üzerinden gönderdiğiniz ad, e-posta adresi ve mesaj; kötüye kullanımı önlemek için IP adresinizin geri döndürülemez özeti kısa süreyle tutulur.",
+          "i9": "Ödeme ve onay kayıtları: Paddle'dan alınan ödeme kayıtları (işlem numarası, ödendi veya iade edildi durumu ve ilgili tarihler; kart bilgisi içermez) ile ödeme öncesinde verdiğiniz cayma hakkına ilişkin onayın kaydı (kullanıcı, sözleşme, onay zamanı, onaylanan metnin sürümü ve Paddle işlem numarası).",
           "p2": "Hizmet, özel nitelikli kişisel veri toplamayı amaçlamaz. Sözleşme metinlerine bu nitelikte veri girilmemesi önerilir; girilen içeriğin denetimi Kullanıcı'ya aittir."
         },
         "collection": {
@@ -1156,7 +1162,7 @@
           "p1": "Kişisel verileriniz aşağıdaki amaçlarla ve karşılarında belirtilen hukuki sebeplere dayanılarak işlenir.",
           "i1": "Hesabın oluşturulması, kimlik doğrulaması ve Hizmet'in sunulması — sözleşmenin kurulması ve ifası için gerekli olması (KVKK m. 5/2-c; GDPR m. 6/1-b).",
           "i2": "Sözleşme taslaklarının hazırlanması, düzenlenmesi, sürümlenmesi ve PDF olarak çıktı alınması — sözleşmenin ifası (KVKK m. 5/2-c; GDPR m. 6/1-b).",
-          "i3": "Kredi kullanımının takibi ile faturalandırmaya esas kayıtların tutulması — sözleşmenin ifası ve hukuki yükümlülüğün yerine getirilmesi (KVKK m. 5/2-c ve m. 5/2-ç; GDPR m. 6/1-b ve m. 6/1-c).",
+          "i3": "Ödemelerin ilgili sözleşmeyle eşleştirilmesi, sözleşme başına işlem sınırlarının uygulanması ve iade taleplerinin değerlendirilmesi — sözleşmenin ifası ve hukuki yükümlülüğün yerine getirilmesi (KVKK m. 5/2-c ve m. 5/2-ç; GDPR m. 6/1-b ve m. 6/1-c). Cayma hakkına ilişkin onay kaydının saklanması — bir hakkın tesisi, kullanılması veya korunması (KVKK m. 5/2-e; GDPR m. 6/1-f).",
           "i4": "Hizmet'in güvenliğinin sağlanması, kötüye kullanımın önlenmesi ve arızaların giderilmesi — meşru menfaat (KVKK m. 5/2-f; GDPR m. 6/1-f).",
           "i5": "Mevzuattan doğan saklama ve bilgi verme yükümlülüklerinin yerine getirilmesi — hukuki yükümlülük (KVKK m. 5/2-ç; GDPR m. 6/1-c).",
           "i6": "Hizmet'e ilişkin zorunlu bildirimlerin yapılması — sözleşmenin ifası (KVKK m. 5/2-c; GDPR m. 6/1-b).",
@@ -1193,7 +1199,7 @@
           "title": "Saklama süreleri",
           "p1": "Kişisel verileriniz, hesabınız açık olduğu ve Hizmet'in sunulması için gerekli olduğu sürece saklanır.",
           "p2": "Sözleşmelerinizi arşivleyebilirsiniz. Arşivleme, kaydın listelerden çıkarılmasıdır; verinin silinmesi anlamına gelmez. Sözleşmenin önceki sürümleri, sohbet geçmişi ve üretilen PDF dosyaları arşivlemeden etkilenmez.",
-          "p3": "Kredi hareketleri, çalışma alanı etkinlik kayıtları ve yönetici işlem kayıtları, hesap verilebilirliğin sağlanması amacıyla değiştirilemez biçimde tutulur. Bu kayıtlar Hizmet üzerinden silinemez veya düzeltilemez.",
+          "p3": "Ödeme kayıtları, cayma hakkına ilişkin onay kayıtları, çalışma alanı etkinlik kayıtları ve yönetici işlem kayıtları, hesap verilebilirliğin sağlanması amacıyla saklanır ve Hizmet üzerinden silinemez veya düzeltilemez. Çalışma alanı etkinlik kayıtları ve yönetici işlem kayıtları ayrıca değiştirilemez biçimde tutulur.",
           "p4": "Mevzuat uyarınca belirli bir süre saklanması zorunlu olan kayıtlar ilgili süre boyunca saklanır. Saklama sebebi ortadan kalktığında veriler silinir, yok edilir veya anonim hâle getirilir."
         },
         "sharing": {
@@ -1427,9 +1433,7 @@
       "drafts": "Taslak",
       "ready": "Hazır",
       "createdThisMonth": "Bu ay oluşturulan",
-      "activeMembers": "Aktif üye",
-      "remainingCredits": "Kalan kredi",
-      "remainingContracts": "Kalan sözleşme"
+      "activeMembers": "Aktif üye"
     },
     "empty": {
       "contracts": {
@@ -1451,58 +1455,7 @@
         "title": "Henüz üye yok",
         "body": "Çalışma alanına katılan üyeler burada listelenecek.",
         "cta": "Sözleşmelere git"
-      },
-      "ledger": {
-        "title": "Henüz işlem yok",
-        "body": "Kredi işlemlerin burada listelenecek.",
-        "cta": "Sözleşmelere git"
       }
-    },
-    "credits": {
-      "title": "Kredi özeti",
-      "ledgerTitle": "Kredi hareketleri",
-      "balance": "Bakiye",
-      "balanceValue": "{count} kredi",
-      "spentLast30Days": "Son 30 günde",
-      "equivalent": {
-        "some": "{count} sözleşmeye yetiyor",
-        "none": "Bir sözleşmenin PDF'ine yetmiyor"
-      },
-      "chargeNote": "Ücret yalnızca PDF oluşturduğunda alınır; aynı sözleşmenin sonraki PDF'leri ücretsizdir.",
-      "ledger": {
-        "date": "Tarih",
-        "description": "İşlem",
-        "amount": "Tutar",
-        "balance": "Bakiye"
-      },
-      "reasons": {
-        "signup_grant": "Kayıt kredisi",
-        "purchase": "Kredi satın alımı",
-        "signup_starter_grant": "Kayıt kredisi",
-        "adjustment": "Manuel düzeltme",
-        "refund": "İade",
-        "draft_generate": "AI taslağı oluşturuldu",
-        "interview_turn": "Görüşme turu",
-        "ai_turn": "Sohbet turu",
-        "ai_edit": "AI ile düzenlendi",
-        "risk_check": "Tutarlılık kontrolü çalıştırıldı",
-        "ai_suggest": "AI madde önerisi",
-        "pdf_generate": "PDF oluşturuldu",
-        "manual_edit": "Elle düzenlendi",
-        "admin_adjustment": "Admin",
-        "operation_failed": "Başarısız işlem iadesi",
-        "document_row_failed": "PDF kaydı başarısız: iade",
-        "findings_delete_failed": "Tutarlılık kontrolü başarısız: iade",
-        "findings_insert_failed": "Tutarlılık kontrolü başarısız: iade",
-        "other": "Diğer işlem"
-      }
-    },
-    "chart": {
-      "title": "Haftalık kullanım",
-      "legendCurrent": "Bu ay",
-      "legendPrevious": "Geçen ay",
-      "noData": "Henüz veri yok.",
-      "srCaption": "Haftalara göre kredi kullanımı"
     },
     "contracts": {
       "table": {
@@ -1548,8 +1501,8 @@
         "contract_created": "{name} yeni bir sözleşme oluşturdu",
         "contract_status_changed": "Bir sözleşmenin durumu değişti",
         "plan_changed": "Paket değişti",
-        "credits_granted": "Kredi tanımlandı",
-        "credits_consumed": "Kredi harcandı"
+        "pdf_refunded": "Bir sözleşmenin PDF ödemesi iade edildi",
+        "pdf_paid": "Bir sözleşmenin PDF ödemesi alındı"
       }
     },
     "filters": {
@@ -1936,7 +1889,7 @@
         },
         "confirm": {
           "title": "PDF indirilsin mi?",
-          "charge": "PDF'in ücreti bu adımda alınır; aynı sözleşmenin sonraki PDF'leri ücretsizdir.",
+          "charge": "Bu sözleşmenin ilk PDF'i ücretlidir; ödeme bir sonraki adımda alınır. Aynı sözleşmenin sonraki PDF'leri ücretsizdir.",
           "action": "Yine de indir",
           "cancel": "Vazgeç"
         }
@@ -2020,8 +1973,11 @@
         "error": "PDF hazırlanamadı. Lütfen tekrar dene.",
         "errorBusy": "Sunucu şu anda başka bir PDF üretiyor. Birkaç saniye sonra tekrar dene; ücret alınmadı.",
         "errorPaymentUnavailable": "Şu anda ödeme alınamıyor, bu yüzden PDF indirilemiyor. Sözleşmen olduğu gibi duruyor; senden ücret alınmadı.",
-        "consentLabel": "PDF belgesinin hemen teslim edilmesini ve bu nedenle cayma hakkımın sona ereceğini kabul ediyorum.",
-        "proceedToPayment": "Ödemeye geç"
+        "paymentPending": "Ödemen alındı. PDF birkaç saniye içinde hazır olacak; birazdan \"PDF indir\"e yeniden bas.",
+        "consentLabel": "PDF belgesinin ödemeden hemen sonra oluşturulup teslim edilmesini onaylıyorum. Dijital içerik teslim edildiği için cayma hakkımı kaybedeceğimi biliyorum. <link>İade Politikası</link>",
+        "proceedToPayment": "Ödemeye geç",
+        "previewFreeNote": "Ödemeden önce taslağınızı ücretsiz önizleyebilirsiniz.",
+        "opensInNewTab": "(yeni sekmede açılır)"
       }
     },
     "interview": {
@@ -2158,7 +2114,6 @@
       "users": "Kullanıcılar",
       "contracts": "Sözleşmeler",
       "auditLog": "İşlem günlükleri",
-      "billing": "Kredi ve kullanım yönetimi",
       "navLabel": "Yönetici navigasyonu"
     },
     "overview": {
@@ -2180,8 +2135,7 @@
         "name": "Ad",
         "email": "E-posta",
         "locale": "Dil",
-        "joined": "Katılım",
-        "balance": "Bakiye"
+        "joined": "Katılım"
       }
     },
     "workspaces": {
@@ -2213,7 +2167,7 @@
         "totalContracts": "Toplam sözleşme",
         "totalVersions": "Toplam AI/elle sürüm",
         "totalMessages": "Toplam sohbet mesajı",
-        "creditsConsumed": "Harcanan toplam kredi"
+        "pdfsPaid": "Ödenen PDF"
       }
     },
     "auditLog": {
@@ -2226,34 +2180,7 @@
         "resource": "Kaynak",
         "detail": "Detay"
       },
-      "empty": "Henüz kayıt yok.",
-      "actions": {
-        "add_credits": "Kredi eklendi"
-      },
-      "detailCredits": "{amount} kredi"
-    },
-    "billing": {
-      "title": "Kredi ve kullanım yönetimi",
-      "description": "Çalışma alanlarının kredi bakiyeleri.",
-      "workspacesEmpty": "Görüntülenecek çalışma alanı yok.",
-      "addCredits": "Kredi ekle",
-      "dialog": {
-        "title": "Kredi ekle",
-        "description": "Bu işlem geri alınamaz ve işlem günlüğüne kaydedilir.",
-        "subject": "Alıcı: {subject}",
-        "amountLabel": "Miktar",
-        "confirm": "Ekle",
-        "cancel": "Vazgeç"
-      },
-      "ledger": {
-        "title": "Platform kredi defteri",
-        "date": "Tarih",
-        "workspace": "Çalışma alanı",
-        "reason": "İşlem",
-        "amount": "Tutar",
-        "actor": "Aktör",
-        "empty": "Henüz kredi hareketi yok."
-      }
+      "empty": "Henüz kayıt yok."
     },
     "unauthorizedNote": "Bu alana yalnızca platform yöneticileri erişebilir.",
     "adminLink": "Yönetici paneli"

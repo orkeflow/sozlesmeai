@@ -11,8 +11,14 @@ import type { Suggestion } from "@/components/contracts/suggestion-panel";
 import type { ContractSection } from "@/lib/contracts/schema";
 import type { AppLocale } from "@/i18n/routing";
 import type { FormRequirement } from "@/lib/contracts/form-requirement";
+import { PDF_CONSENT_POLICY_VERSION } from "@/lib/payments/consent";
+import { openPaddleCheckout } from "@/lib/payments/paddle/client";
 
 type ContractStatus = "draft" | "review" | "ready" | "shared" | "error";
+
+/** Ödeme tamamlandıktan sonra webhook'u bekleme: 10 × 2 sn. */
+const PAYMENT_CONFIRM_ATTEMPTS = 10;
+const PAYMENT_CONFIRM_DELAY_MS = 2000;
 
 type TurnEvent =
   | { type: "text"; text: string }
@@ -39,7 +45,7 @@ type TurnEvent =
  * /review ve /suggest'in ayırt edilebilir başarısızlığı.
  *
  * `limit` = 429 operation_limit_reached: sözleşme başına çalıştırma kotası
- * doldu (operation_costs.per_contract_limit). Tekrar denemek işe YARAMAZ, o
+ * doldu (operation_limits.per_contract_limit). Tekrar denemek işe YARAMAZ, o
  * yüzden kullanıcıya ayrı bir metin gösterilir — her non-2xx'i tek bir mesaja
  * indirmek bu dosyanın daha önce yaptığı hataydı.
  *
@@ -57,8 +63,8 @@ function toOperationError(error: unknown): OperationError {
 
 /**
  * Sohbetin ayırt edilebilir başarısızlıkları. Bu da boolean DEĞİL: 429
- * (sözleşme başına tur sınırı) "tekrar dene" ile çözülmez. 402 artık yok —
- * bakiye kapısı 2026-09-26'da kalktı (ödeme PDF'te).
+ * (sözleşme başına tur sınırı) "tekrar dene" ile çözülmez. Sohbette ödeme
+ * kapısı yok — ödeme yalnızca sözleşmenin ilk PDF'inde.
  */
 type ChatError = ChatErrorKind;
 
@@ -73,7 +79,7 @@ function ContractWorkspace({
   initialFindings,
   initialShares,
   initialFormRequirement,
-  pdfCredits,
+  pdfFree,
 }: {
   contractId: string;
   contractTitle: string;
@@ -87,11 +93,10 @@ function ContractWorkspace({
   /** `contract_types.form_requirement`; tür yoksa veya sözlükte değilse null. */
   initialFormRequirement: FormRequirement | null;
   /**
-   * PDF'in kredi maliyeti (`operation_costs.credits`, sunucuda okunuyor).
-   * `null` = okunamadı; o zaman ücret cümlesi hiç gösterilmez — eksik bir
-   * uyarı, yanlış bir rakamdan iyidir.
+   * Bu sözleşmenin PDF'i ücretsiz mi (ödenmiş sözleşme ya da ücret alınmayan
+   * hesap). Yalnızca onay diyaloğundaki ücret cümlesini seçer; kapı sunucuda.
    */
-  pdfCredits: number | null;
+  pdfFree: boolean;
 }) {
   const tChat = useTranslations("dashboard.contractScreen.chat");
   const tDraft = useTranslations("dashboard.contractScreen.draft");
@@ -179,7 +184,7 @@ function ContractWorkspace({
         body: JSON.stringify({ message: text, locale }),
       });
 
-      /* Gövde AKIŞTAN ÖNCE okunur. Rota hata kodunu (402 insufficient_credits)
+      /* Gövde AKIŞTAN ÖNCE okunur. Rota hata kodunu (429 operation_limit_reached)
          düz JSON olarak döndürüyor, NDJSON olarak değil — akışa girmeden önce
          bakılmazsa o kod tamamen kayboluyordu. */
       if (!res.ok) {
@@ -356,19 +361,6 @@ function ContractWorkspace({
     if (!result.error) setStatus("ready");
   };
 
-  /**
-   * TEK ADIM: istek at, dönen imzalı URL ile dosyayı indir. Eskiden bu akış
-   * iki tıklamaydı — "PDF oluştur" URL'i state'e yazıyor, ayrı bir "İndir"
-   * düğmesi beliriyordu. Ara durak kullanıcı için anlamsızdı: istediği şey
-   * dosyanın inmesi, bir sunucu işinin tetiklenmesi değil.
-   *
-   * URL BİLEREK ÖNBELLEĞE ALINMIYOR. İkinci tıklama rotaya yeniden gider;
-   * ücret açısından güvenli, çünkü idempotency anahtarı sözleşmeye sabit
-   * (`pdf:<id>`) ve ikinci indirme ücretsiz geçer. URL'i tutmanın bedeli ise
-   * sessiz bir bozulma olurdu: imzalı URL 300 sn sonra ölüyor ve süresi
-   * dolmuş bir bağlantı kullanıcıya PDF yerine Supabase'in hata gövdesini
-   * indirirdi. Karşılığında ödenen: aynı sözleşme için ikinci bir render.
-   */
   /** Tek PDF isteği. Sonucu, çağıranın ne yapacağını seçebileceği biçimde
    *  döner: 402 ayrı bir sonuç (`payment`), genel hataya karışmaz. */
   const requestPdf = async (): Promise<"ok" | "payment" | "busy" | "generic"> => {
@@ -382,8 +374,8 @@ function ContractWorkspace({
         body: JSON.stringify({ locale }),
       });
       const data = await res.json();
-      /* Sunucu KODU değil, HTTP DURUMU okunuyor: 402 → bu sözleşmenin bedeli
-         karşılanmadı (bakiye yok); 503 geçici kapasite. */
+      /* Sunucu KODU değil, HTTP DURUMU okunuyor: 402 → bu sözleşmenin ilk
+         PDF'i henüz ödenmedi; 503 geçici kapasite. */
       if (!res.ok || !data.url) {
         return res.status === 402 ? "payment" : res.status === 503 ? "busy" : "generic";
       }
@@ -409,17 +401,19 @@ function ContractWorkspace({
   };
 
   /**
-   * TEK ADIM: istek at, dönen imzalı URL ile dosyayı indir.
+   * TEK ADIM: istek at, dönen imzalı URL ile dosyayı indir. Ara bir "oluştur"
+   * adımı yok — kullanıcının istediği şey dosyanın inmesi.
    *
-   * 402 (bakiye bu PDF'i karşılamıyor) ödeme gerektiği anlamına gelir: ödeme
-   * penceresinden ÖNCE zorunlu onay adımı açılır (bkz. handleProceedToPayment).
-   * Ücretsiz geçen yollar (aynı sözleşmenin sonraki PDF'i, muaf hesap) 402
-   * almadığı için onayı hiç görmez.
+   * 402 (bu sözleşmenin ilk PDF'i ödenmedi) ödeme gerektiği anlamına gelir:
+   * ödeme penceresinden ÖNCE zorunlu onay adımı açılır (bkz.
+   * handleProceedToPayment). Ücretsiz geçen yollar (ödenmiş sözleşmenin
+   * sonraki PDF'i, muaf hesap) 402 almadığı için onayı hiç görmez.
    *
    * URL BİLEREK ÖNBELLEĞE ALINMIYOR. İkinci tıklama rotaya yeniden gider;
-   * ücret açısından güvenli, çünkü idempotency anahtarı sözleşmeye sabit
-   * (`pdf:<id>`) ve rota ücreti alınmış sözleşmede ödeme istemiyor. URL'i
-   * tutmanın bedeli sessiz bir bozulma olurdu: imzalı URL 300 sn sonra ölüyor.
+   * ücret açısından güvenli, çünkü rota ödenmiş sözleşmede ikinci kez ödeme
+   * istemiyor. URL'i tutmanın bedeli sessiz bir bozulma olurdu: imzalı URL
+   * 300 sn sonra ölüyor ve süresi dolmuş bir bağlantı PDF yerine Supabase'in
+   * hata gövdesini indirirdi.
    */
   const handleDownloadPdf = async () => {
     setDownloadingPdf(true);
@@ -441,13 +435,69 @@ function ContractWorkspace({
    * Ödeme penceresinin açılacağı TEK yer — yalnızca onay kutusu işaretlendikten
    * sonra çağrılır (düğme o zamana kadar kapalı, bkz. draft-panel.tsx).
    *
-   * ŞU AN ÇIKMAZ SOKAK: bağlı bir ödeme sağlayıcısı yok (2026-09-30),
-   * dolayısıyla açılacak bir pencere de yok — kullanıcıya ödemenin alınamadığı
-   * söylenir. Yeni sağlayıcı bağlandığında ödeme akışı burada başlar.
+   * 1. Checkout rotası onayı KAYDEDER ve Paddle'da işlemi oluşturur (onay
+   *    `consent: true` + politika sürümü olmadan sunucu reddeder).
+   * 2. Paddle overlay'i açılır. Kullanıcı kapatırsa hiçbir şey olmaz.
+   * 3. Ödeme tamamlanınca PDF'i iste. Ödemeyi sözleşmeye yazan şey Paddle'ın
+   *    webhook'u ve overlay'in "tamamlandı" olayından birkaç saniye sonra
+   *    gelebilir; o yüzden 402 kısa bir süre tekrar denenir. Süre dolarsa
+   *    kullanıcıya ödemenin alındığı ve PDF'in birazdan hazır olacağı söylenir
+   *    — "ödeme alınamadı" demek yanlış olurdu.
    */
-  const handleProceedToPayment = () => {
+  const handleProceedToPayment = async () => {
     setPaymentConsentOpen(false);
-    setPdfError("paymentUnavailable");
+    setPdfError(null);
+    setDownloadingPdf(true);
+    try {
+      const res = await fetch(`/api/contracts/${contractId}/checkout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ consent: true, policyVersion: PDF_CONSENT_POLICY_VERSION, locale }),
+      });
+
+      if (res.status === 409) {
+        // Başka bir sekmede ödenmiş: doğrudan indir.
+        const result = await requestPdf();
+        if (result !== "ok") setPdfError(result === "payment" ? "generic" : result);
+        return;
+      }
+      const data = (await res.json().catch(() => null)) as {
+        transactionId?: string;
+        clientToken?: string;
+        environment?: "sandbox" | "production";
+      } | null;
+      if (!res.ok || !data?.transactionId || !data.clientToken || !data.environment) {
+        setPdfError(res.status === 503 ? "paymentUnavailable" : "generic");
+        return;
+      }
+
+      let outcome: "completed" | "closed";
+      try {
+        outcome = await openPaddleCheckout({
+          transactionId: data.transactionId,
+          clientToken: data.clientToken,
+          environment: data.environment,
+          locale,
+        });
+      } catch {
+        setPdfError("paymentUnavailable");
+        return;
+      }
+      if (outcome !== "completed") return;
+
+      for (let attempt = 0; attempt < PAYMENT_CONFIRM_ATTEMPTS; attempt++) {
+        const result = await requestPdf();
+        if (result === "ok") return;
+        if (result !== "payment") {
+          setPdfError(result);
+          return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, PAYMENT_CONFIRM_DELAY_MS));
+      }
+      setPdfError("paymentPending");
+    } finally {
+      setDownloadingPdf(false);
+    }
   };
 
   return (
@@ -509,7 +559,7 @@ function ContractWorkspace({
             onApply: handleApplySuggestion,
             onDismiss: handleDismissSuggestion,
           }}
-          pdfCredits={pdfCredits}
+          pdfFree={pdfFree}
           onApprove={handleApprove}
           approving={approving}
           shareSlot={

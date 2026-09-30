@@ -4,7 +4,7 @@
  * ÇIKTI ÜRETİLİR, ELLE DÜZENLENMEZ. Tek kaynak `src/lib/contracts/templates/`
  * altındaki TS kayıt defteri ve `messages/*.json`; bu script ikisini birleştirip
  * `Hazır Şablonlar/` altına yazar. Amaç, madde metinlerini kod dosyası açmadan
- * okuyabilmek (avukata göndermek, denetlemek) — ama metnin İKİNCİ BİR KOPYASINI
+ * okuyabilmek (bir hukukçuya iletmek, denetlemek) — ama metnin İKİNCİ BİR KOPYASINI
  * elle tutmamak. Şablon metni değişince bu komut yeniden çalıştırılır.
  *
  * REVİZYON ÖNERİLERİ AYRI BİR GİRDİDEN GELİR: `Hazır Şablonlar/_oneriler/<id>.<locale>.md`.

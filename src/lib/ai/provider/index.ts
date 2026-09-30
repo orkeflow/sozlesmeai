@@ -36,7 +36,7 @@ type TaskModel = { model: AnthropicModel; effort: AnthropicEffort };
  *   dayandığı asıl metin. Opus, çünkü tek çağrıda fiyat farkı amortize oluyor.
  *
  * Dağılımın maliyet tarafında kasıtlı bir yan etkisi var: pahalı model
- * readiness eşiğinin ARKASINDA. Kredi PDF'te düştüğü için yarıda bırakılan
+ * readiness eşiğinin ARKASINDA. Ödeme ilk PDF'te alındığı için yarıda bırakılan
  * her görüşme saf zarar; ucuz modeli terk edilmenin yaşandığı yere, pahalı
  * modeli aşılması gereken bir eşiğin arkasına koymak bu zararı küçültüyor.
  *

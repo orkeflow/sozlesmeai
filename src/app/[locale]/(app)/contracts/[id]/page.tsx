@@ -14,11 +14,11 @@ import {
   getContractMessages,
   getContractShares,
   getContractVersions,
+  getContractPaid,
   getMembershipRole,
-  getOperationCredits,
 } from "@/lib/dal";
+import { isBillingExempt } from "@/lib/billing/billing-exempt";
 import { sectionsSchema } from "@/lib/contracts/schema";
-import { PDF_OPERATION } from "@/lib/credits/operations";
 import { interviewStateSchema } from "@/lib/contracts/interview";
 import type { AppLocale } from "@/i18n/routing";
 
@@ -85,14 +85,15 @@ export default async function ContractDetailPage({ params }: PageProps<"/[locale
   }
 
   /**
-   * PDF'in kaç krediye mal olacağı — onay diyaloğundaki ücret cümlesi için.
-   * DB'den okunuyor, TS'e yazılmıyor: rakam `operation_costs`ta veri
-   * (bkz. getOperationCredits). `null` gelirse cümle hiç gösterilmez.
+   * Bu sözleşmenin PDF'i ücretsiz mi — ödenmiş bir sözleşme ya da ücret
+   * alınmayan bir hesap. Yalnızca onay diyaloğundaki ücret cümlesini seçer;
+   * kapının kendisi PDF rotasında.
    *
    * Yukarıdaki Promise.all'a katılmıyor çünkü görüşme dalı bu noktaya hiç
    * gelmiyor — orada PDF düğmesi yok, yani okuma da boşa giderdi.
    */
-  const pdfCredits = await getOperationCredits(PDF_OPERATION);
+  const [paid, exempt] = await Promise.all([getContractPaid(id), isBillingExempt()]);
+  const pdfFree = paid || exempt;
 
   const messages: ChatMessage[] = rawMessages.map((m) => ({
     id: String(m.id),
@@ -133,7 +134,7 @@ export default async function ContractDetailPage({ params }: PageProps<"/[locale
         initialFindings={findings}
         initialShares={shares}
         initialFormRequirement={formRequirement}
-        pdfCredits={pdfCredits}
+        pdfFree={pdfFree}
       />
     </div>
   );

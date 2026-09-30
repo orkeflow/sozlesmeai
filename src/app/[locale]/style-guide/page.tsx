@@ -379,7 +379,7 @@ export default function StyleGuidePage() {
             <Card tone="dark">
               <CardHeader>
                 <CardTitle className="text-paper-50">Koyu kart</CardTitle>
-                <CardDescription tone="dark">§7.3 kredi özeti gibi.</CardDescription>
+                <CardDescription tone="dark">Marka yüzeyi (ink-950).</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-body text-paper-50">İçerik alanı.</p>
@@ -394,7 +394,7 @@ export default function StyleGuidePage() {
           </h2>
           <div className="mt-6 space-y-4">
             <div className="rounded-[var(--radius)] border border-stone-200 bg-paper-50 p-6">
-              <p className="mb-2 text-helper text-stone-600">1 / 3 kredi kullanıldı</p>
+              <p className="mb-2 text-helper text-stone-600">1 / 3 adım tamamlandı</p>
               <Progress value={33} indicatorClassName="bg-ink-800" />
             </div>
             <Alert variant="neutral">
@@ -432,7 +432,7 @@ export default function StyleGuidePage() {
                     <StatusBadge status="ready">Hazır</StatusBadge>
                   </TableCell>
                   <TableCell className="text-right" data-numeric>
-                    1 kredi
+                    1 sözleşme
                   </TableCell>
                 </TableRow>
               </TableBody>

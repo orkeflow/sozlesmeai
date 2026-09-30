@@ -24,7 +24,7 @@ import { logAppError } from "@/lib/dev/error-log";
 
 /**
  * İlk görüşme turunun kullanıcıya anlamlı gelen başarısızlıkları. `AppErrorKey`
- * bunları taşıyamıyor (`errors.*` içinde kredi/kota karşılığı yok) ve zaten
+ * bunları taşıyamıyor (`errors.*` içinde kota karşılığı yok) ve zaten
  * doğru yeri orası değil: bunlar görüşmenin hataları, `dashboard.interview.errors.*`
  * altında iki dilde yazılı duruyorlar.
  */
@@ -251,8 +251,8 @@ const manualSectionsInputSchema = z.array(sectionToolInputSchema).min(1);
  * Güvenlik sertleştirmesi: artık `create_contract_version` RPC'sinden
  * geçer (bu, `contract_versions` INSERT grant'inin authenticated'tan
  * kaldırılmasının doğrudan sonucu — tek yazma yolu RPC). Elle düzenleme
- * AI kredisi yakmaz (bugüne kadarki davranışla aynı): RPC 'manual'
- * kaynağını 'manual_edit' işlem koduna eşler, o işlemin maliyeti 0'dır.
+ * sınırsızdır: RPC 'manual' kaynağını 'manual_edit' işlem koduna eşler ve o
+ * işlemin sözleşme başına sınırı yoktur.
  */
 export async function saveManualSectionsAction(
   contractId: string,

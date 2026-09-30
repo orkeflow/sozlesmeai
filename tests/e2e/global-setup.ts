@@ -10,7 +10,7 @@ import { request } from "@playwright/test";
  * değil, derleyici kuyruğu.
  *
  * `E2E_BASE_URL` ile canlı bir adrese bakıldığında da zararsız: sıralı,
- * yalnızca GET, hiçbir oturum ve hiçbir kredi yok.
+ * yalnızca GET, hiçbir oturum ve hiçbir ödeme yok.
  */
 const ROUTES = [
   "/tr",
@@ -20,6 +20,9 @@ const ROUTES = [
   "/tr/contact",
   "/tr/terms",
   "/tr/privacy",
+  "/tr/acceptable-use",
+  "/tr/refunds",
+  "/en/refunds",
   "/tr/guides",
   "/tr/guides/kira-sozlesmesinde-neler-olmali",
   "/tr/guides/sozlesmede-eksik-bilgi-bos-alan-ne-olur",

@@ -46,9 +46,10 @@ begin
     raise exception 'İDDİA BAŞARISIZ: search_path set edilmemiş % SECURITY DEFINER fonksiyonu var', v_count;
   end if;
 
-  -- 4) credit_ledger / workspace_activity / admin_audit_log üzerinde
+  -- 4) contract_operation_runs / workspace_activity / admin_audit_log üzerinde
   --    append-only tetikleyicisi var (hem update/delete hem truncate).
-  foreach v_table in array array['credit_ledger', 'workspace_activity', 'admin_audit_log'] loop
+  --    (eski bakiye defteri bu listedeydi; 20260930120000 ile düşürüldü.)
+  foreach v_table in array array['contract_operation_runs', 'workspace_activity', 'admin_audit_log'] loop
     select count(*) into v_count
     from pg_trigger t
     join pg_class c on c.oid = t.tgrelid
@@ -60,13 +61,17 @@ begin
     end if;
   end loop;
 
-  -- 5) workspace_credits üzerinde balance >= 0 kısıtı var.
+  -- 5) Ödeme ve onay tablolarında yalnızca SELECT politikası var
+  --    (20260930120000). Ödemeyi yazan/kaldıran tek yol service_role'ün
+  --    webhook RPC'leri; bir üyenin kendi sözleşmesini "ödenmiş" yapabilmesi
+  --    PDF'i bedava yapardı.
   select count(*) into v_count
-  from pg_constraint
-  where conrelid = 'public.workspace_credits'::regclass
-    and conname = 'workspace_credits_balance_nonneg';
-  if v_count <> 1 then
-    raise exception 'İDDİA BAŞARISIZ: workspace_credits_balance_nonneg kısıtı yok';
+  from pg_policies p
+  where p.schemaname = 'public'
+    and p.tablename in ('contract_payments', 'pdf_payment_consents', 'contract_operation_runs')
+    and p.cmd <> 'SELECT';
+  if v_count > 0 then
+    raise exception 'İDDİA BAŞARISIZ: ödeme/onay/sayaç tablolarında % yazma politikası var', v_count;
   end if;
 
   -- 6) Her public tablosunda en az bir RLS politikası var (RLS açık ama
@@ -106,29 +111,29 @@ begin
     raise exception 'İDDİA BAŞARISIZ: authenticated rolünde politikasız % yazma ayrıcalığı var', v_count;
   end if;
 
-  -- 8) TEK PDF FİYATI: `pdf_generate` var ve iki katmanlı satırlar geri gelmemiş
-  --    (20260920100000). İki yönlü bir iddia, çünkü iki ayrı sessiz hata var:
-  --    satır yoksa her PDF 22023 ile patlar (ürün satılamaz); eski katman satırları
-  --    geri gelirse güncellenmeyi unutulmuş bir çağrı 5 yerine 10 ya da 3 krediye
-  --    geçer ve hiçbir yerde hata vermez.
-  select count(*) into v_count from public.operation_costs where operation = 'pdf_generate';
-  if v_count <> 1 then
-    raise exception 'İDDİA BAŞARISIZ: tek fiyat satırı pdf_generate yok (bulunan: %)', v_count;
+  -- 8) SÖZLEŞME BAŞINA SINIRLAR veri olarak duruyor (operation_limits,
+  --    20260930120000). Beş AI işleminin satırı ve sınırı olmalı: satır yoksa
+  --    kota sorusu sıfır satır döner ve rota işlemi reddeder (ürün çalışmaz);
+  --    sınır null olursa sağlayıcı harcaması sessizce sınırsızlaşır.
+  select count(*) into v_count from public.operation_limits
+  where operation in ('ai_turn', 'interview_turn', 'draft_generate', 'risk_check', 'ai_suggest')
+    and per_contract_limit is not null;
+  if v_count <> 5 then
+    raise exception 'İDDİA BAŞARISIZ: AI işlemlerinin sözleşme başına sınırı eksik (bulunan: %)', v_count;
   end if;
 
-  select count(*) into v_count from public.operation_costs
-  where operation in ('pdf_generate_ai', 'pdf_generate_template');
-  if v_count <> 0 then
-    raise exception 'İDDİA BAŞARISIZ: iki katmanlı fiyat satırları geri gelmiş (bulunan: %)', v_count;
-  end if;
-
-  -- 9) can_afford BİLİNMEYEN İŞLEMDE KAPIYI AÇMIYOR.
-  --    Eski gövde maliyeti coalesce(...,0) ile okuyordu: var olmayan bir işlem
-  --    için eşik 0 çıkıyor, yani bakiyesi sıfır bir workspace bile geçiyordu.
-  --    8) adımı bu tuzağı canlı hale getirdiği için birlikte kapatıldı; bu
-  --    iddia `exists(...)` şartının geri alınmasına karşı duruyor.
-  if public.can_afford('00000000-0000-0000-0000-000000000000'::uuid, 'boyle_bir_islem_yok') then
-    raise exception 'İDDİA BAŞARISIZ: can_afford bilinmeyen işlemde true döndürdü';
+  -- 9) Ödeme RPC'lerini YALNIZCA service_role çalıştırabilir. `authenticated`
+  --    ya da `anon` bunlara erişirse herkes bir sözleşmeyi ödenmiş yapabilir
+  --    ya da başkasının ödemesini iade edilmiş gösterebilir.
+  select count(*) into v_count
+  from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public'
+    and p.proname in ('record_contract_payment', 'record_contract_refund')
+    and (has_function_privilege('authenticated', p.oid, 'EXECUTE')
+         or has_function_privilege('anon', p.oid, 'EXECUTE'));
+  if v_count > 0 then
+    raise exception 'İDDİA BAŞARISIZ: ödeme RPC''lerinden % tanesi service_role dışına açık', v_count;
   end if;
 
   -- 10) contracts.origin DEĞİŞMEZ (20260915100000).

@@ -32,11 +32,10 @@ import { findSolution } from "@/lib/dev/known-errors";
 const FILE_NAME = "hata.md";
 
 /**
- * İş kuralı reddi hata değildir. Kredisi bitmiş bir kullanıcı ya da bulunamayan
- * bir satır beklenen sonuçtur; bunları yazmak dosyayı gürültüyle doldurur.
+ * İş kuralı reddi hata değildir. Bulunamayan bir satır beklenen sonuçtur; bunları yazmak dosyayı gürültüyle doldurur.
  * `forbidden` BİLEREK dışarıda: orada bir RLS/grant hatası saklı olabilir.
  */
-const IGNORED_PUBLIC_CODES = new Set(["insufficient_credits", "not_found"]);
+const IGNORED_PUBLIC_CODES = new Set(["not_found"]);
 
 const HEADER = `# Hata Kaydı
 

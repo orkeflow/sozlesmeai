@@ -11,7 +11,7 @@ export type ChatMessage = { id: string; role: "user" | "assistant"; content: str
 /** Bkz. contract-workspace.tsx'teki `ChatError` — boolean DEĞİL. */
 /**
  * `limit` = 429 operation_limit_reached: bu sözleşmenin tur kotası doldu
- * (operation_costs.ai_turn.per_contract_limit, 20260919120000). `generic`e
+ * (operation_limits.ai_turn.per_contract_limit, 20260919120000). `generic`e
  * düşürülemez — o metin "tekrar dene" diyor ve tekrar denemek burada ASLA
  * işe yaramıyor; contract-workspace.tsx'in ChatError başlığında yazılı olan
  * hatanın (her non-2xx'i tek mesaja indirmek) aynısı olurdu.

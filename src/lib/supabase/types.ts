@@ -332,7 +332,7 @@ export type Database = {
           id: string
           /** 'ai' | 'template' — DEĞİŞMEZ (contracts_immutable_origin,
            *  20260915100000). Jeneratör `string` üretiyor: bir CHECK, enum değil.
-           *  Daraltılmış tip ve okuyucu: src/lib/credits/operations.ts. */
+           *  Fiyatlamada rolü yok (2026-09-20'den beri tek fiyat). */
           origin: string
           status: Database["public"]["Enums"]["contract_status"]
           title: string
@@ -393,53 +393,92 @@ export type Database = {
           },
         ]
       }
-      credit_ledger: {
+      // 20260930120000: AI işlemlerinin sözleşme başına sayacı (append-only).
+      // Tek yazma yolu `record_contract_operation`; contract_id FK'siz düz uuid.
+      contract_operation_runs: {
         Row: {
           actor_id: string | null
-          amount: number
-          contract_id: string | null
+          contract_id: string
           created_at: string
-          entry_type: Database["public"]["Enums"]["credit_entry_type"]
           id: number
           idempotency_key: string | null
-          reason: string
+          operation: string
           workspace_id: string
         }
         Insert: {
           actor_id?: string | null
-          amount: number
-          contract_id?: string | null
+          contract_id: string
           created_at?: string
-          entry_type: Database["public"]["Enums"]["credit_entry_type"]
           id?: never
           idempotency_key?: string | null
-          reason: string
+          operation: string
           workspace_id: string
         }
         Update: {
           actor_id?: string | null
-          amount?: number
-          contract_id?: string | null
+          contract_id?: string
           created_at?: string
-          entry_type?: Database["public"]["Enums"]["credit_entry_type"]
           id?: never
           idempotency_key?: string | null
-          reason?: string
+          operation?: string
           workspace_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "credit_ledger_workspace_id_fkey"
+            foreignKeyName: "contract_operation_runs_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
             referencedColumns: ["id"]
           },
         ]
-        // 20260908110000: credit_ledger_actor_id_fkey ve
-        // credit_ledger_contract_id_fkey KALDIRILDI (append-only defter —
-        // silinen bir aktör/sözleşme kaydı yeniden yazılmasın diye artık
-        // düz uuid kolonlar, FK yok).
+      }
+      // 20260930120000: bir sözleşmenin ilk PDF'inin Paddle ödemesi. `status`
+      // 'paid' | 'refunded' (CHECK, enum değil). Üyeler yalnızca okur; yazma
+      // service_role RPC'leriyle (record_contract_payment / _refund).
+      contract_payments: {
+        Row: {
+          contract_id: string
+          created_at: string
+          first_delivered_at: string | null
+          id: string
+          paddle_transaction_id: string
+          paid_at: string
+          refunded_at: string | null
+          status: string
+          workspace_id: string
+        }
+        Insert: {
+          contract_id: string
+          created_at?: string
+          first_delivered_at?: string | null
+          id?: string
+          paddle_transaction_id: string
+          paid_at?: string
+          refunded_at?: string | null
+          status?: string
+          workspace_id: string
+        }
+        Update: {
+          contract_id?: string
+          created_at?: string
+          first_delivered_at?: string | null
+          id?: string
+          paddle_transaction_id?: string
+          paid_at?: string
+          refunded_at?: string | null
+          status?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contract_payments_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       llm_usage: {
         Row: {
@@ -488,30 +527,68 @@ export type Database = {
           },
         ]
       }
-      operation_costs: {
+      // 20260930120000: operation_costs yeniden adlandırıldı, `credits` kolonu
+      // düşürüldü — yalnızca sözleşme başına sınır kaldı.
+      operation_limits: {
         Row: {
-          credits: number
           is_placeholder: boolean
           operation: string
           per_contract_limit: number | null
         }
         Insert: {
-          credits: number
           is_placeholder?: boolean
           operation: string
           per_contract_limit?: number | null
         }
         Update: {
-          credits?: number
           is_placeholder?: boolean
           operation?: string
           per_contract_limit?: number | null
         }
         Relationships: []
       }
-      // plan_defaults ve subscriptions 20260910120000_pay_as_you_go.sql ile
-      // düşürüldü — paket/abonelik modeli terk edildi, ürün ön yüklemeli
-      // krediyle çalışıyor ve ücret PDF üretiminde düşüyor.
+      // 20260930120000: ödeme öncesi cayma onayı. Yazma `record_pdf_consent`;
+      // işlem kimliğini webhook bağlar.
+      pdf_payment_consents: {
+        Row: {
+          consented_at: string
+          contract_id: string
+          id: string
+          paddle_transaction_id: string | null
+          policy_version: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          consented_at?: string
+          contract_id: string
+          id?: string
+          paddle_transaction_id?: string | null
+          policy_version: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          consented_at?: string
+          contract_id?: string
+          id?: string
+          paddle_transaction_id?: string | null
+          policy_version?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pdf_payment_consents_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      // plan_defaults ve subscriptions 20260910120000_pay_as_you_go.sql ile,
+      // bakiye ve defter tabloları 20260930120000 ile düşürüldü.
       profiles: {
         Row: {
           created_at: string
@@ -582,32 +659,6 @@ export type Database = {
             foreignKeyName: "workspace_activity_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
-            referencedRelation: "workspaces"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      workspace_credits: {
-        Row: {
-          balance: number
-          updated_at: string
-          workspace_id: string
-        }
-        Insert: {
-          balance?: number
-          updated_at?: string
-          workspace_id: string
-        }
-        Update: {
-          balance?: number
-          updated_at?: string
-          workspace_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "workspace_credits_workspace_id_fkey"
-            columns: ["workspace_id"]
-            isOneToOne: true
             referencedRelation: "workspaces"
             referencedColumns: ["id"]
           },
@@ -684,14 +735,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_add_credits: {
-        Args: {
-          p_amount: number
-          p_idempotency_key?: string | null
-          p_workspace_id: string
-        }
-        Returns: number
-      }
       admin_llm_usage_summary: {
         Args: { p_since: string }
         Returns: {
@@ -707,7 +750,7 @@ export type Database = {
       admin_usage_stats: {
         Args: Record<PropertyKey, never>
         Returns: {
-          credits_consumed: number
+          pdfs_paid: number
           total_contracts: number
           total_messages: number
           total_users: number
@@ -715,28 +758,14 @@ export type Database = {
           total_workspaces: number
         }[]
       }
-      can_afford: {
-        Args: { p_operation: string; p_workspace_id: string }
-        Returns: boolean
-      }
       // 20260926120000: e-posta gönderim kotası (share / contact).
       claim_email_send: {
         Args: { p_kind: string; p_key: string }
         Returns: boolean
       }
-      // 20260908120000: dönüş tipi void → integer (yeni bakiye), dördüncü
-      // parametre p_idempotency_key eklendi (B5 — çift harcama koruması).
-      consume_credits: {
-        Args: {
-          p_contract_id?: string
-          p_idempotency_key?: string | null
-          p_operation: string
-          p_workspace_id: string
-        }
-        Returns: number
-      }
-      // 20260908120000: kredi düşümü + sürüm yazımını TEK transaction'da
+      // 20260908120000: sayaç satırı + sürüm yazımını TEK transaction'da
       // birleştiren RPC — contract_versions'ın tek yazma yolu (B6).
+      // 20260930120000: dönüşten `balance` kalktı.
       create_contract_version: {
         Args: {
           p_contract_id: string
@@ -744,7 +773,7 @@ export type Database = {
           p_sections: Json
           p_source: Database["public"]["Enums"]["contract_version_source"]
         }
-        Returns: { version_id: string; version_no: number; balance: number }[]
+        Returns: { version_id: string; version_no: number }[]
       }
       ensure_user_bootstrap: { Args: { p_user_id: string }; Returns: string }
       // 20260908130000: oturumsuz /s/[token] sayfasının service-role
@@ -768,22 +797,30 @@ export type Database = {
           allowed: boolean
         }[]
       }
-      grant_purchased_credits: {
-        Args: {
-          p_workspace_id: string
-          p_amount: number
-          p_idempotency_key: string
-          p_order_ref?: string
-        }
-        Returns: number
+      // 20260930120000: Paddle ödemesi / iadesi — yalnızca service_role.
+      record_contract_payment: {
+        Args: { p_consent_id: string; p_contract_id: string; p_transaction_id: string }
+        Returns: boolean
       }
-      recompute_workspace_credits: {
-        Args: { p_workspace_id: string }
-        Returns: number
+      record_contract_refund: {
+        Args: { p_transaction_id: string }
+        Returns: boolean
       }
-      // 20260908120000: LLM/PDF işlemi krediyi düşürdükten SONRA başarısız
-      // olursa telafi kaydı yazan RPC (B6 — daha önce hiç kullanılmayan
-      // `refund` enum değerinin ilk gerçek yazma yolu).
+      // 20260930120000: AI işlem sayacının tek yazma yolu.
+      record_contract_operation: {
+        Args: { p_contract_id: string; p_idempotency_key?: string | null; p_operation: string }
+        Returns: undefined
+      }
+      // 20260930120000: ödeme öncesi cayma onayı; yeni satırın kimliği.
+      record_pdf_consent: {
+        Args: { p_contract_id: string; p_policy_version: string }
+        Returns: string
+      }
+      // 20260930120000: ilk PDF teslim anı (yalnızca bir kez yazılır).
+      mark_pdf_delivered: {
+        Args: { p_contract_id: string }
+        Returns: undefined
+      }
       record_llm_usage: {
         Args: {
           p_cached_input_tokens?: number
@@ -797,14 +834,6 @@ export type Database = {
         }
         Returns: undefined
       }
-      refund_credits: {
-        Args: {
-          p_idempotency_key: string
-          p_reason?: string | null
-          p_workspace_id: string
-        }
-        Returns: number
-      }
     }
     Enums: {
       activity_kind:
@@ -812,12 +841,11 @@ export type Database = {
         | "contract_created"
         | "contract_status_changed"
         | "plan_changed"
-        | "credits_granted"
-        | "credits_consumed"
+        | "pdf_refunded"
+        | "pdf_paid"
       contract_message_role: "user" | "assistant"
       contract_status: "draft" | "review" | "ready" | "shared" | "error"
       contract_version_source: "ai_draft" | "ai_edit" | "manual"
-      credit_entry_type: "grant" | "consume" | "refund" | "adjustment"
       finding_severity: "info" | "warning" | "error"
       workspace_role: "admin" | "editor" | "viewer"
     }
@@ -952,13 +980,12 @@ export const Constants = {
         "contract_created",
         "contract_status_changed",
         "plan_changed",
-        "credits_granted",
-        "credits_consumed",
+        "pdf_refunded",
+        "pdf_paid",
       ],
       contract_message_role: ["user", "assistant"],
       contract_status: ["draft", "review", "ready", "shared", "error"],
       contract_version_source: ["ai_draft", "ai_edit", "manual"],
-      credit_entry_type: ["grant", "consume", "refund", "adjustment"],
       finding_severity: ["info", "warning", "error"],
       workspace_role: ["admin", "editor", "viewer"],
     },

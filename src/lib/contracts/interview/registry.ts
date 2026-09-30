@@ -230,9 +230,8 @@ export function getField(code: ContractTypeCode | null, fieldId: string): Interv
 
 /**
  * Model registry'nin tanımadığı bir alan kimliği döndürebilir (serbest biçimli
- * olgu çıkarıyor). Etiket çözerken ham kimliğe düşmek için —
- * `src/lib/credits/reasons.ts`teki `isKnownReason` ile aynı gerekçe: izin
- * listesi asla eksiksiz olamaz.
+ * olgu çıkarıyor). Etiket çözerken ham kimliğe düşmek için: izin listesi
+ * asla eksiksiz olamaz.
  */
 export function isKnownField(code: ContractTypeCode | null, fieldId: string): boolean {
   return getField(code, fieldId) !== undefined;
