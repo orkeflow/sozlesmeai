@@ -9,8 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { verifySession } from "@/lib/dal";
 import { DbError } from "@/lib/db/errors";
 import { logAppError } from "@/lib/dev/error-log";
-import { CREEM_FEE, costUsdOf, netOfCreemFee, type TokenTotals } from "@/lib/billing/rates";
-import { listCreemRevenueTransactions } from "@/lib/payments/creem/transactions";
+import { COST_CURRENCY, costUsdOf, type TokenTotals } from "@/lib/billing/rates";
 
 /** Sayfa kapısı — admin olmayan kullanıcıyı sessizce dashboard'a döndürür
  * (design.md §9: "açık erişim değil, rol tabanlı yetki mesajları" — burada
@@ -399,15 +398,7 @@ export const getAdminAuditLog = cache(async (limit = 50) => {
 
 /** Finans grubunun bir penceresi. Para alanları USD; `null` = hesaplanamadı. */
 export type FinanceWindow = {
-  /** Vergi ve Creem kesintisi düşülmüş, bize kalan tutar. */
-  netRevenue: number | null;
-  /** Gelir sayılan ödeme adedi — tek ürün bir PDF olduğu için "satılan PDF". */
-  sales: number | null;
-  /** Tekil Creem müşterisi. */
-  payingCustomers: number | null;
   apiCost: number | null;
-  /** netRevenue − apiCost. */
-  profit: number | null;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -428,17 +419,19 @@ function toTokenTotals(
 
 /**
  * Finansal genel bakış (2026-09-26) — son `windowDays` gün ve ondan önceki eşit
- * pencere, yan yana. 2026-09-19'da silinen gelir/gider şeridinin yerine gelen
- * şey; ondan iki farkı var: gelir TAHAKKUK değil Creem'in gerçek işlemleri
- * (`listCreemRevenueTransactions`), ve repoda satış fiyatı yok.
+ * pencere, yan yana.
+ *
+ * YALNIZCA GİDER (2026-09-30): gelir ödeme sağlayıcısının gerçek işlem
+ * listesinden okunuyordu ve bağlı bir sağlayıcı kalmadı. Gelir `credit_ledger`
+ * üzerinden TÜRETİLMEZ (defter kredi sayar, para değil; repoda satış fiyatı
+ * yok) — yeni sağlayıcı bağlanana kadar gelir/kâr kartı yok.
  *
  * Gider `admin_llm_usage_summary` üzerinden: RPC tek bir `p_since` alıyor, o
  * yüzden önceki pencere = (2×pencere toplamı) − (son pencere toplamı), model
  * bazında. Satırlar operasyon bazında geliyor, fiyatlama modele göre.
  *
- * Hiçbir parça FIRLATMAZ: Creem'e ulaşılamazsa gelir tarafı, RPC hata verirse
- * gider tarafı `null` olur ve kart bunu söyler. Bu sayfa panelin iniş sayfası;
- * dış bir servisin hıçkırığı paneli kilitlememeli.
+ * FIRLATMAZ: RPC hata verirse gider `null` olur ve kart bunu söyler. Bu sayfa
+ * panelin iniş sayfası; tek bir sorgunun hatası paneli kilitlememeli.
  */
 export const getAdminFinancials = cache(async (windowDays = 30) => {
   await requirePlatformAdmin();
@@ -448,13 +441,11 @@ export const getAdminFinancials = cache(async (windowDays = 30) => {
   const currentStart = new Date(now - windowDays * DAY_MS);
   const previousStart = new Date(now - 2 * windowDays * DAY_MS);
 
-  const [transactions, usageBoth, usageCurrent] = await Promise.all([
-    listCreemRevenueTransactions(previousStart),
+  const [usageBoth, usageCurrent] = await Promise.all([
     supabase.rpc("admin_llm_usage_summary", { p_since: previousStart.toISOString() }),
     supabase.rpc("admin_llm_usage_summary", { p_since: currentStart.toISOString() }),
   ]);
 
-  /* ---- Gider ---- */
   let apiCostCurrent: number | null = null;
   let apiCostPrevious: number | null = null;
   if (usageBoth.error || usageCurrent.error) {
@@ -475,48 +466,8 @@ export const getAdminFinancials = cache(async (windowDays = 30) => {
     apiCostPrevious = costUsdOf(previous);
   }
 
-  /* ---- Gelir ---- */
-  const dailyRevenue: number[] = Array.from({ length: windowDays }, () => 0);
+  const current: FinanceWindow = { apiCost: apiCostCurrent };
+  const previous: FinanceWindow = { apiCost: apiCostPrevious };
 
-  function revenueOf(from: Date, to: Date | null, fillDaily: boolean) {
-    if (transactions === null) return { net: null, sales: null, customers: null };
-    const inWindow = transactions.filter((tx) => tx.createdAt >= from && (to === null || tx.createdAt < to));
-    let netCents = 0;
-    for (const tx of inWindow) {
-      const net = netOfCreemFee(tx.paidCents, tx.taxCents, tx.currency);
-      /* USD dışı tek bir işlem bile toplamı anlamsız kılar (kur tahmini
-         yapılmıyor) — o pencerenin geliri "hesaplanamadı" olur. */
-      if (net === null) return { net: null, sales: inWindow.length, customers: null };
-      netCents += net;
-      if (fillDaily) {
-        const day = Math.min(windowDays - 1, Math.floor((tx.createdAt.getTime() - from.getTime()) / DAY_MS));
-        dailyRevenue[day] += net / 100;
-      }
-    }
-    const customers = new Set(inWindow.map((tx) => tx.customer ?? tx.id)).size;
-    return { net: netCents / 100, sales: inWindow.length, customers };
-  }
-
-  const revCurrent = revenueOf(currentStart, null, true);
-  const revPrevious = revenueOf(previousStart, currentStart, false);
-
-  const window = (
-    rev: { net: number | null; sales: number | null; customers: number | null },
-    apiCost: number | null,
-  ): FinanceWindow => ({
-    netRevenue: rev.net,
-    sales: rev.sales,
-    payingCustomers: rev.customers,
-    apiCost,
-    profit: rev.net === null || apiCost === null ? null : rev.net - apiCost,
-  });
-
-  return {
-    windowDays,
-    currency: CREEM_FEE.currency,
-    current: window(revCurrent, apiCostCurrent),
-    previous: window(revPrevious, apiCostPrevious),
-    /** Son pencerenin günlük net geliri, eskiden yeniye. Creem yoksa boş. */
-    dailyRevenue: transactions === null ? [] : dailyRevenue,
-  };
+  return { windowDays, currency: COST_CURRENCY, current, previous };
 });

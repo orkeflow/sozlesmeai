@@ -168,8 +168,8 @@ export const POST = withApiErrors("contracts/turn", async function POST(
   }
 
   /* Bakiye kapısı YOK (2026-09-26, PDF'te ödeme): bu işlem ücretsiz ve
-     sıfır bakiyeli bir hesap da kullanabiliyor — ödeme yalnızca PDF'te,
-     Creem üzerinden alınıyor. Sağlayıcı harcamasının tek sınırı yukarıdaki
+     sıfır bakiyeli bir hesap da kullanabiliyor — ödeme yalnızca PDF'te
+     alınıyor. Sağlayıcı harcamasının tek sınırı yukarıdaki
      sözleşme başına kota (operation_costs.per_contract_limit). */
 
   const { error: insertUserMessageError } = await supabase

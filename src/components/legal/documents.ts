@@ -41,8 +41,7 @@ export type LegalArticle = {
 /**
  * Madde 1'deki kimlik künyesi — `legal.entity` tek doldurma noktasıdır.
  *
- * `ownerName` bireysel satıcının ad soyadı (2026-09-29, Creem hesabı bireysel
- * açıldı). `legalName` (ticaret unvanı) ondan AYRI ve şirket kurulana kadar boş
+ * `ownerName` bireysel satıcının ad soyadı (2026-09-29). `legalName` (ticaret unvanı) ondan AYRI ve şirket kurulana kadar boş
  * kalıyor; şirket kurulunca `legalName` dolar, `ownerName` boşaltılır.
  */
 const ENTITY_IDENTITY: LegalBlock = {
@@ -172,8 +171,7 @@ export const TERMS_ARTICLES: readonly LegalArticle[] = [
     ],
   },
   {
-    // Çapa (`#refunds`) footer'daki "İade politikası" bağlantısının hedefi —
-    // Creem hesap incelemesi (2026-09-29) açık bir iade kuralı istiyor.
+    // Çapa (`#refunds`) footer'daki "İade politikası" bağlantısının hedefi.
     id: "refunds",
     title: "legal.terms.articles.refunds.title",
     blocks: [
@@ -486,9 +484,8 @@ export const PRIVACY_ARTICLES: readonly LegalArticle[] = [
 ];
 
 /**
- * Kabul Edilebilir Kullanım Politikası — Creem'in AI ürünleri için istediği
- * ayrı sayfa (docs.creem.io ai-wrapper-compliance: NSFW/zararlı içerik yasağı
- * açıkça yazılı + üçüncü taraf model beyanı). Terms'teki `acceptable-use`
+ * Kabul Edilebilir Kullanım Politikası — ayrı sayfa: NSFW/zararlı içerik
+ * yasağı açıkça yazılı + üçüncü taraf model beyanı. Terms'teki `acceptable-use`
  * maddesi buraya yönlendirir.
  */
 export const ACCEPTABLE_USE_ARTICLES: readonly LegalArticle[] = [

@@ -15,14 +15,14 @@ import type { EmailTemplateRef } from "./send";
  * (`{title}`, `{sender}`) ve Resend konuya değişken koydurmuyor. Konular
  * `messages/*.json` → `email.*.subject`; `getTranslations({ locale, namespace })`
  * açık dil biçimiyle çağrılıyor, çünkü çağıranlardan biri `[locale]` segmentinin
- * dışında (Creem webhook'u) ve alıcının dili isteğin dilinden farklı olabiliyor.
+ * dışında (ödeme webhook'u) ve alıcının dili isteğin dilinden farklı olabiliyor.
  *
  * Değişken değerleri ŞABLONA HAM BASILIYOR (`{{{VAR}}}`), bu yüzden kullanıcı
  * metni burada kaçışlanıyor: sözleşme adı, gönderen adı, not, iletişim mesajı.
  * Konu satırı HTML değil, orada kaçışlama yok.
  *
  * Bağlantılar `siteOrigin()`den kurulur, `getBaseUrl()`den değil: webhook'ta
- * istek başlığı Creem'in, kullanıcının değil.
+ * istek başlığı ödeme sağlayıcısının, kullanıcının değil.
  */
 
 export type BuiltEmail = { subject: string; template: EmailTemplateRef };
@@ -35,7 +35,13 @@ function template<K extends TemplateKind>(
   return { id: templateAlias(kind, locale), variables };
 }
 
-/** Ödeme alındı — Creem webhook'u `grant` başarılı olduktan sonra. */
+/**
+ * Ödeme alındı — ödeme webhook'u `grant` başarılı olduktan sonra.
+ *
+ * ÇAĞIRANI YOK (2026-09-30): ödeme sağlayıcısı kaldırıldı ve webhook rotası
+ * onunla gitti. Şablon (`pdf-ready-*`) Resend panelinde durduğu için bu da
+ * duruyor; yeni sağlayıcının webhook'u buradan gönderecek.
+ */
 export async function buildPdfReadyEmail(input: {
   locale: AppLocale;
   contractId: string;

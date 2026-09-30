@@ -1,9 +1,9 @@
 {
-  "lastRun": "2026-09-29",
-  "lastRunMode": "audit (legal.acceptableUse, terms refunds/plans.p6/acceptableUse.p3, about.data.aiModels, both locales)",
+  "lastRun": "2026-09-30",
+  "lastRunMode": "audit (provider-neutral payment copy after Creem removal: terms plans.p6, refunds.p2/p3, privacy processors.r5, both locales)",
   "draftingFlow": "docs/legal/drafting-flow.md",
   "engineSpec": "ai-contract-interview-engine.md (restored 2026-09-24 from cb8a260; deleted in 134eb0a; cited by section number from src/lib/contracts/interview/*)",
-  "lastGateResult": "check:templates green; check:i18n green (1435 keys); no code or messages touched",
+  "lastGateResult": "check:templates green; check:i18n green (1413 keys); no code or messages touched",
   "sectionKeysVerifiedAt": "2026-09-24",
   "jurisdiction": "TR",
   "templates": {
@@ -154,6 +154,25 @@
         "plans.p6: requests go to support email per refunds.p3, not through Creem",
         "lawyer confirmation: MSY applicability when a foreign merchant of record sells to a Turkish consumer"
       ]
+    },
+    {
+      "date": "2026-09-30",
+      "proposal": "returned to caller as text (log 2026-09-30)",
+      "items": [
+        "refunds.p2: drop the express-consent assertion (Creem Buyer Terms basis gone, no screen collects consent); use the statute-deferring wording until an own consent step + server-side record exist",
+        "plans.p6 and privacy processors.r5: make conditional (no payment is currently collected); plain \"ödeme sağlayıcısı\", no \"hiçbir zaman ulaşmaz\"",
+        "supersedes the 2026-09-29 items that rely on Creem as merchant of record (plans.p6 via Creem; MSY applicability to a foreign MoR)",
+        "manual admin credits must stay unpaid grants until pre-contract information + consent step exist",
+        "still presupposing the old payment model: terms.plans.p1, terms.plans.p2, privacy.processors.p1, privacy.processors.r6Value, privacy.purposes.i3, privacy.transfers.p2, privacy.dataCategories",
+        "lawyer/accountant: individual owner as seller without a merchant of record — invoicing/tax registration, published address, USD pricing towards Turkish consumers"
+      ]
     }
-  ]
+  ],
+  "statutesVerified3": {
+    "date": "2026-09-30",
+    "rows": [
+      "KVKK 10/1 (a)-(c)"
+    ],
+    "caveat": "kvkk.gov.tr summary page + consistent reproductions; address requirement (Aydınlatma Tebliği) not read"
+  }
 }

@@ -11,8 +11,7 @@
       "p1": "Bu sözleşmenin PDF ücreti ödendi. Sözleşme ekranında PDF indir'e bastığında belgen iner.",
       "p2": "PDF'i istediğin zaman yeniden indirebilirsin; aynı sözleşme için tekrar ödeme istenmez.",
       "contractLabel": "Sözleşme",
-      "cta": "Sözleşmeye git",
-      "receipt": "Ödeme belgen, satıcı sıfatıyla işlemi yürüten Creem tarafından ayrıca e-postayla gönderilir."
+      "cta": "Sözleşmeye git"
     },
     "share": {
       "preheader": "{sender} bir sözleşmeyi seninle paylaştı.",
@@ -47,8 +46,7 @@
       "p1": "The PDF fee for this contract has been paid. Press Download PDF on the contract screen and your document will download.",
       "p2": "You can download the PDF again at any time; you will not be asked to pay again for the same contract.",
       "contractLabel": "Contract",
-      "cta": "Go to the contract",
-      "receipt": "Your payment receipt is sent separately by Creem, which handles the sale as merchant of record."
+      "cta": "Go to the contract"
     },
     "share": {
       "preheader": "{sender} shared a contract with you.",

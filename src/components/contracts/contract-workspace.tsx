@@ -7,19 +7,10 @@ import { saveManualSectionsAction, approveContractAction, applySuggestionAction 
 import { ChatPanel, type ChatErrorKind, type ChatMessage } from "@/components/contracts/chat-panel";
 import { DraftPanel, type Finding, type PdfErrorKind, type VersionEntry } from "@/components/contracts/draft-panel";
 import { SharePanel, type ShareEntry } from "@/components/contracts/share-panel";
-import { PdfCheckoutDialog, type PdfCheckoutPhase } from "@/components/billing/pdf-checkout-dialog";
 import type { Suggestion } from "@/components/contracts/suggestion-panel";
 import type { ContractSection } from "@/lib/contracts/schema";
 import type { AppLocale } from "@/i18n/routing";
 import type { FormRequirement } from "@/lib/contracts/form-requirement";
-
-/**
- * Ödeme sonrası PDF'i yeniden isteme penceresi: 2 sn arayla en çok 8 kez,
- * ~16 sn. Webhook tipik olarak bir saniyenin altında geliyor (2026-09-23
- * canlı doğrulaması); bu pencere gecikmeli teslimata tolerans, garanti değil.
- */
-const PAYMENT_POLL_INTERVAL_MS = 2000;
-const PAYMENT_POLL_ATTEMPTS = 8;
 
 type ContractStatus = "draft" | "review" | "ready" | "shared" | "error";
 
@@ -83,7 +74,6 @@ function ContractWorkspace({
   initialShares,
   initialFormRequirement,
   pdfCredits,
-  returnedFromCheckout,
 }: {
   contractId: string;
   contractTitle: string;
@@ -102,9 +92,6 @@ function ContractWorkspace({
    * uyarı, yanlış bir rakamdan iyidir.
    */
   pdfCredits: number | null;
-  /** Creem ödeme sayfasından `checkout_id` ile dönüldü: PDF bekleme fazıyla
-   *  açılır (sayfa `searchParams`ten okur). */
-  returnedFromCheckout: boolean;
 }) {
   const tChat = useTranslations("dashboard.contractScreen.chat");
   const tDraft = useTranslations("dashboard.contractScreen.draft");
@@ -161,10 +148,6 @@ function ContractWorkspace({
 
   const [downloadingPdf, setDownloadingPdf] = React.useState(false);
   const [pdfError, setPdfError] = React.useState<PdfErrorKind>(null);
-  const [checkoutUrl, setCheckoutUrl] = React.useState<string | null>(null);
-  const [checkoutPhase, setCheckoutPhase] = React.useState<PdfCheckoutPhase | null>(
-    returnedFromCheckout ? "confirming" : null,
-  );
 
   const latestSections = versions[0]?.sections ?? [];
   const viewingVersion = versions.find((v) => v.id === viewingVersionId) ?? null;
@@ -385,8 +368,8 @@ function ContractWorkspace({
    * indirirdi. Karşılığında ödenen: aynı sözleşme için ikinci bir render.
    */
   /** Tek PDF isteği. Sonucu, çağıranın ne yapacağını seçebileceği biçimde
-   *  döner: 402 artık bir hata değil, ödeme penceresini açma işareti. */
-  const requestPdf = React.useCallback(async (): Promise<"ok" | "payment" | "busy" | "generic"> => {
+   *  döner: 402 ayrı bir sonuç (`payment`), genel hataya karışmaz. */
+  const requestPdf = async (): Promise<"ok" | "payment" | "busy" | "generic"> => {
     try {
       // Dil gövdeden gider: bu rota `[locale]` segmentinin dışında, sunucu
       // `hasLocale` ile doğruluyor (bkz. pdf/route.ts). Belge, kullanıcının o
@@ -398,7 +381,7 @@ function ContractWorkspace({
       });
       const data = await res.json();
       /* Sunucu KODU değil, HTTP DURUMU okunuyor: 402 → bu sözleşmenin bedeli
-         henüz ödenmedi (PDF'te ödeme, 2026-09-26); 503 geçici kapasite. */
+         karşılanmadı (bakiye yok); 503 geçici kapasite. */
       if (!res.ok || !data.url) {
         return res.status === 402 ? "payment" : res.status === 503 ? "busy" : "generic";
       }
@@ -421,43 +404,15 @@ function ContractWorkspace({
     } catch {
       return "generic";
     }
-  }, [contractId, locale]);
-
-  /**
-   * Ödeme penceresini açar: sunucudan bu sözleşme için bir Creem checkout
-   * adresi ister. 409 `already_paid`, bakiyenin ya da önceki bir tahsilatın
-   * bu PDF'i zaten karşıladığı demek — o durumda PDF doğrudan yeniden istenir.
-   */
-  const startCheckout = async () => {
-    try {
-      const res = await fetch("/api/credits/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contractId, locale }),
-      });
-      if (res.status === 409) {
-        const retry = await requestPdf();
-        if (retry !== "ok") setPdfError(retry === "busy" ? "busy" : "generic");
-        return;
-      }
-      const data = (await res.json().catch(() => null)) as { url?: string } | null;
-      if (!res.ok || !data?.url) {
-        setPdfError(
-          res.status === 403 ? "paymentForbidden" : res.status === 503 ? "paymentUnavailable" : "generic",
-        );
-        return;
-      }
-      setCheckoutUrl(data.url);
-      setCheckoutPhase("confirm");
-    } catch {
-      setPdfError("generic");
-    }
   };
 
   /**
-   * TEK ADIM: istek at, dönen imzalı URL ile dosyayı indir. Bu sözleşmenin
-   * bedeli henüz ödenmediyse (402) aynı tıklama ödeme penceresini açar;
-   * ödeme bitince PDF kendiliğinden iner.
+   * TEK ADIM: istek at, dönen imzalı URL ile dosyayı indir.
+   *
+   * 402 (bakiye bu PDF'i karşılamıyor) ŞU AN ÇIKMAZ SOKAK: bağlı bir ödeme
+   * sağlayıcısı yok (2026-09-30), dolayısıyla açılacak bir ödeme penceresi de
+   * yok — kullanıcıya ödemenin alınamadığı söylenir. Yeni sağlayıcı
+   * bağlandığında ödeme akışı bu dalda başlar.
    *
    * URL BİLEREK ÖNBELLEĞE ALINMIYOR. İkinci tıklama rotaya yeniden gider;
    * ücret açısından güvenli, çünkü idempotency anahtarı sözleşmeye sabit
@@ -470,7 +425,7 @@ function ContractWorkspace({
     try {
       const result = await requestPdf();
       if (result === "payment") {
-        await startCheckout();
+        setPdfError("paymentUnavailable");
       } else if (result !== "ok") {
         setPdfError(result);
       }
@@ -478,51 +433,6 @@ function ContractWorkspace({
       setDownloadingPdf(false);
     }
   };
-
-  /* Creem'den DÖNÜŞ: `success_url` bu sözleşmenin sayfası ve Creem sonuna
-     `checkout_id`, `order_id`, `signature`… ekliyor; sayfa bunu görüp
-     `returnedFromCheckout` geçiyor ve faz "confirming" ile başlıyor. Aşağıdaki
-     yoklama PDF'i webhook krediyi yazınca indirir. Parametre hiçbir şey
-     KANITLAMAZ (imzası doğrulanmıyor, bkz. docs/payments-creem.md) —
-     yalnızca "bekle" der; krediyi yine webhook yazar, PDF'i yine 402/200
-     belirler.
-     Adres `history.replaceState` ile temizlenir: yenilemede yoklama yeniden
-     başlamasın. `router.replace` DEĞİL — bu bileşen bilerek yeniden
-     render/refresh tetiklemiyor. */
-  React.useEffect(() => {
-    if (!returnedFromCheckout) return;
-    window.history.replaceState(null, "", window.location.pathname);
-  }, [returnedFromCheckout]);
-
-  const closeCheckout = () => {
-    setCheckoutPhase(null);
-    setCheckoutUrl(null);
-  };
-
-  /* Ödeme sonrası: webhook krediyi yazana kadar PDF'i yeniden iste. 402
-     "henüz yazılmadı" demek; başka bir sonuç döngüyü bitirir. Pencere
-     kapatılırsa ya da bileşen sökülürse `cancelled` döngüyü durdurur. */
-  React.useEffect(() => {
-    if (checkoutPhase !== "confirming") return;
-    let cancelled = false;
-    (async () => {
-      for (let attempt = 0; attempt < PAYMENT_POLL_ATTEMPTS; attempt++) {
-        await new Promise((resolve) => setTimeout(resolve, PAYMENT_POLL_INTERVAL_MS));
-        if (cancelled) return;
-        const result = await requestPdf();
-        if (cancelled) return;
-        if (result === "payment") continue;
-        setCheckoutPhase(null);
-        setCheckoutUrl(null);
-        if (result !== "ok") setPdfError(result);
-        return;
-      }
-      if (!cancelled) setCheckoutPhase("slow");
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [checkoutPhase, requestPdf]);
 
   return (
     <div className="flex h-[70dvh] min-h-[520px] flex-col overflow-hidden rounded-[var(--radius)] border border-stone-200 lg:h-[78dvh] lg:flex-row">
@@ -601,11 +511,6 @@ function ContractWorkspace({
           pdfError={pdfError}
         />
       </div>
-      <PdfCheckoutDialog
-        checkoutUrl={checkoutUrl}
-        phase={checkoutPhase}
-        onClose={closeCheckout}
-      />
     </div>
   );
 }

@@ -15,8 +15,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | End-to-end tests | `docs/testing-e2e.md` |
 | i18n, Contract document model, Ready templates, Landing demo, Public pages, Server errors, Product principles | `docs/architecture.md` |
 | AI interview engine, AI clause suggestions, LLM provider, Phase Plan | `docs/ai.md` |
-| Billing model (incl. "Why $6.49") | `docs/billing.md` |
-| Payments — Creem · Email — Resend · Deployment — Vercel · PDF render provider · Brand | `docs/payments-creem.md` · `docs/email-resend.md` · `docs/deploy-vercel.md` · `docs/pdf-render.md` · `docs/brand-assets.md` |
+| Billing model (incl. "Why $6.49"), Payments | `docs/billing.md` (+ `docs/open-items.md` for what the next provider must rebuild) |
+| Email — Resend · Deployment — Vercel · PDF render provider · Brand | `docs/email-resend.md` · `docs/deploy-vercel.md` · `docs/pdf-render.md` · `docs/brand-assets.md` |
 | Database security (incl. "Append-only audit tables") | `docs/supabase-ops.md` |
 | SEO / GEO / AEO · Form requirements, Legal maintenance | `docs/seo/README.md` · `docs/legal/README.md` |
 | Open items | `docs/open-items.md` |
@@ -42,7 +42,6 @@ npm run start # run compiled application
 npm run check:i18n # tr/en message parity + ICU token parity
 npm run check:templates # şablon maddelerinin yapısı: ilk madde parties, son madde final_provisions, tr/en paralel, {{token}} → tanımlı alan, yasak ifade yok
 npm run check:pdf # Chromium bu makinede/sunucuda PDF basabiliyor mu (uygulamaya dokunmaz)
-npm run check:creem # Creem anahtarı + ürün + fiyat senkronu (yalnızca GET, uygulamaya dokunmaz)
 npm run check:seo # canlı sitede robots/sitemap/canonical/hreflang/noindex/JSON-LD (yalnızca GET)
 npm run check:email # Resend anahtarı + alan adı doğrulaması (yalnızca GET, e-posta göndermez)
 
@@ -58,7 +57,7 @@ npx eslint src/components/landing/hero.tsx # single file
 npx tsc --noEmit # type check only
 ```
 
-Gates: `build` (types) + `check:i18n` + `check:templates` + `check:pdf` + `check:creem` + `check:seo` + `test:e2e` (behaviour). ⚠️ **No gate reads an AI tool schema** — a new or edited tool schema is unproven until one real call has gone out with it (`/turn`, `/review`, `/suggest` are still unproven).
+Gates: `build` (types) + `check:i18n` + `check:templates` + `check:pdf` + `check:seo` + `test:e2e` (behaviour). ⚠️ **No gate reads an AI tool schema** — a new or edited tool schema is unproven until one real call has gone out with it (`/turn`, `/review`, `/suggest` are still unproven).
 
 **E2E:** anonymous surface only — no logged-in test in `tests/e2e/` (signup mints credits into an append-only ledger). Selectors come from `messages/tr.json` visible text, not CSS classes (exception: `.contract-desk`, asserted via `innerText()`). Dev server on **3100**, not 3000. `global-setup.ts` warming is load-bearing — don't replace it with `retries`. Provider-spending live specs live in gitignored `scratch/`.
 
@@ -197,26 +196,26 @@ messages/{tr,en}.json                # ALL visible text
 
 ## Billing model
 - No subscription. One operation costs: `pdf_generate` = 5 credits ($6.49). Everything else is 0 but still writes an `amount = 0` ledger row.
-- **The five AI routes have no balance gate**; only the PDF route and `/api/credits/checkout` call `can_afford`. PDF route skips the gate if a `pdf:<contract_id>` row exists.
+- **The five AI routes have no balance gate**; only the PDF route calls `can_afford`. PDF route skips the gate if a `pdf:<contract_id>` row exists.
 - **`pdf:<contract_id>` idempotency key is fixed** — never a `randomUUID()`. A contract is charged once, ever.
 - Per-contract limits are data (`operation_costs.per_contract_limit`), gated by `contract_operation_quota` before provider calls; counted from `credit_ledger`, not `llm_usage`.
 - `can_afford` must refuse unknown operations (Assertion 9). Signup grants nothing.
 - The credit cost is never hardcoded in code or copy — read via `getOperationCredits` (may be `null` → fall back). Render counts on `!== null`.
-- Price lives in two places: the Creem product and `pricing.tier.price` (both locales); `check:creem` guards it. The TRY line derives from the label. No third copy anywhere. Token prices only in `src/lib/billing/rates.ts`.
+- Price lives in one place: `pricing.tier.price` (both locales). The TRY line derives from the label. No second copy anywhere in the repo; a future provider's product is the only other copy allowed, and it needs a GET-only sync probe. Token prices only in `src/lib/billing/rates.ts`.
 - `billing-exempt.ts` ≠ `isPlatformAdmin()`. Exemption covers **only the PDF**; never exempt the `amount = 0` quota rows. Exempt accounts see no credit UI at all (one nullable `wallet` prop).
-- `/admin` revenue comes from Creem, never the ledger; nothing there throws (`—` on failure). Admin add-credits lives only on `/admin/billing`.
+- `/admin` shows API cost only; revenue is never derived from the ledger (it returns when a provider's transactions can be read). Nothing there throws (`—` on failure). Admin add-credits lives only on `/admin/billing`.
 
-## Payments — Creem
-- Creem is merchant of record; no orders/invoice tables. One product (`PDF_PRODUCT`, env `CREEM_PRODUCT_ID_CREDITS_5`) writing 5 credits == `operation_costs.pdf_generate`.
-- **Only the webhook moves a balance**; credits resolved from `product_id`, `metadata.credits` is a cross-check (smaller wins). Signature: HMAC-SHA256 of raw body, `timingSafeEqual`.
-- Response codes: 400 bad signature/body, 200 ignored event, **500 unmapped product or our failure** (keep retries alive). Idempotency = Creem order id.
-- `grant_purchased_credits` granted to `service_role` only. `CREEM_MODE` defaults to test.
-- Checkout is Creem's **hosted page (redirect)**: `pdf-checkout-dialog.tsx` shows price + the pre-payment withdrawal notice, then links out; `success_url` returns to `/contracts/[id]`, whose `checkout_id` only starts the PDF poll. ⚠️ The embedded iframe version (git `5a7cc75`) must not come back until the exit condition in `docs/payments-creem.md` is met.
+## Payments — no provider connected (since 2026-09-30)
+- The previous provider rejected the account and its integration was removed; the next one is not chosen. **Ask the user before picking or wiring a provider.**
+- The PDF stays paid: without balance the PDF route answers 402 and the screen shows `pdf.errorPaymentUnavailable` — no checkout, no dialog. Only exempt accounts and admin-credited workspaces get a PDF.
+- Kept for the next provider: `grant_purchased_credits` (granted to `service_role` only), the `purchase` reason, `buildPdfReadyEmail` + `pdf-ready-*` templates.
+- Rules the next integration inherits: **only a signature-verified webhook moves a balance** (raw body, `timingSafeEqual`); credits resolved from the provider's product id, never from our own metadata; idempotency = the provider's order id; money taken but credit not written → 5xx so the provider retries; the written credits must equal `operation_costs.pdf_generate`; test mode is the default.
+- Legal copy names no provider (`plans.p6`, `refunds.*`, `processors.r5`); naming one, and the pre-payment withdrawal notice/consent, come back with the integration via `/lawyer`.
 
 ## Email — Resend
 - Auth mail: Supabase SMTP via Resend, templates `supabase/templates/*.html` pasted into the Supabase dashboard. App mail: `src/lib/email/` REST, no SDK, `EmailConfigError` when unset. Sender `EMAIL_FROM` = `destek@sozlesmeai.com`.
 - **App mail bodies live in Resend Templates (dashboard = source of truth, since 2026-09-29).** Code sends only alias + variables + subject; aliases/variables are the one list in `resend-templates.ts`. No conditionals or locales in Resend → one template per locale, `share-note-*` separate. Variables print raw: escape user text in `templates.ts`. Subjects stay in `messages/*.json` `email.*.subject`. `seed:email-templates` only creates missing aliases (never overwrites the dashboard). `layout.ts` is seed-only now. Max one red button, one image (header logo). Links via `siteOrigin()`.
-- Payment email never throws or changes the webhook status. Contact form: no auto-reply. Send quotas in DB (`claim_email_send`). Setup: `docs/email-resend.md`.
+- Payment email (no sender until a payment webhook exists again) never throws or changes the webhook status. Contact form: no auto-reply. Send quotas in DB (`claim_email_send`). Setup: `docs/email-resend.md`.
 
 ## Product principles
 - AI output is never shown as final; draft/review/approved are visually distinct; everything is editable.
@@ -230,11 +229,11 @@ messages/{tr,en}.json                # ALL visible text
 - Live project **`oiwhiabqcfjelawnuivc`**. ⚠️ Read `docs/supabase-ops.md` before applying anything: never push to `yfqhtoyhfwxxyaihlnnu`; via MCP use `execute_sql` + a hand-written `schema_migrations` row, **never bare `apply_migration`**.
 - RLS on every `public` table; never inline a policy that queries its own table — add a `private.*` SECURITY DEFINER helper.
 - `src/lib/supabase/types.ts` is hand-annotated: regenerate, **diff, apply only real differences**.
-- `service_role` only in `src/lib/supabase/admin.ts`, two justified call sites; ESLint enforces it.
+- `service_role` only in `src/lib/supabase/admin.ts`, one justified call site (`s/[token]`; a payment webhook would be the second); ESLint enforces it.
 - `credit_ledger`, `workspace_activity`, `admin_audit_log` are append-only; if triggers are ever disabled, re-enable in the same transaction and prove with `delete … where false`.
 - `contract_versions` only via `create_contract_version`. Don't name a column after a function's OUT parameter (42702). Don't write `tg_credit_ledger_apply()` as a single upsert.
 - Postgres errors reach clients only through `src/lib/db/errors.ts` / `safe.ts`; extend `MESSAGE_ALLOWLIST` for new labels. Validate at the boundary with `src/lib/db/schemas.ts`.
 
 ## Open items
 
-Full list: **`docs/open-items.md`**. Launch blockers: the `rental` template's `deposit` (TBK 342) and `term` (TBK 347/1) clauses are wrong; `legal.entity.address` is empty (KVKK art. 10) — hidden on the owner's decision 2026-09-29; Creem live payments await account re-review.
+Full list: **`docs/open-items.md`**. Launch blockers: the `rental` template's `deposit` (TBK 342) and `term` (TBK 347/1) clauses are wrong; `legal.entity.address` is empty (KVKK art. 10) — hidden on the owner's decision 2026-09-29; no payment provider is connected, so PDF purchase is closed (2026-09-30).

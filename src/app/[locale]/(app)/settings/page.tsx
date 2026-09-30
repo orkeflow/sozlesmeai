@@ -15,9 +15,9 @@ export default async function SettingsPage({ params }: PageProps<"/[locale]/sett
   const { locale } = await params;
   setRequestLocale(locale);
 
-  /* Bu sayfada ÖDEME YOK (2026-09-26): kredi paketleri kaldırıldı, ödeme
-     her sözleşmenin PDF'inde, sözleşme ekranındaki gömülü pencerede alınıyor
-     (components/billing/pdf-checkout-dialog.tsx). Kart yalnızca bakiyeyi
+  /* Bu sayfada ÖDEME YOK (2026-09-26): kredi paketleri kaldırıldı, ücret
+     her sözleşmenin PDF'inde alınıyor (2026-09-30'dan beri bağlı bir ödeme
+     sağlayıcısı yok, yani ödeme hiçbir ekranda alınamıyor). Kart yalnızca bakiyeyi
      gösteriyor — paket döneminden kalan bakiyeler hâlâ harcanabiliyor. */
 
   const t = await getTranslations("dashboard");

@@ -73,8 +73,8 @@ function pdfFileName(title: string, versionNo: number): string {
  * DİL (2026-09-14): belge, kullanıcının o an okuduğu arayüzün dilinde
  * basılır. Bu rota `[locale]` segmentinin DIŞINDA ve src/proxy.ts `/api`'yi
  * hariç tuttuğu için `getLocale()` burada sessizce varsayılana düşer; değer
- * istemciden gelir ve `hasLocale` ile doğrulanır — credits/checkout ile aynı
- * desen. `profiles.locale` BİLEREK kullanılmadı: kayıt sırasında seçilip bir
+ * istemciden gelir ve `hasLocale` ile doğrulanır.
+ * `profiles.locale` BİLEREK kullanılmadı: kayıt sırasında seçilip bir
  * daha dönülmeyen bir tercih, ekrandaki ön izlemeyle PDF'i ayrıştırırdı ve
  * ortak belge modelinin var oluş sebebi tam olarak bunu engellemek.
  */
@@ -208,8 +208,7 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
   } catch (error) {
     logAppError("contracts/pdf: render", error);
     // `busy` (havuz dolu) ve `launch` (Chromium açılmıyor) KAPASİTE ya da
-    // KURULUM boşluğudur, kod hatası değil — credits/checkout'taki
-    // CreemConfigError ile aynı gerekçeyle 503. Kredi bu noktada henüz
+    // KURULUM boşluğudur, kod hatası değil — bu yüzden 503. Kredi bu noktada henüz
     // düşülmedi, yani kullanıcı hiçbir şey kaybetmeden tekrar deneyebilir.
     const kind = error instanceof PdfRenderError ? error.kind : null;
     if (kind === "busy" || kind === "launch") {

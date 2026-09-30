@@ -36,8 +36,3 @@ def test_get_put_delete_are_not_allowed_on_post_only_routes():
             if r.status_code != 405:
                 failures.append("{} {} -> HTTP {}".format(method, route, r.status_code))
     assert not failures, "405 dondurmeyen metot/rota: " + "; ".join(failures)
-
-
-def test_checkout_rejects_get():
-    r = requests.get(BASE + "/api/credits/checkout", timeout=TIMEOUT)
-    assert r.status_code == 405, "HTTP {} dondu, 405 bekleniyordu".format(r.status_code)

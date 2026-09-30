@@ -37,9 +37,7 @@ function configuredOrigin(): string | null {
  *
  * BURADA, `src/actions/auth.ts` içinde DEĞİL: aynı kuralı SEO kanonik kökü ve
  * e-posta dönüş adresleri paylaşıyor. İkinci bir kopya, yukarıdaki "sessizce
- * düşer" tuzağının ikinci bir kopyası olurdu. (Creem checkout'u 2026-09-23'e
- * kadar bunun ikinci tüketicisiydi; ödeme gömülü çerçeveye taşınınca
- * `success_url` gönderilmemeye başlandı — bkz. payments/creem/checkout.ts.)
+ * düşer" tuzağının ikinci bir kopyası olurdu.
  */
 export async function getBaseUrl() {
   const configured = configuredOrigin();

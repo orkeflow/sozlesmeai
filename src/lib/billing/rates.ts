@@ -1,12 +1,11 @@
 /**
- * OPERATÖR SABİTLERİ — /admin finans grubunun GİDER tarafı ve Creem kesintisi.
+ * OPERATÖR SABİTLERİ — /admin finans grubunun GİDER tarafı.
  *
  * 2026-09-19'da silinmiş, 2026-09-26'da geri gelmiş bir dosya (`90ef49f`).
  * Silinirken taşıdığı `OPERATION_LIST_PRICE_USD` (reason → liste fiyatı)
- * BİLEREK geri gelmedi: gelir artık Creem'in işlem listesinden okunuyor
- * (`src/lib/payments/creem/transactions.ts`), yani repoda satış fiyatının bir
- * kopyası yok. Burada kalan iki şey de satış fiyatı değil: sağlayıcının token
- * fiyatı ve ödeme aracısının kesintisi.
+ * BİLEREK geri gelmedi: repoda satış fiyatının bir kopyası yok. Gelir tarafı
+ * 2026-09-30'da ödeme sağlayıcısıyla birlikte kalktı (bağlı sağlayıcı yok);
+ * burada kalan tek şey LLM sağlayıcısının token fiyatı.
  *
  * Kod, tablo değil: rakamlar ürün kararıdır, kullanıcı verisi değil. Değiştirmek
  * bir deploy ister ve git geçmişinde görünür. `llm_usage` yalnızca HAM TOKEN
@@ -75,29 +74,5 @@ export function costUsdOf(rows: TokenTotals[]): number | null {
   return usd;
 }
 
-/**
- * Creem'in işlem başına kesintisi: %3.9 + $0.40 (CLAUDE.md "Why $6.49").
- *
- * Burada olmasının nedeni Creem'in `transactions/search` yanıtında bir ücret ya
- * da net tutar alanı OLMAMASI (2026-09-26, SDK 1.13.0 `TransactionEntity`:
- * amount / amount_paid / tax_amount / discount_amount / refunded_amount var,
- * fee yok). Creem kesintisini değiştirirse burası elle güncellenir.
- *
- * Sabit $0.40 dolar cinsindendir; USD dışı bir işlemde net hesaplanmaz
- * (`netOfCreemFee` `null` döner) — kuru tahmin etmektense boş kalmak doğru.
- */
-export const CREEM_FEE = { rate: 0.039, fixedCents: 40, currency: "USD" } as const;
-
-/**
- * Bize kalan tutar (sent): ödenen − vergi − kesinti. Vergi Creem'in (satıcı
- * odur) ödeyeceği para, kesinti ise ödenen tutarın tamamı üzerinden alınır.
- * USD dışı para biriminde `null`.
- */
-export function netOfCreemFee(
-  paidCents: number,
-  taxCents: number,
-  currency: string,
-): number | null {
-  if (currency !== CREEM_FEE.currency) return null;
-  return paidCents - taxCents - (paidCents * CREEM_FEE.rate + CREEM_FEE.fixedCents);
-}
+/** `MODEL_RATES` ve `costUsdOf`'un para birimi — kartın biçimlendirmesi için. */
+export const COST_CURRENCY = "USD";

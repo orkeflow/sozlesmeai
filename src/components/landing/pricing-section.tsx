@@ -45,8 +45,8 @@ export function PricingSection() {
   const tc = useTranslations("currency");
 
   /* TL rakamı hiçbir yere YAZILMIYOR, ekranda gösterilen dolar dizesinden
-     türetiliyor — fiyat zaten Creem ürünü ve mesaj dosyası olmak üzere iki
-     yerde elle senkron, üçüncüsü açılmıyor (bkz. lib/payments/try-display.ts).
+     türetiliyor — fiyatın tek yeri mesaj dosyası, ikinci bir kopya
+     açılmıyor (bkz. lib/payments/try-display.ts).
      Dize beklenen şekle uymazsa null döner ve satır HİÇ basılmaz. */
   const approxTry = (priceLabel: string) => {
     const amount = approxTryFromUsdLabel(priceLabel);

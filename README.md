@@ -17,7 +17,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Fill in at least the three Supabase values and `ANTHROPIC_API_KEY`. The `CREEM_*` keys may be left empty — checkout then answers 503 instead of inventing a product.
+Fill in at least the three Supabase values and `ANTHROPIC_API_KEY`. No payment provider is connected: a PDF that the balance does not cover answers 402 and the screen says payment is unavailable.
 
 - <http://localhost:3000> → redirects to `/tr`
 - <http://localhost:3000/en> → English

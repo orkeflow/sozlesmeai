@@ -2,6 +2,60 @@
 
 Newest first.
 
+## 2026-09-30 — audit: provider-neutral payment copy after Creem removal
+
+Mode: `audit`, scoped to the caller's proposed replacements for
+`legal.terms.articles.plans.p6`, `refunds.p2`, `refunds.p3` and
+`legal.privacy.articles.processors.r5Label/r5Value` (both locales). Interim state: no
+payment provider, no checkout, nobody can pay; PDF only for billing-exempt accounts and
+hand-credited workspaces. No message file, code, template or migration touched; findings
+returned to the caller as text.
+
+**Gates.** `check:templates` green; `check:i18n` green (1413 keys — the drop from 1435 is
+the caller's in-progress Creem removal).
+
+**Findings.**
+
+1. **`refunds.p2` — the consent assertion must not survive the checkout.** The 2026-09-29
+   follow-up closed the consent gap through Creem's Buyer Terms; that basis is gone with
+   the provider and the `withdrawalNotice` dialog. "Kullanıcı … açıkça onay verir" would
+   now state a consent no screen collects and nothing records — the misleading-clause
+   pattern (reads as enforceable for the seller, is not). Recommended: drop the assertion
+   and let the statute work — describe the PDF as instantly delivered digital content,
+   defer withdrawal to "ilgili mevzuat", "no refund after delivery" only "to the extent
+   those provisions allow". Restore a consent sentence only together with an own consent
+   step and record.
+2. **`plans.p6` and `processors.r5` — present tense states a collection that does not
+   happen.** Made conditional ("çevrim içi ödeme alındığı hâllerde"); true in both the
+   interim and the future state. "Ödeme hizmeti sağlayıcısı" is a regulated term of art —
+   use the plain "ödeme sağlayıcısı" until the provider's status is known. "Hiçbir zaman
+   ulaşmaz" dropped from r5: an absolute about an integration that does not exist.
+3. **`processors.r5` row — keeping it is acceptable** as a conditional recipient category
+   (KVKK art. 10/1-c speaks of to whom data *may* be transferred), but not as a present
+   fact under `processors.p1` ("aşağıdaki … yararlanılır … yalnızca Şirket'in talimatları
+   doğrultusunda"): a payment provider handles card data as its own controller.
+4. **`refunds.p3`** — acceptable as proposed.
+5. **Hand-credited workspaces.** If a manual credit is ever given against money received
+   off-platform, the Company is the distance seller with no pre-contract information and
+   no consent step. Manual credits should stay unpaid grants until that exists.
+6. Still presupposing the old payment model (key paths reported to the caller):
+   `terms.plans.p1` (USD denomination), `terms.plans.p2` (pay → credit → deduct in one
+   step; "Ödeme tamamlanmadan ilgili PDF oluşturulmaz"), `privacy.processors.p1`,
+   `privacy.processors.r6Value` ("ödeme bildirimi" — the payment email has no caller as of
+   today), `privacy.purposes.i3`, `privacy.transfers.p2`, `privacy.dataCategories.*` (no
+   billing-identity category once the Company invoices itself).
+
+**Citations.** MSY art. 15 re-read in substance (instant electronic performance / instantly
+delivered intangible goods; still cite without the bent letter). KVKK art. 10/1 (a)–(c)
+wording confirmed against kvkk.gov.tr's own summary page and consistent reproductions —
+row upgraded to `verified 2026-09-30` for those three items only. Nothing new is cited in
+the recommended copy ("ilgili mevzuat" only).
+
+**Open, needs a lawyer / accountant.** With no merchant of record the individual owner is
+the seller: invoicing/tax registration (`legal.entity.taxOffice` is empty), the published
+address (already a launch blocker) and the USD price towards Turkish consumers all have to
+be settled before any new provider goes live.
+
 ## 2026-09-29 — audit: Acceptable Use Policy, refund article, AI-model notice
 
 Mode: `audit`, scoped to today's uncommitted legal copy prepared for Creem's account review:

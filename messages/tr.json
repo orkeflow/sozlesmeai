@@ -916,7 +916,7 @@
     "backHome": "Ana sayfaya dön",
     "tocTitle": "İçindekiler",
     "effectiveDateLabel": "Yürürlük tarihi",
-    "effectiveDate": "29 Eylül 2026",
+    "effectiveDate": "30 Eylül 2026",
     "entity": {
       "ownerNameLabel": "Ad soyad",
       "ownerName": "Seccat Buğra Aygün",
@@ -995,13 +995,13 @@
           "p3": "Hesap oluşturulurken Kullanıcı'nın kişisel çalışma alanına tek seferlik deneme kredisi tanımlanabilir. Bu kredi bir taahhüt niteliğinde değildir ve kapsamı Şirket tarafından belirlenir.",
           "p4": "Krediler Çalışma Alanı'na tanımlıdır; devredilemez ve nakde çevrilemez. Kredilerin kullanım süresi sınırlı değildir.",
           "p5": "Şirket, birim ücreti değiştirme hakkını saklı tutar; değişiklik önceden yüklenmiş kredilerin geçerliliğini etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır.",
-          "p6": "Kredi satın alımları Creem altyapısı üzerinden yapılır. Creem bu satışlarda kayıtlı satıcı (merchant of record) sıfatıyla hareket eder; ödemenin tahsili, faturalandırma ve satış vergisi/KDV yükümlülükleri Creem tarafından yerine getirilir ve ödemeye ilişkin belge Creem tarafından düzenlenir. İade ve cayma talepleri \"İade politikası\" maddesinde belirtilen şekilde iletilir; kabul edilen iadeler Creem tarafından gerçekleştirilir. Kart bilgileri Şirket tarafından işlenmez ve saklanmaz."
+          "p6": "Çevrim içi ödeme alındığı hâllerde tahsilat, üçüncü taraf bir ödeme sağlayıcısı aracılığıyla yapılır. Kart bilgileri Şirket tarafından işlenmez ve saklanmaz. İade ve cayma talepleri \"İade politikası\" maddesinde belirtilen şekilde iletilir."
         },
         "refunds": {
           "title": "İade politikası",
           "p1": "Ödeme tamamlandığı hâlde ilgili sözleşmenin PDF belgesi oluşturulamamış veya teknik bir hata nedeniyle Kullanıcı'ya teslim edilememişse, Kullanıcı ödeme tarihinden itibaren on dört gün içinde ödediği ücretin tamamının iadesini talep edebilir.",
-          "p2": "Ödeme, kayıtlı satıcı Creem'in Alıcı Koşulları kapsamında yapılır. Kullanıcı ödemeyi tamamlarken dijital içeriğin hemen teslim edilmesine açıkça onay verir ve teslimle birlikte cayma hakkının sona ereceğini kabul eder. Bu nedenle PDF belgesi oluşturulup Kullanıcı'ya teslim edildikten sonra, aynı belge için cayma hakkı kullanılamaz ve ücret iadesi yapılmaz.",
-          "p3": "İade talebi, ödeme tarihi ve ilgili sözleşme belirtilerek aşağıdaki \"İletişim\" maddesindeki e-posta adresine iletilir. Koşulları sağlanan iade, kayıtlı satıcı sıfatıyla Creem tarafından ödemenin yapıldığı yönteme gerçekleştirilir.",
+          "p2": "PDF belgesi, elektronik ortamda oluşturulup Kullanıcı'ya anında teslim edilen dijital içeriktir. Cayma hakkı bakımından ilgili mevzuatın bu tür içeriğe ilişkin hükümleri uygulanır; bu hükümlerin izin verdiği ölçüde, belge oluşturulup Kullanıcı'ya teslim edildikten sonra aynı belge için ücret iadesi yapılmaz.",
+          "p3": "İade talebi, ödeme tarihi ve ilgili sözleşme belirtilerek aşağıdaki \"İletişim\" maddesindeki e-posta adresine iletilir. Koşulları sağlanan iade, ödemenin yapıldığı yönteme gerçekleştirilir.",
           "p4": "Bu madde, tüketici sıfatını haiz Kullanıcılar'ın ilgili mevzuattan doğan haklarını, özellikle hiç ifa edilmeyen veya ayıplı ifa edilen hizmete ilişkin haklarını sınırlamaz."
         },
         "ip": {
@@ -1215,8 +1215,8 @@
           "r3Value": "Sözleşme taslağı üretimi ve risk kontrolü için büyük dil modeli çıkarımı.",
           "r4Label": "Uygulama barındırma sağlayıcısı",
           "r4Value": "Web uygulamasının çalıştırılması ve son kullanıcıya sunulması.",
-          "r5Label": "Creem",
-          "r5Value": "Kredi satın alımlarının tahsili, faturalandırma ve satış vergisi/KDV yükümlülükleri. Creem kayıtlı satıcı (merchant of record) sıfatıyla hareket eder. Kart bilgileri doğrudan Creem tarafından işlenir; Şirket'in sunucularına hiçbir zaman ulaşmaz ve Şirket tarafından saklanmaz.",
+          "r5Label": "Ödeme sağlayıcısı",
+          "r5Value": "Çevrim içi ödeme alındığı hâllerde ödemenin tahsili. Kart bilgileri doğrudan ödeme sağlayıcısı tarafından işlenir; Şirket tarafından işlenmez ve saklanmaz.",
           "r6Label": "Resend",
           "r6Value": "İşlem e-postalarının gönderimi: hesap doğrulama ve parola sıfırlama e-postaları, ödeme bildirimi, e-postayla gönderilen paylaşım bağlantıları ve iletişim formu mesajları. Bu kapsamda alıcının e-posta adresi ve e-postanın içeriği işlenir.",
           "p2": "PDF çıktıları dış bir hizmete gönderilmeden Şirket'in kendi sunucusunda oluşturulur. Arayüz yazı tipleri uygulama ile birlikte sunulur; sayfa görüntülenirken üçüncü taraf sunuculara istek gönderilmez.",
@@ -1998,17 +1998,7 @@
         "preparing": "Hazırlanıyor…",
         "error": "PDF hazırlanamadı. Lütfen tekrar dene.",
         "errorBusy": "Sunucu şu anda başka bir PDF üretiyor. Birkaç saniye sonra tekrar dene; ücret alınmadı.",
-        "errorPaymentForbidden": "Bu sözleşmenin PDF'i için ödeme yapma yetkin yok. Çalışma alanında düzenleyici ya da yönetici olmalısın.",
-        "errorPaymentUnavailable": "Ödeme şu anda kullanılamıyor. Kısa süre sonra tekrar dene; sözleşmen olduğu gibi duruyor.",
-        "checkout": {
-          "title": "PDF için ödeme",
-          "description": "Ödeme, Creem'in güvenli ödeme sayfasında yapılır. Ödeme onaylanınca bu sözleşmeye geri dönersin ve PDF kendiliğinden iner.",
-          "item": "Bu sözleşmenin PDF'i",
-          "proceed": "Ödemeye geç",
-          "withdrawalNotice": "Ödemeyi tamamladığında PDF hemen oluşturulup teslim edilir ve bu PDF için cayma hakkı sona erer. Ödeme <creem>Creem Alıcı Koşulları</creem>'na tabidir; iade kuralları <refunds>İade politikası</refunds>'nda.",
-          "confirming": "Ödemen alındı, PDF'in hazırlanıyor…",
-          "slow": "Ödemen henüz bize ulaşmadı. Birkaç dakika sonra PDF indir düğmesine tekrar bas; ödemen geldiyse ikinci kez ücret alınmaz."
-        }
+        "errorPaymentUnavailable": "Şu anda ödeme alınamıyor, bu yüzden PDF indirilemiyor. Sözleşmen olduğu gibi duruyor; senden ücret alınmadı."
       }
     },
     "interview": {
@@ -2156,16 +2146,8 @@
       "title": "Finansal genel bakış",
       "windowNote": "Son {days} gün",
       "vsPrevious": "önceki {days} güne göre",
-      "netRevenue": "Net gelir",
-      "netRevenueHint": "Vergi ve Creem kesintisi düşülmüş",
       "apiCost": "API maliyeti",
       "apiCostHint": "LLM sağlayıcı harcaması, token fiyatından",
-      "netProfit": "Net kâr",
-      "margin": "%{margin} marj",
-      "payingAccounts": "Ödeme yapan hesap",
-      "pdfsSold": "{count} PDF satıldı",
-      "dailyRevenue": "Son {days} günün günlük net geliri",
-      "unavailable": "Creem’e ulaşılamadı",
       "noValue": "—"
     },
     "users": {

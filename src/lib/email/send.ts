@@ -24,7 +24,7 @@ export type EmailMessage = {
   replyTo?: string;
   /**
    * Resend `Idempotency-Key` başlığı: aynı anahtarla 24 saat içindeki ikinci
-   * istek yeni bir e-posta ÜRETMEZ. Creem webhook'unun 5 denemeli tekrar
+   * istek yeni bir e-posta ÜRETMEZ. Bir ödeme webhook'unun tekrar
    * teslimleri tek bir "PDF hazır" e-postasına bu sayede iner.
    */
   idempotencyKey?: string;
@@ -34,7 +34,7 @@ const sendResponseSchema = z.object({ id: z.string().min(1) });
 
 /**
  * Tek bir e-posta gönderir. Ham sağlayıcı hatası istemciye ASLA dönmez;
- * çağıran `logAppError` ile loglar (payments/creem/checkout.ts'teki disiplin).
+ * çağıran `logAppError` ile loglar.
  * Yapılandırma eksikse `EmailConfigError` fırlatır.
  */
 export async function sendEmail(message: EmailMessage): Promise<{ id: string }> {

@@ -56,7 +56,7 @@ function contentFor(kind, locale) {
         paragraphs: [m.pdfReady.p1, m.pdfReady.p2],
         details: [{ label: m.pdfReady.contractLabel, value: v("CONTRACT_TITLE") }],
         cta: { label: m.pdfReady.cta, url: v("CTA_URL"), fallbackHint: c.fallbackHint },
-        footer: [m.pdfReady.receipt, c.draftNotice, c.automated],
+        footer: [c.draftNotice, c.automated],
       };
     case "share":
     case "shareNote": {

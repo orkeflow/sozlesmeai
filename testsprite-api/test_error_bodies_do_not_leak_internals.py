@@ -37,7 +37,7 @@ ALLOWED_ERROR_CODES = {
 # o yayinlanmak uzere tasarlanmis ve istemci paketinde bulunmasi normal.
 FORBIDDEN_MARKERS = [
     "service_role", "supabase_service_role_key", "sk-ant-", "anthropic_api_key",
-    "creem_api_key", "postgres://", "pooler.supabase.com",
+    "postgres://", "pooler.supabase.com",
     "traceback", "at async", "node_modules", "sqlstate", "pg_catalog",
 ]
 
@@ -51,8 +51,6 @@ def collect_error_responses():
     out.append(requests.post(
         "{}/api/contracts/{}/draft".format(BASE, CONTRACT_ID), data="{nope",
         headers={"Content-Type": "application/json"}, timeout=TIMEOUT))
-    out.append(requests.post(BASE + "/api/credits/checkout", json={}, timeout=TIMEOUT))
-    out.append(requests.post(BASE + "/api/credits/webhook", json={"eventType": "x"}, timeout=TIMEOUT))
     return out
 
 

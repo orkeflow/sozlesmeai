@@ -916,7 +916,7 @@
     "backHome": "Back to home",
     "tocTitle": "Contents",
     "effectiveDateLabel": "Effective date",
-    "effectiveDate": "29 September 2026",
+    "effectiveDate": "30 September 2026",
     "entity": {
       "ownerNameLabel": "Name",
       "ownerName": "Seccat Buğra Aygün",
@@ -995,13 +995,13 @@
           "p3": "On account creation a one-off trial credit may be granted to the User's personal workspace. This credit does not constitute a commitment and its scope is determined by the Company.",
           "p4": "Credits are assigned to a Workspace; they are non-transferable and cannot be exchanged for money. Credits do not expire.",
           "p5": "The Company reserves the right to change the unit fee; such a change does not affect the validity of credits already loaded. For Users who qualify as consumers, the rights of withdrawal and refund arising under the Turkish Consumer Protection Act No. 6502 and related legislation are reserved.",
-          "p6": "Credits are purchased through Creem. Creem acts as the merchant of record for these sales; collection of payment, invoicing, and sales tax/VAT obligations are handled by Creem, and the payment document is issued by Creem. Refund and withdrawal requests are made as set out in the \"Refund policy\" article; refunds are carried out by Creem. Card details are neither processed nor stored by the Company."
+          "p6": "Where payment is taken online, it is collected through a third-party payment provider. Card details are neither processed nor stored by the Company. Refund and withdrawal requests are made as set out in the \"Refund policy\" article."
         },
         "refunds": {
           "title": "Refund policy",
           "p1": "If payment has been completed but the contract's PDF document could not be generated, or could not be delivered to the User because of a technical error, the User may request a full refund of the fee paid within fourteen days of the payment date.",
-          "p2": "Payment is made under the Buyer Terms of Creem, the merchant of record. When completing payment, the User expressly consents to the digital content being delivered immediately and acknowledges that the right of withdrawal ends upon delivery. Accordingly, once the PDF document has been generated and delivered to the User, the right of withdrawal cannot be exercised and no refund is made for that document.",
-          "p3": "A refund request is sent to the email address in the \"Contact\" article below, stating the payment date and the contract concerned. A refund that meets these conditions is made by Creem, as merchant of record, to the payment method used.",
+          "p2": "The PDF document is digital content that is generated and delivered to the User immediately in electronic form. As regards the right of withdrawal, the provisions of the applicable legislation on such content apply; to the extent those provisions allow, no refund is made for a document once it has been generated and delivered to the User.",
+          "p3": "A refund request is sent to the email address in the \"Contact\" article below, stating the payment date and the contract concerned. A refund that meets these conditions is made to the payment method used.",
           "p4": "This article does not limit the rights that Users who qualify as consumers have under the applicable legislation, in particular their rights where the service is not performed at all or is performed defectively."
         },
         "ip": {
@@ -1215,8 +1215,8 @@
           "r3Value": "Large language model inference for contract drafting and risk checking.",
           "r4Label": "Application hosting provider",
           "r4Value": "Running the web application and serving it to end users.",
-          "r5Label": "Creem",
-          "r5Value": "Collection of credit purchases, invoicing, and sales tax/VAT obligations. Creem acts as the merchant of record. Card details are processed directly by Creem; they never reach the Company's servers and are not stored by the Company.",
+          "r5Label": "Payment provider",
+          "r5Value": "Collection of payment where payment is taken online. Card details are processed directly by the payment provider; they are neither processed nor stored by the Company.",
           "r6Label": "Resend",
           "r6Value": "Delivery of transactional email: account verification and password reset emails, payment notices, share links sent by email and contact form messages. For this purpose the recipient's email address and the content of the email are processed.",
           "p2": "PDF output is produced on the Company's own server without being sent to an external service. Interface fonts are served together with the application, so no request goes to a third-party server while a page is displayed.",
@@ -1998,17 +1998,7 @@
         "preparing": "Preparing…",
         "error": "Couldn't prepare the PDF. Please try again.",
         "errorBusy": "The server is generating another PDF right now. Try again in a few seconds; you have not been charged.",
-        "errorPaymentForbidden": "You are not allowed to pay for this contract's PDF. You need to be an editor or admin in the workspace.",
-        "errorPaymentUnavailable": "Payments are currently unavailable. Please try again shortly; your contract stays exactly as it is.",
-        "checkout": {
-          "title": "Pay for the PDF",
-          "description": "Payment is made on Creem's secure checkout page. Once the payment is confirmed you return to this contract and the PDF downloads by itself.",
-          "item": "This contract's PDF",
-          "proceed": "Continue to payment",
-          "withdrawalNotice": "When you complete payment, the PDF is generated and delivered immediately and the right of withdrawal for this PDF ends. Payment is subject to <creem>Creem's Buyer Terms</creem>; refund rules are in the <refunds>Refund policy</refunds>.",
-          "confirming": "Payment received, preparing your PDF…",
-          "slow": "Your payment has not reached us yet. Press Download PDF again in a few minutes; if the payment arrived you will not be charged twice."
-        }
+        "errorPaymentUnavailable": "Payments cannot be taken right now, so the PDF cannot be downloaded. Your contract stays exactly as it is; you have not been charged."
       }
     },
     "interview": {
@@ -2156,16 +2146,8 @@
       "title": "Financial overview",
       "windowNote": "Last {days} days",
       "vsPrevious": "vs previous {days} days",
-      "netRevenue": "Net revenue",
-      "netRevenueHint": "After tax and Creem fees",
       "apiCost": "API cost",
       "apiCostHint": "LLM provider spend, from token prices",
-      "netProfit": "Net profit",
-      "margin": "{margin}% margin",
-      "payingAccounts": "Paying accounts",
-      "pdfsSold": "PDFs sold: {count}",
-      "dailyRevenue": "Daily net revenue over the last {days} days",
-      "unavailable": "Could not reach Creem",
       "noValue": "—"
     },
     "users": {

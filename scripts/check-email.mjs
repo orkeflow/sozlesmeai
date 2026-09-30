@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * npm run check:email — Resend kurulum sondası (check:creem'in kardeşi).
+ * npm run check:email — Resend kurulum sondası.
  *
  * YALNIZCA GET. Hiç e-posta göndermez: bir sonda, ölçtüğü şeyi değiştirmemeli.
  * Uygulamaya, veritabanına ve krediye dokunmaz.

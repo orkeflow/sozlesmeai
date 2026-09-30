@@ -16,11 +16,10 @@ import { A4 } from "@/lib/contracts/document-model";
 import { requiresExternalForm, type FormRequirement } from "@/lib/contracts/form-requirement";
 import type { ContractSection } from "@/lib/contracts/schema";
 
-/** PDF üretiminin üç ayrı başarısızlık sebebi — bkz. aşağıdaki render. */
-/** 402 burada YOK: PDF'te ödeme modelinde (2026-09-26) o durum bir hata
- *  değil, ödeme penceresini açıyor (contract-workspace.tsx). Kalanlar ödeme
- *  başlatılamadığında: yetki yok ya da ödeme yapılandırılmamış. */
-export type PdfErrorKind = "paymentForbidden" | "paymentUnavailable" | "busy" | "generic" | null;
+/** PDF üretiminin üç ayrı başarısızlık sebebi — bkz. aşağıdaki render.
+ *  `paymentUnavailable` = 402: bakiye bu PDF'i karşılamıyor ve bağlı bir
+ *  ödeme sağlayıcısı olmadığı için ödeme de başlatılamıyor (2026-09-30). */
+export type PdfErrorKind = "paymentUnavailable" | "busy" | "generic" | null;
 
 export type VersionEntry = {
   id: string;
@@ -507,12 +506,9 @@ function DraftPanel({
               )}
             </div>
           )}
-          {/* Ayrı sebep, ayrı mesaj: "tekrar deneyin" yetkisi olmayana ya da
-              ödemesi kapalı bir ortamda ASLA işe yaramaz; 503 ise sunucunun o
-              anki kapasitesi — beklemek işe yarar. */}
-          {status === "ready" && pdfError === "paymentForbidden" && (
-            <p className="w-full text-helper text-state-error">{t("pdf.errorPaymentForbidden")}</p>
-          )}
+          {/* Ayrı sebep, ayrı mesaj: "tekrar deneyin" ödemesi kapalı bir
+              ortamda ASLA işe yaramaz; 503 ise sunucunun o anki kapasitesi —
+              beklemek işe yarar. */}
           {status === "ready" && pdfError === "paymentUnavailable" && (
             <p className="w-full text-helper text-state-error">{t("pdf.errorPaymentUnavailable")}</p>
           )}

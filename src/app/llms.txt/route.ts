@@ -11,9 +11,9 @@ import { BLOG_POSTS } from "@/lib/blog/posts";
  * yazmak, kökün ikinci bir kopyası olurdu. `.txt` uzantısı sayesinde
  * `src/proxy.ts` matcher'ı bu yolu zaten atlıyor.
  *
- * ⚠️ FİYAT YOK, BİLEREK. Fiyat repoda elle senkronlanan iki yerde duruyor
- * (Creem ürünü + `messages/*.json`) ve burada bir rakam yazmak CLAUDE.md'nin
- * yasakladığı ÜÇÜNCÜ kopya olurdu. `/#pricing`e bağlanılıyor — `/about`
+ * ⚠️ FİYAT YOK, BİLEREK. Fiyatın repodaki tek yeri `messages/*.json`
+ * (`pricing.tier.price`) ve burada bir rakam yazmak CLAUDE.md'nin
+ * yasakladığı İKİNCİ kopya olurdu. `/#pricing`e bağlanılıyor — `/about`
  * sayfasının uyguladığı kuralın aynısı.
  *
  * ⚠️ BU DOSYA OLGUSAL İDDİALAR TAŞIR. Bir yetenek eklendiğinde ya da

@@ -1,19 +1,18 @@
 /**
  * Dolar etiketinin yanına YAKLAŞIK TL karşılığı.
  *
- * NEDEN DOLAR ETİKETİ DURUYOR: Creem yalnızca USD ve EUR ile tahsilat yapıyor —
- * kendi API dokümanındaki `currency` alanı bu iki değerle sınırlı (2026-09-19'da
- * doğrulandı). Gerçekten TL tahsil etmek sağlayıcı değiştirmek demek; iyzico/PayTR
- * gibi yerel sağlayıcıların hepsi tescilli şirket istiyor ve şirket yok — Creem'in
- * merchant-of-record olması zaten tam olarak bu yüzden seçilmişti. Dolayısıyla
- * karta yansıyan tutar dolar ve BAŞLIK FİYAT DA DOLAR KALIR. Buradaki rakam
- * ikincil, yaklaşık ve öyle etiketlenmiş bir yardımcı satırdır.
+ * NEDEN DOLAR ETİKETİ DURUYOR: fiyat dolar cinsinden belirlendi
+ * (`legal.terms.articles.plans.p1`) ve BAŞLIK FİYAT DOLAR KALIR. Gerçekten TL
+ * tahsil etmek yerel bir sağlayıcı demek; iyzico/PayTR gibi yerel sağlayıcıların
+ * hepsi tescilli şirket istiyor ve şirket yok. 2026-09-30'dan beri bağlı bir
+ * ödeme sağlayıcısı yok; yenisi TL tahsil ederse bu modül yeniden düşünülür.
+ * Buradaki rakam ikincil, yaklaşık ve öyle etiketlenmiş bir yardımcı satırdır.
  *
  * SAF: React yok, `server-only` yok, next-intl yok — `contract-equivalents.ts` ve
  * `document-model.ts` ile aynı disiplin, aynı sebeple: aynı hesabı bir sunucu
- * bileşeni (landing/pricing-section.tsx) ve bir istemci bileşeni
- * (billing/pdf-checkout-dialog.tsx) yapıyor; ikisinin farklı rakam göstermesi bu
- * modülün var olma sebebini ortadan kaldırırdı.
+ * bileşeni de bir istemci bileşeni de yapabilmeli (bugün tek tüketici
+ * landing/pricing-section.tsx; ödeme penceresi 2026-09-30'da kalktı) ve ikisinin
+ * farklı rakam göstermesi bu modülün var olma sebebini ortadan kaldırırdı.
  */
 
 /**
@@ -47,9 +46,8 @@ const USD_LABEL = /^\s*\$\s*(\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d{1,2}))?\s*$/;
  * Ekranda gösterilen dolar dizesinden yaklaşık TL tutarı.
  *
  * GİRDİ MESAJ DOSYASINDAKİ DİZENİN KENDİSİ, kodda tutulan bir sayı değil. Sebep
- * tek: fiyat repoda zaten elle senkronlanan iki yerde duruyor (Creem ürünü ve
- * `messages/*.json`) ve TL rakamlarını da yazmak ÜÇÜNCÜ bir senkron noktası
- * açardı. Böyle, `$4.99` bir gün `$5.99` olursa TL satırı kendiliğinden takip
+ * tek: fiyatın repodaki tek yeri `messages/*.json` ve TL rakamlarını da
+ * yazmak İKİNCİ bir senkron noktası açardı. Böyle, `$4.99` bir gün `$5.99` olursa TL satırı kendiliğinden takip
  * eder ve güncellenecek ikinci bir yer yoktur.
  *
  * EN YAKIN 10'A YUVARLANIR: günlük oynayan bir yaklaşıklıkta `₺488` sahte
@@ -75,9 +73,9 @@ export function approxTryFromUsdLabel(label: string): string | null {
 /**
  * Aynı dolar etiketinden HAM SAYI — `schema.org/Offer.price` için.
  *
- * `approxTryFromUsdLabel` ile aynı regex'i ve aynı gerekçeyi paylaşır: fiyat
- * repoda zaten elle senkronlanan iki yerde (Creem ürünü ve `messages/*.json`)
- * duruyor, üçüncü bir kopya CLAUDE.md'nin açıkça yasakladığı şey. Yapısal
+ * `approxTryFromUsdLabel` ile aynı regex'i ve aynı gerekçeyi paylaşır: fiyatın
+ * repodaki tek yeri `messages/*.json`, ikinci bir kopya CLAUDE.md'nin açıkça
+ * yasakladığı şey. Yapısal
  * veriye yanlış bir fiyat basmak, ekrandakiyle çelişen bir zengin sonuç
  * üretir; bu yüzden ayrıştırılamayan etikette `null` döner ve çağıran
  * `offers` bloğunu HİÇ basmaz.

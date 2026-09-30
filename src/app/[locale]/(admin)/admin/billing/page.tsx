@@ -70,7 +70,8 @@ export default async function AdminBillingPage({ params }: PageProps<"/[locale]/
           ait, ayrı bir sidebar girdisi gerekmez.
 
           2026-09-19'dan beri sayfanın tamamı SALT OKUNUR: "Kredi ekle" aksiyonu
-          kaldırıldı, bakiyeyi artıran tek uygulama yolu Creem webhook'u. Defter
+          kaldırıldı, bakiyeyi artıran tek uygulama yolu ödeme webhook'u (2026-09-30'dan
+          beri bağlı sağlayıcı yok). Defter
           bu yüzden daha da önemli — artık kredinin nereden geldiğini gösteren
           tek yüzey burası. */}
       <h2 className="mt-10 mb-4 text-card-title font-heading text-ink-950">{tLedger("title")}</h2>

@@ -90,9 +90,8 @@ Bu liste ürünün kurallarından türetilmiştir; ihlali sessiz bir hasardır.
 3. **`/terms`, `/privacy`, `/about` sayfalarının olgusal iddialarına
    dokunamazsın.** Bu sayfalar ürünün ne yaptığını beyan ediyor; SEO için
    yeniden yazılmaları bir beyanın değişmesi demek olur.
-4. **Fiyat rakamı yazamazsın.** Fiyat elle senkronlanan iki yerde duruyor
-   (Creem ürünü + `messages/*.json`); üçüncü bir kopya yasak. `/#pricing`e
-   bağlan.
+4. **Fiyat rakamı yazamazsın.** Fiyatın tek yeri `messages/*.json`
+   (`pricing.tier.price`); ikinci bir kopya yasak. `/#pricing`e bağlan.
 5. **Kırmızı CTA sayısını artıramazsın** (design.md §3 — ekran başına tek
    birincil eylem).
 6. **Migration yazamaz, veri tabanına dokunamaz, dağıtım yapamazsın.**

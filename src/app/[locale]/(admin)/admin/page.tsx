@@ -8,18 +8,16 @@ import { getAdminFinancials, getAdminUsageStats } from "@/lib/admin/dal";
  * Admin panelinin iniş sayfası.
  *
  * 2026-09-26: sayfa FİNANS odaklı yeniden düzenlendi, iki blok kaldı:
- *   1. Finansal genel bakış — net gelir, API maliyeti, net kâr, ödeme yapan hesap
+ *   1. Finansal genel bakış
  *   2. Kullanım istatistikleri — platformun büyüklüğü
  * Görüşme hunisi, sözleşme durum dağılımı, "kredisi tükenenler" ve "son admin
  * işlemleri" kartları kullanıcı kararıyla kaldırıldı; işlem günlüğü
  * /admin/audit-log'da, bakiyeler /admin/billing'de duruyor.
  *
- * Bu, 2026-09-19'daki "admin paneli parayı göstermez" kararını BİLEREK geri
- * alıyor (`90ef49f`). Farkı: gelir tahakkuk değil, Creem'in gerçek işlem
- * listesi; repoda satış fiyatı yok. Gerekçe `getAdminFinancials`ta ve CLAUDE.md'de.
- *
- * Abonelik yok (tek seferlik PDF satışı), o yüzden "MRR" ya da "aktif abonelik"
- * yazılmıyor: kartlar son pencereyi ve önceki pencereye göre değişimi gösterir.
+ * 2026-09-30: finans bloğunda yalnızca API maliyeti kaldı. Net gelir, net kâr
+ * ve ödeme yapan hesap kartları ödeme sağlayıcısının işlem listesinden
+ * besleniyordu; bağlı sağlayıcı yok ve gelir defterden türetilmiyor (gerekçe
+ * `getAdminFinancials`ta ve CLAUDE.md'de).
  */
 export default async function AdminOverviewPage({ params }: PageProps<"/[locale]/admin">) {
   const { locale } = await params;
@@ -40,13 +38,7 @@ export default async function AdminOverviewPage({ params }: PageProps<"/[locale]
   const change = (cur: number | null, prev: number | null) =>
     cur === null || prev === null || prev === 0 ? null : (cur - prev) / Math.abs(prev);
 
-  const margin =
-    current.profit !== null && current.netRevenue !== null && current.netRevenue > 0
-      ? Math.round((current.profit / current.netRevenue) * 100)
-      : null;
-
   const vsPrevious = tFinance("vsPrevious", { days: windowDays });
-  const creemDown = current.netRevenue === null && current.sales === null;
 
   const usage = [
     { key: "totalUsers", value: stats.totalUsers },
@@ -71,39 +63,12 @@ export default async function AdminOverviewPage({ params }: PageProps<"/[locale]
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <FinanceKpiCard
-            label={tFinance("netRevenue")}
-            value={fmt(current.netRevenue)}
-            negative={current.netRevenue !== null && current.netRevenue < 0}
-            delta={change(current.netRevenue, previous.netRevenue)}
-            deltaLabel={vsPrevious}
-            sub={creemDown ? tFinance("unavailable") : tFinance("netRevenueHint")}
-            bars={finance.dailyRevenue}
-            barsLabel={tFinance("dailyRevenue", { days: windowDays })}
-          />
-          <FinanceKpiCard
             label={tFinance("apiCost")}
             value={fmt(current.apiCost)}
             delta={change(current.apiCost, previous.apiCost)}
             deltaLabel={vsPrevious}
             goodDirection="down"
             sub={tFinance("apiCostHint")}
-          />
-          <FinanceKpiCard
-            label={tFinance("netProfit")}
-            value={fmt(current.profit)}
-            negative={current.profit !== null && current.profit < 0}
-            delta={change(current.profit, previous.profit)}
-            deltaLabel={vsPrevious}
-            sub={margin === null ? undefined : tFinance("margin", { margin })}
-          />
-          <FinanceKpiCard
-            label={tFinance("payingAccounts")}
-            value={current.payingCustomers === null ? tFinance("noValue") : String(current.payingCustomers)}
-            delta={change(current.payingCustomers, previous.payingCustomers)}
-            deltaLabel={vsPrevious}
-            sub={
-              current.sales === null ? tFinance("unavailable") : tFinance("pdfsSold", { count: current.sales })
-            }
           />
         </div>
       </section>
