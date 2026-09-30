@@ -167,7 +167,7 @@
       },
       "riskCheck": {
         "title": "Consistency check",
-        "body": "Differences in party names, conflicting dates, payment schedules that do not add up and empty required fields are flagged. This is a consistency check, not a legal assessment."
+        "body": "Differences in party names, conflicting dates, payment schedules that do not add up and required fields left empty are flagged. This is a spelling and consistency check, not a legal assessment."
       },
       "versions": {
         "title": "Version history",
@@ -226,7 +226,7 @@
       }
     },
     "disclaimerTitle": "The limits, stated plainly",
-    "disclaimer": "The consistency check is not legal advice and does not guarantee that a contract is valid. Automatic compliance with any particular country's legislation is not promised. For anything critical, have the document reviewed by a legal professional."
+    "disclaimer": "The consistency check is not legal advice. It does not guarantee that the contract is valid or that it complies with any particular legislation. Always review the text yourself before signing."
   },
   "faq": {
     "title": "Frequently asked questions",

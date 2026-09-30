@@ -167,7 +167,7 @@
       },
       "riskCheck": {
         "title": "Tutarlılık kontrolü",
-        "body": "Taraf adlarındaki farklılıklar, çelişen tarihler, tutmayan ödeme takvimi ve boş zorunlu alanlar işaretlenir. Bu bir tutarlılık kontrolüdür, hukuki değerlendirme değildir."
+        "body": "Taraf adlarındaki farklılıklar, çelişen tarihler, tutmayan ödeme takvimi ve boş kalan zorunlu alanlar işaretlenir. Bu bir yazım ve tutarlılık kontrolüdür, hukuki değerlendirme değildir."
       },
       "versions": {
         "title": "Sürüm geçmişi",
@@ -226,7 +226,7 @@
       }
     },
     "disclaimerTitle": "Sınırları net söyleyelim",
-    "disclaimer": "Tutarlılık kontrolü hukuki görüş değildir ve sözleşmenin geçerliliğini garanti etmez. Belirli bir ülkenin mevzuatına otomatik uygunluk taahhüt edilmez. Kritik işlerde belgeyi bir hukuk profesyoneline göster."
+    "disclaimer": "Tutarlılık kontrolü hukuki danışmanlık değildir. Sözleşmenin geçerliliğini ya da belirli bir mevzuata uygunluğunu garanti etmez. İmzalamadan önce metni mutlaka kendiniz gözden geçirin."
   },
   "faq": {
     "title": "Sık sorulan sorular",
