@@ -166,7 +166,7 @@
         "badge": "Highlight"
       },
       "riskCheck": {
-        "title": "Risk check",
+        "title": "Consistency check",
         "body": "Mismatched party names, conflicting dates, payment schedules that don't add up, and empty critical fields are flagged."
       },
       "versions": {
@@ -196,12 +196,12 @@
         "f2": "Rental, employment, NDA and service templates",
         "f3": "Missing details asked for and clearly flagged",
         "f4": "AI editing and clause suggestions",
-        "f5": "Risk check",
+        "f5": "Consistency check",
         "f6": "PDF, archive and link sharing"
       }
     },
     "cta": "Try it free",
-    "ctaNote": "Signing up, the interview, drafting, editing and the risk check are free. You pay only when you download the PDF, and later PDFs of the same contract are free. You can also try the product in the demo above, without an account."
+    "ctaNote": "Signing up, the interview, drafting, editing and the consistency check are free. You pay only when you download the PDF, and later PDFs of the same contract are free. You can also try the product in the demo above, without an account."
   },
   "trust": {
     "title": "Control stays with you",
@@ -225,7 +225,7 @@
       }
     },
     "disclaimerTitle": "The limits, stated plainly",
-    "disclaimer": "The risk check is not legal advice and does not guarantee that a contract is valid. Automatic compliance with any particular country's legislation is not promised. For anything critical, have the document reviewed by a legal professional."
+    "disclaimer": "The consistency check is not legal advice and does not guarantee that a contract is valid. Automatic compliance with any particular country's legislation is not promised. For anything critical, have the document reviewed by a legal professional."
   },
   "faq": {
     "title": "Frequently asked questions",
@@ -244,7 +244,7 @@
       },
       "credits": {
         "question": "When am I charged?",
-        "answer": "Chatting, generating a draft, editing and the risk check are all free. You pay only when you download the contract's PDF: one price per contract, whichever way it was prepared. Further PDFs of the same contract are not charged again."
+        "answer": "Chatting, generating a draft, editing and the consistency check are all free. You pay only when you download the contract's PDF: one price per contract, whichever way it was prepared. Further PDFs of the same contract are not charged again."
       },
       "team": {
         "question": "Can I use this with my team?",
@@ -327,7 +327,7 @@
         },
         "legalAdvice": {
           "title": "It does not give legal advice",
-          "body": "The consistency and risk check points at gaps and contradictions in the text; it is not legal advice and it does not guarantee that a contract is valid. For anything critical the document should be shown to a legal professional."
+          "body": "The consistency check points at gaps and contradictions in the text; it is not legal advice and it does not guarantee that a contract is valid. For anything critical the document should be shown to a legal professional."
         },
         "compliance": {
           "title": "It does not promise legal conformity",
@@ -864,7 +864,7 @@
       "formNote": "There is no ready-made template for contract types bound to a special form by law — a sale of immovable property, a vehicle sale, a limited company share transfer, or a surety agreement. If what you describe is classified as one of these types, the contract screen shows a warning reminding you of the form required."
     },
     "pricing": {
-      "note": "Creating a draft, editing it and running a risk check are all free; the fee is charged only when the contract's PDF is generated, once per contract.",
+      "note": "Creating a draft, editing it and running a consistency check are all free; the fee is charged only when the contract's PDF is generated, once per contract.",
       "link": "See pricing"
     },
     "faq": {
@@ -888,7 +888,7 @@
         },
         "price": {
           "question": "When is the fee charged?",
-          "answer": "Creating a draft, editing it and running a risk check are all free; the fee is charged only when the contract's PDF is generated, once per contract. The current price is on the pricing section."
+          "answer": "Creating a draft, editing it and running a consistency check are all free; the fee is charged only when the contract's PDF is generated, once per contract. The current price is on the pricing section."
         }
       }
     },
@@ -962,7 +962,7 @@
           "title": "AI output and user responsibility",
           "p1": "Every output produced in the Service is a draft and is subject to the User's approval. Outputs are editable, and no text is treated as final until the User approves it.",
           "p2": "The system does not invent information it has not been given. Fields that remain missing or ambiguous are marked explicitly in the text, and resolving those markers is the User's responsibility.",
-          "p3": "The consistency and risk check offered by the Service is an automated review intended to draw attention to possible issues. It is not a legal opinion, it does not claim to identify every risk, and it does not confirm the validity of the text.",
+          "p3": "The consistency check offered by the Service is an automated review intended to draw attention to possible issues. It is not a legal opinion, it does not claim to identify every inconsistency or risk, and it does not confirm the validity of the text.",
           "p4": "Language models can produce output that is incorrect, incomplete or unsuited to the context. Reviewing the generated text, verifying its accuracy and deciding whether to use it rest with the User."
         },
         "acceptableUse": {
@@ -980,7 +980,7 @@
         "plans": {
           "title": "Fees",
           "p1": "The Service is charged per use rather than by subscription. A single unit fee applies regardless of how the contract was prepared. The applicable unit fee is published on the Service's pricing page, which forms an annex to these Terms. Fees are denominated in US dollars.",
-          "p2": "Creating, editing and risk-checking a contract draft is not charged. The chargeable operation is generating the contract's PDF document. Each payment corresponds to generating the PDF document of a single contract. Payment is taken when the PDF is generated; later PDFs of the same contract are free of charge.",
+          "p2": "Creating, editing and consistency-checking a contract draft is not charged. The chargeable operation is generating the contract's PDF document. Each payment corresponds to generating the PDF document of a single contract. Payment is taken when the PDF is generated; later PDFs of the same contract are free of charge.",
           "p3": "The PDF of the first contract may be free of charge; this is not a commitment.",
           "p5": "The Company reserves the right to change the unit fee; such a change does not affect contracts that have already been paid for. For Users who qualify as consumers, the rights of withdrawal and refund arising under the Turkish Consumer Protection Act No. 6502 and related legislation are reserved.",
           "p6": "Purchases of the Service are made through Paddle.com, the Company's online reseller. Paddle.com Market Limited and, depending on the buyer's country, its group companies (“Paddle”) act as the Merchant of Record for those purchases: Paddle collects the payment, calculates and collects applicable taxes, and issues the invoice or receipt for the transaction. Card details are collected directly by Paddle; they are neither processed nor stored by the Company. In addition to these Terms, purchases are subject to Paddle's Buyer Terms (paddle.com/legal/buyer-terms)."
@@ -1092,7 +1092,7 @@
       "articles": {
         "scope": {
           "title": "Scope and seller",
-          "p1": "This policy applies to the fee paid for generating a contract's PDF document on the Service. Creating, editing and risk-checking a draft is not charged, so no refund arises for those operations.",
+          "p1": "This policy applies to the fee paid for generating a contract's PDF document on the Service. Creating, editing and consistency-checking a draft is not charged, so no refund arises for those operations.",
           "p2": "Purchases of the Service are made through Paddle.com (“Paddle”), the Company's online reseller, which acts as the Merchant of Record for the purchase. Because Paddle collects the payment, refunds are also made by Paddle; this policy applies together with Paddle's Buyer Terms (paddle.com/legal/buyer-terms) and Refund Policy (paddle.com/legal/refund-policy)."
         },
         "eligibility": {
@@ -1164,8 +1164,8 @@
         },
         "aiProviders": {
           "title": "Transfers to AI providers",
-          "p1": "The drafting, editing and risk-check features of the Service run on large language models operated by external providers. When you use those features, the chat history for the contract concerned and the text of its sections are transmitted to the model provider.",
-          "p2": "The transfer happens only in order to carry out the operation you requested, and is limited to it. Unless you start a chat or run a risk check, your contract content is not sent to a model provider.",
+          "p1": "The drafting, editing and consistency-check features of the Service run on large language models operated by external providers. When you use those features, the chat history for the contract concerned and the text of its sections are transmitted to the model provider.",
+          "p2": "The transfer happens only in order to carry out the operation you requested, and is limited to it. Unless you start a chat or run a consistency check, your contract content is not sent to a model provider.",
           "p3": "The model providers currently used are:",
           "i1": "Anthropic PBC — large language model inference (United States).",
           "i2": "OpenAI, L.L.C. — large language model inference (United States).",
@@ -1199,7 +1199,7 @@
         "sharing": {
           "title": "Share links and visibility",
           "p1": "When you create a share link for a contract, anyone holding that link can view the contract's title, the text of its most recent version and its PDF output without signing in.",
-          "p2": "A share link does not expose the account holder's name or email address, the chat history, or the findings of the risk check.",
+          "p2": "A share link does not expose the account holder's name or email address, the chat history, or the findings of the consistency check.",
           "p3": "Links have no expiry and can be revoked at any time; revocation cannot be undone. Controlling who the link is sent to remains with you.",
           "p4": "When you send a share link by email through the Service, the recipient address you enter, your name, your email address, the contract's title and any note you add are processed in order to deliver the email. You should only use the addresses of people you are entitled to contact."
         },
@@ -1233,9 +1233,9 @@
           "r1Label": "Supabase",
           "r1Value": "Authentication, database and file storage. The infrastructure is in the European Union (Ireland) region.",
           "r2Label": "Anthropic PBC",
-          "r2Value": "Large language model inference for contract drafting and risk checking.",
+          "r2Value": "Large language model inference for contract drafting and consistency checking.",
           "r3Label": "OpenAI, L.L.C.",
-          "r3Value": "Large language model inference for contract drafting and risk checking.",
+          "r3Value": "Large language model inference for contract drafting and consistency checking.",
           "r4Label": "Application hosting provider",
           "r4Value": "Running the web application and serving it to end users.",
           "r5Label": "Paddle.com Market Limited",
@@ -1485,15 +1485,15 @@
         "interview_turn": "Interview turn",
         "ai_turn": "Chat turn",
         "ai_edit": "Edited with AI",
-        "risk_check": "Risk check run",
+        "risk_check": "Consistency check run",
         "ai_suggest": "AI clause suggestion",
         "pdf_generate": "PDF generated",
         "manual_edit": "Edited manually",
         "admin_adjustment": "Admin",
         "operation_failed": "Failed operation refund",
         "document_row_failed": "PDF record failed: refund",
-        "findings_delete_failed": "Risk check failed: refund",
-        "findings_insert_failed": "Risk check failed: refund",
+        "findings_delete_failed": "Consistency check failed: refund",
+        "findings_insert_failed": "Consistency check failed: refund",
         "other": "Other"
       }
     },
@@ -1565,8 +1565,7 @@
       "title": "API & integrations",
       "body": "Your workspace ID is below. API access is not available yet.",
       "workspaceId": "Workspace ID",
-      "copy": "Copy",
-      "comingSoon": "API access coming soon"
+      "copy": "Copy"
     },
     "workspaceSwitcher": {
       "label": "Workspace",
@@ -1621,7 +1620,7 @@
         "tabPreview": "Preview",
         "submit": "Create contract",
         "submitHelp": "This step is free. You are charged only when you generate the contract's PDF.",
-        "nextSteps": "Once created you can edit the contract by hand or with AI, run the risk check, compare versions and turn it into a PDF.",
+        "nextSteps": "Once created you can edit the contract by hand or with AI, run the consistency check, compare versions and turn it into a PDF.",
         "missingTitle": "Missing details",
         "missingCount": "{count} more details are needed to complete the contract.",
         "complete": "All required details are filled in.",
@@ -1943,14 +1942,14 @@
         }
       },
       "review": {
-        "run": "Run risk check",
+        "run": "Run consistency check",
         "rerun": "Run again",
         "running": "Checking…",
-        "title": "Risk check",
+        "title": "Consistency check",
         "empty": "No issues found.",
         "disclaimer": "This check is not a legal opinion or guarantee of validity.",
         "error": "The check couldn't complete. Please try again.",
-        "limitReached": "You've used all risk checks for this contract (5 per contract). The allowance resets on a new contract.",
+        "limitReached": "You've used all consistency checks for this contract (5 per contract). The allowance resets on a new contract.",
         "findings": {
           "party_name_mismatch": "Inconsistent party names",
           "date_inconsistency": "Date/term discrepancy",
@@ -1984,7 +1983,7 @@
       "approved": "Contract approved.",
       "statusHelp": {
         "draft": "The draft is being worked on.",
-        "review": "Risk check complete, awaiting approval.",
+        "review": "Consistency check complete, awaiting approval.",
         "ready": "Approved."
       },
       "share": {

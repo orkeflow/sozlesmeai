@@ -57,8 +57,8 @@ Bağımsız bir üründür; yapay zekâ özellikleri Anthropic'in Claude dil mod
 - Yapılandırılmış görüşme: eksik bilgiyi sırayla sorar, aynı şeyi iki kez sormaz.
 - Bilmediği bilgiyi uydurmaz; eksik ve belirsiz alanları belgenin içinde açıkça
   işaretler.
-- Taslak üzerinde yapay zekâ ile düzenleme, madde önerisi ve risk/tutarlılık
-  kontrolü.
+- Taslak üzerinde yapay zekâ ile düzenleme, madde önerisi ve tutarlılık
+  kontrolü (taraf adı, tarih, ödeme takvimi uyumsuzlukları; hukuki görüş değildir).
 - Ekrandaki A4 önizleme ile indirilen PDF aynı belge modelinden beslenir.
 - Arşiv ve bağlantıyla paylaşım.
 
@@ -119,7 +119,7 @@ ${blogSection(origin)}
 1. Kullanıcı ya hazır bir şablon seçer ya da ihtiyacını serbest metinle anlatır.
 2. Serbest metin yolunda yapılandırılmış bir görüşme eksik bilgileri toplar.
 3. Gerekli bilgiler tamamlandığında düzenlenebilir bir taslak üretilir.
-4. Kullanıcı taslağı düzenler, isterse risk kontrolü ve madde önerisi alır.
+4. Kullanıcı taslağı düzenler, isterse tutarlılık kontrolü ve madde önerisi alır.
 5. Onaylanan belge PDF olarak indirilir ve arşivlenir.
 `;
 }

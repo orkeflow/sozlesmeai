@@ -166,7 +166,7 @@
         "badge": "Öne çıkan"
       },
       "riskCheck": {
-        "title": "Risk kontrolü",
+        "title": "Tutarlılık kontrolü",
         "body": "Taraf adlarındaki farklılıklar, çelişen tarihler, tutmayan ödeme takvimi ve boş kritik alanlar işaretlenir."
       },
       "versions": {
@@ -196,12 +196,12 @@
         "f2": "Kira, iş, gizlilik ve hizmet şablonları",
         "f3": "Eksik bilgilerin sorulması ve açıkça işaretlenmesi",
         "f4": "AI ile düzenleme ve madde önerisi",
-        "f5": "Risk kontrolü",
+        "f5": "Tutarlılık kontrolü",
         "f6": "PDF, arşiv ve bağlantıyla paylaşım"
       }
     },
     "cta": "Ücretsiz dene",
-    "ctaNote": "Hesap açmak, görüşme, taslak, düzenleme ve risk kontrolü ücretsiz. Ödeme yalnızca PDF'i indirirken alınır ve aynı sözleşmenin sonraki PDF'leri ücretsizdir. Ürünü hesap açmadan yukarıdaki demoda da deneyebilirsin."
+    "ctaNote": "Hesap açmak, görüşme, taslak, düzenleme ve tutarlılık kontrolü ücretsiz. Ödeme yalnızca PDF'i indirirken alınır ve aynı sözleşmenin sonraki PDF'leri ücretsizdir. Ürünü hesap açmadan yukarıdaki demoda da deneyebilirsin."
   },
   "trust": {
     "title": "Kontrol sende kalır",
@@ -225,7 +225,7 @@
       }
     },
     "disclaimerTitle": "Sınırları net söyleyelim",
-    "disclaimer": "Risk kontrolü hukuki görüş değildir ve sözleşmenin geçerliliğini garanti etmez. Belirli bir ülkenin mevzuatına otomatik uygunluk taahhüt edilmez. Kritik işlerde belgeyi bir hukuk profesyoneline göster."
+    "disclaimer": "Tutarlılık kontrolü hukuki görüş değildir ve sözleşmenin geçerliliğini garanti etmez. Belirli bir ülkenin mevzuatına otomatik uygunluk taahhüt edilmez. Kritik işlerde belgeyi bir hukuk profesyoneline göster."
   },
   "faq": {
     "title": "Sık sorulan sorular",
@@ -244,7 +244,7 @@
       },
       "credits": {
         "question": "Ücret ne zaman alınır?",
-        "answer": "Sohbet, taslak üretimi, düzenleme ve risk kontrolü ücretsizdir. Ödeme yalnızca sözleşmenin PDF'ini indirdiğinde alınır: nasıl hazırlandığından bağımsız olarak sözleşme başına tek bir ücret. Aynı sözleşmenin sonraki PDF'leri için tekrar ücret alınmaz."
+        "answer": "Sohbet, taslak üretimi, düzenleme ve tutarlılık kontrolü ücretsizdir. Ödeme yalnızca sözleşmenin PDF'ini indirdiğinde alınır: nasıl hazırlandığından bağımsız olarak sözleşme başına tek bir ücret. Aynı sözleşmenin sonraki PDF'leri için tekrar ücret alınmaz."
       },
       "team": {
         "question": "Ekibimle birlikte kullanabilir miyim?",
@@ -327,7 +327,7 @@
         },
         "legalAdvice": {
           "title": "Hukuki görüş vermez",
-          "body": "Tutarlılık ve risk kontrolü, metindeki boşlukları ve çelişkileri işaret eder; hukuki danışmanlık değildir ve sözleşmenin geçerliliğini garanti etmez. Kritik işlerde belgeyi bir hukuk profesyoneline göstermek gerekir."
+          "body": "Tutarlılık kontrolü, metindeki boşlukları ve çelişkileri işaret eder; hukuki danışmanlık değildir ve sözleşmenin geçerliliğini garanti etmez. Kritik işlerde belgeyi bir hukuk profesyoneline göstermek gerekir."
         },
         "compliance": {
           "title": "Mevzuata uygunluk taahhüt etmez",
@@ -864,7 +864,7 @@
       "formNote": "Taşınmaz satışı, araç satışı, limited şirket pay devri ve kefalet gibi kanunda özel bir şekle bağlı sözleşme türleri için hazır bir şablon yoktur; anlattığın ihtiyaç bu türlerden biri olarak sınıflandırılırsa sözleşme ekranı gereken şekli hatırlatan bir uyarı gösterir."
     },
     "pricing": {
-      "note": "Taslak oluşturmak, düzenlemek ve risk kontrolünden geçirmek ücretsizdir; ücret yalnızca sözleşmenin PDF'i oluşturulurken ve sözleşme başına bir kez alınır.",
+      "note": "Taslak oluşturmak, düzenlemek ve tutarlılık kontrolünden geçirmek ücretsizdir; ücret yalnızca sözleşmenin PDF'i oluşturulurken ve sözleşme başına bir kez alınır.",
       "link": "Fiyatlandırmayı gör"
     },
     "faq": {
@@ -888,7 +888,7 @@
         },
         "price": {
           "question": "Ücret ne zaman alınır?",
-          "answer": "Taslağı oluşturmak, düzenlemek ve risk kontrolünden geçirmek ücretsizdir; ücret yalnızca sözleşmenin PDF'i oluşturulurken ve sözleşme başına bir kez alınır. Güncel fiyat fiyatlandırma bölümünde yer alır."
+          "answer": "Taslağı oluşturmak, düzenlemek ve tutarlılık kontrolünden geçirmek ücretsizdir; ücret yalnızca sözleşmenin PDF'i oluşturulurken ve sözleşme başına bir kez alınır. Güncel fiyat fiyatlandırma bölümünde yer alır."
         }
       }
     },
@@ -962,7 +962,7 @@
           "title": "Yapay zekâ çıktısı ve kullanıcı sorumluluğu",
           "p1": "Hizmet'te üretilen her çıktı taslak niteliğindedir ve Kullanıcı'nın onayına tabidir. Çıktılar düzenlenebilir; Kullanıcı onaylamadığı sürece hiçbir metin nihai kabul edilmez.",
           "p2": "Sistem, kendisine bildirilmeyen bilgileri tamamlamaz. Eksik veya belirsiz kalan alanlar metin içinde açıkça işaretlenir; bu işaretlerin giderilmesi Kullanıcı'nın sorumluluğundadır.",
-          "p3": "Hizmet'in sunduğu tutarlılık ve risk kontrolü, dikkat çekmeyi amaçlayan otomatik bir incelemedir. Bu inceleme hukuki görüş değildir, tüm riskleri tespit ettiği iddiasını taşımaz ve metnin geçerliliğine ilişkin bir teyit oluşturmaz.",
+          "p3": "Hizmet'in sunduğu tutarlılık kontrolü, dikkat çekmeyi amaçlayan otomatik bir incelemedir. Bu inceleme hukuki görüş değildir, metindeki tüm tutarsızlıkları veya riskleri tespit ettiği iddiasını taşımaz ve metnin geçerliliğine ilişkin bir teyit oluşturmaz.",
           "p4": "Yapay zekâ modelleri hatalı, eksik veya bağlama uymayan çıktı üretebilir. Üretilen metnin gözden geçirilmesi, doğruluğunun denetlenmesi ve kullanılmasına ilişkin nihai karar Kullanıcı'ya aittir."
         },
         "acceptableUse": {
@@ -980,7 +980,7 @@
         "plans": {
           "title": "Ücretler",
           "p1": "Hizmet, abonelik yerine kullanım başına ücretlendirilir. Sözleşmenin hangi yolla hazırlandığına bakılmaksızın tek bir birim ücret uygulanır. Geçerli birim ücret Hizmet'in fiyatlandırma sayfasında yayımlanır ve bu Koşullar'ın eki niteliğindedir. Ücretler ABD doları cinsinden belirlenir.",
-          "p2": "Sözleşme taslağının oluşturulması, düzenlenmesi ve risk kontrolü ücrete tabi değildir. Ücrete tabi olan işlem, sözleşmenin PDF belgesinin oluşturulmasıdır. Her ödeme, tek bir sözleşmenin PDF belgesinin oluşturulmasına karşılık gelir. Ödeme PDF oluşturulurken alınır; aynı sözleşmenin sonraki PDF'leri ücretsizdir.",
+          "p2": "Sözleşme taslağının oluşturulması, düzenlenmesi ve tutarlılık kontrolü ücrete tabi değildir. Ücrete tabi olan işlem, sözleşmenin PDF belgesinin oluşturulmasıdır. Her ödeme, tek bir sözleşmenin PDF belgesinin oluşturulmasına karşılık gelir. Ödeme PDF oluşturulurken alınır; aynı sözleşmenin sonraki PDF'leri ücretsizdir.",
           "p3": "İlk sözleşmenin PDF'i ücretsiz olabilir; bu bir taahhüt değildir.",
           "p5": "Şirket, birim ücreti değiştirme hakkını saklı tutar; değişiklik, ödemesi daha önce yapılmış sözleşmeleri etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır.",
           "p6": "Hizmet'e ilişkin satın alımlar, Şirket'in çevrim içi yeniden satıcısı Paddle.com üzerinden yapılır. Paddle.com Market Limited ve alıcının bulunduğu ülkeye göre grup şirketleri (“Paddle”), bu satın alımlarda kayıtlı satıcı (Merchant of Record) sıfatıyla hareket eder: ödemeyi tahsil eder, uygulanabilir vergileri hesaplayıp tahsil eder ve işleme ilişkin fatura veya makbuzu düzenler. Kart bilgileri doğrudan Paddle tarafından toplanır; Şirket tarafından işlenmez ve saklanmaz. Satın alımlar, bu Koşullar'a ek olarak Paddle'ın Alıcı Koşulları'na (paddle.com/legal/buyer-terms) tabidir."
@@ -1092,7 +1092,7 @@
       "articles": {
         "scope": {
           "title": "Kapsam ve satıcı",
-          "p1": "Bu politika, Hizmet'te bir sözleşmenin PDF belgesinin oluşturulması için ödenen ücrete uygulanır. Taslağın oluşturulması, düzenlenmesi ve risk kontrolü ücrete tabi olmadığından bu işlemler bakımından iade söz konusu olmaz.",
+          "p1": "Bu politika, Hizmet'te bir sözleşmenin PDF belgesinin oluşturulması için ödenen ücrete uygulanır. Taslağın oluşturulması, düzenlenmesi ve tutarlılık kontrolü ücrete tabi olmadığından bu işlemler bakımından iade söz konusu olmaz.",
           "p2": "Hizmet'e ilişkin satın alımlar, Şirket'in çevrim içi yeniden satıcısı olan ve satın alma işleminde kayıtlı satıcı (Merchant of Record) sıfatıyla hareket eden Paddle.com (“Paddle”) üzerinden yapılır. Ödemeyi Paddle tahsil ettiği için iadeler de Paddle tarafından gerçekleştirilir; bu politika, Paddle'ın Alıcı Koşulları (paddle.com/legal/buyer-terms) ve İade Politikası (paddle.com/legal/refund-policy) ile birlikte uygulanır."
         },
         "eligibility": {
@@ -1164,8 +1164,8 @@
         },
         "aiProviders": {
           "title": "Yapay zekâ sağlayıcılarına aktarım",
-          "p1": "Hizmet'in taslak üretme, düzenleme ve risk kontrolü işlevleri, dış hizmet sağlayıcılar tarafından işletilen büyük dil modelleri üzerinden çalışır. Bu işlevler kullanıldığında, ilgili sözleşmeye ait sohbet geçmişi ile sözleşme bölümlerinin metinleri model sağlayıcısına iletilir.",
-          "p2": "Aktarım yalnızca talep ettiğiniz işlemin yürütülmesi için ve o işlemle sınırlı olarak gerçekleşir. Sohbet başlatmadığınız veya risk kontrolü çalıştırmadığınız sürece sözleşme içeriğiniz model sağlayıcısına gönderilmez.",
+          "p1": "Hizmet'in taslak üretme, düzenleme ve tutarlılık kontrolü işlevleri, dış hizmet sağlayıcılar tarafından işletilen büyük dil modelleri üzerinden çalışır. Bu işlevler kullanıldığında, ilgili sözleşmeye ait sohbet geçmişi ile sözleşme bölümlerinin metinleri model sağlayıcısına iletilir.",
+          "p2": "Aktarım yalnızca talep ettiğiniz işlemin yürütülmesi için ve o işlemle sınırlı olarak gerçekleşir. Sohbet başlatmadığınız veya tutarlılık kontrolü çalıştırmadığınız sürece sözleşme içeriğiniz model sağlayıcısına gönderilmez.",
           "p3": "Hâlihazırda kullanılan model sağlayıcıları şunlardır:",
           "i1": "Anthropic PBC — büyük dil modeli çıkarımı (Amerika Birleşik Devletleri).",
           "i2": "OpenAI, L.L.C. — büyük dil modeli çıkarımı (Amerika Birleşik Devletleri).",
@@ -1199,7 +1199,7 @@
         "sharing": {
           "title": "Paylaşım bağlantıları ve görünürlük",
           "p1": "Bir sözleşme için paylaşım bağlantısı oluşturduğunuzda, bağlantıya sahip olan herkes oturum açmaksızın sözleşmenin başlığına, en güncel sürümünün metnine ve PDF çıktısına erişebilir.",
-          "p2": "Paylaşım bağlantısı üzerinden hesap sahibinin adı, e-posta adresi, sohbet geçmişi ve risk kontrolü bulguları görüntülenmez.",
+          "p2": "Paylaşım bağlantısı üzerinden hesap sahibinin adı, e-posta adresi, sohbet geçmişi ve tutarlılık kontrolünün bulguları görüntülenmez.",
           "p3": "Bağlantı süresizdir ve dilediğiniz zaman iptal edilebilir; iptal geri alınamaz. Bağlantının kimlere iletildiğinin denetimi size aittir.",
           "p4": "Paylaşım bağlantısını Hizmet üzerinden e-postayla gönderdiğinizde, girdiğiniz alıcı adresi, adınız, e-posta adresiniz, sözleşmenin başlığı ve eklediğiniz not, e-postanın iletilmesi amacıyla işlenir. Alıcının adresini yalnızca iletişime geçme hakkınız olan kişiler için kullanmalısınız."
         },
@@ -1233,9 +1233,9 @@
           "r1Label": "Supabase",
           "r1Value": "Kimlik doğrulama, veritabanı ve dosya depolama. Altyapı Avrupa Birliği (İrlanda) bölgesindedir.",
           "r2Label": "Anthropic PBC",
-          "r2Value": "Sözleşme taslağı üretimi ve risk kontrolü için büyük dil modeli çıkarımı.",
+          "r2Value": "Sözleşme taslağı üretimi ve tutarlılık kontrolü için büyük dil modeli çıkarımı.",
           "r3Label": "OpenAI, L.L.C.",
-          "r3Value": "Sözleşme taslağı üretimi ve risk kontrolü için büyük dil modeli çıkarımı.",
+          "r3Value": "Sözleşme taslağı üretimi ve tutarlılık kontrolü için büyük dil modeli çıkarımı.",
           "r4Label": "Uygulama barındırma sağlayıcısı",
           "r4Value": "Web uygulamasının çalıştırılması ve son kullanıcıya sunulması.",
           "r5Label": "Paddle.com Market Limited",
@@ -1485,15 +1485,15 @@
         "interview_turn": "Görüşme turu",
         "ai_turn": "Sohbet turu",
         "ai_edit": "AI ile düzenlendi",
-        "risk_check": "Risk kontrolü çalıştırıldı",
+        "risk_check": "Tutarlılık kontrolü çalıştırıldı",
         "ai_suggest": "AI madde önerisi",
         "pdf_generate": "PDF oluşturuldu",
         "manual_edit": "Elle düzenlendi",
         "admin_adjustment": "Admin",
         "operation_failed": "Başarısız işlem iadesi",
         "document_row_failed": "PDF kaydı başarısız: iade",
-        "findings_delete_failed": "Risk kontrolü başarısız: iade",
-        "findings_insert_failed": "Risk kontrolü başarısız: iade",
+        "findings_delete_failed": "Tutarlılık kontrolü başarısız: iade",
+        "findings_insert_failed": "Tutarlılık kontrolü başarısız: iade",
         "other": "Diğer işlem"
       }
     },
@@ -1565,8 +1565,7 @@
       "title": "API ve entegrasyon",
       "body": "Çalışma alanı kimliğin aşağıdadır. API erişimi henüz aktif değil.",
       "workspaceId": "Çalışma alanı ID'si",
-      "copy": "Kopyala",
-      "comingSoon": "API erişimi yakında"
+      "copy": "Kopyala"
     },
     "workspaceSwitcher": {
       "label": "Çalışma alanı",
@@ -1621,7 +1620,7 @@
         "tabPreview": "Önizleme",
         "submit": "Sözleşmeyi oluştur",
         "submitHelp": "Bu adım ücretsizdir. Ücret yalnızca sözleşmenin PDF'ini oluştururken düşer.",
-        "nextSteps": "Oluşturduktan sonra sözleşmeyi elle ya da AI ile düzenleyebilir, risk kontrolünden geçirebilir, sürümleri karşılaştırabilir ve PDF'e dönüştürebilirsin.",
+        "nextSteps": "Oluşturduktan sonra sözleşmeyi elle ya da AI ile düzenleyebilir, tutarlılık kontrolünden geçirebilir, sürümleri karşılaştırabilir ve PDF'e dönüştürebilirsin.",
         "missingTitle": "Eksik bilgiler",
         "missingCount": "Sözleşmeyi tamamlamak için {count} bilgi daha gerekiyor.",
         "complete": "Zorunlu bilgilerin tamamı dolduruldu.",
@@ -1943,14 +1942,14 @@
         }
       },
       "review": {
-        "run": "Risk kontrolü çalıştır",
+        "run": "Tutarlılık kontrolü çalıştır",
         "rerun": "Yeniden çalıştır",
         "running": "Kontrol ediliyor…",
-        "title": "Risk kontrolü",
+        "title": "Tutarlılık kontrolü",
         "empty": "Herhangi bir sorun bulunamadı.",
         "disclaimer": "Bu kontrol hukuki görüş veya geçerlilik garantisi değildir.",
         "error": "Kontrol tamamlanamadı. Lütfen tekrar dene.",
-        "limitReached": "Bu sözleşme için risk kontrolü hakkın doldu (sözleşme başına 5). Yeni bir sözleşmede tekrar kullanabilirsin.",
+        "limitReached": "Bu sözleşme için tutarlılık kontrolü hakkın doldu (sözleşme başına 5). Yeni bir sözleşmede tekrar kullanabilirsin.",
         "findings": {
           "party_name_mismatch": "Taraf isimlerinde tutarsızlık",
           "date_inconsistency": "Tarih/süre uyuşmazlığı",
@@ -1984,7 +1983,7 @@
       "approved": "Sözleşme onaylandı.",
       "statusHelp": {
         "draft": "Taslak üzerinde çalışılıyor.",
-        "review": "Risk kontrolü tamamlandı, onayını bekliyor.",
+        "review": "Tutarlılık kontrolü tamamlandı, onayını bekliyor.",
         "ready": "Onaylandı."
       },
       "share": {

@@ -302,13 +302,13 @@ The finished document carries:
 ### Status path, as it actually is
 
 ```
-draft ──(risk check only)──► review ──(explicit human approval only)──► ready
+draft ──(consistency check only)──► review ──(explicit human approval only)──► ready
 ```
 
 - `review` is written by `/review` and nothing else.
 - `ready` is written by `approveContractAction` and nothing else. No AI tool call can
   advance it — design.md §8: AI output is never automatically presented as final.
-- Approve is reachable from **both** `draft` and `review`, so the risk check stays
+- Approve is reachable from **both** `draft` and `review`, so the consistency check stays
   optional rather than becoming a mandatory opus call in front of every PDF. The
   one-primary-action rule is kept through emphasis instead.
 - Creating a share link requires `ready` but does **not** advance the status.
@@ -319,7 +319,7 @@ draft ──(risk check only)──► review ──(explicit human approval onl
 
 The credit lands at the PDF: **5 credits, once per contract, ever** — the idempotency
 key is `pdf:<contract_id>`, so every later PDF of the same contract is free.
-Everything before it — interview, draft, chat, manual editing, risk check, clause
+Everything before it — interview, draft, chat, manual editing, consistency check, clause
 suggestions — costs 0 and still writes an `amount = 0` ledger row for audit
 continuity and for the per-contract quota.
 

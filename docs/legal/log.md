@@ -2,6 +2,23 @@
 
 Newest first.
 
+## 2026-09-30 (fourth run) — review: "Risk kontrolü" → "Tutarlılık kontrolü" rename
+
+Mode: `review`, read-only; the caller applied the edits. The feature name "Risk kontrolü" /
+"Risk check" read like a legal assessment; what `/review` does is flag party-name, date,
+payment-schedule, undefined-term, empty-field and conflicting-clause inconsistencies
+(`src/lib/ai/review-tool.ts`). Renamed to "Tutarlılık kontrolü" / "Consistency check" in
+every visible string. Legal pages: 8 `legal.*` keys × 2 locales (Terms `aiOutput.p3`,
+`plans.p2`; Refunds `scope.p1`; Privacy `aiProviders.p1/p2`, `sharing.p2`,
+`processors.r2Value/r3Value`). Wording only, no change of meaning: nothing billed
+differently, no new processor, no new claim. Disclaimer strength checked — `aiOutput.p3`
+keeps "hukuki görüş değildir" and "geçerliliğine ilişkin bir teyit oluşturmaz" and now
+reads "tüm tutarsızlıkları veya riskleri tespit ettiği iddiasını taşımaz". Paddle-facing
+text (Terms `plans.p6`, `/refunds`, Privacy `processors.r5`) unchanged.
+
+**Gates.** `check:i18n` green (1410 keys; the unused `dashboard.api.comingSoon` was
+removed in the same change).
+
 ## 2026-09-30 (third run) — audit: owner-dictated "one payment = one contract's PDF" wording
 
 Mode: `audit`, read + notebook only. The owner dictated fixed sentences for the Paddle

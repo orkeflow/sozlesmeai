@@ -1,9 +1,9 @@
 {
   "lastRun": "2026-09-30",
-  "lastRunMode": "audit, read + notebook only (third run 2026-09-30): owner-dictated 'one payment = one contract's PDF' wording for terms definitions/plans/termination.p3, refunds.eligibility, and the payment-screen withdrawal checkbox; findings returned to the caller",
+  "lastRunMode": "review, read-only (fourth run 2026-09-30): feature rename Risk kontrolü → Tutarlılık kontrolü in 8 legal.* keys × 2 locales, wording only, disclaimer strength kept; caller applied the edits",
   "draftingFlow": "docs/legal/drafting-flow.md",
   "engineSpec": "ai-contract-interview-engine.md (restored 2026-09-24 from cb8a260; deleted in 134eb0a; cited by section number from src/lib/contracts/interview/*)",
-  "lastGateResult": "check:templates green; check:i18n green (1411 keys); no code or messages touched by the agent",
+  "lastGateResult": "check:i18n green (1410 keys); edits applied by the caller, not the agent",
   "sectionKeysVerifiedAt": "2026-09-24",
   "jurisdiction": "TR",
   "templates": {
