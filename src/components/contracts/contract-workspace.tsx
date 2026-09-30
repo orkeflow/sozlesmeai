@@ -148,6 +148,8 @@ function ContractWorkspace({
 
   const [downloadingPdf, setDownloadingPdf] = React.useState(false);
   const [pdfError, setPdfError] = React.useState<PdfErrorKind>(null);
+  /** 402'den sonra açılan ödeme öncesi onay adımı (bkz. handleDownloadPdf). */
+  const [paymentConsentOpen, setPaymentConsentOpen] = React.useState(false);
 
   const latestSections = versions[0]?.sections ?? [];
   const viewingVersion = versions.find((v) => v.id === viewingVersionId) ?? null;
@@ -409,10 +411,10 @@ function ContractWorkspace({
   /**
    * TEK ADIM: istek at, dönen imzalı URL ile dosyayı indir.
    *
-   * 402 (bakiye bu PDF'i karşılamıyor) ŞU AN ÇIKMAZ SOKAK: bağlı bir ödeme
-   * sağlayıcısı yok (2026-09-30), dolayısıyla açılacak bir ödeme penceresi de
-   * yok — kullanıcıya ödemenin alınamadığı söylenir. Yeni sağlayıcı
-   * bağlandığında ödeme akışı bu dalda başlar.
+   * 402 (bakiye bu PDF'i karşılamıyor) ödeme gerektiği anlamına gelir: ödeme
+   * penceresinden ÖNCE zorunlu onay adımı açılır (bkz. handleProceedToPayment).
+   * Ücretsiz geçen yollar (aynı sözleşmenin sonraki PDF'i, muaf hesap) 402
+   * almadığı için onayı hiç görmez.
    *
    * URL BİLEREK ÖNBELLEĞE ALINMIYOR. İkinci tıklama rotaya yeniden gider;
    * ücret açısından güvenli, çünkü idempotency anahtarı sözleşmeye sabit
@@ -422,16 +424,30 @@ function ContractWorkspace({
   const handleDownloadPdf = async () => {
     setDownloadingPdf(true);
     setPdfError(null);
+    setPaymentConsentOpen(false);
     try {
       const result = await requestPdf();
       if (result === "payment") {
-        setPdfError("paymentUnavailable");
+        setPaymentConsentOpen(true);
       } else if (result !== "ok") {
         setPdfError(result);
       }
     } finally {
       setDownloadingPdf(false);
     }
+  };
+
+  /**
+   * Ödeme penceresinin açılacağı TEK yer — yalnızca onay kutusu işaretlendikten
+   * sonra çağrılır (düğme o zamana kadar kapalı, bkz. draft-panel.tsx).
+   *
+   * ŞU AN ÇIKMAZ SOKAK: bağlı bir ödeme sağlayıcısı yok (2026-09-30),
+   * dolayısıyla açılacak bir pencere de yok — kullanıcıya ödemenin alınamadığı
+   * söylenir. Yeni sağlayıcı bağlandığında ödeme akışı burada başlar.
+   */
+  const handleProceedToPayment = () => {
+    setPaymentConsentOpen(false);
+    setPdfError("paymentUnavailable");
   };
 
   return (
@@ -509,6 +525,8 @@ function ContractWorkspace({
           downloadingPdf={downloadingPdf}
           formRequirement={formRequirement}
           pdfError={pdfError}
+          paymentConsentOpen={paymentConsentOpen}
+          onProceedToPayment={handleProceedToPayment}
         />
       </div>
     </div>

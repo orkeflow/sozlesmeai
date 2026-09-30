@@ -929,7 +929,7 @@
     },
     "terms": {
       "title": "Terms of Use",
-      "metaDescription": "Scope of the service, account use, credit and fee rules, responsibility for generated content, and termination.",
+      "metaDescription": "Scope of the service, account use, fee rules, responsibility for generated content, and termination.",
       "intro": "These Terms of Use govern the relationship between the User who registers for the Service and the Company. They set out how the account may be used, what the generated contract drafts are and are not, and what each party is responsible for.",
       "articles": {
         "parties": {
@@ -942,10 +942,9 @@
           "p1": "The following terms are used throughout this document.",
           "i1": "Service: the online application provided by the Company for preparing and editing contract drafts with the assistance of artificial intelligence.",
           "i2": "User: the natural or legal person who creates an account on the Service and uses it.",
-          "i3": "Workspace: the unit that holds contracts, members and the credit balance, and to which access is granted by authorisation.",
+          "i3": "Workspace: the unit that holds contracts and members, and to which access is granted by authorisation.",
           "i4": "Draft: a contract text produced through the Service on the basis of the information the User provides.",
-          "i5": "Version: the stored state of a Draft at a given moment. Every edit is retained as a new version.",
-          "i6": "Credit: the unit of use deducted from a Workspace balance in order to carry out certain operations."
+          "i5": "Version: the stored state of a Draft at a given moment. Every edit is retained as a new version."
         },
         "account": {
           "title": "Accounts and workspaces",
@@ -979,12 +978,11 @@
           "p3": "The detailed list of prohibited content and uses is set out in the Acceptable Use Policy, which forms an integral part of these Terms."
         },
         "plans": {
-          "title": "Credits and fees",
+          "title": "Fees",
           "p1": "The Service is charged per use rather than by subscription. A single unit fee applies regardless of how the contract was prepared. The applicable unit fee is published on the Service's pricing page, which forms an annex to these Terms. Fees are denominated in US dollars.",
-          "p2": "Creating, editing and risk-checking a contract draft is not charged. The chargeable operation is generating the contract's PDF document; credit is deducted from the Workspace balance for it. The deduction is made once per contract; later PDF generations of the same contract do not deduct credit again. The fee paid is recorded to the Workspace as credit. Except where the Company has waived the fee, the PDF is not generated unless the Workspace holds sufficient credit.",
-          "p3": "On account creation a one-off trial credit may be granted to the User's personal workspace. This credit does not constitute a commitment and its scope is determined by the Company.",
-          "p4": "Credits are assigned to a Workspace; they are non-transferable and cannot be exchanged for money. Credits do not expire.",
-          "p5": "The Company reserves the right to change the unit fee; such a change does not affect the validity of credits already loaded. For Users who qualify as consumers, the rights of withdrawal and refund arising under the Turkish Consumer Protection Act No. 6502 and related legislation are reserved.",
+          "p2": "Creating, editing and risk-checking a contract draft is not charged. The chargeable operation is generating the contract's PDF document. Each payment corresponds to generating the PDF document of a single contract. Payment is taken when the PDF is generated; later PDFs of the same contract are free of charge.",
+          "p3": "The PDF of the first contract may be free of charge; this is not a commitment.",
+          "p5": "The Company reserves the right to change the unit fee; such a change does not affect contracts that have already been paid for. For Users who qualify as consumers, the rights of withdrawal and refund arising under the Turkish Consumer Protection Act No. 6502 and related legislation are reserved.",
           "p6": "Purchases of the Service are made through Paddle.com, the Company's online reseller. Paddle.com Market Limited and, depending on the buyer's country, its group companies (“Paddle”) act as the Merchant of Record for those purchases: Paddle collects the payment, calculates and collects applicable taxes, and issues the invoice or receipt for the transaction. Card details are collected directly by Paddle; they are neither processed nor stored by the Company. In addition to these Terms, purchases are subject to Paddle's Buyer Terms (paddle.com/legal/buyer-terms)."
         },
         "refunds": {
@@ -1021,7 +1019,7 @@
           "title": "Suspension and termination",
           "p1": "The User may stop using the Service at any time.",
           "p2": "The Company may suspend the account or terminate the agreement in the event of a material breach of these Terms, unlawful use, failure to meet payment obligations, or conduct that threatens the security of the Service. Suspension is, as far as possible, preceded by notice.",
-          "p3": "The User can archive contracts; archiving does not mean the record is deleted. Credit entries, workspace activity records and administrator action logs are kept in an unalterable form for accountability purposes and cannot be deleted through the Service. Details of storage and deletion are set out in the Privacy Policy."
+          "p3": "The User can archive contracts; archiving does not mean the record is deleted. Payment and usage records, workspace activity records and administrator action logs are kept in an unalterable form for accountability purposes and cannot be deleted through the Service. Details of storage and deletion are set out in the Privacy Policy."
         },
         "changes": {
           "title": "Changes to these terms",
@@ -1099,8 +1097,8 @@
         },
         "eligibility": {
           "title": "When a refund may be requested",
-          "p1": "The User may request a refund within fourteen days of the payment date.",
-          "p2": "If payment has been completed but the contract's PDF document has not been generated, could not be generated, or could not be delivered to the User because of a technical error, the fee paid is refunded in full."
+          "p1": "If payment has been completed but the PDF could not be generated or could not be delivered because of a technical error, a refund may be requested within 14 days of the payment date.",
+          "p2": "In that case the fee paid is refunded in full."
         },
         "deliveredDocuments": {
           "title": "Delivered documents",
@@ -2022,7 +2020,9 @@
         "preparing": "Preparing…",
         "error": "Couldn't prepare the PDF. Please try again.",
         "errorBusy": "The server is generating another PDF right now. Try again in a few seconds; you have not been charged.",
-        "errorPaymentUnavailable": "Payments cannot be taken right now, so the PDF cannot be downloaded. Your contract stays exactly as it is; you have not been charged."
+        "errorPaymentUnavailable": "Payments cannot be taken right now, so the PDF cannot be downloaded. Your contract stays exactly as it is; you have not been charged.",
+        "consentLabel": "I agree that the PDF document will be delivered immediately and that my right of withdrawal will therefore end.",
+        "proceedToPayment": "Continue to payment"
       }
     },
     "interview": {

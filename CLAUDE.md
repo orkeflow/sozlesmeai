@@ -135,7 +135,7 @@ messages/{tr,en}.json                # ALL visible text
 - `/about`, `/terms`, `/privacy`, `/refunds`, `/acceptable-use`, `/contact` and `/llms.txt` make factual claims: changing what the product does is a copy edit there too (esp. the `/llms.txt` "Ne YAPMAZ" list).
 - The refund policy is its own page (`/refunds`, `legal.refunds`); the Terms `refunds` article only points to it and keeps the `#refunds` anchor.
 - `legal.entity.*` is the single fill-in point for seller identity; `legalName` stays empty until a company exists — until then the individual seller is `ownerName`. Prose that names the seller uses `{ownerName}` / `{tradeName}` (supplied by `LegalDocument`), never a typed-in name.
-- No prices, credit counts, team/"we", lawyer-review mention or future tense on these pages. No response-time claim on `/contact`.
+- No prices, credit counts, team/"we", lawyer-review mention or future tense on these pages. The Terms and the refund policy do not speak of credits or a balance at all: a payment is "one contract's PDF" (owner's decision 2026-09-30; the Privacy Policy still names the ledger records). No response-time claim on `/contact`.
 - About/Contact are footer-only (navbar is four landing sections). A link with no page behind it is not added.
 - `TS2307 … .next/types` after moving a route is stale generated types, not a broken import.
 
@@ -208,7 +208,7 @@ messages/{tr,en}.json                # ALL visible text
 
 ## Payments — no provider connected (since 2026-09-30)
 - The previous provider rejected the account and its integration was removed. The owner chose **Paddle** (merchant of record) on 2026-09-30 and the legal pages were prepared for its review; **nothing is wired** — no checkout, no webhook, no env. **Ask the user before wiring it.**
-- The PDF stays paid: without balance the PDF route answers 402 and the screen shows `pdf.errorPaymentUnavailable` — no checkout, no dialog. Only exempt accounts and admin-credited workspaces get a PDF.
+- The PDF stays paid: without balance the PDF route answers 402 and the screen opens the withdrawal-consent step (`PaymentConsent` in `draft-panel.tsx`: a mandatory checkbox, the continue button stays disabled until it is ticked). `handleProceedToPayment` is the one place a checkout may open; with no provider it shows `pdf.errorPaymentUnavailable`. The consent is UI-only, not recorded server-side. Only exempt accounts and admin-credited workspaces get a PDF.
 - Kept for the next provider: `grant_purchased_credits` (granted to `service_role` only), the `purchase` reason, `buildPdfReadyEmail` + `pdf-ready-*` templates.
 - Rules the next integration inherits: **only a signature-verified webhook moves a balance** (raw body, `timingSafeEqual`); credits resolved from the provider's product id, never from our own metadata; idempotency = the provider's order id; money taken but credit not written → 5xx so the provider retries; the written credits must equal `operation_costs.pdf_generate`; test mode is the default.
 - Legal copy names Paddle as merchant of record (Terms `plans.p6`, the `/refunds` page, Privacy `processors.r5`) but claims no purchase that cannot be made today; the provider's name lives only in `messages/*.json`, never in code. A change of provider, or of who takes the withdrawal consent, is a `/lawyer` edit to those three places together.

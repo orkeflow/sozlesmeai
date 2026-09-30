@@ -105,7 +105,8 @@ export const TERMS_ARTICLES: readonly LegalArticle[] = [
           "legal.terms.articles.definitions.i4",
           "legal.terms.articles.definitions.i5",
           // i7 ("Paket") kaldırıldı — abonelik kademesi diye bir şey kalmadı.
-          "legal.terms.articles.definitions.i6",
+          // i6 ("Kredi") kaldırıldı (2026-09-30): yasal metin ödemeyi kredi
+          // diliyle değil "tek bir sözleşmenin PDF'i" olarak anlatıyor.
         ],
       },
     ],
@@ -161,14 +162,15 @@ export const TERMS_ARTICLES: readonly LegalArticle[] = [
   {
     // Çapa (`#plans`) BİLEREK korunuyor: madde kimlikleri dilden bağımsız
     // derin bağlantılardır, paylaşılmış bir /terms#plans linki kırılmamalı.
-    // İçerik paket/abonelikten kredi modeline göre yeniden yazıldı.
+    // İçerik paket/abonelikten kullanım başına ücrete göre yeniden yazıldı;
+    // metin kredi/bakiye sözcüklerini kullanmaz (2026-09-30). `p4` kaldırıldı,
+    // kalan anahtarlar yeniden numaralanmadı.
     id: "plans",
     title: "legal.terms.articles.plans.title",
     blocks: [
       { kind: "p", key: "legal.terms.articles.plans.p1" },
       { kind: "p", key: "legal.terms.articles.plans.p2" },
       { kind: "p", key: "legal.terms.articles.plans.p3" },
-      { kind: "p", key: "legal.terms.articles.plans.p4" },
       { kind: "p", key: "legal.terms.articles.plans.p5" },
       { kind: "p", key: "legal.terms.articles.plans.p6" },
     ],

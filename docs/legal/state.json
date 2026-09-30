@@ -1,9 +1,9 @@
 {
   "lastRun": "2026-09-30",
-  "lastRunMode": "audit + drafting (site legal copy naming Paddle as merchant of record: terms parties.p1, plans.p2/p6, refunds pointer; new legal.refunds document; privacy processors.p1/r5/r6, transfers.p2; both locales; delivered as JSON to the caller)",
+  "lastRunMode": "audit, read + notebook only (third run 2026-09-30): owner-dictated 'one payment = one contract's PDF' wording for terms definitions/plans/termination.p3, refunds.eligibility, and the payment-screen withdrawal checkbox; findings returned to the caller",
   "draftingFlow": "docs/legal/drafting-flow.md",
   "engineSpec": "ai-contract-interview-engine.md (restored 2026-09-24 from cb8a260; deleted in 134eb0a; cited by section number from src/lib/contracts/interview/*)",
-  "lastGateResult": "check:templates green; check:i18n green (1392 keys); no code or messages touched by the agent",
+  "lastGateResult": "check:templates green; check:i18n green (1411 keys); no code or messages touched by the agent",
   "sectionKeysVerifiedAt": "2026-09-24",
   "jurisdiction": "TR",
   "templates": {
@@ -179,6 +179,19 @@
         "revisit when wired: privacy.dataCategories (purchase-record category), purposes.i3, terms.plans.p3; tax-inclusive price display towards Turkish consumers",
         "lawyer: Turkish distance-contract rules and pre-contract information duty when a foreign merchant of record sells to a Turkish consumer",
         "legal.entity.address still empty (KVKK art. 10; also weakens the seller identity a reviewer sees); legal.entity.taxOffice empty"
+      ]
+    },
+    {
+      "date": "2026-09-30 (third run)",
+      "proposal": "returned to caller as text (log 2026-09-30 third run); owner's sentences are fixed, no blocking finding",
+      "items": [
+        "refunds.eligibility.p1: the 14-day window now sits on the non-delivery refund, which is a non-performance claim and not a withdrawal; saved only by consumerRights.p1. Minimal fix: drop the 14-day phrase from p1. Lawyer confirmation",
+        "refunds.eligibility: 'oluşturulmamış' (paid, not yet generated) no longer listed; harmless only while payment and generation are a single step",
+        "withdrawal checkbox is UI-only: needs a server-side record (timestamp + wording version, migration) when checkout is wired, then privacy.dataCategories.i7 must widen; show only on the paying path; whether consent on our screen serves Paddle as seller is unverified",
+        "refunds.deliveredDocuments.p2 must keep its 'izin verdiği ölçüde' qualifier",
+        "terms.plans.p2/p5 stay true only if one order grants exactly operation_costs.pdf_generate credits and a price change never changes the credit cost; CLAUDE.md 'Payments' rule ('claims no purchase that cannot be made today') to be re-read against 'Ödeme PDF oluşturulurken alınır'",
+        "terms.plans.p3 'İlk sözleşmenin PDF'i ücretsiz olabilir' has no mechanism behind it (signup grants nothing); permissive, owner decision",
+        "Privacy still says 'kredi hareketleri' (dataCategories.i5, retention.p3) and 'Kredi kullanımının takibi' (purposes.i3) while Terms no longer define a credit and termination.p3 says 'Ödeme ve kullanım kayıtları'; app UI still shows credits to non-exempt users"
       ]
     }
   ],

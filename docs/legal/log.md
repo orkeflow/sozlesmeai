@@ -2,6 +2,79 @@
 
 Newest first.
 
+## 2026-09-30 (third run) — audit: owner-dictated "one payment = one contract's PDF" wording
+
+Mode: `audit`, read + notebook only. The owner dictated fixed sentences for the Paddle
+application: Terms art. 2 (`definitions.i6` "Kredi" deleted, `i3` without "kredi
+bakiyesi"), Terms art. 7 (`plans` title "Ücretler", new `p2`/`p3`/`p5`, `p4` deleted),
+`terms.metaDescription`, `termination.p3` ("Ödeme ve kullanım kayıtları"), Refund Policy
+`eligibility.p1/p2`, and a new mandatory checkbox on the payment screen ("PDF belgesinin
+hemen teslim edilmesini ve bu nedenle cayma hakkımın sona ereceğini kabul ediyorum").
+The caller applies the edits; this run touched no message file, code, template or
+migration. Privacy Policy is not being changed.
+
+**Gates.** `check:templates` green; `check:i18n` green (1411 keys).
+
+**Blocking.** None strictly: no sentence is false and none contradicts a mandatory
+provision once read together with `refunds.consumerRights.p1` and `terms.plans.p5`,
+which both stay.
+
+**Findings (non-blocking, strongest first).**
+
+1. **`refunds.eligibility.p1` now puts the 14-day window on the non-delivery case.**
+   Before, p1 was a general "may request within 14 days" and p2 (full refund when the
+   PDF was not delivered) carried no time limit. The new p1 reads "paid but the PDF could
+   not be generated or delivered → refund may be requested within 14 days". A payment
+   for a PDF that was never delivered is a non-performance claim, not a withdrawal; the
+   14-day period of 6502 SK art. 48 is the withdrawal period and does not cap it. The
+   sentence is saved only by `consumerRights.p1` ("hiç ifa edilmeyen … hizmete ilişkin
+   haklarını sınırlamaz"), so the page now says two things a reader must reconcile.
+   Nearest to the line of all findings. Minimal fix: drop "ödeme tarihinden itibaren 14
+   gün içinde" from p1 (the period still appears in Paddle's policy and in `request.p2`),
+   or never refuse a day-15+ non-delivery request in practice. Avukat teyidi gerekir.
+2. **"oluşturulmamış" (paid, not yet generated) dropped from the full-refund case**
+   (added in the second run, finding 3, because withdrawal before delivery is beyond
+   doubt). Harmless only if checkout and generation are one step, as new `plans.p2`
+   says ("Ödeme PDF oluşturulurken alınır"). If the wired flow ever leaves a paid,
+   ungenerated state (payment → webhook → credit → user generates later), the consumer
+   still has the withdrawal right via the reservations, but the page no longer says so.
+3. **The checkbox is consistent with MSY art. 15 (instantly delivered intangible
+   goods / performance begun with the consumer's approval) and doubles as the art. 5
+   information that the right is lost** — substance verified 2026-09-29, not cited.
+   Three caveats: (a) UI-only, unrecorded — the seller bears the burden of proof, so
+   when checkout is wired it needs a server-side record (timestamp + wording version;
+   migration), and then `privacy.dataCategories.i7` (consent records) must widen;
+   (b) the seller is Paddle, and whether a consent taken on our screen serves the
+   merchant of record is unverified (same open lawyer question as 2026-09-29/30);
+   (c) show it only on the paying path, never to exempt or hand-credited accounts.
+   `deliveredDocuments.p2` must keep its "izin verdiği ölçüde" qualifier: Paddle may
+   still refund a Turkish consumer after delivery (Refund Policy s. 2.3).
+4. **`plans.p2` "Ödeme PDF oluşturulurken alınır"** reverses the second run's choice
+   (finding 5 there) to describe a deduction instead of a collection. It is a rule
+   statement, not a claim that a purchase can be made today, and p6 is unchanged; but
+   CLAUDE.md "Payments" says the legal copy "claims no purchase that cannot be made
+   today" — the caller should re-read that rule against the new p2. Integration
+   constraint that keeps p2 true: one order = exactly `operation_costs.pdf_generate`
+   credits (never a bundle), and a price change moves the money price, never the credit
+   cost, or `p5` ("ödemesi daha önce yapılmış sözleşmeleri etkilemez") turns false for a
+   paid-but-unspent balance.
+5. **`plans.p3` "İlk sözleşmenin PDF'i ücretsiz olabilir"** — signup grants nothing and
+   no mechanism exists; permissive, not untrue (same assessment as the old trial-credit
+   sentence). Simplest honest option is deletion; owner decision.
+6. **Terminology drift Terms ↔ Privacy.** Terms `termination.p3` says "Ödeme ve kullanım
+   kayıtları" and points to the Privacy Policy, which still says "kredi hareketleri"
+   (`dataCategories.i5`, `retention.p3`) and "Kredi kullanımının takibi" (`purposes.i3`)
+   — now an undefined term in the document set. Not false (the ledger exists). Align on
+   the next Privacy edit. Non-exempt users also still see "Kalan kredi" / "Kredi
+   hareketleri" in the app UI while the Terms no longer define a credit.
+7. **Deleted `plans.p4`** (non-transferable, not redeemable, no expiry): nothing in the
+   new text says what happens to a paid balance left in a workspace after a failed
+   generation; the refund article covers the consumer side. No mandatory rule requires
+   the sentence.
+
+**Citations.** Nothing newly cited in shipped text; `plans.p5` keeps naming 6502 SK
+(row verified 2026-09-29). `statutes.md` not touched.
+
 ## 2026-09-30 (second run) — audit + drafting: site legal copy for Paddle as merchant of record
 
 Mode: `audit` plus drafting of site legal copy (not contract templates). The owner chose

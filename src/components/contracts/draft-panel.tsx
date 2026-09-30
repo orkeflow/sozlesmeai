@@ -10,6 +10,8 @@ import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { CheckboxField } from "@/components/ui/checkbox-field";
 import { ContractDocument } from "@/components/contracts/contract-document";
 import { SuggestionPanel, type SuggestState } from "@/components/contracts/suggestion-panel";
 import { A4 } from "@/lib/contracts/document-model";
@@ -80,6 +82,8 @@ function DraftPanel({
   onDownloadPdf,
   downloadingPdf,
   pdfError,
+  paymentConsentOpen,
+  onProceedToPayment,
   formRequirement,
 }: {
   status: "draft" | "review" | "ready" | "shared" | "error";
@@ -111,6 +115,10 @@ function DraftPanel({
   onDownloadPdf: () => void;
   downloadingPdf: boolean;
   pdfError: PdfErrorKind;
+  /** PDF ödeme gerektirdi (402): ödeme penceresinden önceki onay adımı açık. */
+  paymentConsentOpen: boolean;
+  /** Yalnızca onay kutusu işaretliyken çağrılır; ödeme akışını başlatır. */
+  onProceedToPayment: () => void;
   /** `contract_types.form_requirement` — null: tür yok ya da sözlükte değil. */
   formRequirement: FormRequirement | null;
 }) {
@@ -506,6 +514,9 @@ function DraftPanel({
               )}
             </div>
           )}
+          {status === "ready" && paymentConsentOpen && (
+            <PaymentConsent onProceed={onProceedToPayment} />
+          )}
           {/* Ayrı sebep, ayrı mesaj: "tekrar deneyin" ödemesi kapalı bir
               ortamda ASLA işe yaramaz; 503 ise sunucunun o anki kapasitesi —
               beklemek işe yarar. */}
@@ -520,6 +531,30 @@ function DraftPanel({
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Ödeme penceresinden ÖNCE zorunlu cayma hakkı onayı: kutu işaretlenmeden devam
+ * düğmesi kapalı kalır. Düğme `secondary` — ekranın tek birincil eylemi hâlâ
+ * "PDF indir" (design.md §3).
+ *
+ * Ayrı bileşen, çünkü kutunun durumu adımla birlikte doğup ölmeli: adım her
+ * açıldığında kutu BOŞ başlar, onay önceki bir ödeme denemesinden devralınmaz.
+ */
+function PaymentConsent({ onProceed }: { onProceed: () => void }) {
+  const t = useTranslations("dashboard.contractScreen");
+  const [consent, setConsent] = React.useState(false);
+
+  return (
+    <div className="w-full space-y-3 rounded-[var(--radius)] border border-stone-200 bg-paper-50 p-3">
+      <CheckboxField id="pdf-withdrawal-consent" required label={t("pdf.consentLabel")}>
+        <Checkbox checked={consent} onCheckedChange={(checked) => setConsent(checked === true)} />
+      </CheckboxField>
+      <Button variant="secondary" size="sm" onClick={onProceed} disabled={!consent}>
+        {t("pdf.proceedToPayment")}
+      </Button>
     </div>
   );
 }

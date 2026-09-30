@@ -929,7 +929,7 @@
     },
     "terms": {
       "title": "Kullanım Koşulları",
-      "metaDescription": "Hizmetin kapsamı, hesap kullanımı, kredi ve ücret kuralları, üretilen içeriğin sorumluluğu ve fesih koşulları.",
+      "metaDescription": "Hizmetin kapsamı, hesap kullanımı, ücret kuralları, üretilen içeriğin sorumluluğu ve fesih koşulları.",
       "intro": "Bu Kullanım Koşulları, Hizmet'e kayıt olan Kullanıcı ile Şirket arasındaki ilişkiyi düzenler. Metin, hesabın kullanımını, üretilen sözleşme taslaklarının niteliğini ve tarafların sorumluluklarını belirler.",
       "articles": {
         "parties": {
@@ -942,10 +942,9 @@
           "p1": "Bu metinde geçen kavramlar aşağıdaki anlamları taşır.",
           "i1": "Hizmet: Şirket tarafından çevrim içi olarak sunulan, yapay zekâ destekli sözleşme taslağı hazırlama ve düzenleme uygulaması.",
           "i2": "Kullanıcı: Hizmet'te hesap oluşturan ve Hizmet'i kullanan gerçek veya tüzel kişi.",
-          "i3": "Çalışma Alanı: Sözleşmelerin, üyelerin ve kredi bakiyesinin tutulduğu, erişimi yetkilendirmeye bağlı çalışma birimi.",
+          "i3": "Çalışma Alanı: Sözleşmelerin ve üyelerin tutulduğu, erişimi yetkilendirmeye bağlı çalışma birimi.",
           "i4": "Taslak: Kullanıcı'nın verdiği bilgiler doğrultusunda Hizmet aracılığıyla oluşturulan sözleşme metni.",
-          "i5": "Sürüm: Taslağın belirli bir andaki kayıtlı hâli. Her düzenleme yeni bir sürüm olarak saklanır.",
-          "i6": "Kredi: Belirli işlemlerin yürütülmesi için Çalışma Alanı bakiyesinden düşülen kullanım birimi."
+          "i5": "Sürüm: Taslağın belirli bir andaki kayıtlı hâli. Her düzenleme yeni bir sürüm olarak saklanır."
         },
         "account": {
           "title": "Hesap ve çalışma alanı",
@@ -979,12 +978,11 @@
           "p3": "Yasak içerik ve kullanımların ayrıntılı listesi, bu Koşullar'ın ayrılmaz parçası olan Kabul Edilebilir Kullanım Politikası'nda yer alır."
         },
         "plans": {
-          "title": "Krediler ve ücretler",
+          "title": "Ücretler",
           "p1": "Hizmet, abonelik yerine kullanım başına ücretlendirilir. Sözleşmenin hangi yolla hazırlandığına bakılmaksızın tek bir birim ücret uygulanır. Geçerli birim ücret Hizmet'in fiyatlandırma sayfasında yayımlanır ve bu Koşullar'ın eki niteliğindedir. Ücretler ABD doları cinsinden belirlenir.",
-          "p2": "Sözleşme taslağının oluşturulması, düzenlenmesi ve risk kontrolü ücrete tabi değildir. Ücrete tabi olan işlem, sözleşmenin PDF belgesinin oluşturulmasıdır; bu işlem için Çalışma Alanı bakiyesinden kredi düşülür. Düşüm her sözleşme için bir kez yapılır; aynı sözleşmenin sonraki PDF üretimleri için yeniden kredi düşülmez. Ödenen ücretin karşılığı Çalışma Alanı'na kredi olarak tanımlanır. Şirket'in ücretten muaf tuttuğu hâller dışında, Çalışma Alanı'nda yeterli kredi bulunmadıkça ilgili PDF oluşturulmaz.",
-          "p3": "Hesap oluşturulurken Kullanıcı'nın kişisel çalışma alanına tek seferlik deneme kredisi tanımlanabilir. Bu kredi bir taahhüt niteliğinde değildir ve kapsamı Şirket tarafından belirlenir.",
-          "p4": "Krediler Çalışma Alanı'na tanımlıdır; devredilemez ve nakde çevrilemez. Kredilerin kullanım süresi sınırlı değildir.",
-          "p5": "Şirket, birim ücreti değiştirme hakkını saklı tutar; değişiklik önceden yüklenmiş kredilerin geçerliliğini etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır.",
+          "p2": "Sözleşme taslağının oluşturulması, düzenlenmesi ve risk kontrolü ücrete tabi değildir. Ücrete tabi olan işlem, sözleşmenin PDF belgesinin oluşturulmasıdır. Her ödeme, tek bir sözleşmenin PDF belgesinin oluşturulmasına karşılık gelir. Ödeme PDF oluşturulurken alınır; aynı sözleşmenin sonraki PDF'leri ücretsizdir.",
+          "p3": "İlk sözleşmenin PDF'i ücretsiz olabilir; bu bir taahhüt değildir.",
+          "p5": "Şirket, birim ücreti değiştirme hakkını saklı tutar; değişiklik, ödemesi daha önce yapılmış sözleşmeleri etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır.",
           "p6": "Hizmet'e ilişkin satın alımlar, Şirket'in çevrim içi yeniden satıcısı Paddle.com üzerinden yapılır. Paddle.com Market Limited ve alıcının bulunduğu ülkeye göre grup şirketleri (“Paddle”), bu satın alımlarda kayıtlı satıcı (Merchant of Record) sıfatıyla hareket eder: ödemeyi tahsil eder, uygulanabilir vergileri hesaplayıp tahsil eder ve işleme ilişkin fatura veya makbuzu düzenler. Kart bilgileri doğrudan Paddle tarafından toplanır; Şirket tarafından işlenmez ve saklanmaz. Satın alımlar, bu Koşullar'a ek olarak Paddle'ın Alıcı Koşulları'na (paddle.com/legal/buyer-terms) tabidir."
         },
         "refunds": {
@@ -1021,7 +1019,7 @@
           "title": "Askıya alma ve fesih",
           "p1": "Kullanıcı, Hizmet'i kullanmayı dilediği zaman sonlandırabilir.",
           "p2": "Şirket; bu Koşullar'ın esaslı ihlali, hukuka aykırı kullanım, ödeme yükümlülüğünün yerine getirilmemesi veya Hizmet'in güvenliğini tehdit eden davranışlar hâlinde hesabı askıya alabilir ya da sözleşmeyi feshedebilir. Askıya alma, mümkün olduğu ölçüde önceden bildirimle yapılır.",
-          "p3": "Kullanıcı sözleşmelerini arşivleyebilir; arşivleme kaydın silinmesi anlamına gelmez. Kredi hareketleri, çalışma alanı etkinlik kayıtları ve yönetici işlem kayıtları, hesap verilebilirliğin sağlanması amacıyla değiştirilemez biçimde tutulur ve Hizmet üzerinden silinemez. Verilerin saklanmasına ve silinmesine ilişkin ayrıntılar Gizlilik Politikası'nda açıklanmıştır."
+          "p3": "Kullanıcı sözleşmelerini arşivleyebilir; arşivleme kaydın silinmesi anlamına gelmez. Ödeme ve kullanım kayıtları, çalışma alanı etkinlik kayıtları ve yönetici işlem kayıtları, hesap verilebilirliğin sağlanması amacıyla değiştirilemez biçimde tutulur ve Hizmet üzerinden silinemez. Verilerin saklanmasına ve silinmesine ilişkin ayrıntılar Gizlilik Politikası'nda açıklanmıştır."
         },
         "changes": {
           "title": "Koşullardaki değişiklikler",
@@ -1099,8 +1097,8 @@
         },
         "eligibility": {
           "title": "İade talep edilebilecek hâller",
-          "p1": "Kullanıcı, ödeme tarihinden itibaren on dört gün içinde iade talebinde bulunabilir.",
-          "p2": "Ödeme tamamlandığı hâlde ilgili sözleşmenin PDF belgesi oluşturulmamış, oluşturulamamış veya teknik bir hata nedeniyle Kullanıcı'ya teslim edilememişse, ödenen ücretin tamamı iade edilir."
+          "p1": "Ödeme tamamlandığı hâlde PDF oluşturulamamış veya teknik bir hata nedeniyle teslim edilememişse, ödeme tarihinden itibaren 14 gün içinde iade talep edilebilir.",
+          "p2": "Bu hâlde ödenen ücretin tamamı iade edilir."
         },
         "deliveredDocuments": {
           "title": "Teslim edilen belgeler",
@@ -2022,7 +2020,9 @@
         "preparing": "Hazırlanıyor…",
         "error": "PDF hazırlanamadı. Lütfen tekrar dene.",
         "errorBusy": "Sunucu şu anda başka bir PDF üretiyor. Birkaç saniye sonra tekrar dene; ücret alınmadı.",
-        "errorPaymentUnavailable": "Şu anda ödeme alınamıyor, bu yüzden PDF indirilemiyor. Sözleşmen olduğu gibi duruyor; senden ücret alınmadı."
+        "errorPaymentUnavailable": "Şu anda ödeme alınamıyor, bu yüzden PDF indirilemiyor. Sözleşmen olduğu gibi duruyor; senden ücret alınmadı.",
+        "consentLabel": "PDF belgesinin hemen teslim edilmesini ve bu nedenle cayma hakkımın sona ereceğini kabul ediyorum.",
+        "proceedToPayment": "Ödemeye geç"
       }
     },
     "interview": {
