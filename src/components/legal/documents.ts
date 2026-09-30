@@ -40,6 +40,9 @@ export type LegalArticle = {
 
 /**
  * Madde 1'deki kimlik künyesi — `legal.entity` tek doldurma noktasıdır.
+ * Koşullar'ın 1. maddesi satıcının adını ve markayı metnin içinde de anar;
+ * o cümle adı `{ownerName}` / `{tradeName}` ile yine buradan alır
+ * (`legal-document.tsx`), elle yazılmış ikinci bir kopya yoktur.
  *
  * `ownerName` bireysel satıcının ad soyadı (2026-09-29). `legalName` (ticaret unvanı) ondan AYRI ve şirket kurulana kadar boş
  * kalıyor; şirket kurulunca `legalName` dolar, `ownerName` boşaltılır.
@@ -171,15 +174,12 @@ export const TERMS_ARTICLES: readonly LegalArticle[] = [
     ],
   },
   {
-    // Çapa (`#refunds`) footer'daki "İade politikası" bağlantısının hedefi.
+    // İade kuralı 2026-09-30'da kendi sayfasına taşındı (`REFUNDS_ARTICLES`,
+    // `/refunds`); bu madde yalnızca oraya yönlendiriyor. Çapa (`#refunds`)
+    // paylaşılmış bağlantılar kırılmasın diye duruyor.
     id: "refunds",
     title: "legal.terms.articles.refunds.title",
-    blocks: [
-      { kind: "p", key: "legal.terms.articles.refunds.p1" },
-      { kind: "p", key: "legal.terms.articles.refunds.p2" },
-      { kind: "p", key: "legal.terms.articles.refunds.p3" },
-      { kind: "p", key: "legal.terms.articles.refunds.p4" },
-    ],
+    blocks: [{ kind: "p", key: "legal.terms.articles.refunds.p1" }],
   },
   {
     id: "intellectual-property",
@@ -559,12 +559,78 @@ export const ACCEPTABLE_USE_ARTICLES: readonly LegalArticle[] = [
   },
 ];
 
+/**
+ * İade Politikası — ayrı sayfa (`/refunds`): ödeme sağlayıcısının site
+ * incelemesi Koşullar, Gizlilik ve İade'yi gezinmeden erişilen ayrı sayfalar
+ * olarak istiyor. Terms'teki `refunds` maddesi buraya yönlendirir.
+ */
+export const REFUNDS_ARTICLES: readonly LegalArticle[] = [
+  {
+    id: "scope",
+    title: "legal.refunds.articles.scope.title",
+    blocks: [
+      { kind: "p", key: "legal.refunds.articles.scope.p1" },
+      { kind: "p", key: "legal.refunds.articles.scope.p2" },
+    ],
+  },
+  {
+    id: "eligibility",
+    title: "legal.refunds.articles.eligibility.title",
+    blocks: [
+      { kind: "p", key: "legal.refunds.articles.eligibility.p1" },
+      { kind: "p", key: "legal.refunds.articles.eligibility.p2" },
+    ],
+  },
+  {
+    id: "delivered-documents",
+    title: "legal.refunds.articles.deliveredDocuments.title",
+    blocks: [
+      { kind: "p", key: "legal.refunds.articles.deliveredDocuments.p1" },
+      { kind: "p", key: "legal.refunds.articles.deliveredDocuments.p2" },
+    ],
+  },
+  {
+    id: "how-to-request",
+    title: "legal.refunds.articles.request.title",
+    blocks: [
+      { kind: "p", key: "legal.refunds.articles.request.p1" },
+      {
+        kind: "ul",
+        items: [
+          "legal.refunds.articles.request.i1",
+          "legal.refunds.articles.request.i2",
+          "legal.refunds.articles.request.i3",
+        ],
+      },
+      { kind: "p", key: "legal.refunds.articles.request.p2" },
+    ],
+  },
+  {
+    id: "consumer-rights",
+    title: "legal.refunds.articles.consumerRights.title",
+    blocks: [{ kind: "p", key: "legal.refunds.articles.consumerRights.p1" }],
+  },
+  {
+    id: "contact",
+    title: "legal.refunds.articles.contact.title",
+    blocks: [
+      { kind: "p", key: "legal.refunds.articles.contact.p1" },
+      ENTITY_CONTACT,
+    ],
+  },
+];
+
 /** Belge kimliği -> madde listesi. Sayfalar bunu `document` propuyla seçer. */
 export const LEGAL_DOCUMENTS = {
   terms: {
     articles: TERMS_ARTICLES,
     title: "legal.terms.title",
     intro: "legal.terms.intro",
+  },
+  refunds: {
+    articles: REFUNDS_ARTICLES,
+    title: "legal.refunds.title",
+    intro: "legal.refunds.intro",
   },
   acceptableUse: {
     articles: ACCEPTABLE_USE_ARTICLES,

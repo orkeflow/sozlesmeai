@@ -132,8 +132,9 @@ messages/{tr,en}.json                # ALL visible text
 - Banned: legal-guarantee wording, targeting **dilekçe** or **e-imza**, price figures, edits to `/terms`, `/privacy`, `/about` facts.
 
 ### Public pages — `(site)` group
-- `/about`, `/terms`, `/privacy`, `/contact` and `/llms.txt` make factual claims: changing what the product does is a copy edit there too (esp. the `/llms.txt` "Ne YAPMAZ" list).
-- `legal.entity.*` is the single fill-in point for seller identity; `legalName` stays empty until a company exists — until then the individual seller is `ownerName`.
+- `/about`, `/terms`, `/privacy`, `/refunds`, `/acceptable-use`, `/contact` and `/llms.txt` make factual claims: changing what the product does is a copy edit there too (esp. the `/llms.txt` "Ne YAPMAZ" list).
+- The refund policy is its own page (`/refunds`, `legal.refunds`); the Terms `refunds` article only points to it and keeps the `#refunds` anchor.
+- `legal.entity.*` is the single fill-in point for seller identity; `legalName` stays empty until a company exists — until then the individual seller is `ownerName`. Prose that names the seller uses `{ownerName}` / `{tradeName}` (supplied by `LegalDocument`), never a typed-in name.
 - No prices, credit counts, team/"we", lawyer-review mention or future tense on these pages. No response-time claim on `/contact`.
 - About/Contact are footer-only (navbar is four landing sections). A link with no page behind it is not added.
 - `TS2307 … .next/types` after moving a route is stale generated types, not a broken import.
@@ -206,11 +207,11 @@ messages/{tr,en}.json                # ALL visible text
 - `/admin` shows API cost only; revenue is never derived from the ledger (it returns when a provider's transactions can be read). Nothing there throws (`—` on failure). Admin add-credits lives only on `/admin/billing`.
 
 ## Payments — no provider connected (since 2026-09-30)
-- The previous provider rejected the account and its integration was removed; the next one is not chosen. **Ask the user before picking or wiring a provider.**
+- The previous provider rejected the account and its integration was removed. The owner chose **Paddle** (merchant of record) on 2026-09-30 and the legal pages were prepared for its review; **nothing is wired** — no checkout, no webhook, no env. **Ask the user before wiring it.**
 - The PDF stays paid: without balance the PDF route answers 402 and the screen shows `pdf.errorPaymentUnavailable` — no checkout, no dialog. Only exempt accounts and admin-credited workspaces get a PDF.
 - Kept for the next provider: `grant_purchased_credits` (granted to `service_role` only), the `purchase` reason, `buildPdfReadyEmail` + `pdf-ready-*` templates.
 - Rules the next integration inherits: **only a signature-verified webhook moves a balance** (raw body, `timingSafeEqual`); credits resolved from the provider's product id, never from our own metadata; idempotency = the provider's order id; money taken but credit not written → 5xx so the provider retries; the written credits must equal `operation_costs.pdf_generate`; test mode is the default.
-- Legal copy names no provider (`plans.p6`, `refunds.*`, `processors.r5`); naming one, and the pre-payment withdrawal notice/consent, come back with the integration via `/lawyer`.
+- Legal copy names Paddle as merchant of record (Terms `plans.p6`, the `/refunds` page, Privacy `processors.r5`) but claims no purchase that cannot be made today; the provider's name lives only in `messages/*.json`, never in code. A change of provider, or of who takes the withdrawal consent, is a `/lawyer` edit to those three places together.
 
 ## Email — Resend
 - Auth mail: Supabase SMTP via Resend, templates `supabase/templates/*.html` pasted into the Supabase dashboard. App mail: `src/lib/email/` REST, no SDK, `EmailConfigError` when unset. Sender `EMAIL_FROM` = `destek@sozlesmeai.com`.
@@ -236,4 +237,4 @@ messages/{tr,en}.json                # ALL visible text
 
 ## Open items
 
-Full list: **`docs/open-items.md`**. Launch blockers: the `rental` template's `deposit` (TBK 342) and `term` (TBK 347/1) clauses are wrong; `legal.entity.address` is empty (KVKK art. 10) — hidden on the owner's decision 2026-09-29; no payment provider is connected, so PDF purchase is closed (2026-09-30).
+Full list: **`docs/open-items.md`**. Launch blockers: the `rental` template's `deposit` (TBK 342) and `term` (TBK 347/1) clauses are wrong; `legal.entity.address` is empty (KVKK art. 10) — hidden on the owner's decision 2026-09-29; no payment provider is connected, so PDF purchase is closed (2026-09-30; Paddle chosen, awaiting its review and the integration).

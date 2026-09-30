@@ -1,9 +1,9 @@
 {
   "lastRun": "2026-09-30",
-  "lastRunMode": "audit (provider-neutral payment copy after Creem removal: terms plans.p6, refunds.p2/p3, privacy processors.r5, both locales)",
+  "lastRunMode": "audit + drafting (site legal copy naming Paddle as merchant of record: terms parties.p1, plans.p2/p6, refunds pointer; new legal.refunds document; privacy processors.p1/r5/r6, transfers.p2; both locales; delivered as JSON to the caller)",
   "draftingFlow": "docs/legal/drafting-flow.md",
   "engineSpec": "ai-contract-interview-engine.md (restored 2026-09-24 from cb8a260; deleted in 134eb0a; cited by section number from src/lib/contracts/interview/*)",
-  "lastGateResult": "check:templates green; check:i18n green (1413 keys); no code or messages touched",
+  "lastGateResult": "check:templates green; check:i18n green (1392 keys); no code or messages touched by the agent",
   "sectionKeysVerifiedAt": "2026-09-24",
   "jurisdiction": "TR",
   "templates": {
@@ -166,6 +166,20 @@
         "still presupposing the old payment model: terms.plans.p1, terms.plans.p2, privacy.processors.p1, privacy.processors.r6Value, privacy.purposes.i3, privacy.transfers.p2, privacy.dataCategories",
         "lawyer/accountant: individual owner as seller without a merchant of record — invoicing/tax registration, published address, USD pricing towards Turkish consumers"
       ]
+    },
+    {
+      "date": "2026-09-30 (second run)",
+      "proposal": "scratchpad paddle-copy.json, returned to caller (log 2026-09-30 second run)",
+      "items": [
+        "supersedes the 2026-09-30 first-run items that assumed no merchant of record (own consent step as a precondition; individual owner as distance seller)",
+        "express immediate-supply consent at Paddle checkout is NOT confirmed for Turkish consumers (Buyer Terms s.15 = EU/EEA/UK only; Refund Policy exception under s.2.2 only); legal.refunds.articles.deliveredDocuments.p2 must keep its \"to the extent the applicable legislation and Paddle's Refund Policy allow\" wording",
+        "Paddle decides and pays refunds and may refund a Turkish consumer after delivery (Refund Policy s.2.3); refund of an already-spent credit is unhandled in the ledger",
+        "unofficial report that Paddle review rejects refund policies with qualifiers; fallback is an unconditional 14-day refund (owner decision)",
+        "integration must not persist card details Paddle exposes (type, last four) or privacy r5Value/terms plans.p6 become untrue",
+        "revisit when wired: privacy.dataCategories (purchase-record category), purposes.i3, terms.plans.p3; tax-inclusive price display towards Turkish consumers",
+        "lawyer: Turkish distance-contract rules and pre-contract information duty when a foreign merchant of record sells to a Turkish consumer",
+        "legal.entity.address still empty (KVKK art. 10; also weakens the seller identity a reviewer sees); legal.entity.taxOffice empty"
+      ]
     }
   ],
   "statutesVerified3": {
@@ -174,5 +188,18 @@
       "KVKK 10/1 (a)-(c)"
     ],
     "caveat": "kvkk.gov.tr summary page + consistent reproductions; address requirement (Aydınlatma Tebliği) not read"
+  },
+  "thirdPartyTermsVerified": {
+    "date": "2026-09-30",
+    "rows": [
+      "Paddle Buyer Terms (updated 2026-03-31)",
+      "Paddle Refund Policy (updated 2026-03-31)",
+      "Paddle Privacy Notice (updated 2026-03-16)",
+      "Paddle help centre: tax handling, domain review"
+    ],
+    "notVerified": [
+      "express immediate-supply consent collected from Turkish consumers at Paddle checkout"
+    ],
+    "caveat": "WebFetch returns a model-summarised read; quotes are as returned, not byte-for-byte"
   }
 }

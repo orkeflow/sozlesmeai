@@ -127,6 +127,20 @@ below.
 | KVKK 5/2-ç (with GDPR 6/1-c) | Processing necessary to comply with a legal obligation. | `legal.privacy` article text | `repo-asserted` |
 | KVKK 10 | Duty to inform — requires the controller's identity, including an address. 10/1: (a) identity of the controller and any representative, (b) purpose of processing, (c) **to whom and for what purpose the data may be transferred** ("aktarılabileceği" — recipient groups, stated as a possibility). | **Launch blocker.** `legal.entity.address` is still empty; `legal.entity.legalName` is deliberately empty because no company is registered yet. Also the basis for keeping a conditional payment-provider row in `legal.privacy.articles.processors` (log 2026-09-30). | `verified 2026-09-30` — items (a)–(c) only, wording quoted on kvkk.gov.tr "Aydınlatma Yükümlülüğü" page and consistent reproductions; the "including an address" reading (Aydınlatma Tebliği) is still repo-asserted |
 
+## Third-party terms relied on
+
+Not legislation, but the site's legal copy makes statements about them, so they are
+tracked with the same discipline: a statement about the provider is written only on a
+row checked in that run, and the row goes stale when the provider updates the document.
+
+| Document | What the copy relies on | Used by | Status |
+| --- | --- | --- | --- |
+| Paddle Buyer Terms (`paddle.com/legal/buyer-terms`; also served at `/legal/checkout-buyer-terms`), last updated 31 March 2026 | Paddle is the "authorised reseller" — the buyer purchases from Paddle; accepted by completing a transaction; selling entity by buyer location: Paddle.com Inc. (US), Paddle.com (Canada) Ltd. (Canada), Paddle.com Market Limited (rest of world); charges include applicable taxes; confirmation e-mailed. **The immediate-supply consent clause (s. 15) covers EU/EEA and UK consumers only — Turkey is not mentioned.** | `legal.terms.articles.plans.p6`, `legal.refunds.articles.scope.p2`, `legal.privacy.articles.processors.r5*` | `verified 2026-09-30` — WebFetch (summarising fetch; quotes as returned) |
+| Paddle Refund Policy (`paddle.com/legal/refund-policy`), last updated 31 March 2026 | s. 2.3 Turkey/Israel: 14-day statutory withdrawal right for "some digital content and service contracts"; the "express consent to waive" exception is under s. 2.2 (EU/EEA/CH/UK) only; request via the receipt's support link or paddle.net "Request refund"; refund to the same payment method where possible, within 14 days of approval; otherwise non-refundable unless required by law, plus discretionary refunds. | `legal.refunds.articles.{deliveredDocuments,request}.*` | `verified 2026-09-30` — WebFetch, three reads agreeing |
+| Paddle Privacy Notice (`paddle.com/legal/privacy`), updated 16 March 2026 | The Paddle entities are controllers of buyer data; collect billing address, payment method and card details, e-mail, IP/device data. | `legal.privacy.articles.processors.{p1,r5Value}`, `transfers.p2` | `verified 2026-09-30` — WebFetch |
+| Paddle help centre — tax handling and domain review | As merchant of record Paddle calculates, charges and remits sales tax/VAT and issues compliant invoices. Domain review requires Terms, Refund Policy and Privacy Policy in navigation and the legal name in the Terms; **no stated content requirement for the refund policy**. | `legal.terms.articles.plans.p6`, `parties.p1` | `verified 2026-09-30` — WebFetch |
+| Whether Paddle's checkout collects an express immediate-supply consent from a **Turkish** consumer | — | Nothing may rely on it. `deliveredDocuments.p2` is worded to be true either way. | **not verified** |
+
 ## How to verify a row
 
 1. Fetch the current consolidated text of the provision from an official source

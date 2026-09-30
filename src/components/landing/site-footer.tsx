@@ -21,9 +21,10 @@ const HREFS: Record<string, string> = {
   privacy: "/privacy",
   terms: "/terms",
   acceptableUse: "/acceptable-use",
-  // Ayrı sayfa değil, Koşullar'ın `refunds` maddesi (documents.ts) — ödeme
-  // sağlayıcısı incelemesi iade kuralını footer'dan bulunabilir istiyor.
-  refunds: "/terms#refunds",
+  // Ayrı sayfa (2026-09-30): ödeme sağlayıcısı incelemesi iade politikasını
+  // Koşullar ve Gizlilik gibi footer'dan erişilen kendi sayfasında istiyor.
+  // Koşullar'ın `refunds` maddesi (`/terms#refunds`) artık buraya yönlendiriyor.
+  refunds: "/refunds",
 };
 
 /** `#...` sayfa içi çapa, geri kalanı locale önekli gerçek route. */
@@ -36,7 +37,7 @@ function isAnchor(href: string) {
  * ink-950 ile kapatmak için aynı koyu marka yüzeyi kullanıldı.
  *
  * Kurumsal ve yasal bağlantıların tamamı artık gerçek sayfalara gidiyor
- * (`/about`, `/contact`, `/privacy`, `/terms`); sayfa içi çapa olarak kalanlar
+ * (`/about`, `/contact`, `/privacy`, `/terms`, `/refunds`); sayfa içi çapa olarak kalanlar
  * yalnızca landing'in kendi bölümleri. Yeni bir bağlantı eklerken kural şu:
  * arkasında sayfa yoksa `HREFS`e çapa yazılmaz, bağlantı hiç eklenmez.
  */

@@ -30,7 +30,12 @@ export function LegalDocument({ document }: { document: LegalDocumentId }) {
         <p className="mt-2 text-helper text-stone-600">
           {t("legal.effectiveDateLabel")}: {t("legal.effectiveDate")}
         </p>
-        <p className="mt-6 max-w-[68ch] text-body leading-relaxed text-stone-600">{t(intro)}</p>
+        <p className="mt-6 max-w-[68ch] text-body leading-relaxed text-stone-600">
+          {t(intro, {
+            ownerName: t("legal.entity.ownerName"),
+            tradeName: t("legal.entity.tradeName"),
+          })}
+        </p>
       </header>
 
       {/*
@@ -80,15 +85,30 @@ export function LegalDocument({ document }: { document: LegalDocumentId }) {
 function Block({ block }: { block: LegalBlock }) {
   const t = useTranslations();
 
+  /*
+    Satıcının adı ve marka, metnin İÇİNDE geçtiği yerde de `legal.entity`den
+    okunur (`{ownerName}`, `{tradeName}`) — künye tek doldurma noktası olarak
+    kalsın diye ad hiçbir cümleye elle yazılmaz. Değişken kullanmayan mesajlar
+    bu değerleri yok sayar.
+  */
+  const entity = {
+    ownerName: t("legal.entity.ownerName"),
+    tradeName: t("legal.entity.tradeName"),
+  };
+
   if (block.kind === "p") {
-    return <p className="max-w-[68ch] text-body leading-relaxed text-stone-600">{t(block.key)}</p>;
+    return (
+      <p className="max-w-[68ch] text-body leading-relaxed text-stone-600">
+        {t(block.key, entity)}
+      </p>
+    );
   }
 
   if (block.kind === "ul") {
     return (
       <ul className="list-disc max-w-[68ch] space-y-2 pl-5 text-body leading-relaxed text-stone-600 marker:text-stone-400">
         {block.items.map((item) => (
-          <li key={item}>{t(item)}</li>
+          <li key={item}>{t(item, entity)}</li>
         ))}
       </ul>
     );

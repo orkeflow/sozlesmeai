@@ -91,8 +91,8 @@ Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
   ürünün nasıl çalıştığının tek sayfalık özeti — hazır şablonlar, şekil şartı
   uyarısı, hesapsız demo.
 - [Fiyatlandırma](${origin}/tr#pricing): güncel fiyat yalnızca burada yazar.
-- [Kullanım koşulları](${origin}/tr/terms), iade politikası dâhil:
-  ${origin}/tr/terms#refunds
+- [Kullanım koşulları](${origin}/tr/terms)
+- [İade politikası](${origin}/tr/refunds)
 - [Kabul edilebilir kullanım](${origin}/tr/acceptable-use): yasak içerik ve
   kullanımlar.
 - [Gizlilik](${origin}/tr/privacy)

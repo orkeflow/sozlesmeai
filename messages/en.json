@@ -934,7 +934,7 @@
       "articles": {
         "parties": {
           "title": "Parties and subject matter",
-          "p1": "These Terms of Use are concluded between the business identified below (the “Company”) and the natural or legal person who creates an account on the Service (the “User”).",
+          "p1": "These Terms of Use are concluded between {ownerName}, a natural person who provides the Service under the name {tradeName} (the “Company”), and the natural or legal person who creates an account on the Service (the “User”). “Company” is used in this text as a defined term only; it does not mean that a commercial company exists. The details of the business are set out below.",
           "p2": "By ticking the consent boxes during registration, the User confirms having read and accepted these Terms in full. Anyone who does not accept them should not use the Service."
         },
         "definitions": {
@@ -981,18 +981,15 @@
         "plans": {
           "title": "Credits and fees",
           "p1": "The Service is charged per use rather than by subscription. A single unit fee applies regardless of how the contract was prepared. The applicable unit fee is published on the Service's pricing page, which forms an annex to these Terms. Fees are denominated in US dollars.",
-          "p2": "Creating, editing and risk-checking a contract draft is not charged. The fee is collected when the contract's PDF document is generated, once per contract; later PDF generations of the same contract are not charged again. The PDF is not generated until payment is complete. The fee collected is recorded to the Workspace as credit and deducted in the same transaction.",
+          "p2": "Creating, editing and risk-checking a contract draft is not charged. The chargeable operation is generating the contract's PDF document; credit is deducted from the Workspace balance for it. The deduction is made once per contract; later PDF generations of the same contract do not deduct credit again. The fee paid is recorded to the Workspace as credit. Except where the Company has waived the fee, the PDF is not generated unless the Workspace holds sufficient credit.",
           "p3": "On account creation a one-off trial credit may be granted to the User's personal workspace. This credit does not constitute a commitment and its scope is determined by the Company.",
           "p4": "Credits are assigned to a Workspace; they are non-transferable and cannot be exchanged for money. Credits do not expire.",
           "p5": "The Company reserves the right to change the unit fee; such a change does not affect the validity of credits already loaded. For Users who qualify as consumers, the rights of withdrawal and refund arising under the Turkish Consumer Protection Act No. 6502 and related legislation are reserved.",
-          "p6": "Where payment is taken online, it is collected through a third-party payment provider. Card details are neither processed nor stored by the Company. Refund and withdrawal requests are made as set out in the \"Refund policy\" article."
+          "p6": "Purchases of the Service are made through Paddle.com, the Company's online reseller. Paddle.com Market Limited and, depending on the buyer's country, its group companies (“Paddle”) act as the Merchant of Record for those purchases: Paddle collects the payment, calculates and collects applicable taxes, and issues the invoice or receipt for the transaction. Card details are collected directly by Paddle; they are neither processed nor stored by the Company. In addition to these Terms, purchases are subject to Paddle's Buyer Terms (paddle.com/legal/buyer-terms)."
         },
         "refunds": {
           "title": "Refund policy",
-          "p1": "If payment has been completed but the contract's PDF document could not be generated, or could not be delivered to the User because of a technical error, the User may request a full refund of the fee paid within fourteen days of the payment date.",
-          "p2": "The PDF document is digital content that is generated and delivered to the User immediately in electronic form. As regards the right of withdrawal, the provisions of the applicable legislation on such content apply; to the extent those provisions allow, no refund is made for a document once it has been generated and delivered to the User.",
-          "p3": "A refund request is sent to the email address in the \"Contact\" article below, stating the payment date and the contract concerned. A refund that meets these conditions is made to the payment method used.",
-          "p4": "This article does not limit the rights that Users who qualify as consumers have under the applicable legislation, in particular their rights where the service is not performed at all or is performed defectively."
+          "p1": "The conditions that apply to refund and withdrawal requests are set out in the Refund Policy, which forms an integral part of these Terms."
         },
         "ip": {
           "title": "Intellectual property",
@@ -1090,6 +1087,44 @@
         }
       }
     },
+    "refunds": {
+      "title": "Refund Policy",
+      "metaDescription": "When the fee paid on SözleşmeAI is refunded, what applies once the PDF document has been delivered, and how to send a refund request through Paddle or by email.",
+      "intro": "This policy sets out when and how the fee paid for the Service is refunded. It forms an integral part of the Terms of Use.",
+      "articles": {
+        "scope": {
+          "title": "Scope and seller",
+          "p1": "This policy applies to the fee paid for generating a contract's PDF document on the Service. Creating, editing and risk-checking a draft is not charged, so no refund arises for those operations.",
+          "p2": "Purchases of the Service are made through Paddle.com (“Paddle”), the Company's online reseller, which acts as the Merchant of Record for the purchase. Because Paddle collects the payment, refunds are also made by Paddle; this policy applies together with Paddle's Buyer Terms (paddle.com/legal/buyer-terms) and Refund Policy (paddle.com/legal/refund-policy)."
+        },
+        "eligibility": {
+          "title": "When a refund may be requested",
+          "p1": "The User may request a refund within fourteen days of the payment date.",
+          "p2": "If payment has been completed but the contract's PDF document has not been generated, could not be generated, or could not be delivered to the User because of a technical error, the fee paid is refunded in full."
+        },
+        "deliveredDocuments": {
+          "title": "Delivered documents",
+          "p1": "The PDF document is digital content that is generated and delivered to the User immediately in electronic form.",
+          "p2": "Once a document has been generated and delivered to the User, no refund is made for that document, to the extent the applicable legislation and Paddle's Refund Policy allow."
+        },
+        "request": {
+          "title": "How to request a refund",
+          "p1": "A refund request is sent in one of the following ways.",
+          "i1": "Through the support link in the receipt that Paddle sends by email.",
+          "i2": "At paddle.net, using the “Request refund” option.",
+          "i3": "By writing to the email address in the “Contact” article below, stating the payment date and the contract concerned.",
+          "p2": "Under Paddle's Refund Policy, an approved refund is made to the payment method used where possible, and within fourteen days of approval."
+        },
+        "consumerRights": {
+          "title": "Consumer rights",
+          "p1": "This policy does not limit the rights that Users who qualify as consumers have under the applicable legislation, in particular the right of withdrawal and their rights where the service is not performed at all or is performed defectively."
+        },
+        "contact": {
+          "title": "Contact",
+          "p1": "The Company's contact details for questions and refund requests relating to this policy are set out below."
+        }
+      }
+    },
     "privacy": {
       "title": "Privacy Policy",
       "metaDescription": "What personal data is processed, on what purposes and legal bases, transfers to AI providers, cookies, retention periods and your rights.",
@@ -1153,7 +1188,7 @@
         "transfers": {
           "title": "Where data is held and international transfers",
           "p1": "The database, authentication and file storage infrastructure of the Service is hosted on servers located in the European Union (Ireland) region.",
-          "p2": "Transfers to AI model providers and to the email delivery provider, as well as application hosting, result in data being transferred outside Türkiye.",
+          "p2": "Transfers to AI model providers, to the email delivery provider and, for purchases, to the payment provider Paddle, as well as application hosting, result in data being transferred outside Türkiye.",
           "p3": "Transfers abroad are made within the framework of article 9 of Act No. 6698, where the transfer is necessary in order to provide the service and appropriate safeguards are in place. Under the General Data Protection Regulation, transfers rely on the Regulation's provisions on international transfers."
         },
         "retention": {
@@ -1196,7 +1231,7 @@
         },
         "processors": {
           "title": "Service providers",
-          "p1": "The following service providers are used in order to deliver the Service. They process data only on the Company's instructions and only for the purpose for which it was given to them.",
+          "p1": "The following service providers are used in order to deliver the Service. The providers other than Paddle process data only on the Company's instructions and only for the purpose for which it was given to them. Paddle, as the seller in the purchase transaction, processes payment-related data on its own behalf, as a separate data controller.",
           "r1Label": "Supabase",
           "r1Value": "Authentication, database and file storage. The infrastructure is in the European Union (Ireland) region.",
           "r2Label": "Anthropic PBC",
@@ -1205,10 +1240,10 @@
           "r3Value": "Large language model inference for contract drafting and risk checking.",
           "r4Label": "Application hosting provider",
           "r4Value": "Running the web application and serving it to end users.",
-          "r5Label": "Payment provider",
-          "r5Value": "Collection of payment where payment is taken online. Card details are processed directly by the payment provider; they are neither processed nor stored by the Company.",
+          "r5Label": "Paddle.com Market Limited",
+          "r5Value": "Merchant of Record for purchases: collection of payment, applicable taxes, and issuing the invoice or receipt. It is established in the United Kingdom; depending on the buyer's country, the sale is made by Paddle.com Inc. (United States) or Paddle.com (Canada) Ltd. (Canada). At purchase, your name, email address, billing address or country, and payment-instrument details such as the card number are collected directly by Paddle; payment-instrument details are neither processed nor stored by the Company. The Company may share your email address and transaction identifiers with Paddle so that the purchase can be matched to your account. Paddle processes this data under its own privacy policy (paddle.com/legal/privacy).",
           "r6Label": "Resend",
-          "r6Value": "Delivery of transactional email: account verification and password reset emails, payment notices, share links sent by email and contact form messages. For this purpose the recipient's email address and the content of the email are processed.",
+          "r6Value": "Delivery of transactional email: account verification and password reset emails, the PDF notice sent after a purchase, share links sent by email and contact form messages. For this purpose the recipient's email address and the content of the email are processed.",
           "p2": "PDF output is produced on the Company's own server without being sent to an external service. Interface fonts are served together with the application, so no request goes to a third-party server while a page is displayed.",
           "p3": "This section is updated whenever the list of providers changes."
         },

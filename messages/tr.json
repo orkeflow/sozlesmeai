@@ -934,7 +934,7 @@
       "articles": {
         "parties": {
           "title": "Taraflar ve konu",
-          "p1": "Bu Kullanım Koşulları, aşağıda bilgileri yer alan işletme (“Şirket”) ile Hizmet'te hesap oluşturan gerçek veya tüzel kişi (“Kullanıcı”) arasında kurulur.",
+          "p1": "Bu Kullanım Koşulları, Hizmet'i {tradeName} adıyla sunan gerçek kişi {ownerName} (“Şirket”) ile Hizmet'te hesap oluşturan gerçek veya tüzel kişi (“Kullanıcı”) arasında kurulur. “Şirket” sözcüğü bu metinde yalnızca tanımlı bir terim olarak kullanılır; bir ticaret şirketinin bulunduğu anlamına gelmez. İşletmenin bilgileri aşağıdadır.",
           "p2": "Kullanıcı, kayıt sırasında bu Koşullar'ı onaylayarak metnin tamamını okuduğunu ve kabul ettiğini beyan eder. Koşullar'ı kabul etmeyen kişilerin Hizmet'i kullanmaması gerekir."
         },
         "definitions": {
@@ -981,18 +981,15 @@
         "plans": {
           "title": "Krediler ve ücretler",
           "p1": "Hizmet, abonelik yerine kullanım başına ücretlendirilir. Sözleşmenin hangi yolla hazırlandığına bakılmaksızın tek bir birim ücret uygulanır. Geçerli birim ücret Hizmet'in fiyatlandırma sayfasında yayımlanır ve bu Koşullar'ın eki niteliğindedir. Ücretler ABD doları cinsinden belirlenir.",
-          "p2": "Sözleşme taslağının oluşturulması, düzenlenmesi ve risk kontrolü ücrete tabi değildir. Ücret, sözleşmenin PDF belgesi oluşturulurken ve her sözleşme için bir kez tahsil edilir; aynı sözleşmenin sonraki PDF üretimleri için yeniden ücret alınmaz. Ödeme tamamlanmadan ilgili PDF oluşturulmaz. Tahsil edilen ücret, Çalışma Alanı'na kredi olarak tanımlanır ve aynı işlemde düşülür.",
+          "p2": "Sözleşme taslağının oluşturulması, düzenlenmesi ve risk kontrolü ücrete tabi değildir. Ücrete tabi olan işlem, sözleşmenin PDF belgesinin oluşturulmasıdır; bu işlem için Çalışma Alanı bakiyesinden kredi düşülür. Düşüm her sözleşme için bir kez yapılır; aynı sözleşmenin sonraki PDF üretimleri için yeniden kredi düşülmez. Ödenen ücretin karşılığı Çalışma Alanı'na kredi olarak tanımlanır. Şirket'in ücretten muaf tuttuğu hâller dışında, Çalışma Alanı'nda yeterli kredi bulunmadıkça ilgili PDF oluşturulmaz.",
           "p3": "Hesap oluşturulurken Kullanıcı'nın kişisel çalışma alanına tek seferlik deneme kredisi tanımlanabilir. Bu kredi bir taahhüt niteliğinde değildir ve kapsamı Şirket tarafından belirlenir.",
           "p4": "Krediler Çalışma Alanı'na tanımlıdır; devredilemez ve nakde çevrilemez. Kredilerin kullanım süresi sınırlı değildir.",
           "p5": "Şirket, birim ücreti değiştirme hakkını saklı tutar; değişiklik önceden yüklenmiş kredilerin geçerliliğini etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır.",
-          "p6": "Çevrim içi ödeme alındığı hâllerde tahsilat, üçüncü taraf bir ödeme sağlayıcısı aracılığıyla yapılır. Kart bilgileri Şirket tarafından işlenmez ve saklanmaz. İade ve cayma talepleri \"İade politikası\" maddesinde belirtilen şekilde iletilir."
+          "p6": "Hizmet'e ilişkin satın alımlar, Şirket'in çevrim içi yeniden satıcısı Paddle.com üzerinden yapılır. Paddle.com Market Limited ve alıcının bulunduğu ülkeye göre grup şirketleri (“Paddle”), bu satın alımlarda kayıtlı satıcı (Merchant of Record) sıfatıyla hareket eder: ödemeyi tahsil eder, uygulanabilir vergileri hesaplayıp tahsil eder ve işleme ilişkin fatura veya makbuzu düzenler. Kart bilgileri doğrudan Paddle tarafından toplanır; Şirket tarafından işlenmez ve saklanmaz. Satın alımlar, bu Koşullar'a ek olarak Paddle'ın Alıcı Koşulları'na (paddle.com/legal/buyer-terms) tabidir."
         },
         "refunds": {
           "title": "İade politikası",
-          "p1": "Ödeme tamamlandığı hâlde ilgili sözleşmenin PDF belgesi oluşturulamamış veya teknik bir hata nedeniyle Kullanıcı'ya teslim edilememişse, Kullanıcı ödeme tarihinden itibaren on dört gün içinde ödediği ücretin tamamının iadesini talep edebilir.",
-          "p2": "PDF belgesi, elektronik ortamda oluşturulup Kullanıcı'ya anında teslim edilen dijital içeriktir. Cayma hakkı bakımından ilgili mevzuatın bu tür içeriğe ilişkin hükümleri uygulanır; bu hükümlerin izin verdiği ölçüde, belge oluşturulup Kullanıcı'ya teslim edildikten sonra aynı belge için ücret iadesi yapılmaz.",
-          "p3": "İade talebi, ödeme tarihi ve ilgili sözleşme belirtilerek aşağıdaki \"İletişim\" maddesindeki e-posta adresine iletilir. Koşulları sağlanan iade, ödemenin yapıldığı yönteme gerçekleştirilir.",
-          "p4": "Bu madde, tüketici sıfatını haiz Kullanıcılar'ın ilgili mevzuattan doğan haklarını, özellikle hiç ifa edilmeyen veya ayıplı ifa edilen hizmete ilişkin haklarını sınırlamaz."
+          "p1": "İade ve cayma taleplerine ilişkin koşullar, bu Koşullar'ın ayrılmaz parçası olan İade Politikası'nda yer alır."
         },
         "ip": {
           "title": "Fikri mülkiyet",
@@ -1090,6 +1087,44 @@
         }
       }
     },
+    "refunds": {
+      "title": "İade Politikası",
+      "metaDescription": "SözleşmeAI'da ödenen ücretin hangi hâllerde iade edildiği, PDF belgesi teslim edildikten sonraki durum ve iade talebinin Paddle veya e-posta ile nasıl iletileceği.",
+      "intro": "Bu politika, Hizmet için ödenen ücretin hangi hâllerde ve nasıl iade edildiğini belirler. Kullanım Koşulları'nın ayrılmaz parçasıdır.",
+      "articles": {
+        "scope": {
+          "title": "Kapsam ve satıcı",
+          "p1": "Bu politika, Hizmet'te bir sözleşmenin PDF belgesinin oluşturulması için ödenen ücrete uygulanır. Taslağın oluşturulması, düzenlenmesi ve risk kontrolü ücrete tabi olmadığından bu işlemler bakımından iade söz konusu olmaz.",
+          "p2": "Hizmet'e ilişkin satın alımlar, Şirket'in çevrim içi yeniden satıcısı olan ve satın alma işleminde kayıtlı satıcı (Merchant of Record) sıfatıyla hareket eden Paddle.com (“Paddle”) üzerinden yapılır. Ödemeyi Paddle tahsil ettiği için iadeler de Paddle tarafından gerçekleştirilir; bu politika, Paddle'ın Alıcı Koşulları (paddle.com/legal/buyer-terms) ve İade Politikası (paddle.com/legal/refund-policy) ile birlikte uygulanır."
+        },
+        "eligibility": {
+          "title": "İade talep edilebilecek hâller",
+          "p1": "Kullanıcı, ödeme tarihinden itibaren on dört gün içinde iade talebinde bulunabilir.",
+          "p2": "Ödeme tamamlandığı hâlde ilgili sözleşmenin PDF belgesi oluşturulmamış, oluşturulamamış veya teknik bir hata nedeniyle Kullanıcı'ya teslim edilememişse, ödenen ücretin tamamı iade edilir."
+        },
+        "deliveredDocuments": {
+          "title": "Teslim edilen belgeler",
+          "p1": "PDF belgesi, elektronik ortamda oluşturulup Kullanıcı'ya anında teslim edilen dijital içeriktir.",
+          "p2": "Belge oluşturulup Kullanıcı'ya teslim edildikten sonra, ilgili mevzuatın ve Paddle'ın İade Politikası'nın izin verdiği ölçüde, aynı belge için ücret iadesi yapılmaz."
+        },
+        "request": {
+          "title": "İade talebinin iletilmesi",
+          "p1": "İade talebi aşağıdaki yollardan biriyle iletilir.",
+          "i1": "Paddle'ın e-postayla gönderdiği makbuzda yer alan destek bağlantısı üzerinden.",
+          "i2": "paddle.net adresinde “Request refund” (iade talebi) seçeneği kullanılarak.",
+          "i3": "Ödeme tarihi ve ilgili sözleşme belirtilerek, aşağıdaki “İletişim” maddesinde yer alan e-posta adresine yazılarak.",
+          "p2": "Paddle'ın İade Politikası uyarınca onaylanan iade, mümkün olduğu ölçüde ödemenin yapıldığı yönteme ve onay tarihinden itibaren on dört gün içinde yapılır."
+        },
+        "consumerRights": {
+          "title": "Tüketici hakları",
+          "p1": "Bu politika, tüketici sıfatını haiz Kullanıcılar'ın ilgili mevzuattan doğan haklarını, özellikle cayma hakkını ve hiç ifa edilmeyen veya ayıplı ifa edilen hizmete ilişkin haklarını sınırlamaz."
+        },
+        "contact": {
+          "title": "İletişim",
+          "p1": "Bu politikaya ilişkin sorular ve iade talepleri için Şirket'in iletişim bilgileri aşağıdadır."
+        }
+      }
+    },
     "privacy": {
       "title": "Gizlilik Politikası",
       "metaDescription": "İşlenen kişisel veriler, işleme amaçları ve hukuki sebepler, yapay zekâ sağlayıcılarına aktarım, çerezler, saklama süreleri ve ilgili kişi hakları.",
@@ -1153,7 +1188,7 @@
         "transfers": {
           "title": "Verilerin saklandığı yer ve yurt dışına aktarım",
           "p1": "Hizmet'in veritabanı, kimlik doğrulama ve dosya depolama altyapısı, Avrupa Birliği (İrlanda) bölgesinde konumlandırılmış sunucularda barındırılır.",
-          "p2": "Yapay zekâ model sağlayıcılarına ve e-posta gönderim sağlayıcısına yapılan aktarımlar ile uygulama barındırma hizmetleri, verilerin Türkiye dışına aktarılması sonucunu doğurur.",
+          "p2": "Yapay zekâ model sağlayıcılarına, e-posta gönderim sağlayıcısına ve satın alımlarda ödeme sağlayıcısı Paddle'a yapılan aktarımlar ile uygulama barındırma hizmetleri, verilerin Türkiye dışına aktarılması sonucunu doğurur.",
           "p3": "Yurt dışına aktarım, 6698 sayılı Kanun'un 9. maddesi çerçevesinde, aktarımın hizmetin sunulması için zorunlu olduğu hâllerde ve uygun güvencelerin sağlanması kaydıyla gerçekleştirilir. Avrupa Birliği Genel Veri Koruma Tüzüğü bakımından aktarımlar, Tüzük'ün uluslararası aktarıma ilişkin hükümlerine dayanır."
         },
         "retention": {
@@ -1196,7 +1231,7 @@
         },
         "processors": {
           "title": "Hizmet sağlayıcılar",
-          "p1": "Hizmet'in sunulabilmesi için aşağıdaki hizmet sağlayıcılardan yararlanılır. Bu sağlayıcılar verileri yalnızca Şirket'in talimatları doğrultusunda ve kendilerine verilen amaçla sınırlı olarak işler.",
+          "p1": "Hizmet'in sunulabilmesi için aşağıdaki hizmet sağlayıcılardan yararlanılır. Paddle dışındaki sağlayıcılar verileri yalnızca Şirket'in talimatları doğrultusunda ve kendilerine verilen amaçla sınırlı olarak işler. Paddle, satın alma işleminin satıcısı olarak ödemeye ilişkin verileri kendi adına, ayrı bir veri sorumlusu sıfatıyla işler.",
           "r1Label": "Supabase",
           "r1Value": "Kimlik doğrulama, veritabanı ve dosya depolama. Altyapı Avrupa Birliği (İrlanda) bölgesindedir.",
           "r2Label": "Anthropic PBC",
@@ -1205,10 +1240,10 @@
           "r3Value": "Sözleşme taslağı üretimi ve risk kontrolü için büyük dil modeli çıkarımı.",
           "r4Label": "Uygulama barındırma sağlayıcısı",
           "r4Value": "Web uygulamasının çalıştırılması ve son kullanıcıya sunulması.",
-          "r5Label": "Ödeme sağlayıcısı",
-          "r5Value": "Çevrim içi ödeme alındığı hâllerde ödemenin tahsili. Kart bilgileri doğrudan ödeme sağlayıcısı tarafından işlenir; Şirket tarafından işlenmez ve saklanmaz.",
+          "r5Label": "Paddle.com Market Limited",
+          "r5Value": "Satın alımlarda kayıtlı satıcı (Merchant of Record): ödemenin tahsili, uygulanabilir vergiler ve fatura veya makbuzun düzenlenmesi. Birleşik Krallık'ta kuruludur; alıcının bulunduğu ülkeye göre satış Paddle.com Inc. (Amerika Birleşik Devletleri) veya Paddle.com (Canada) Ltd. (Kanada) tarafından yapılır. Satın alma sırasında adınız, e-posta adresiniz, fatura adresiniz veya ülkeniz ile kart numarası gibi ödeme aracı bilgileriniz doğrudan Paddle tarafından toplanır; ödeme aracı bilgileri Şirket tarafından işlenmez ve saklanmaz. Şirket, satın almanın hesabınızla eşleştirilebilmesi için e-posta adresinizi ve işlem tanımlayıcılarını Paddle ile paylaşabilir. Paddle bu verileri kendi gizlilik politikasına (paddle.com/legal/privacy) göre işler.",
           "r6Label": "Resend",
-          "r6Value": "İşlem e-postalarının gönderimi: hesap doğrulama ve parola sıfırlama e-postaları, ödeme bildirimi, e-postayla gönderilen paylaşım bağlantıları ve iletişim formu mesajları. Bu kapsamda alıcının e-posta adresi ve e-postanın içeriği işlenir.",
+          "r6Value": "İşlem e-postalarının gönderimi: hesap doğrulama ve parola sıfırlama e-postaları, satın alma sonrasında gönderilen PDF bildirimi, e-postayla gönderilen paylaşım bağlantıları ve iletişim formu mesajları. Bu kapsamda alıcının e-posta adresi ve e-postanın içeriği işlenir.",
           "p2": "PDF çıktıları dış bir hizmete gönderilmeden Şirket'in kendi sunucusunda oluşturulur. Arayüz yazı tipleri uygulama ile birlikte sunulur; sayfa görüntülenirken üçüncü taraf sunuculara istek gönderilmez.",
           "p3": "Sağlayıcı listesi değiştiğinde bu bölüm güncellenir."
         },

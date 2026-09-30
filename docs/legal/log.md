@@ -2,6 +2,105 @@
 
 Newest first.
 
+## 2026-09-30 (second run) — audit + drafting: site legal copy for Paddle as merchant of record
+
+Mode: `audit` plus drafting of site legal copy (not contract templates). The owner chose
+**Paddle** as the next payment provider; the integration is not wired (no checkout, the
+PDF route still answers 402), but the legal pages must name Paddle for its domain review.
+Deliverable: a JSON of final strings handed to the caller (scratchpad `paddle-copy.json`,
+31 keys per locale + 3 removals + the `legal.refunds` article schema). No message file,
+code, template or migration touched by this run.
+
+**Gates.** `check:templates` green; `check:i18n` green (1392 keys) before drafting. The
+JSON was self-checked for tr/en key parity, `{ownerName}`/`{tradeName}` arg parity, no
+tag characters, no guarantee wording, metaDescription 163/160 chars.
+
+**What was read at Paddle (all 2026-09-30, via WebFetch — a summarising fetch, so quotes
+are as returned, not a byte-for-byte read):**
+
+- Buyer Terms (`paddle.com/legal/buyer-terms`, same document served at
+  `/legal/checkout-buyer-terms`; last updated 31 March 2026): accepted "by completing a
+  Transaction"; "Paddle is an authorised reseller of Products for Suppliers, which means
+  you purchase the Product from Paddle"; entities by buyer location — Paddle.com Inc.
+  (US), Paddle.com (Canada) Ltd. (Canada), **Paddle.com Market Limited** (England and
+  Wales, no. 8172165; rest of world, so Turkey); "Charges" include applicable taxes;
+  transaction confirmation is e-mailed; refunds point to the Refund Policy.
+- Refund Policy (`paddle.com/legal/refund-policy`, last updated 31 March 2026): base rule
+  "Unless required by applicable law, all Transactions are non-refundable"; s. 2.3
+  **Turkey / Israel** — 14-day statutory right to withdraw from "some digital content and
+  service contracts", request within 14 days of the Transaction; discretionary refund if
+  requested within 14 days; request via the support link in the receipt or paddle.net
+  "Request refund"; refunds "using the same payment method where possible and within 14
+  days of approval".
+- Privacy notice (`paddle.com/legal/privacy`, updated 16 March 2026): the Paddle entities
+  are **controllers** of buyer data; collects billing address, payment method, card
+  details, IP/device, e-mail.
+- Help centre: as merchant of record Paddle calculates, charges and remits sales tax/VAT
+  and issues compliant invoices. Domain review: Terms, Refund Policy and Privacy Policy
+  reachable from navigation; the legal name (preferred for sole proprietors) in the Terms.
+
+**Findings.**
+
+1. **The express-consent basis is not confirmed for Turkish buyers.** The Buyer Terms'
+   "agreed during your Transaction to immediate supply" clause (s. 15) is written for
+   EU/EEA and UK consumers only, and the Refund Policy's "express consent to waive"
+   exception sits under s. 2.2 (EU/EEA/CH/UK), not under s. 2.3 (Turkey/Israel). The
+   owner's stated basis for "no refund once the PDF is delivered" therefore could not be
+   asserted. `legal.refunds.articles.deliveredDocuments.p2` asserts no consent and says
+   "to the extent the applicable legislation and Paddle's Refund Policy allow" — true
+   whether or not Paddle's checkout collects a waiver from a Turkish consumer. The
+   Turkish-law footing remains the MSY art. 15 exception for instantly delivered
+   intangible goods (substance verified 2026-09-29; not cited in the copy).
+2. **Paddle, not the Company, decides and pays refunds.** As reseller Paddle is the
+   seller; its s. 2.3 may lead it to refund a Turkish consumer inside 14 days even after
+   delivery. The copy cannot bind Paddle and does not pretend to. Operational consequence:
+   a refund of an already-spent credit is the unhandled case in `docs/open-items.md`
+   ("Refunds and chargebacks are not handled").
+3. **Full-refund case widened by one word**: "oluşturulmamış, oluşturulamamış veya …
+   teslim edilememiş" — paid but not yet generated is included, because nothing has been
+   delivered and a consumer's withdrawal right is then beyond doubt.
+4. **Terms art. 1** now names the individual in prose via `{ownerName}` / `{tradeName}`
+   and adds one sentence that "Şirket"/"Company" is a defined term only, not a statement
+   that a commercial company exists.
+5. **`plans.p1` kept unchanged** (USD denomination is coherent with a foreign merchant of
+   record). **`plans.p2` rewritten** around the credit deduction instead of "fee collected
+   at generation": true for purchased, hand-credited and exempt accounts, claims no
+   purchase is possible today. **`plans.p6`** names Paddle.com Market Limited and group
+   companies as "kayıtlı satıcı (Merchant of Record)" and "çevrim içi yeniden satıcı"
+   (Paddle's own "authorised reseller"); "Yetkili Satıcı" avoided — in Turkish commerce it
+   reads as an authorised dealer.
+6. **Privacy.** `processors.p1` carves Paddle out of "only on the Company's instructions"
+   and calls it a separate controller; `r5` names the entity, the US/Canada entities, the
+   data Paddle collects directly, and points to Paddle's privacy notice; `transfers.p2`
+   adds the payment provider; `r6Value` "ödeme bildirimi" → "satın alma sonrasında
+   gönderilen PDF bildirimi" (what `buildPdfReadyEmail` is). "Kart bilgileri … hiçbir
+   zaman ulaşmaz" still not used: Paddle's API exposes card type/last four to sellers, so
+   the copy says only that payment-instrument details are collected by Paddle and neither
+   processed nor stored by the Company — **the integration must not persist them**.
+7. **Not changed, revisit when the integration is wired:** `privacy.dataCategories.*` (no
+   purchase-record category: transaction id, amount, country as received from Paddle),
+   `privacy.purposes.i3`, `terms.plans.p3` ("trial credit may be granted" while signup
+   grants nothing — permissive, not untrue).
+
+**Unverified / needs a lawyer.**
+
+- Whether Paddle's checkout takes an express immediate-supply consent from a Turkish
+  consumer — not confirmed; wording does not depend on it.
+- An unofficial account (dev.to, one seller) reports Paddle's reviewers rejecting a refund
+  policy for "qualifiers" and asking for "unconditional refund terms matching our standard
+  policy". Paddle's own domain-review page states no content requirement. If the review
+  objects, the fallback is an unconditional 14-day refund (owner decision).
+- Applicability of the Turkish distance-contract rules when a foreign merchant of record
+  sells to a Turkish consumer, and who owes the pre-contract information — still open
+  (first raised 2026-09-29). Avukat teyidi gerekir.
+- Whether the published price is tax-inclusive towards Turkish consumers depends on how
+  the Paddle price is configured; the copy says only that Paddle calculates and collects
+  applicable taxes.
+
+**Citations.** No statute is newly cited in the drafted copy (the existing "ilgili
+mevzuat" register is kept). Paddle documents recorded in `statutes.md` under a new
+"Third-party terms relied on" section with today's check date.
+
 ## 2026-09-30 — audit: provider-neutral payment copy after Creem removal
 
 Mode: `audit`, scoped to the caller's proposed replacements for
