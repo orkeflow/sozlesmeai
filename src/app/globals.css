@@ -70,7 +70,7 @@
 
   /* --- Diğer noktasal renkler --- */
   --color-primary-disabled: #d6a0a0; /* birincil buton disabled (§10) */
-  --color-cta-muted: #f3d2d0; /* final CTA açıklama metni (§6.11) */
+  --color-cta-muted: #f3d2d0; /* final CTA açıklama metni (§6.10) */
   --color-admin-bg: #eceae7; /* admin ana arka planı (§9) */
 
   /* --- Tipografi (design.md §4) --- */
@@ -96,8 +96,8 @@
 
   /*
     22px — `page-title` (30px) ile `card-title` (17px) arasındaki basamak.
-    Bu aralık boştu ve `roadmap-section` / `about-view` / `style-guide`
-    onu `text-[1.375rem]` ham değeriyle dolduruyordu; artık adı var.
+    Bu aralık boştu ve `about-view` / `style-guide` onu `text-[1.375rem]`
+    ham değeriyle dolduruyordu; artık adı var.
   */
   --text-subsection: 1.375rem;
   --text-subsection--line-height: 1.3;

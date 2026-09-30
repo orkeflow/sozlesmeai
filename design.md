@@ -178,7 +178,7 @@ product flow: first the five steps are named, then they can be tried.
   A4 document on the right — so the demo teaches the screen the user will actually meet
 - **One red in view, and it is the "generate draft" button** inside the AI path (§3). The
   signup call below the workbench is `secondary`; a second red here would make the section
-  argue with the hero and with §6.9
+  argue with the hero and with §6.8
 - The output carries a brand watermark behind the text. It marks the document as a sample
   and it is the demo's only decorative use of the logo; the paid PDF never carries it
 - The section text must state that the output is representative — a written sample, not a
@@ -215,35 +215,7 @@ matters, because this is an entry path, not a feature.
 - Icon: `ink-900`
 - Featured card: `ink-950` background, `paper-50` text and small red highlight
 
-#### 6.8 What's next
-
-One feature the product does not have yet — sending a finished contract to a lawyer for
-review — is named here rather than in the menu. §7.1's rule is not bent by this: a feature
-that is not active never appears in the main navigation, and a nav item with nothing behind
-it is deleted rather than stubbed. A line on the marketing page promises nothing the user
-can click into and find empty. This is allowed only for work that is deferred; the
-signature features are cancelled, not deferred, and must never be written as "coming soon"
-anywhere. Petitions were named here until 2026-09-18 and are now cancelled in the same
-sense, so they are gone from this section rather than moved: a cancelled feature gets no
-"coming soon" line either.
-
-- Background: `paper-50`, with a `stone-200` border above and below. The band above (§6.7) is
-  `paper-100` and the band below (§6.9) is `paper-50`, so those two borders are what keep this
-  section from merging into either of its neighbours
-- Shorter vertical rhythm and a smaller heading than the sections around it. This one
-  describes what the product does **not** have, so it must not carry the weight of §6.7's
-  feature grid
-- **No cards, no red, no CTA.** Not cards, because not all content belongs inside one (§5);
-  not red, because red marks action and importance (§3) and there is nothing here to act on;
-  no CTA, because the page's single primary action belongs to §6.9
-- Each item: a line icon, the title, a neutral "coming soon" chip (`paper-100` surface,
-  `stone-200` border, `stone-600` text) and one line of body text
-- The copy stays narrow enough not to promise what is not owned: sending a contract to a
-  lawyer is not an undertaking to provide legal advice (§1: no legal guarantee claims)
-- The list is a single column, not a two-column grid: one item in a two-column grid reads
-  as a half-width card, which is exactly what the rule above forbids
-
-#### 6.9 Price
+#### 6.8 Price
 
 There is one price, and it covers every contract: whether it was drafted with AI or
 filled in from a ready template, the PDF costs the same and the same features are
@@ -269,13 +241,13 @@ the tiered packages dropped on 2026-09-10: nobody buys a tier.
 - One plain closing line stating when the charge happens — still the single most
   important sentence in the section, and still must not read as marketing
 
-#### 6.10 Trust Section
+#### 6.9 Trust Section
 
 - Background: `paper-50`
 - Trust messages: data control, version history, document archive, user confirmation
 - Red should only be used for critical emphasis. - Avoid claims such as legal guarantees or “completely error-free contract”.
 
-#### 6.11 Final CTA
+#### 6.10 Final CTA
 
 - Background: `brand-red-700` or `ink-950`
 

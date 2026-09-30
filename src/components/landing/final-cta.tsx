@@ -6,7 +6,7 @@ import { SectionHeading } from "@/components/landing/section-heading";
 import { Link } from "@/i18n/navigation";
 
 /**
- * design.md §6.11 — brand-red-700 zemin, paper-50 başlık,
+ * design.md §6.10 — brand-red-700 zemin, paper-50 başlık,
  * cta-muted açıklama, paper-50 zeminli / ink-950 metinli CTA.
  *
  * Başlık `SectionHeading`'in `tone="onBrand"` dalını kullanır. Burada eskiden

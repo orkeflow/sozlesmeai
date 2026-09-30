@@ -179,16 +179,6 @@
       }
     }
   },
-  "roadmap": {
-    "title": "What's next",
-    "description": "The product's next step. It is not available yet.",
-    "items": {
-      "lawyer": {
-        "title": "Send to a lawyer",
-        "body": "You will be able to send a contract you have approved straight to a lawyer for review. For now, sharing works by copying a link."
-      }
-    }
-  },
   "currency": {
     "approxTry": "≈ {amount} TL",
     "note": "Payment is charged in US dollars. The Turkish lira figure is approximate; the amount on your card depends on your bank’s rate."
@@ -1251,8 +1241,7 @@
       "viewAll": "View all",
       "loading": "Loading…"
     },
-    "notAvailableYet": "This feature is not available yet.",
-    "comingSoon": "Coming soon"
+    "notAvailableYet": "This feature is not available yet."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",

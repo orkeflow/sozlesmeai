@@ -39,9 +39,9 @@ const BOUNDARY_ITEMS = ["signature", "legalAdvice", "compliance"] as const;
  * başlıkları `SectionHeading` DEĞİL: onun `h2`si `lg:text-section` (40 px),
  * tam genişlik landing bantları için ayarlı ve okuma sütununun içinde aşırı
  * ağır kalıyor. Bunun yerine `text-subsection` (22 px) kullanılıyor: 30 px ile
- * 17 px arasındaki bu basamak eskiden boştu ve hem burada hem
- * `roadmap-section.tsx`te ham `text-[1.375rem]` ile doldurulmuştu; artık
- * globals.css'te adı olan bir token.
+ * 17 px arasındaki bu basamak eskiden boştu ve burada ham
+ * `text-[1.375rem]` ile doldurulmuştu; artık globals.css'te adı olan bir
+ * token.
  *
  * ÖZNE "BİZ" DEĞİL, ÜRÜN. "Hakkımızda" başlığı bir *biz* ima ediyor ama
  * arkasında duracak tüzel kişi yok: `legal.entity.*` alanlarının neredeyse
@@ -55,10 +55,10 @@ const BOUNDARY_ITEMS = ["signature", "legalAdvice", "compliance"] as const;
  * `pricing.tier.price`. İkinci bir kopya, bir migration'dan sonra arayüzün
  * yalan söyleyeceği yer olurdu; bunun yerine `/#pricing`e bağlanıyor.
  *
- * AVUKATA GÖNDERME BURADA GEÇMİYOR. Ertelenmiş tek özelliğin tek yüzeyi
- * `roadmap-section.tsx`; ikinci bir kopya iki metnin ayrışması demek olurdu.
- * "Yapmadıkları" bloğu da aynı sebeple gelecek zaman kullanmıyor: e-imza
- * ERTELENMİŞ değil İPTAL, dolayısıyla hiçbir yüzeyde "yakında" denmiyor.
+ * AVUKATA GÖNDERME BURADA GEÇMİYOR: 2026-09-30'da İPTAL edildi ve landing'deki
+ * "Sırada ne var" bölümü onunla birlikte silindi. "Yapmadıkları" bloğu da aynı
+ * sebeple gelecek zaman kullanmıyor: e-imza ERTELENMİŞ değil İPTAL,
+ * dolayısıyla hiçbir yüzeyde "yakında" denmiyor.
  *
  * KIRMIZI DAĞILIMI (design.md §3): sayfa gövdesindeki tek kırmızı, sınırlar
  * bloğunun sol çizgisi — CTA değil önem işareti, aynı kalıp `trust-section` ve

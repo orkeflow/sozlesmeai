@@ -12,9 +12,9 @@ const ITEMS = [
 ] as const;
 
 /**
- * design.md §6.10 — güven mesajları: veri kontrolü, sürüm geçmişi, belge
- * arşivi, kullanıcı onayı. Zemin paper-100: §6.10 paper-50 diyor ama bir
- * önceki bölüm (§6.9 fiyatlandırma) zaten paper-50; ikisi arka arkaya aynı
+ * design.md §6.9 — güven mesajları: veri kontrolü, sürüm geçmişi, belge
+ * arşivi, kullanıcı onayı. Zemin paper-100: §6.9 paper-50 diyor ama bir
+ * önceki bölüm (§6.8 fiyatlandırma) zaten paper-50; ikisi arka arkaya aynı
  * yüzeyde olunca bölümler tek bir bloğa erir. Alternasyon korunuyor.
  *
  * Hukuki garanti veya "tamamen hatasız sözleşme" iddiası YASAK; bunun yerine

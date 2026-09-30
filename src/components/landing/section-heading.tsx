@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  *  - `light`   → açık yüzey (paper-50 / paper-100)
  *  - `dark`    → ink-950 / ink-900 marka yüzeyi
  *  - `onBrand` → brand-red-700 kapanış bandı; açıklama cta-muted olmalı,
- *                stone-400 kırmızı üzerinde hem çamurlu hem §6.11 dışı.
+ *                stone-400 kırmızı üzerinde hem çamurlu hem §6.10 dışı.
  */
 export function SectionHeading({
   title,

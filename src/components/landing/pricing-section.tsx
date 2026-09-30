@@ -8,7 +8,7 @@ import { SectionHeading } from "@/components/landing/section-heading";
 import { approxTryFromUsdLabel } from "@/lib/payments/try-display";
 
 /**
- * design.md §6.9 — TEK KART (2026-09-20).
+ * design.md §6.8 — TEK KART (2026-09-20).
  *
  * Tarihçe üç dönüş yaptı ve hepsi burada yazılı olmalı: üç paket kartı →
  * "kullandıkça öde" tek kartı (20260910120000) → AI/şablon ikili kartı
@@ -58,7 +58,7 @@ export function PricingSection() {
       <Container>
         {/*
           Başlık ortalı: kartlar `mx-auto max-w-3xl` ile ortada duruyor
-          (design.md §6.9 "ortalı, ~48rem"), sola dayalı bir başlık onlarla
+          (design.md §6.8 "ortalı, ~48rem"), sola dayalı bir başlık onlarla
           hizasızdı — 1440px'te başlık x=112, kartlar x=337'den başlıyordu.
         */}
         <SectionHeading

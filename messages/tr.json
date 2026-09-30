@@ -179,16 +179,6 @@
       }
     }
   },
-  "roadmap": {
-    "title": "Sırada ne var",
-    "description": "Ürünün bir sonraki adımı. Henüz kullanılamıyor.",
-    "items": {
-      "lawyer": {
-        "title": "Avukata gönderme",
-        "body": "Onayladığın sözleşmeyi, incelemesi için doğrudan bir avukata iletebileceksin. Şu anda paylaşım yalnızca bağlantı kopyalayarak yapılıyor."
-      }
-    }
-  },
   "currency": {
     "approxTry": "≈ {amount} TL",
     "note": "Tahsilat ABD doları üzerinden yapılır. TL karşılığı yaklaşıktır; kartına yansıyan tutar bankanın kuruna göre değişir."
@@ -1251,8 +1241,7 @@
       "viewAll": "Tümünü gör",
       "loading": "Yükleniyor…"
     },
-    "notAvailableYet": "Bu özellik henüz aktif değil.",
-    "comingSoon": "Yakında"
+    "notAvailableYet": "Bu özellik henüz aktif değil."
   },
   "errors": {
     "generic": "Bir şeyler ters gitti. Tekrar dene.",
