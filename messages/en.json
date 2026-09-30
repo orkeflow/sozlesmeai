@@ -342,7 +342,7 @@
     },
     "whoOperates": {
       "title": "Who operates SözleşmeAI?",
-      "body": "SözleşmeAI is a software product independently developed and operated by {ownerName}. It is not a law firm and does not provide legal advice. Contact: destek@sozlesmeai.com"
+      "body": "SözleşmeAI is a software product independently developed and operated by {ownerName}. SözleşmeAI is not a law firm and does not provide legal advice services. Contact: destek@sozlesmeai.com"
     },
     "cta": {
       "title": "Try it yourself",
@@ -406,7 +406,7 @@
       "backToIndex": "Back to all articles"
     },
     "disclaimer": "This article is for general information only. It is not legal advice and does not guarantee any contract's validity. For questions specific to your situation, consult a legal professional.",
-    "infoBox": "This article is for general information only and is not legal advice.",
+    "infoBox": "This article is for general information only and is not legal advice. For your own situation, consult a legal professional.",
     "cta": {
       "demo": {
         "note": "For lease and service contracts you can try the live demo without an account and watch the draft take shape on an A4 document.",
@@ -428,7 +428,7 @@
       "commercialCta": "See how AI-assisted contract drafting works"
     },
     "disclaimer": "This guide is for general information only. It is not legal advice and does not guarantee any contract's validity. For questions specific to your situation, consult a legal professional.",
-    "infoBox": "This article is for general information only and is not legal advice.",
+    "infoBox": "This article is for general information only and is not legal advice. For your own situation, consult a legal professional.",
     "detail": {
       "faqTitle": "Frequently asked questions",
       "relatedTitle": "Related guides",
@@ -990,7 +990,7 @@
         "refunds": {
           "title": "Refund policy",
           "p1": "The conditions that apply to refund and withdrawal requests are set out in the Refund Policy, which forms an integral part of these Terms.",
-          "p2": "Once the PDF has been downloaded, no refund is made because of the digital content exception. The exceptions and details are set out in the Refund Policy."
+          "p2": "Once the PDF document has been generated and downloaded, no refund is made because of the digital content exception. The exceptions and details are set out in the Refund Policy."
         },
         "ip": {
           "title": "Intellectual property",
@@ -1091,7 +1091,8 @@
     "refunds": {
       "title": "Refund Policy",
       "metaDescription": "When the fee paid on SözleşmeAI is refunded, what applies once the PDF document has been delivered, and how to send a refund request through Paddle or by email.",
-      "intro": "Applies to {tradeName}, operated by {ownerName}. Last updated: 30 September 2026.",
+      "intro": "This Refund Policy applies to purchases made through {tradeName} (sozlesmeai.com), operated by {ownerName}.",
+      "lastUpdated": "Last updated: 30 September 2026",
       "articles": {
         "payment": {
           "title": "Payment and seller",

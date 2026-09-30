@@ -136,7 +136,7 @@ messages/{tr,en}.json                # ALL visible text
 - The refund policy is its own page (`/refunds`, `legal.refunds`); the Terms `refunds` article only points to it and keeps the `#refunds` anchor.
 - `legal.entity.*` is the single fill-in point for seller identity; `legalName` stays empty until a company exists — until then the individual seller is `ownerName`. Prose that names the seller uses `{ownerName}` / `{tradeName}` (supplied by `LegalDocument`), never a typed-in name.
 - No prices, team/"we", lawyer-review mention or future tense on these pages. No page speaks of credits or a balance: a payment is "one contract's first PDF" (owner's decision 2026-09-30). No response-time claim on `/contact`.
-- `/refunds` is the owner's 2026-09-30 text, read by `/lawyer`: its intro carries its own "last updated" date (the shared effective-date line is hidden there) and article 3 cites articles 4 and 7 **by number** — reordering `REFUNDS_ARTICLES` means rewriting that sentence. `/about` ends with a "who operates" section naming `{ownerName}`.
+- `/refunds` is the owner's 2026-09-30 text, read by `/lawyer`: its own "last updated" line (`legal.refunds.lastUpdated`) replaces the shared effective-date line and article 3 cites articles 4 and 7 **by number** — reordering `REFUNDS_ARTICLES` means rewriting that sentence. `/about` ends with a "who operates" section naming `{ownerName}`.
 - About/Contact are footer-only (navbar is four landing sections). A link with no page behind it is not added.
 - `TS2307 … .next/types` after moving a route is stale generated types, not a broken import.
 

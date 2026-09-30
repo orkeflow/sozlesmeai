@@ -342,7 +342,7 @@
     },
     "whoOperates": {
       "title": "SözleşmeAI'ı kim işletiyor?",
-      "body": "SözleşmeAI, {ownerName} tarafından bağımsız olarak geliştirilen ve işletilen bir yazılım ürünüdür. Hukuk bürosu değildir ve hukuki danışmanlık sunmaz. İletişim: destek@sozlesmeai.com"
+      "body": "SözleşmeAI, {ownerName} tarafından bağımsız olarak geliştirilen ve işletilen bir yazılım ürünüdür. SözleşmeAI bir hukuk bürosu değildir ve hukuki danışmanlık hizmeti sunmaz. İletişim: destek@sozlesmeai.com"
     },
     "cta": {
       "title": "Kendin dene",
@@ -406,7 +406,7 @@
       "backToIndex": "Tüm yazılara dön"
     },
     "disclaimer": "Bu yazı genel bilgilendirme amaçlıdır, hukuki danışmanlık değildir ve hiçbir sözleşmenin geçerliliğini garanti etmez. Somut durumuna özgü sorularda bir hukuk profesyoneline danışmanın önerilir.",
-    "infoBox": "Bu yazı genel bilgilendirme amaçlıdır, hukuki danışmanlık değildir.",
+    "infoBox": "Bu yazı genel bilgilendirme amaçlıdır ve hukuki danışmanlık değildir. Kendi durumunuz için bir hukuk profesyoneline danışın.",
     "cta": {
       "demo": {
         "note": "Kira ve hizmet sözleşmesi için hesap açmadan canlı demoyu deneyebilir, taslağın A4 belgede nasıl oluştuğunu görebilirsin.",
@@ -428,7 +428,7 @@
       "commercialCta": "Yapay zeka ile sözleşme hazırlamayı incele"
     },
     "disclaimer": "Bu rehber genel bilgilendirme amaçlıdır, hukuki danışmanlık değildir ve hiçbir sözleşmenin geçerliliğini garanti etmez. Somut durumuna özgü sorularda bir hukuk profesyoneline danışmanın önerilir.",
-    "infoBox": "Bu yazı genel bilgilendirme amaçlıdır, hukuki danışmanlık değildir.",
+    "infoBox": "Bu yazı genel bilgilendirme amaçlıdır ve hukuki danışmanlık değildir. Kendi durumunuz için bir hukuk profesyoneline danışın.",
     "detail": {
       "faqTitle": "Sık sorulan sorular",
       "relatedTitle": "İlgili rehberler",
@@ -990,7 +990,7 @@
         "refunds": {
           "title": "İade politikası",
           "p1": "İade ve cayma taleplerine ilişkin koşullar, bu Koşullar'ın ayrılmaz parçası olan İade Politikası'nda yer alır.",
-          "p2": "PDF indirildikten sonra dijital içerik istisnası nedeniyle iade yapılmaz. İstisnalar ve ayrıntılar İade Politikası'ndadır."
+          "p2": "PDF belgesi oluşturulup indirildikten sonra dijital içerik istisnası nedeniyle iade yapılmaz. İstisnalar ve ayrıntılar İade Politikası'ndadır."
         },
         "ip": {
           "title": "Fikri mülkiyet",
@@ -1091,7 +1091,8 @@
     "refunds": {
       "title": "İade Politikası",
       "metaDescription": "SözleşmeAI'da ödenen ücretin hangi hâllerde iade edildiği, PDF teslim edildikten sonraki durum ve iade talebinin Paddle veya e-posta ile nasıl iletileceği.",
-      "intro": "{ownerName} tarafından işletilen {tradeName} için geçerlidir. Son güncelleme: 30 Eylül 2026.",
+      "intro": "Bu İade Politikası, {ownerName} tarafından işletilen {tradeName} (sozlesmeai.com) üzerinden yapılan satın alımlar için geçerlidir.",
+      "lastUpdated": "Son güncelleme: 30 Eylül 2026",
       "articles": {
         "payment": {
           "title": "Ödeme ve satıcı",
