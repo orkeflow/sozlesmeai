@@ -55,10 +55,8 @@ const BOUNDARY_ITEMS = ["signature", "legalAdvice", "compliance"] as const;
  * `pricing.tier.price`. İkinci bir kopya, bir migration'dan sonra arayüzün
  * yalan söyleyeceği yer olurdu; bunun yerine `/#pricing`e bağlanıyor.
  *
- * AVUKATA GÖNDERME BURADA GEÇMİYOR: 2026-09-30'da İPTAL edildi ve landing'deki
- * "Sırada ne var" bölümü onunla birlikte silindi. "Yapmadıkları" bloğu da aynı
- * sebeple gelecek zaman kullanmıyor: e-imza ERTELENMİŞ değil İPTAL,
- * dolayısıyla hiçbir yüzeyde "yakında" denmiyor.
+ * "YAPMADIKLARI" BLOĞU GELECEK ZAMAN KULLANMIYOR: e-imza ERTELENMİŞ değil
+ * İPTAL, dolayısıyla hiçbir yüzeyde "yakında" denmiyor.
  *
  * KIRMIZI DAĞILIMI (design.md §3): sayfa gövdesindeki tek kırmızı, sınırlar
  * bloğunun sol çizgisi — CTA değil önem işareti, aynı kalıp `trust-section` ve

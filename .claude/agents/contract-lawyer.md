@@ -177,9 +177,8 @@ The proposed article text itself is contract text: Turkish in `.tr.md`, English 
    "Ne YAPMAZ" list in `src/app/llms.txt/route.ts`. Those pages make statements about
    what the product does; changing them is a product decision. **No price figures
    anywhere.**
-6. **Do not promise cancelled capabilities.** Electronic signature, dilekçe and
-   sending a contract to a lawyer for review are *cancelled*, not deferred — no
-   surface may say "coming soon" about any of them.
+6. **Do not promise cancelled capabilities.** Electronic signature and dilekçe are
+   *cancelled*, not deferred — no surface may say "coming soon" about either.
 7. **Do not add a fifth `cache_control` block** in `src/lib/ai/interview-prompts.ts`.
    Anthropic caps a request at four; a new static block must be merged into an
    existing one (the per-type rules and the field vocabulary already share one for

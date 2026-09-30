@@ -221,7 +221,7 @@ messages/{tr,en}.json                # ALL visible text
 ## Product principles
 - AI output is never shown as final; draft/review/approved are visually distinct; everything is editable.
 - Unknown information is never fabricated (FR-04). The risk check is not legal advice (FR-07).
-- **Cancelled, not deferred** (never "coming soon"): e-signature/signing flows, petitions (dilekçe), sending a contract to a lawyer for review (2026-09-30). The wet-ink signature block in the document stays.
+- **Cancelled, not deferred** (never "coming soon"): e-signature/signing flows, petitions (dilekçe). The wet-ink signature block in the document stays.
 - Deferred: advanced client portal (not in primary nav).
 - A nav item with nothing behind it is deleted, not stubbed.
 
