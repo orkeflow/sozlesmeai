@@ -24,7 +24,7 @@
     "titleLead": "Describe your contract,",
     "titleHighlight": "get a draft",
     "description": "Fill in a ready-made template for rentals, employment or NDAs, or describe what you need in your own words. Missing details get asked one at a time, and you end up with a draft you can edit.",
-    "primaryCta": "Try it free",
+    "primaryCta": "Start for free",
     "secondaryCta": "See how it works",
     "panel": {
       "title": "New contract",
@@ -200,7 +200,7 @@
         "f6": "PDF, archive and link sharing"
       }
     },
-    "cta": "Try it free",
+    "cta": "Start for free",
     "ctaNote": "Signing up, the interview, drafting, editing and the consistency check are free. You pay only when you download the PDF, and later PDFs of the same contract are free. You can also try the product in the demo above, without an account.",
     "paddleNote": "Payments are taken through Paddle. No refund is made once the PDF has been downloaded. A full refund is made in case of a technical error or a duplicate payment. <link>Refund Policy</link>"
   },
@@ -252,7 +252,7 @@
   "finalCta": {
     "title": "Prepare your first contract today",
     "description": "Describe what you need in a few sentences and continue with a draft you can edit.",
-    "cta": "Try it free",
+    "cta": "Start for free",
     "note": "A few minutes is enough to get started."
   },
   "footer": {

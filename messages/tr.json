@@ -24,7 +24,7 @@
     "titleLead": "Sözleşmeni anlat,",
     "titleHighlight": "taslağın hazır olsun",
     "description": "Kira, iş ve gizlilik gibi hazır şablonlardan birini doldur ya da ihtiyacını kendi cümlelerinle anlat. Eksikler tek tek sorulur, düzenleyebileceğin bir taslak çıkar.",
-    "primaryCta": "Ücretsiz dene",
+    "primaryCta": "Ücretsiz başla",
     "secondaryCta": "Nasıl çalıştığını gör",
     "panel": {
       "title": "Yeni sözleşme",
@@ -200,7 +200,7 @@
         "f6": "PDF, arşiv ve bağlantıyla paylaşım"
       }
     },
-    "cta": "Ücretsiz dene",
+    "cta": "Ücretsiz başla",
     "ctaNote": "Hesap açmak, görüşme, taslak, düzenleme ve tutarlılık kontrolü ücretsiz. Ödeme yalnızca PDF'i indirirken alınır ve aynı sözleşmenin sonraki PDF'leri ücretsizdir. Ürünü hesap açmadan yukarıdaki demoda da deneyebilirsin.",
     "paddleNote": "Ödemeler Paddle üzerinden alınır. PDF indirildikten sonra iade yapılmaz. Teknik hata veya mükerrer ödeme durumunda tam iade edilir. <link>İade Politikası</link>"
   },
@@ -252,7 +252,7 @@
   "finalCta": {
     "title": "İlk sözleşmeni bugün hazırla",
     "description": "İhtiyacını birkaç cümleyle anlat, düzenleyebileceğin bir taslakla devam et.",
-    "cta": "Ücretsiz dene",
+    "cta": "Ücretsiz başla",
     "note": "Başlamak için birkaç dakikan yeterli."
   },
   "footer": {
