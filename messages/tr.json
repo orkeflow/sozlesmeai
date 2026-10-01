@@ -417,7 +417,7 @@
           "title": "Tanımlar",
           "p1": "Bu metinde geçen kavramlar aşağıdaki anlamları taşır.",
           "i0": "İşletmeci: {tradeName}'ı bireysel olarak işleten {ownerName}.",
-          "i1": "Hizmet: İşletmeci tarafından çevrim içi olarak sunulan, yapay zekâ destekli sözleşme taslağı hazırlama ve düzenleme uygulaması.",
+          "i1": "Hizmet: İşletmeci tarafından çevrim içi olarak sunulan, şablon tabanlı ve yapay zekâ destekli belge oluşturma ve düzenleme yazılımı.",
           "i2": "Kullanıcı: Hizmet'te hesap oluşturan ve Hizmet'i kullanan gerçek veya tüzel kişi.",
           "i3": "Çalışma Alanı: Sözleşmelerin ve üyelerin tutulduğu, erişimi yetkilendirmeye bağlı çalışma birimi.",
           "i4": "Taslak: Kullanıcı'nın verdiği bilgiler doğrultusunda Hizmet aracılığıyla oluşturulan sözleşme metni.",

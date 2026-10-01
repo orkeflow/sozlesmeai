@@ -417,7 +417,7 @@
           "title": "Definitions",
           "p1": "The following terms are used throughout this document.",
           "i0": "Operator: {ownerName}, who operates {tradeName} as an individual.",
-          "i1": "Service: the online application provided by the Operator for preparing and editing contract drafts with the assistance of artificial intelligence.",
+          "i1": "Service: the template-based, AI-assisted document creation and editing software provided online by the Operator.",
           "i2": "User: the natural or legal person who creates an account on the Service and uses it.",
           "i3": "Workspace: the unit that holds contracts and members, and to which access is granted by authorisation.",
           "i4": "Draft: a contract text produced through the Service on the basis of the information the User provides.",
