@@ -1,9 +1,10 @@
 import "server-only";
 
 /**
- * Paddle yapılandırması (2026-09-30). Hiçbir değer MODÜL IMPORT'unda okunmaz,
- * yalnızca çağrıda: anahtarlar yokken uygulama açılabilmeli, yalnızca ödeme
- * adımı "şu an kullanılamıyor" demeli.
+ * Paddle yapılandırması (2026-09-30). Beş değişkenin varlığı ve sandbox/canlı
+ * önek tutarlılığı uygulama AÇILIRKEN doğrulanır (`env-check.ts`, 2026-10-01:
+ * eksik/karışık env'de dev/build/start başlamaz). Buradaki okuma çağrı anında
+ * ve ikinci bir güvence: yine de eksikse rota 503 döner.
  *
  * SDK KULLANILMIYOR. Sunucu tarafı iki iş yapıyor — bir işlem (transaction)
  * oluşturmak ve webhook imzasını doğrulamak; ikisi de birkaç satır `fetch` ve
@@ -35,12 +36,14 @@ function required(name: string): string {
 export type PaddleEnvironment = "sandbox" | "production";
 
 /**
- * `production` YALNIZCA açıkça yazıldığında seçilir. Varsayılanın sandbox
- * olması bilinçli: yanlış yapılandırılmış bir ortamın sessizce GERÇEK para
- * tahsil etmesindense, test modunda kalıp hiç tahsil etmemesi yeğdir.
+ * `PADDLE_ENV` birebir `sandbox` ya da `production` olmalı; varsayılan YOK
+ * (2026-10-01). Sessiz bir varsayılan, sandbox ve canlı anahtarların
+ * karışmasını gizlerdi.
  */
 export function paddleEnvironment(): PaddleEnvironment {
-  return process.env.PADDLE_ENV?.trim() === "production" ? "production" : "sandbox";
+  const value = process.env.PADDLE_ENV?.trim();
+  if (value === "sandbox" || value === "production") return value;
+  throw new PaddleConfigError("PADDLE_ENV sandbox ya da production olmalı");
 }
 
 export function paddleApiBaseUrl(): string {
@@ -80,6 +83,7 @@ export function paddlePriceId(): string {
 /** Checkout'un ihtiyaç duyduğu her şey tanımlı mı — ekranda erken karar için. */
 export function paddleCheckoutConfigured(): boolean {
   try {
+    paddleEnvironment();
     paddleApiKey();
     paddleClientToken();
     paddlePriceId();

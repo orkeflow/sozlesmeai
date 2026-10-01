@@ -75,8 +75,8 @@ export async function openPaddleCheckout(input: {
   if (!token) throw new Error("paddle_client_token");
   const paddle = await loadScript();
   if (!initialized) {
-    // PADDLE_ENV: sandbox → Environment.set("sandbox"); production → çağrı yok.
-    if (input.environment === "sandbox") paddle.Environment.set("sandbox");
+    // Ortam sunucunun PADDLE_ENV'inden gelir (checkout yanıtı); sabit değer yok.
+    paddle.Environment.set(input.environment);
     paddle.Initialize({
       token,
       eventCallback: (event) => currentHandler?.(event),

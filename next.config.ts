@@ -1,5 +1,10 @@
 import createNextIntlPlugin from "next-intl/plugin";
 import type { NextConfig } from "next";
+import { assertPaddleEnv } from "./src/lib/payments/paddle/env-check";
+
+// Fail fast: Paddle env eksik ya da sandbox/canlı önekleri karışıksa dev,
+// build ve start hiç başlamaz (bkz. env-check.ts). Hata yalnızca ad yazar.
+assertPaddleEnv();
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
