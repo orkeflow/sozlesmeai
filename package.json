@@ -10,7 +10,6 @@
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:templates": "node scripts/check-templates.mjs",
     "check:seo": "node scripts/check-seo.mjs",
-    "check:blog": "node scripts/check-blog.mjs",
     "check:email": "node scripts/check-email.mjs",
     "check:pdf": "node scripts/check-pdf.mjs",
     "test:e2e": "playwright test",

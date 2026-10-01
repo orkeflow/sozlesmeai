@@ -134,7 +134,10 @@ Arama için başlık uzatman gerekiyorsa `metaTitle`ı düzenle — `<h1>`i değ
 
 ## Ne zaman durup sormalısın
 
-- Yeni bir rota/sayfa türü gerekiyorsa (örn. rehber-blog bölümü) — bu bir ürün
-  kararı, SEO kararı değil.
+- Yeni bir rota/sayfa türü gerekiyorsa — bu bir ürün kararı, SEO kararı değil.
+- Rehber, blog ya da hukuki bilgi veren herhangi bir içerik sayfası açmak
+  YASAK (sahibin kararı, 2026-10-01: bu sayfalar kaldırıldı, geri gelmez).
+  Ürün "şablon tabanlı, yapay zekâ destekli belge editörü" olarak anlatılır;
+  "hukuk" kelimesi ana sayfada yalnızca footer'daki tek uyarıda geçer.
 - Bir kelime ancak ürünün yapmadığı bir şeyi ima ederek hedeflenebiliyorsa.
 - Düzeltme Vercel/Supabase yapılandırması gerektiriyorsa — uygula değil, raporla.

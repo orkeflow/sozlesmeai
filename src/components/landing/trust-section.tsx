@@ -17,8 +17,9 @@ const ITEMS = [
  * önceki bölüm (§6.8 fiyatlandırma) zaten paper-50; ikisi arka arkaya aynı
  * yüzeyde olunca bölümler tek bir bloğa erir. Alternasyon korunuyor.
  *
- * Hukuki garanti veya "tamamen hatasız sözleşme" iddiası YASAK; bunun yerine
- * sınırları açıkça yazan bir uyarı bloğu var (PRD §3 ve FR-07 ile uyumlu).
+ * Hukuki garanti veya "tamamen hatasız sözleşme" iddiası YASAK. Eskiden
+ * burada ayrı bir uyarı bloğu vardı; 2026-10-01'de kaldırıldı (sahibin kararı:
+ * ana sayfada tek uyarı, footer'daki `footer.disclaimer`).
  */
 export function TrustSection() {
   const t = useTranslations("trust");
@@ -43,16 +44,6 @@ export function TrustSection() {
               </p>
             </div>
           ))}
-        </div>
-
-        {/* Kritik vurgu — kırmızı burada dekorasyon değil, sınır işareti. */}
-        <div className="mt-8 rounded-[var(--radius)] border-l-2 border-brand-red-600 bg-paper-50 px-6 py-5">
-          <h3 className="text-card-title text-ink-950">
-            {t("disclaimerTitle")}
-          </h3>
-          <p className="mt-2 max-w-3xl text-helper leading-relaxed text-stone-600">
-            {t("disclaimer")}
-          </p>
         </div>
       </Container>
     </section>

@@ -24,39 +24,10 @@
  * `src/lib/seo/alternates.ts` ve `src/app/robots.ts` içindeki listeleri ELLE
  * AYNALAR — `check-pdf.mjs` Chromium bayraklarını nasıl aynalıyorsa öyle: düz
  * Node'dan `@/` takma adı ve `server-only` çözülmüyor.
- *
- * REHBER SLUG'LARI da elle aynalanıyor (`src/components/guides/guides.ts` →
- * `GUIDE_SLUGS`): yeni bir rehber eklenince bu liste de güncellenir.
  */
-import { readdirSync } from "node:fs";
 import { argv } from "node:process";
 
 const DEFAULT_URL = "https://sozlesmeai.com";
-
-/** `src/components/guides/guides.ts` → `GUIDE_SLUGS` ile elle aynı tutulur. */
-const GUIDE_SLUGS = [
-  "kira-sozlesmesinde-neler-olmali",
-  "belirli-sureli-is-sozlesmesi-ne-zaman-yazili-olmali",
-  "gizlilik-sozlesmesi-nda-nedir",
-  "serbest-calisan-hizmet-sozlesmesi-nasil-yapilir",
-  "arac-satis-sozlesmesi-noterde-mi-yapilmali",
-  // 2. parti (2026-09-28)
-  "tasinmaz-satis-vaadi-ile-satis-arasindaki-fark",
-  "is-sozlesmesinde-deneme-suresi-ne-kadar-olabilir",
-  "gizlilik-sozlesmesi-ihlali-cezai-sart-ne-olur",
-  "serbest-calisan-sozlesmesinde-fikri-mulkiyet-nasil-devredilir",
-  "sozlesmede-eksik-bilgi-bos-alan-ne-olur",
-];
-
-/**
- * Blog slug'ları ELLE AYNALANMIYOR: yazılar hafta içi her gün eklendiği için
- * dosya adlarından okunuyor (`src/content/blog/<slug>.json`, dosya adı = slug —
- * `check:blog` bunu zorunlu kılıyor). Not: canlı siteye karşı koşarken yerelde
- * henüz dağıtılmamış bir yazı 404 verir — beklenen bir kırmızı.
- */
-const BLOG_SLUGS = readdirSync(new URL("../src/content/blog/", import.meta.url))
-  .filter((name) => name.endsWith(".json"))
-  .map((name) => name.slice(0, -".json".length));
 
 /** Dizine girmesi BEKLENEN rotalar (locale öneki hariç). */
 const INDEXABLE_ROUTES = [
@@ -67,13 +38,6 @@ const INDEXABLE_ROUTES = [
   "/privacy",
   "/acceptable-use",
   "/refunds",
-  "/guides",
-  ...GUIDE_SLUGS.map((slug) => `/guides/${slug}`),
-  "/blog",
-  ...BLOG_SLUGS.map((slug) => `/blog/${slug}`),
-  // Ticari niyet sayfası (2026-09-28) — `src/lib/seo/alternates.ts`teki
-  // `STATIC_ROUTES` ile elle aynı tutulur.
-  "/yapay-zeka-ile-sozlesme-hazirlama",
 ];
 
 /** Dizine GİRMEMESİ gereken, oturum istemeden açılabilen örnek rotalar. */

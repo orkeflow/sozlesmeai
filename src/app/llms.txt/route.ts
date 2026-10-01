@@ -1,5 +1,4 @@
 import { siteOrigin } from "@/lib/site-url";
-import { BLOG_POSTS } from "@/lib/blog/posts";
 
 /**
  * `/llms.txt` — üretken arama motorlarına (ChatGPT, Perplexity, Claude)
@@ -24,29 +23,13 @@ import { BLOG_POSTS } from "@/lib/blog/posts";
 
 export const dynamic = "force-static";
 
-/**
- * Son blog yazıları — rehber listesinin aksine ELLE YAZILMIYOR: yazılar hafta
- * içi her gün bir rutinle ekleniyor ve her gün bu dosyaya da dokunmak, unutulan
- * bir satır demek olurdu. `BLOG_POSTS` zaten yeniden eskiye sıralı.
- */
-const LLMS_BLOG_LIMIT = 20;
-
-function blogSection(origin: string): string {
-  if (BLOG_POSTS.length === 0) return "";
-  const lines = BLOG_POSTS.slice(0, LLMS_BLOG_LIMIT).map(
-    (post) =>
-      `- [${post.content.tr.title}](${origin}/tr/blog/${post.slug}) (${post.publishedAt})`,
-  );
-  return `\n## Blog (son yazılar)\n\n${lines.join("\n")}\n`;
-}
-
 function body(origin: string): string {
   return `# SözleşmeAI
 
-> Sözleşme taslağı hazırlayan, Türkçe ve İngilizce çalışan bir web uygulaması.
-> Kullanıcı ihtiyacını kendi cümleleriyle anlatır ya da hazır bir şablonu
-> doldurur; eksik bilgiler sorulur, düzenlenebilir bir taslak üretilir ve PDF
-> olarak indirilir. Türk hukuku bağlamına göre yazılmıştır.
+> Şablon tabanlı, yapay zekâ destekli bir belge editörü; Türkçe ve İngilizce
+> çalışan bir web uygulaması. Kullanıcı hazır bir şablonu doldurur ya da
+> ihtiyacını kendi cümleleriyle anlatır; eksik bilgiler sorulur, düzenlenebilir
+> bir belge oluşturulur ve PDF olarak indirilir.
 
 Bağımsız bir üründür; yapay zekâ özellikleri Anthropic'in Claude dil modelleri
 üzerinde çalışır. Anthropic ile bağlantılı değildir.
@@ -57,7 +40,7 @@ Bağımsız bir üründür; yapay zekâ özellikleri Anthropic'in Claude dil mod
 - Yapılandırılmış görüşme: eksik bilgiyi sırayla sorar, aynı şeyi iki kez sormaz.
 - Bilmediği bilgiyi uydurmaz; eksik ve belirsiz alanları belgenin içinde açıkça
   işaretler.
-- Taslak üzerinde yapay zekâ ile düzenleme, madde önerisi ve tutarlılık
+- Belge üzerinde yapay zekâ ile düzenleme, madde önerisi ve tutarlılık
   kontrolü (taraf adı, tarih, ödeme takvimi uyumsuzlukları; hukuki görüş değildir).
 - Ekrandaki A4 önizleme ile indirilen PDF aynı belge modelinden beslenir.
 - Arşiv ve bağlantıyla paylaşım.
@@ -66,15 +49,13 @@ Bağımsız bir üründür; yapay zekâ özellikleri Anthropic'in Claude dil mod
 
 Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
 
-- Hukuki tavsiye vermez. Hiçbir çıktının geçerliliği, eksiksizliği veya hukuki
-  sonucu garanti edilmez; üretilen her belge gözden geçirilmek üzere bir
-  taslaktır.
+- Hukuki tavsiye, temsil veya inceleme sunmaz. İçerikler kullanıcı tarafından
+  oluşturulur ve kontrol edilir.
 - Elektronik imza YOKTUR ve planlanmamıştır. Ürünün işi PDF'te biter; belgenin
   altındaki imza bloğu ıslak imza içindir.
 - Dilekçe hazırlamaz.
-- Türk hukukunda resmî şekle tabi sözleşmeleri ÜRETMEZ, yalnızca bilgilendirir:
-  taşınmaz satışı tapu müdürlüğünde resmî senetle, araç satışı noterde, limited
-  şirket pay devri noterde, kefalette el yazısı şartı aranır.
+- Resmî bir makamda yapılması gereken işlemlerin (ör. tapu, noter) yerini
+  tutmaz.
 
 ## Sayfalar
 
@@ -83,13 +64,6 @@ Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
 - [Home (EN)](${origin}/en): aynı sayfanın İngilizcesi.
 - [Hakkında](${origin}/tr/about): ürünün hangi yaklaşımı seçtiği ve neyi
   bilerek yapmadığı.
-- [Rehber](${origin}/tr/guides): sözleşme türleri hakkında sık sorulan
-  sorulara kısa, doğrudan cevaplar.
-- [Blog](${origin}/tr/blog): sözleşmeler üzerine hafta içi yayımlanan, tek bir
-  soruya odaklanan yazılar. RSS: ${origin}/tr/blog/feed.xml
-- [Yapay zeka ile sözleşme hazırlama](${origin}/tr/yapay-zeka-ile-sozlesme-hazirlama):
-  ürünün nasıl çalıştığının tek sayfalık özeti — hazır şablonlar, şekil şartı
-  uyarısı, hesapsız demo.
 - [Fiyatlandırma](${origin}/tr#pricing): güncel fiyat yalnızca burada yazar.
 - [Kullanım koşulları](${origin}/tr/terms)
 - [İade politikası](${origin}/tr/refunds)
@@ -98,28 +72,12 @@ Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
 - [Gizlilik](${origin}/tr/privacy)
 - [İletişim](${origin}/tr/contact)
 
-## Rehber
-
-- [Kira sözleşmesinde neler olmalı, kaç nüsha?](${origin}/tr/guides/kira-sozlesmesinde-neler-olmali)
-- [Belirli süreli iş sözleşmesi ne zaman yazılı olmalı?](${origin}/tr/guides/belirli-sureli-is-sozlesmesi-ne-zaman-yazili-olmali)
-- [Gizlilik sözleşmesi (NDA) nedir, neler içerir?](${origin}/tr/guides/gizlilik-sozlesmesi-nda-nedir)
-- [Serbest çalışan hizmet sözleşmesi nasıl yapılır?](${origin}/tr/guides/serbest-calisan-hizmet-sozlesmesi-nasil-yapilir)
-- [Araç satış sözleşmesi noterde mi yapılmalı?](${origin}/tr/guides/arac-satis-sozlesmesi-noterde-mi-yapilmali):
-  hazır şablonu yoktur; noter şartını ve hiçbir metnin notere
-  gitmenin yerini tutmadığını anlatır.
-- [Taşınmaz satış vaadi ile satış sözleşmesi arasındaki fark](${origin}/tr/guides/tasinmaz-satis-vaadi-ile-satis-arasindaki-fark)
-- [İş sözleşmesinde deneme süresi ne kadar olabilir?](${origin}/tr/guides/is-sozlesmesinde-deneme-suresi-ne-kadar-olabilir)
-- [Gizlilik sözleşmesi (NDA) ihlal edilirse ne olur, cezai şart nedir?](${origin}/tr/guides/gizlilik-sozlesmesi-ihlali-cezai-sart-ne-olur)
-- [Serbest çalışan sözleşmesinde fikri mülkiyet nasıl devredilir?](${origin}/tr/guides/serbest-calisan-sozlesmesinde-fikri-mulkiyet-nasil-devredilir)
-- [Sözleşmede eksik bilgi ya da boş bırakılan alan olursa ne olur?](${origin}/tr/guides/sozlesmede-eksik-bilgi-bos-alan-ne-olur)
-${blogSection(origin)}
-
 ## Nasıl çalışır
 
 1. Kullanıcı ya hazır bir şablon seçer ya da ihtiyacını serbest metinle anlatır.
 2. Serbest metin yolunda yapılandırılmış bir görüşme eksik bilgileri toplar.
-3. Gerekli bilgiler tamamlandığında düzenlenebilir bir taslak üretilir.
-4. Kullanıcı taslağı düzenler, isterse tutarlılık kontrolü ve madde önerisi alır.
+3. Gerekli bilgiler tamamlandığında düzenlenebilir bir belge oluşturulur.
+4. Kullanıcı belgeyi düzenler, isterse tutarlılık kontrolü ve madde önerisi alır.
 5. Onaylanan belge PDF olarak indirilir ve arşivlenir.
 `;
 }

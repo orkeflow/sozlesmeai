@@ -45,7 +45,7 @@ npm run check:pdf # Chromium bu makinede/sunucuda PDF basabiliyor mu (uygulamaya
 npm run check:seo # canlı sitede robots/sitemap/canonical/hreflang/noindex/JSON-LD (yalnızca GET)
 npm run check:email # Resend anahtarı + alan adı doğrulaması (yalnızca GET, e-posta göndermez)
 
-npm run test:e2e # Playwright: 46 uçtan uca test (kendi dev sunucusunu 3100'de kaldırır)
+npm run test:e2e # Playwright: 38 uçtan uca test (kendi dev sunucusunu 3100'de kaldırır)
 npm run test:e2e:ui # aynı paket, Playwright UI modunda
 npm run test:e2e:report # son koşunun HTML raporu
 E2E_BASE_URL=https://sozlesmeai.com npm run test:e2e # aynı paketi canlı siteye karşı koş
@@ -128,7 +128,7 @@ messages/{tr,en}.json                # ALL visible text
 - Canonical uses `siteOrigin()`, never `getBaseUrl()`.
 - Structured data writes no new sentences — only message-file text; price parsed from the on-screen label.
 - `meta.*` is metadata-only; separate `metaTitle` where `title` is an `<h1>`.
-- Guides/blog make legal claims → `/lawyer` read; cite only `verified` rows of `docs/legal/statutes.md`. The daily SEO routine may only open `seo/daily-*` PRs.
+- **No guides, blog or any page giving legal information** — removed 2026-10-01 (owner), not to be reintroduced. Product copy says "template-based, AI-assisted document editor"; on the landing "hukuk" appears only in the footer line `footer.disclaimer`. The daily SEO routine may only open `seo/daily-*` PRs.
 - Banned: legal-guarantee wording, targeting **dilekçe** or **e-imza**, price figures, edits to `/terms`, `/privacy`, `/about` facts.
 
 ### Public pages — `(site)` group

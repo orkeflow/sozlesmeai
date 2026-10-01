@@ -124,6 +124,7 @@ export const TERMS_ARTICLES: readonly LegalArticle[] = [
     id: "nature",
     title: "legal.terms.articles.nature.title",
     blocks: [
+      { kind: "p", key: "legal.terms.articles.nature.p0" },
       { kind: "p", key: "legal.terms.articles.nature.p1" },
       { kind: "p", key: "legal.terms.articles.nature.p2" },
       { kind: "p", key: "legal.terms.articles.nature.p3" },

@@ -37,13 +37,10 @@ export function DemoSection() {
           <DemoWorkbench locale={locale} />
         </div>
 
-        <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
+        <div className="mt-8">
           <Button variant="secondary" size="lg" asChild>
             <Link href="/signup">{t("result.cta")}</Link>
           </Button>
-          <p className="max-w-xl text-helper leading-relaxed text-stone-600">
-            {t("result.disclaimer")}
-          </p>
         </div>
       </Container>
     </section>
