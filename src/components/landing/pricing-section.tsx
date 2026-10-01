@@ -6,7 +6,6 @@ import { Container } from "@/components/landing/container";
 import { Link } from "@/i18n/navigation";
 import { PricePreviewBadge } from "@/components/landing/price-preview-badge";
 import { SectionHeading } from "@/components/landing/section-heading";
-import { approxTryFromUsdLabel } from "@/lib/payments/try-display";
 
 /**
  * design.md §6.8 — TEK KART (2026-09-20).
@@ -35,25 +34,10 @@ const FEATURE_KEYS = [
   "tier.features.f2",
   "tier.features.f3",
   "tier.features.f4",
-  "tier.features.f5",
-  "tier.features.f6",
 ] as const;
 
 export function PricingSection() {
   const t = useTranslations("pricing");
-  /* Kök ad alanı, `pricing` içi değil: aynı cümle sözleşme ekranındaki PDF
-     ödeme penceresinde de geçiyor ve iki kopyadan biri güncellenmeyi
-     unutulurdu. */
-  const tc = useTranslations("currency");
-
-  /* TL rakamı hiçbir yere YAZILMIYOR, ekranda gösterilen dolar dizesinden
-     türetiliyor — fiyatın tek yeri mesaj dosyası, ikinci bir kopya
-     açılmıyor (bkz. lib/payments/try-display.ts).
-     Dize beklenen şekle uymazsa null döner ve satır HİÇ basılmaz. */
-  const approxTry = (priceLabel: string) => {
-    const amount = approxTryFromUsdLabel(priceLabel);
-    return amount === null ? null : tc("approxTry", { amount });
-  };
 
   return (
     <section id="pricing" className="bg-paper-50 py-20 sm:py-28">
@@ -83,14 +67,9 @@ export function PricingSection() {
             >
               <PricePreviewBadge />
               <span className="ml-1.5 text-helper font-normal text-stone-600">
-                {t("perContract")}
+                {t("perDocument")}
               </span>
             </p>
-            {approxTry(t("tier.price")) && (
-              <p className="mt-1.5 text-helper text-stone-600" data-numeric>
-                {approxTry(t("tier.price"))}
-              </p>
-            )}
 
             <p className="mt-3 text-helper leading-relaxed text-stone-600">{t("tier.tagline")}</p>
 
@@ -119,16 +98,6 @@ export function PricingSection() {
           <Button asChild>
             <Link href="/signup">{t("cta")}</Link>
           </Button>
-          <p className="mt-3 text-center text-helper leading-relaxed text-stone-600">
-            {t("ctaNote")}
-          </p>
-        </div>
-
-        <div className="mx-auto mt-6 max-w-3xl">
-          {/* Tahsilatın dolar olduğunu SÖYLEYEN cümle. Yukarıdaki TL rakamları
-              yaklaşık ve bunu açıkça yazmayan bir ekran, kartına farklı bir
-              tutar düşen kullanıcıya yalan söylemiş olurdu. */}
-          <p className="text-center text-helper leading-relaxed text-stone-600">{tc("note")}</p>
         </div>
       </Container>
     </section>

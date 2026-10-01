@@ -185,22 +185,19 @@
   "pricing": {
     "title": "Pricing",
     "description": "No subscription, no upfront payment. Prepare your contract for free and pay only for the contract whose PDF you download.",
-    "perContract": "/ contract",
+    "perDocument": "/ document",
     "tier": {
-      "name": "One contract",
+      "name": "Per document",
       "price": "$6.49",
-      "tagline": "Describe what you need or fill in a ready template — both routes cost the same and include the same features.",
+      "tagline": "Drafting and editing are free. You only pay when downloading the PDF; subsequent PDFs of the same document are free.",
       "features": {
-        "f1": "Draft a contract in plain language",
-        "f2": "Rental, employment, NDA and service templates",
-        "f3": "Missing details asked for and clearly flagged",
-        "f4": "AI editing and clause suggestions",
-        "f5": "Consistency check",
-        "f6": "PDF, archive and link sharing"
+        "f1": "Create from a template or by describing it",
+        "f2": "Missing details flagged",
+        "f3": "AI editing and consistency check",
+        "f4": "PDF, archive and link sharing"
       }
     },
     "cta": "Start for free",
-    "ctaNote": "Signing up, the interview, drafting, editing and the consistency check are free. You pay only when you download the PDF, and later PDFs of the same contract are free. You can also try the product in the demo above, without an account.",
     "paddleNote": "Payments are taken through Paddle. No refund is made once the PDF has been downloaded. A full refund is made in case of a technical error or a duplicate payment. <link>Refund policy</link>"
   },
   "trust": {

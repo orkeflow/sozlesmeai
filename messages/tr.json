@@ -185,22 +185,19 @@
   "pricing": {
     "title": "Fiyatlandırma",
     "description": "Abonelik yok, önceden ödeme yok. Sözleşmeni ücretsiz hazırlarsın; yalnızca PDF'ini indirdiğin sözleşme için ödersin.",
-    "perContract": "/ sözleşme",
+    "perDocument": "/ belge",
     "tier": {
-      "name": "Bir sözleşme",
+      "name": "Belge başına",
       "price": "$6.49",
-      "tagline": "İhtiyacını anlat ya da hazır bir şablonu doldur; iki yol da aynı ücrete tabi ve aynı özellikleri kapsıyor.",
+      "tagline": "Taslak hazırlama ve düzenleme ücretsizdir. Yalnızca PDF indirirken ödeme yaparsın; aynı belgenin sonraki PDF'leri ücretsizdir.",
       "features": {
-        "f1": "Doğal dille sözleşme hazırlama",
-        "f2": "Kira, iş, gizlilik ve hizmet şablonları",
-        "f3": "Eksik bilgilerin sorulması ve açıkça işaretlenmesi",
-        "f4": "AI ile düzenleme ve madde önerisi",
-        "f5": "Tutarlılık kontrolü",
-        "f6": "PDF, arşiv ve bağlantıyla paylaşım"
+        "f1": "Şablondan veya anlatarak oluştur",
+        "f2": "Eksik bilgiler işaretlenir",
+        "f3": "AI ile düzenleme ve tutarlılık kontrolü",
+        "f4": "PDF, arşiv ve bağlantıyla paylaşım"
       }
     },
     "cta": "Ücretsiz başla",
-    "ctaNote": "Hesap açmak, görüşme, taslak, düzenleme ve tutarlılık kontrolü ücretsiz. Ödeme yalnızca PDF'i indirirken alınır ve aynı sözleşmenin sonraki PDF'leri ücretsizdir. Ürünü hesap açmadan yukarıdaki demoda da deneyebilirsin.",
     "paddleNote": "Ödemeler Paddle üzerinden alınır. PDF indirildikten sonra iade yapılmaz. Teknik hata veya mükerrer ödeme durumunda tam iade edilir. <link>İade Politikası</link>"
   },
   "trust": {
