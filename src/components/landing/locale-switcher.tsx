@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { useTransition } from "react";
 
+import { setLocaleAction } from "@/actions/locale";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { cn, cnType } from "@/lib/utils";
@@ -28,7 +29,12 @@ export function LocaleSwitcher({ className }: { className?: string }) {
 
   function onSelect(next: AppLocale) {
     if (next === locale) return;
-    startTransition(() => {
+    startTransition(async () => {
+      // Giriş yapmış kullanıcının seçimi profile yazılır (ziyaretçide no-op;
+      // onun seçimini NEXT_LOCALE çerezi taşır). Önce kayıt, sonra geçiş:
+      // geçiş sırasında açılan sayfa kaydı görsün.
+      // Kayıt çağrısı ağda düşse bile dil değişimi durmaz.
+      await setLocaleAction(next).catch(() => undefined);
       // `params`, dinamik segmentli rotalarda pathname'i yeniden kurmak için gerekir.
       router.replace(
         // @ts-expect-error -- pathname ve params tipleri rota bazlı daralır.

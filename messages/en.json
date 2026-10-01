@@ -167,7 +167,7 @@
       },
       "riskCheck": {
         "title": "Consistency check",
-        "body": "Differences in party names, conflicting dates, payment schedules that do not add up and required fields left empty are flagged. This is a spelling and consistency check, not a legal assessment."
+        "body": "Differences in party names, conflicting dates, payment schedules that do not add up and required fields left empty are flagged. This is a consistency check, not a legal assessment."
       },
       "versions": {
         "title": "Version history",
@@ -202,7 +202,7 @@
     },
     "cta": "Start for free",
     "ctaNote": "Signing up, the interview, drafting, editing and the consistency check are free. You pay only when you download the PDF, and later PDFs of the same contract are free. You can also try the product in the demo above, without an account.",
-    "paddleNote": "Payments are taken through Paddle. No refund is made once the PDF has been downloaded. A full refund is made in case of a technical error or a duplicate payment. <link>Refund Policy</link>"
+    "paddleNote": "Payments are taken through Paddle. No refund is made once the PDF has been downloaded. A full refund is made in case of a technical error or a duplicate payment. <link>Refund policy</link>"
   },
   "trust": {
     "title": "Control stays with you",
@@ -1975,7 +1975,7 @@
         "errorBusy": "The server is generating another PDF right now. Try again in a few seconds; you have not been charged.",
         "errorPaymentUnavailable": "Payments cannot be taken right now, so the PDF cannot be downloaded. Your contract stays exactly as it is; you have not been charged.",
         "paymentPending": "Your payment was received. The PDF will be ready in a few seconds; press \"Download PDF\" again shortly.",
-        "consentLabel": "I agree that the PDF document will be generated and delivered immediately after payment. I understand that, because the digital content is delivered, I will lose my right of withdrawal. <link>Refund Policy</link>",
+        "consentLabel": "I agree that the PDF will be generated and delivered immediately after payment. I understand that I lose my right of withdrawal once the digital content is delivered. <link>Refund policy</link>",
         "proceedToPayment": "Continue to payment",
         "previewFreeNote": "You can preview your draft free of charge before paying.",
         "opensInNewTab": "(opens in a new tab)"

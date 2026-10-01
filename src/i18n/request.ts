@@ -13,6 +13,9 @@ export default getRequestConfig(async ({ requestLocale }) => {
 
   return {
     locale,
+    // Panodaki tarihler next-intl biçimlendiricisiyle basılıyor; saat dilimi
+    // sabit değilse sunucu (UTC) ile tarayıcı farklı gün basabilir.
+    timeZone: "Europe/Istanbul",
     messages: (await import(`../../messages/${locale}.json`)).default,
   };
 });

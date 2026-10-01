@@ -1,5 +1,5 @@
 import { Archive } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { archiveContractAction } from "@/actions/contracts";
 import { isContractTypeCode } from "@/lib/contracts/interview/codes";
@@ -34,6 +34,7 @@ function ContractsTable({ contracts, canArchive }: { contracts: ContractRow[]; c
   const tStatus = useTranslations("dashboard.status");
   const tTypes = useTranslations("dashboard.newContract.types");
   const tActions = useTranslations("dashboard.contracts.actions");
+  const format = useFormatter();
 
   return (
     <Table>
@@ -63,7 +64,7 @@ function ContractsTable({ contracts, canArchive }: { contracts: ContractRow[]; c
             </TableCell>
             <TableCell data-numeric>
               <time dateTime={contract.updated_at}>
-                {new Date(contract.updated_at).toLocaleDateString()}
+                {format.dateTime(new Date(contract.updated_at), { dateStyle: "medium" })}
               </time>
             </TableCell>
             <TableCell>

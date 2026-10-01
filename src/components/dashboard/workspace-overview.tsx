@@ -1,4 +1,4 @@
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ContractsTable } from "@/components/dashboard/contracts-table";
@@ -50,6 +50,7 @@ function WorkspaceOverview({
   const tEmptyContracts = useTranslations("dashboard.empty.contracts");
   const tEmptyActivity = useTranslations("dashboard.empty.activity");
   const tEmptyMembers = useTranslations("dashboard.empty.members");
+  const format = useFormatter();
 
   return (
     <div className="space-y-6">
@@ -108,7 +109,7 @@ function WorkspaceOverview({
                       <span>
                         {tActivity(`kinds.${item.kind}`, { name: item.actorName })}
                         <time dateTime={item.createdAt} className="ml-2 text-helper text-stone-600">
-                          {new Date(item.createdAt).toLocaleDateString()}
+                          {format.dateTime(new Date(item.createdAt), { dateStyle: "medium" })}
                         </time>
                       </span>
                     </li>
@@ -140,7 +141,7 @@ function WorkspaceOverview({
                         </p>
                         <p className="text-helper text-stone-600">
                           {tTeam("memberSince", {
-                            date: new Date(member.createdAt).toLocaleDateString(),
+                            date: format.dateTime(new Date(member.createdAt), { dateStyle: "medium" }),
                           })}
                         </p>
                       </div>
