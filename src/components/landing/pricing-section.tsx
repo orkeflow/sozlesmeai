@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/landing/container";
 import { Link } from "@/i18n/navigation";
+import { PricePreviewBadge } from "@/components/landing/price-preview-badge";
 import { SectionHeading } from "@/components/landing/section-heading";
 import { approxTryFromUsdLabel } from "@/lib/payments/try-display";
 
@@ -80,7 +81,7 @@ export function PricingSection() {
               className="mt-5 font-heading text-[2rem] font-bold leading-none tracking-tight text-ink-950"
               data-numeric
             >
-              {t("tier.price")}
+              <PricePreviewBadge />
               <span className="ml-1.5 text-helper font-normal text-stone-600">
                 {t("perContract")}
               </span>

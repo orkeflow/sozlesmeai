@@ -1450,6 +1450,8 @@
         "errorBusy": "Sunucu şu anda başka bir PDF üretiyor. Birkaç saniye sonra tekrar dene; ücret alınmadı.",
         "errorPaymentUnavailable": "Şu anda ödeme alınamıyor, bu yüzden PDF indirilemiyor. Sözleşmen olduğu gibi duruyor; senden ücret alınmadı.",
         "paymentPending": "Ödemen alındı. PDF birkaç saniye içinde hazır olacak; birazdan \"PDF indir\"e yeniden bas.",
+        "verifyingPayment": "Ödemen doğrulanıyor…",
+        "priceUnavailable": "Fiyat şu anda alınamıyor.",
         "consentLabel": "PDF belgesinin ödemeden hemen sonra oluşturulup teslim edilmesini onaylıyorum. Dijital içerik teslim edildiği için cayma hakkımı kaybedeceğimi biliyorum. <link>İade Politikası</link>",
         "proceedToPayment": "Ödemeye geç",
         "previewFreeNote": "Ödemeden önce taslağınızı ücretsiz önizleyebilirsiniz.",

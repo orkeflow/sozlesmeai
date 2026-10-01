@@ -21,10 +21,15 @@ type PaddleGlobal = {
     open: (options: {
       transactionId: string;
       customer?: { email: string };
-      settings?: { displayMode?: "overlay"; locale?: string };
+      settings?: { displayMode?: "overlay"; locale?: string; variant?: "one-page" | "multi-page" | "express" };
     }) => void;
     close: () => void;
   };
+  /** Paddle.js'in kendi yanıtı camelCase — REST `/pricing-preview`in snake_case'inden FARKLI. */
+  PricePreview: (request: {
+    items: { priceId: string; quantity: number }[];
+    address?: { countryCode: string };
+  }) => Promise<{ data: { details: { lineItems: { formattedTotals: { total: string } }[] } } }>;
 };
 
 declare global {
@@ -56,6 +61,29 @@ function loadScript(): Promise<PaddleGlobal> {
 export type CheckoutOutcome = "completed" | "closed";
 
 /**
+ * Betiği yükler ve `Initialize`i (sayfa başına YALNIZCA BİR KEZ) çağırır.
+ * Hem `openPaddleCheckout` hem `previewPdfPrice` bunu paylaşır — bir ziyaretçi
+ * önce fiyatı görüp sonra ödemeye geçerse betik ikinci kez yüklenmez/initialize
+ * edilmez.
+ */
+async function ensurePaddleReady(environment: "sandbox" | "production"): Promise<PaddleGlobal> {
+  // Build anında gömülür (NEXT_PUBLIC_); tanımsızsa ödeme/fiyat açılmaz.
+  const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN;
+  if (!token) throw new Error("paddle_client_token");
+  const paddle = await loadScript();
+  if (!initialized) {
+    // Ortam sunucudan gelir (checkout yanıtı ya da sayfa prop'u); sabit değer yok.
+    paddle.Environment.set(environment);
+    paddle.Initialize({
+      token,
+      eventCallback: (event) => currentHandler?.(event),
+    });
+    initialized = true;
+  }
+  return paddle;
+}
+
+/**
  * Sunucunun oluşturduğu işlemi overlay'de açar. Kullanıcı ödemeyi bitirirse
  * `completed`, pencereyi kapatırsa `closed` ile çözülür. Betik yüklenemezse
  * ya da client-side token build'e girmemişse fırlatır — çağıran "ödeme şu an
@@ -70,19 +98,7 @@ export async function openPaddleCheckout(input: {
   locale: string;
   customerEmail: string | null;
 }): Promise<CheckoutOutcome> {
-  // Build anında gömülür (NEXT_PUBLIC_); tanımsızsa ödeme açılmaz.
-  const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN;
-  if (!token) throw new Error("paddle_client_token");
-  const paddle = await loadScript();
-  if (!initialized) {
-    // Ortam sunucunun PADDLE_ENV'inden gelir (checkout yanıtı); sabit değer yok.
-    paddle.Environment.set(input.environment);
-    paddle.Initialize({
-      token,
-      eventCallback: (event) => currentHandler?.(event),
-    });
-    initialized = true;
-  }
+  const paddle = await ensurePaddleReady(input.environment);
 
   return new Promise<CheckoutOutcome>((resolve) => {
     let completed = false;
@@ -102,7 +118,34 @@ export async function openPaddleCheckout(input: {
     paddle.Checkout.open({
       transactionId: input.transactionId,
       ...(input.customerEmail ? { customer: { email: input.customerEmail } } : {}),
-      settings: { displayMode: "overlay", locale: input.locale },
+      settings: { displayMode: "overlay", locale: input.locale, variant: "one-page" },
     });
   });
+}
+
+/**
+ * Ödeme adımındaki fiyat etiketi — gerçek `Paddle.PricePreview()` çağrısı,
+ * tarayıcıda. Checkout zaten bu betiği yükleyecek; burada ayrı bir şey
+ * yüklenmiyor. Kimlik VE ortam sunucuda okunup PROP olarak buraya gelir (bkz.
+ * contract sayfası → `pdfPricingContext()`) — public bir env değişkeni YOK.
+ *
+ * Hiçbir zaman fırlatmaz: yapılandırma eksik, betik yüklenemedi, ya da Paddle
+ * hata döndü — hepsi `null`, çağıran "—" gösterip düğmeyi kapalı tutar.
+ */
+export async function previewPdfPrice(input: {
+  priceId: string;
+  environment: "sandbox" | "production";
+  countryCode?: string;
+}): Promise<string | null> {
+  try {
+    const paddle = await ensurePaddleReady(input.environment);
+    const result = await paddle.PricePreview({
+      items: [{ priceId: input.priceId, quantity: 1 }],
+      ...(input.countryCode ? { address: { countryCode: input.countryCode } } : {}),
+    });
+    const total = result.data?.details?.lineItems?.[0]?.formattedTotals?.total;
+    return typeof total === "string" && total.length > 0 ? total : null;
+  } catch {
+    return null;
+  }
 }

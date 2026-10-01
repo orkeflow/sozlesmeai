@@ -5,7 +5,13 @@ import { useTranslations } from "next-intl";
 
 import { saveManualSectionsAction, approveContractAction, applySuggestionAction } from "@/actions/contracts";
 import { ChatPanel, type ChatErrorKind, type ChatMessage } from "@/components/contracts/chat-panel";
-import { DraftPanel, type Finding, type PdfErrorKind, type VersionEntry } from "@/components/contracts/draft-panel";
+import {
+  DraftPanel,
+  type Finding,
+  type PaddlePricing,
+  type PdfErrorKind,
+  type VersionEntry,
+} from "@/components/contracts/draft-panel";
 import { SharePanel, type ShareEntry } from "@/components/contracts/share-panel";
 import type { Suggestion } from "@/components/contracts/suggestion-panel";
 import type { ContractSection } from "@/lib/contracts/schema";
@@ -80,6 +86,7 @@ function ContractWorkspace({
   initialShares,
   initialFormRequirement,
   pdfFree,
+  paddlePricing,
 }: {
   contractId: string;
   contractTitle: string;
@@ -97,6 +104,8 @@ function ContractWorkspace({
    * hesap). Yalnızca onay diyaloğundaki ücret cümlesini seçer; kapı sunucuda.
    */
   pdfFree: boolean;
+  /** Ödeme adımının fiyat önizlemesi için sunucuda okunan bağlam; bkz. page.tsx. */
+  paddlePricing: PaddlePricing | null;
 }) {
   const tChat = useTranslations("dashboard.contractScreen.chat");
   const tDraft = useTranslations("dashboard.contractScreen.draft");
@@ -155,6 +164,8 @@ function ContractWorkspace({
   const [pdfError, setPdfError] = React.useState<PdfErrorKind>(null);
   /** 402'den sonra açılan ödeme öncesi onay adımı (bkz. handleDownloadPdf). */
   const [paymentConsentOpen, setPaymentConsentOpen] = React.useState(false);
+  /** Overlay "tamamlandı" dedi, webhook/PDF yoklanıyor — ayrı metin için (bkz. handleProceedToPayment). */
+  const [verifyingPayment, setVerifyingPayment] = React.useState(false);
 
   const latestSections = versions[0]?.sections ?? [];
   const viewingVersion = versions.find((v) => v.id === viewingVersionId) ?? null;
@@ -485,6 +496,7 @@ function ContractWorkspace({
       }
       if (outcome !== "completed") return;
 
+      setVerifyingPayment(true);
       for (let attempt = 0; attempt < PAYMENT_CONFIRM_ATTEMPTS; attempt++) {
         const result = await requestPdf();
         if (result === "ok") return;
@@ -497,6 +509,7 @@ function ContractWorkspace({
       setPdfError("paymentPending");
     } finally {
       setDownloadingPdf(false);
+      setVerifyingPayment(false);
     }
   };
 
@@ -577,6 +590,8 @@ function ContractWorkspace({
           pdfError={pdfError}
           paymentConsentOpen={paymentConsentOpen}
           onProceedToPayment={handleProceedToPayment}
+          paddlePricing={paddlePricing}
+          verifyingPayment={verifyingPayment}
         />
       </div>
     </div>

@@ -93,3 +93,19 @@ export function paddleCheckoutConfigured(): boolean {
     throw error;
   }
 }
+
+/**
+ * Ödeme adımındaki fiyat önizlemesi için sunucuda okunup istemci bileşenine
+ * PROP olarak geçirilen iki değer. Kimlik (`PADDLE_PRICE_ID_PDF`) gizli
+ * değil — Paddle zaten checkout ekranında aynı kimliği gösterir — ama yine de
+ * `NEXT_PUBLIC_` yapılmıyor: tek kopya burada kalsın diye render anında
+ * okunup o sayfanın HTML'ine geçiyor, build'e gömülmüyor.
+ */
+export function pdfPricingContext(): { priceId: string; environment: PaddleEnvironment } | null {
+  try {
+    return { priceId: paddlePriceId(), environment: paddleEnvironment() };
+  } catch (error) {
+    if (error instanceof PaddleConfigError) return null;
+    throw error;
+  }
+}

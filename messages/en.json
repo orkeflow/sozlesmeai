@@ -1450,6 +1450,8 @@
         "errorBusy": "The server is generating another PDF right now. Try again in a few seconds; you have not been charged.",
         "errorPaymentUnavailable": "Payments cannot be taken right now, so the PDF cannot be downloaded. Your contract stays exactly as it is; you have not been charged.",
         "paymentPending": "Your payment was received. The PDF will be ready in a few seconds; press \"Download PDF\" again shortly.",
+        "verifyingPayment": "Verifying your payment…",
+        "priceUnavailable": "Price unavailable right now.",
         "consentLabel": "I agree that the PDF will be generated and delivered immediately after payment. I understand that I lose my right of withdrawal once the digital content is delivered. <link>Refund policy</link>",
         "proceedToPayment": "Continue to payment",
         "previewFreeNote": "You can preview your draft free of charge before paying.",
