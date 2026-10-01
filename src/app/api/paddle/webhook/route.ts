@@ -14,7 +14,9 @@ import { EmailConfigError } from "@/lib/email/config";
 import { sendEmail } from "@/lib/email/send";
 import { buildPdfReadyEmail } from "@/lib/email/templates";
 import { logAppError } from "@/lib/dev/error-log";
+import { clientIp } from "@/lib/request-ip";
 import { PaddleConfigError, paddlePriceId, paddleWebhookSecret } from "@/lib/payments/paddle/config";
+import { ipv4InCidrs, paddleWebhookCidrs } from "@/lib/payments/paddle/ip-allowlist";
 import {
   adjustmentRevokesPayment,
   paddleCustomDataSchema,
@@ -33,6 +35,8 @@ export const maxDuration = 60;
  * hak açmaz).
  *
  * Yanıt kodları Paddle'ın yeniden deneme davranışına göre seçilir:
+ *   403 — istek Paddle'ın IP listesinden gelmiyor (`GET /ips`, ortama göre;
+ *         bkz. ip-allowlist.ts). Gövde okunmaz, hiçbir şey yazılmaz.
  *   401 — imza yok ya da tutmadı. Hiçbir şey yazılmaz.
  *   400 — imza geçerli ama gövde bozuk. Hiçbir şey yazılmaz.
  *   200 — ilgilenmediğimiz olay, ya da işlendi. 4xx dönmek Paddle'ı boşuna
@@ -40,7 +44,8 @@ export const maxDuration = 60;
  *   500 — para alındı ama sözleşmeye yazılamadı. Paddle'ın tekrar denemesini
  *         İSTİYORUZ; eksik bir env eklenip dağıtılırsa ödeme kendi kendini
  *         tamamlar.
- *   503 — webhook sırrı tanımlı değil (kurulum eksiği).
+ *   503 — webhook sırrı tanımlı değil (kurulum eksiği), ya da Paddle'ın IP
+ *         listesi alınamadı (Paddle tekrar dener; ödeme kaybolmaz).
  *
  * İdempotency iki katmanlı:
  *   - olay: `paddle_webhook_events.event_id`. Başarıyla işlenen olay kaydedilir;
@@ -60,6 +65,19 @@ export async function POST(request: Request) {
       return Response.json({ error: "unavailable" }, { status: 503 });
     }
     throw error;
+  }
+
+  let cidrs: string[];
+  try {
+    cidrs = await paddleWebhookCidrs();
+  } catch (error) {
+    logAppError("paddle/webhook: IP listesi alınamadı", error instanceof Error ? error.message : String(error));
+    return Response.json({ error: "unavailable" }, { status: 503 });
+  }
+  const ip = clientIp(request.headers);
+  if (!ip || !ipv4InCidrs(ip, cidrs)) {
+    logAppError("paddle/webhook", "IP Paddle listesinde değil", { ip });
+    return Response.json({ error: "forbidden" }, { status: 403 });
   }
 
   const rawBody = await request.text();

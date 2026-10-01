@@ -8,6 +8,7 @@ import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
 import { logAppError } from "@/lib/dev/error-log";
+import { clientIp } from "@/lib/request-ip";
 import { isValidEmail, type FieldErrors } from "@/lib/validation";
 import { EmailConfigError } from "@/lib/email/config";
 import { sendEmail } from "@/lib/email/send";
@@ -64,11 +65,7 @@ export async function sendContactAction(
 
   if (honeypot.length > 0) return { success: true };
 
-  const requestHeaders = await headers();
-  const ip =
-    requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    requestHeaders.get("x-real-ip")?.trim() ||
-    "unknown";
+  const ip = clientIp(await headers()) ?? "unknown";
 
   const supabase = await createClient();
   const { data: allowed, error: quotaError } = await supabase.rpc("claim_email_send", {
