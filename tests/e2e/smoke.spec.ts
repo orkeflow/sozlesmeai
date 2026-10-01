@@ -71,7 +71,7 @@ test.describe("Açık yüzey", () => {
 
   test("iade politikası satıcıyı ve tarihi başlığın altında söylüyor", async ({ page }) => {
     await page.goto("/tr/refunds");
-    await expect(page.getByText("Son güncelleme: 30 Eylül 2026", { exact: true })).toBeVisible();
+    await expect(page.getByText("Son güncelleme: 1 Ekim 2026", { exact: true })).toBeVisible();
     await expect(
       page.getByText(
         "Bu İade Politikası, Seccat Buğra Aygün tarafından işletilen SözleşmeAI (sozlesmeai.com) üzerinden yapılan satın alımlar için geçerlidir.",

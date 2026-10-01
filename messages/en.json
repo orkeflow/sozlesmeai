@@ -382,7 +382,7 @@
     "backHome": "Back to home",
     "tocTitle": "Contents",
     "effectiveDateLabel": "Effective date",
-    "effectiveDate": "30 September 2026",
+    "effectiveDate": "1 October 2026",
     "entity": {
       "ownerNameLabel": "Name",
       "ownerName": "Seccat Buğra Aygün",
@@ -406,17 +406,18 @@
     "terms": {
       "title": "Terms of Use",
       "metaDescription": "Scope of the service, account use, fee rules, responsibility for generated content, and termination.",
-      "intro": "These Terms of Use govern the relationship between the User who registers for the Service and the Company. They set out how the account may be used, what the generated contract drafts are and are not, and what each party is responsible for.",
+      "intro": "These Terms of Use govern the relationship between the User who registers for the Service and the Operator. They set out how the account may be used, what the generated contract drafts are and are not, and what each party is responsible for.",
       "articles": {
         "parties": {
           "title": "Parties and subject matter",
-          "p1": "These Terms of Use are concluded between {ownerName}, a natural person who provides the Service under the name {tradeName} (the “Company”), and the natural or legal person who creates an account on the Service (the “User”). “Company” is used in this text as a defined term only; it does not mean that a commercial company exists. The details of the business are set out below.",
+          "p1": "These Terms of Use are concluded between {ownerName}, a natural person who provides the Service under the name {tradeName} (the “Operator”), and the natural or legal person who creates an account on the Service (the “User”). “Operator” is used in this text as a defined term only; it does not mean that a commercial company exists. The details of the business are set out below.",
           "p2": "By ticking the consent boxes during registration, the User confirms having read and accepted these Terms in full. Anyone who does not accept them should not use the Service."
         },
         "definitions": {
           "title": "Definitions",
           "p1": "The following terms are used throughout this document.",
-          "i1": "Service: the online application provided by the Company for preparing and editing contract drafts with the assistance of artificial intelligence.",
+          "i0": "Operator: {ownerName}, who operates {tradeName} as an individual.",
+          "i1": "Service: the online application provided by the Operator for preparing and editing contract drafts with the assistance of artificial intelligence.",
           "i2": "User: the natural or legal person who creates an account on the Service and uses it.",
           "i3": "Workspace: the unit that holds contracts and members, and to which access is granted by authorisation.",
           "i4": "Draft: a contract text produced through the Service on the basis of the information the User provides.",
@@ -425,15 +426,15 @@
         "account": {
           "title": "Accounts and workspaces",
           "p1": "To create an account the User must have legal capacity and be at least eighteen years old. A natural person opening an account on behalf of a legal entity represents that they are authorised to accept these Terms on its behalf.",
-          "p2": "The User is responsible for the accuracy of the information provided at registration. Account credentials are the User's responsibility, and the User bears the consequences of sharing them with third parties. Any suspected unauthorised access must be reported to the Company without delay.",
+          "p2": "The User is responsible for the accuracy of the information provided at registration. Account credentials are the User's responsibility, and the User bears the consequences of sharing them with third parties. Any suspected unauthorised access must be reported to the Operator without delay.",
           "p3": "A personal Workspace is created for every account at registration. Members of a Workspace hold the role of admin, editor or viewer, and access and permissions follow from that role. A Workspace admin is responsible for ensuring that the members they invite use the Service in accordance with these Terms."
         },
         "nature": {
           "title": "Nature of the service",
           "p0": "The Service is a software tool. No legal advice, representation or review is provided. Content is created and checked by the user.",
-          "p1": "The Service is a software tool that assists in preparing contract drafts. The Company does not provide legal assistance within the meaning of the Turkish Attorneyship Act No. 1136; the Service is not a legal service, legal advice or a legal opinion.",
+          "p1": "The Service is template-based, AI-assisted document creation and editing software. The Operator does not provide legal assistance within the meaning of the Turkish Attorneyship Act No. 1136; the Service is not a legal service, legal advice or a legal opinion.",
           "p2": "No text produced through the Service carries any warranty of legality, validity or of achieving a particular outcome. No text should be treated as ready for use before the circumstances of the specific matter, the relationship between the parties and the applicable law have been assessed.",
-          "p3": "Before signing a text produced through the Service, presenting it to third parties or using it in a way that creates legal effect, the User must have it reviewed by a qualified legal professional."
+          "p3": "Users review the documents they create through the Service at their own responsibility before using them, and may consult an independent expert where they consider it necessary."
         },
         "aiOutput": {
           "title": "AI output and user responsibility",
@@ -451,15 +452,15 @@
           "i4": "Sending requests beyond ordinary use through automated tools, overloading the system, or attempting to circumvent security measures.",
           "i5": "Sharing the account or credentials with third parties, or transferring or renting the account.",
           "i6": "Using the Service in a way that prevents other users from benefiting from it.",
-          "p2": "Where a breach of these rules is identified, the Company reserves the right to remove the content concerned, restrict access, or suspend the account.",
+          "p2": "Where a breach of these rules is identified, the Operator reserves the right to remove the content concerned, restrict access, or suspend the account.",
           "p3": "The detailed list of prohibited content and uses is set out in the Acceptable Use Policy, which forms an integral part of these Terms."
         },
         "plans": {
           "title": "Fees",
           "p1": "The Service is charged per use rather than by subscription. A single unit fee applies regardless of how the contract was prepared. The applicable unit fee is published on the Service's pricing page, which forms an annex to these Terms. Fees are denominated in US dollars.",
           "p2": "Preparing, editing, previewing and consistency-checking a contract draft is not charged. The only chargeable operation is generating a contract's PDF document for the first time; payment is taken through Paddle at that stage. Each payment corresponds to a single contract. Later PDF documents of the same contract are free of charge.",
-          "p5": "The Company reserves the right to change the unit fee; such a change does not affect contracts that have already been paid for. For Users who qualify as consumers, the rights of withdrawal and refund arising under the Turkish Consumer Protection Act No. 6502 and related legislation are reserved.",
-          "p6": "Purchases of the Service are made through Paddle.com, the Company's online reseller. Paddle.com Market Limited and, depending on the buyer's country, its group companies (“Paddle”) act as the Merchant of Record for those purchases: Paddle collects the payment, calculates and collects applicable taxes, and issues the invoice or receipt for the transaction. Card details are collected directly by Paddle; they are neither processed nor stored by the Company. In addition to these Terms, purchases are subject to Paddle's Buyer Terms (paddle.com/legal/buyer-terms)."
+          "p5": "The Operator reserves the right to change the unit fee; such a change does not affect contracts that have already been paid for. For Users who qualify as consumers, the rights of withdrawal and refund arising under the Turkish Consumer Protection Act No. 6502 and related legislation are reserved.",
+          "p6": "Purchases of the Service are made through Paddle.com, the Operator's online reseller. Paddle.com Market Limited and, depending on the buyer's country, its group companies (“Paddle”) act as the Merchant of Record for those purchases: Paddle collects the payment, calculates and collects applicable taxes, and issues the invoice or receipt for the transaction. Card details are collected directly by Paddle; they are neither processed nor stored by the Operator. In addition to these Terms, purchases are subject to Paddle's Buyer Terms (paddle.com/legal/buyer-terms)."
         },
         "refunds": {
           "title": "Refund policy",
@@ -468,39 +469,39 @@
         },
         "ip": {
           "title": "Intellectual property",
-          "p1": "Intellectual and industrial property rights in the software, interface, design, trade marks and content that make up the Service belong to the Company or its licensors. These Terms grant the User a limited, non-exclusive and non-transferable right to use the Service, and nothing beyond that is assigned.",
-          "p2": "Rights in the information the User enters into the Service and in the contract texts the User produces through it remain with the User. The Company may process that content solely for the purpose of providing, maintaining and securing the Service, and only to that extent.",
-          "p3": "The Company does not make User content available to third parties for marketing purposes. Which service providers the content is transmitted to, and why, is explained in the Privacy Policy."
+          "p1": "Intellectual and industrial property rights in the software, interface, design, trade marks and content that make up the Service belong to the Operator or its licensors. These Terms grant the User a limited, non-exclusive and non-transferable right to use the Service, and nothing beyond that is assigned.",
+          "p2": "Rights in the information the User enters into the Service and in the contract texts the User produces through it remain with the User. The Operator may process that content solely for the purpose of providing, maintaining and securing the Service, and only to that extent.",
+          "p3": "The Operator does not make User content available to third parties for marketing purposes. Which service providers the content is transmitted to, and why, is explained in the Privacy Policy."
         },
         "sharing": {
           "title": "Share links",
           "p1": "The User can create a public share link for a contract that is in the ready state. The link contains a random key that is hard to guess, but anyone who holds the link can view the contract's title, its text and its PDF output without signing in.",
           "p2": "A share link is not pinned to the state of the contract at the time of sharing. Each time the link is opened it shows the most recent version, so edits made after sharing become visible through the existing link.",
           "p3": "Links are valid without a time limit. The User may revoke a link at any time; revocation cannot be undone, and a new link must be created for the same contract. The link also stops working if the contract leaves the ready state.",
-          "p4": "Controlling who a link is shared with is the User's responsibility. The Company cannot be held liable for access by third parties who obtain the link."
+          "p4": "Controlling who a link is shared with is the User's responsibility. The Operator cannot be held liable for access by third parties who obtain the link."
         },
         "availability": {
           "title": "Availability and changes to the service",
-          "p1": "The Company does not warrant that the Service will be provided without interruption or error. Temporary interruptions may occur due to maintenance, updates, infrastructure faults or causes originating with third-party providers.",
-          "p2": "The Company reserves the right to develop, change or discontinue features of the Service. Material changes that operate to the User's detriment are announced in the Service or by email a reasonable time in advance.",
+          "p1": "The Operator does not warrant that the Service will be provided without interruption or error. Temporary interruptions may occur due to maintenance, updates, infrastructure faults or causes originating with third-party providers.",
+          "p2": "The Operator reserves the right to develop, change or discontinue features of the Service. Material changes that operate to the User's detriment are announced in the Service or by email a reasonable time in advance.",
           "p3": "Planned maintenance is carried out, as far as possible, during periods of low usage."
         },
         "liability": {
           "title": "Limitation of liability",
-          "p1": "The Company provides the Service as it stands. No express or implied undertaking is given that the Service is fit for a particular purpose or will achieve a particular result.",
-          "p2": "The Company's liability is limited to fault attributable to it. The Company is not liable for the content of generated drafts, for the User's use of those drafts without review, or for the consequences of such use.",
-          "p3": "The Company cannot be held liable for indirect damage, loss of profit, loss of data or business interruption to the extent these were not foreseeable.",
-          "p4": "The limitations in this article do not apply in cases of the Company's intent or gross negligence, nor to liability arising under consumer protection legislation."
+          "p1": "The Operator provides the Service as it stands. No express or implied undertaking is given that the Service is fit for a particular purpose or will achieve a particular result.",
+          "p2": "The Operator's liability is limited to fault attributable to it. The Operator is not liable for the content of generated drafts, for the User's use of those drafts without review, or for the consequences of such use.",
+          "p3": "The Operator cannot be held liable for indirect damage, loss of profit, loss of data or business interruption to the extent these were not foreseeable.",
+          "p4": "The limitations in this article do not apply in cases of the Operator's intent or gross negligence, nor to liability arising under consumer protection legislation."
         },
         "termination": {
           "title": "Suspension and termination",
           "p1": "The User may stop using the Service at any time.",
-          "p2": "The Company may suspend the account or terminate the agreement in the event of a material breach of these Terms, unlawful use, failure to meet payment obligations, or conduct that threatens the security of the Service. Suspension is, as far as possible, preceded by notice.",
+          "p2": "The Operator may suspend the account or terminate the agreement in the event of a material breach of these Terms, unlawful use, failure to meet payment obligations, or conduct that threatens the security of the Service. Suspension is, as far as possible, preceded by notice.",
           "p3": "The User can archive contracts; archiving does not mean the record is deleted. Payment and usage records, workspace activity records and administrator action logs are kept in an unalterable form for accountability purposes and cannot be deleted through the Service. Details of storage and deletion are set out in the Privacy Policy."
         },
         "changes": {
           "title": "Changes to these terms",
-          "p1": "The Company may update these Terms. The updated text is published on this page and the effective date at the top of the page is changed.",
+          "p1": "The Operator may update these Terms. The updated text is published on this page and the effective date at the top of the page is changed.",
           "p2": "Material changes that operate to the User's detriment are announced a reasonable time before they take effect. Continuing to use the Service after such an announcement means the updated Terms are accepted."
         },
         "law": {
@@ -511,8 +512,8 @@
         },
         "contact": {
           "title": "Contact",
-          "p1": "The Company's contact details for questions and notices relating to these Terms are set out below.",
-          "p2": "The Company sends notices to the User at the email address registered on the account or by an announcement within the Service."
+          "p1": "The Operator's contact details for questions and notices relating to these Terms are set out below.",
+          "p2": "The Operator sends notices to the User at the email address registered on the account or by an announcement within the Service."
         }
       }
     },
@@ -553,12 +554,12 @@
         },
         "enforcement": {
           "title": "Breaches",
-          "p1": "The Company reserves the right to remove content that breaches this policy, stop the operation concerned, restrict access, or suspend or close the account.",
+          "p1": "The Operator reserves the right to remove content that breaches this policy, stop the operation concerned, restrict access, or suspend or close the account.",
           "p2": "Cases suspected of being unlawful may be reported to the competent authorities."
         },
         "reporting": {
           "title": "Reporting and contact",
-          "p1": "Use suspected of breaching this policy may be reported to the Company using the contact details below."
+          "p1": "Use suspected of breaching this policy may be reported to the Operator using the contact details below."
         }
       }
     },
@@ -566,7 +567,7 @@
       "title": "Refund Policy",
       "metaDescription": "When the fee paid on SözleşmeAI is refunded, what applies once the PDF document has been delivered, and how to send a refund request through Paddle or by email.",
       "intro": "This Refund Policy applies to purchases made through {tradeName} (sozlesmeai.com), operated by {ownerName}.",
-      "lastUpdated": "Last updated: 30 September 2026",
+      "lastUpdated": "Last updated: 1 October 2026",
       "articles": {
         "payment": {
           "title": "Payment and seller",
@@ -650,7 +651,7 @@
           "p3": "The model providers currently used are:",
           "i1": "Anthropic PBC — large language model inference (United States).",
           "i2": "OpenAI, L.L.C. — large language model inference (United States).",
-          "p4": "Transmitted content is subject to the provider's own service and data processing terms. The Company is not in a position to give an independent undertaking about how long a provider retains data in its own systems. For that reason we recommend not writing identity, contact or financial details into contract texts unless they are needed.",
+          "p4": "Transmitted content is subject to the provider's own service and data processing terms. The Operator is not in a position to give an independent undertaking about how long a provider retains data in its own systems. For that reason we recommend not writing identity, contact or financial details into contract texts unless they are needed.",
           "p5": "This section is updated whenever the provider in use changes."
         },
         "cookies": {
@@ -689,7 +690,7 @@
           "p1": "Administrative and technical measures are applied to protect personal data.",
           "i1": "Row-level access rules are enforced in the database, so each record is visible only to authorised members of the relevant workspace.",
           "i2": "Generated PDF files are held in non-public storage and served only through short-lived signed links.",
-          "i3": "Passwords are stored irreversibly by the authentication provider; the Company cannot view them.",
+          "i3": "Passwords are stored irreversibly by the authentication provider; the Operator cannot view them.",
           "i4": "System components are authorised on a least-privilege basis, and access beyond those limits is restricted.",
           "p2": "Despite these measures, no method of transmission over the internet or of electronic storage is completely secure. Using a strong password unique to this Service is an important part of keeping your account safe."
         },
@@ -710,7 +711,7 @@
         },
         "processors": {
           "title": "Service providers",
-          "p1": "The following service providers are used in order to deliver the Service. The providers other than Paddle process data only on the Company's instructions and only for the purpose for which it was given to them. Paddle, as the seller in the purchase transaction, processes payment-related data on its own behalf, as a separate data controller.",
+          "p1": "The following service providers are used in order to deliver the Service. The providers other than Paddle process data only on the Operator's instructions and only for the purpose for which it was given to them. Paddle, as the seller in the purchase transaction, processes payment-related data on its own behalf, as a separate data controller.",
           "r1Label": "Supabase",
           "r1Value": "Authentication, database and file storage. The infrastructure is in the European Union (Ireland) region.",
           "r2Label": "Anthropic PBC",
@@ -720,10 +721,10 @@
           "r4Label": "Application hosting provider",
           "r4Value": "Running the web application and serving it to end users.",
           "r5Label": "Paddle.com Market Limited",
-          "r5Value": "Merchant of Record for purchases: collection of payment, applicable taxes, and issuing the invoice or receipt. It is established in the United Kingdom; depending on the buyer's country, the sale is made by Paddle.com Inc. (United States) or Paddle.com (Canada) Ltd. (Canada). At purchase, your name, email address, billing address or country, and payment-instrument details such as the card number are collected directly by Paddle; payment-instrument details are neither processed nor stored by the Company. The Company may share your email address and transaction identifiers with Paddle so that the purchase can be matched to your account. Paddle processes this data under its own privacy policy (paddle.com/legal/privacy).",
+          "r5Value": "Merchant of Record for purchases: collection of payment, applicable taxes, and issuing the invoice or receipt. It is established in the United Kingdom; depending on the buyer's country, the sale is made by Paddle.com Inc. (United States) or Paddle.com (Canada) Ltd. (Canada). At purchase, your name, email address, billing address or country, and payment-instrument details such as the card number are collected directly by Paddle; payment-instrument details are neither processed nor stored by the Operator. The Operator may share your email address and transaction identifiers with Paddle so that the purchase can be matched to your account. Paddle processes this data under its own privacy policy (paddle.com/legal/privacy).",
           "r6Label": "Resend",
           "r6Value": "Delivery of transactional email: account verification and password reset emails, the PDF notice sent after a purchase, share links sent by email and contact form messages. For this purpose the recipient's email address and the content of the email are processed.",
-          "p2": "PDF output is produced on the Company's own server without being sent to an external service. Interface fonts are served together with the application, so no request goes to a third-party server while a page is displayed.",
+          "p2": "PDF output is produced on the Operator's own server without being sent to an external service. Interface fonts are served together with the application, so no request goes to a third-party server while a page is displayed.",
           "p3": "This section is updated whenever the list of providers changes."
         },
         "children": {
@@ -737,7 +738,7 @@
         },
         "contact": {
           "title": "Contact and requests",
-          "p1": "The Company's contact details for questions, requests and applications under this Policy are set out below.",
+          "p1": "The Operator's contact details for questions, requests and applications under this Policy are set out below.",
           "p2": "Sending your request together with information that verifies your identity helps us resolve it more quickly."
         }
       }

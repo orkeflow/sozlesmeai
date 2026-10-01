@@ -99,6 +99,7 @@ export const TERMS_ARTICLES: readonly LegalArticle[] = [
       {
         kind: "ul",
         items: [
+          "legal.terms.articles.definitions.i0",
           "legal.terms.articles.definitions.i1",
           "legal.terms.articles.definitions.i2",
           "legal.terms.articles.definitions.i3",

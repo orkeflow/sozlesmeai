@@ -382,7 +382,7 @@
     "backHome": "Ana sayfaya dön",
     "tocTitle": "İçindekiler",
     "effectiveDateLabel": "Yürürlük tarihi",
-    "effectiveDate": "30 Eylül 2026",
+    "effectiveDate": "1 Ekim 2026",
     "entity": {
       "ownerNameLabel": "Ad soyad",
       "ownerName": "Seccat Buğra Aygün",
@@ -406,17 +406,18 @@
     "terms": {
       "title": "Kullanım Koşulları",
       "metaDescription": "Hizmetin kapsamı, hesap kullanımı, ücret kuralları, üretilen içeriğin sorumluluğu ve fesih koşulları.",
-      "intro": "Bu Kullanım Koşulları, Hizmet'e kayıt olan Kullanıcı ile Şirket arasındaki ilişkiyi düzenler. Metin, hesabın kullanımını, üretilen sözleşme taslaklarının niteliğini ve tarafların sorumluluklarını belirler.",
+      "intro": "Bu Kullanım Koşulları, Hizmet'e kayıt olan Kullanıcı ile İşletmeci arasındaki ilişkiyi düzenler. Metin, hesabın kullanımını, üretilen sözleşme taslaklarının niteliğini ve tarafların sorumluluklarını belirler.",
       "articles": {
         "parties": {
           "title": "Taraflar ve konu",
-          "p1": "Bu Kullanım Koşulları, Hizmet'i {tradeName} adıyla sunan gerçek kişi {ownerName} (“Şirket”) ile Hizmet'te hesap oluşturan gerçek veya tüzel kişi (“Kullanıcı”) arasında kurulur. “Şirket” sözcüğü bu metinde yalnızca tanımlı bir terim olarak kullanılır; bir ticaret şirketinin bulunduğu anlamına gelmez. İşletmenin bilgileri aşağıdadır.",
+          "p1": "Bu Kullanım Koşulları, Hizmet'i {tradeName} adıyla sunan gerçek kişi {ownerName} (“İşletmeci”) ile Hizmet'te hesap oluşturan gerçek veya tüzel kişi (“Kullanıcı”) arasında kurulur. “İşletmeci” sözcüğü bu metinde yalnızca tanımlı bir terim olarak kullanılır; bir ticaret şirketinin bulunduğu anlamına gelmez. İşletmenin bilgileri aşağıdadır.",
           "p2": "Kullanıcı, kayıt sırasında bu Koşullar'ı onaylayarak metnin tamamını okuduğunu ve kabul ettiğini beyan eder. Koşullar'ı kabul etmeyen kişilerin Hizmet'i kullanmaması gerekir."
         },
         "definitions": {
           "title": "Tanımlar",
           "p1": "Bu metinde geçen kavramlar aşağıdaki anlamları taşır.",
-          "i1": "Hizmet: Şirket tarafından çevrim içi olarak sunulan, yapay zekâ destekli sözleşme taslağı hazırlama ve düzenleme uygulaması.",
+          "i0": "İşletmeci: {tradeName}'ı bireysel olarak işleten {ownerName}.",
+          "i1": "Hizmet: İşletmeci tarafından çevrim içi olarak sunulan, yapay zekâ destekli sözleşme taslağı hazırlama ve düzenleme uygulaması.",
           "i2": "Kullanıcı: Hizmet'te hesap oluşturan ve Hizmet'i kullanan gerçek veya tüzel kişi.",
           "i3": "Çalışma Alanı: Sözleşmelerin ve üyelerin tutulduğu, erişimi yetkilendirmeye bağlı çalışma birimi.",
           "i4": "Taslak: Kullanıcı'nın verdiği bilgiler doğrultusunda Hizmet aracılığıyla oluşturulan sözleşme metni.",
@@ -425,15 +426,15 @@
         "account": {
           "title": "Hesap ve çalışma alanı",
           "p1": "Hesap oluşturabilmek için Kullanıcı'nın fiil ehliyetine sahip ve on sekiz yaşını doldurmuş olması gerekir. Tüzel kişiler adına hesap açan gerçek kişiler, bu Koşullar'ı kabul etme yetkisini haiz olduklarını beyan eder.",
-          "p2": "Kullanıcı, kayıt sırasında verdiği bilgilerin doğru ve güncel olmasından sorumludur. Hesap bilgileri ve parola Kullanıcı'nın uhdesindedir; bu bilgilerin üçüncü kişilerle paylaşılması hâlinde doğacak sonuçlardan Kullanıcı sorumludur. Yetkisiz bir erişimden şüphelenilmesi hâlinde Şirket'e gecikmeksizin bildirimde bulunulması gerekir.",
+          "p2": "Kullanıcı, kayıt sırasında verdiği bilgilerin doğru ve güncel olmasından sorumludur. Hesap bilgileri ve parola Kullanıcı'nın uhdesindedir; bu bilgilerin üçüncü kişilerle paylaşılması hâlinde doğacak sonuçlardan Kullanıcı sorumludur. Yetkisiz bir erişimden şüphelenilmesi hâlinde İşletmeci'ye gecikmeksizin bildirimde bulunulması gerekir.",
           "p3": "Her hesaba, kayıt anında kişisel bir Çalışma Alanı tanımlanır. Bir Çalışma Alanı'ndaki üyeler yönetici, düzenleyici veya görüntüleyici rollerinden birine sahip olur; erişim ve işlem yetkileri bu role göre belirlenir. Çalışma Alanı yöneticisi, davet ettiği üyelerin Hizmet'i bu Koşullar'a uygun kullanmasını sağlamakla yükümlüdür."
         },
         "nature": {
           "title": "Hizmetin niteliği",
           "p0": "Hizmet bir yazılım aracıdır. Hukuki tavsiye, temsil veya inceleme sunulmaz. İçerikler kullanıcı tarafından oluşturulur ve kontrol edilir.",
-          "p1": "Hizmet, sözleşme taslağı hazırlamaya yardımcı olan bir yazılım aracıdır. Şirket, 1136 sayılı Avukatlık Kanunu anlamında hukuki yardım sunmaz; Hizmet avukatlık hizmeti, hukuki danışmanlık veya hukuki mütalaa niteliği taşımaz.",
+          "p1": "Hizmet, şablon tabanlı ve yapay zekâ destekli bir belge oluşturma ve düzenleme yazılımıdır. İşletmeci, 1136 sayılı Avukatlık Kanunu anlamında hukuki yardım sunmaz; Hizmet avukatlık hizmeti, hukuki danışmanlık veya hukuki mütalaa niteliği taşımaz.",
           "p2": "Hizmet üzerinden üretilen hiçbir metin, hukuka uygunluk, geçerlilik veya belirli bir sonucun sağlanması yönünde garanti içermez. Somut olayın koşulları, taraflar arasındaki ilişki ve uygulanacak mevzuat değerlendirilmeden hazırlanan hiçbir metin kullanıma hazır kabul edilmemelidir.",
-          "p3": "Kullanıcı, Hizmet üzerinden ürettiği metinleri imzalamadan, üçüncü kişilere sunmadan veya hukuki sonuç doğuracak biçimde kullanmadan önce yetkin bir hukuk uzmanına inceletmekle yükümlüdür."
+          "p3": "Kullanıcı, Hizmet üzerinden oluşturduğu belgeleri kullanmadan önce kendi sorumluluğunda gözden geçirir. Gerekli gördüğü durumlarda bağımsız bir uzmana danışabilir."
         },
         "aiOutput": {
           "title": "Yapay zekâ çıktısı ve kullanıcı sorumluluğu",
@@ -451,15 +452,15 @@
           "i4": "Otomatik araçlarla olağan kullanımın ötesinde istek göndermek, sistemi aşırı yüklemek veya güvenlik önlemlerini aşmaya çalışmak.",
           "i5": "Hesabı veya erişim bilgilerini üçüncü kişilerle paylaşmak, hesabı devretmek ya da kiralamak.",
           "i6": "Hizmet'i, diğer kullanıcıların Hizmet'ten yararlanmasını engelleyecek biçimde kullanmak.",
-          "p2": "Şirket, bu kurallara aykırılık tespit ettiği hâllerde ilgili içeriği kaldırma, erişimi kısıtlama veya hesabı askıya alma hakkını saklı tutar.",
+          "p2": "İşletmeci, bu kurallara aykırılık tespit ettiği hâllerde ilgili içeriği kaldırma, erişimi kısıtlama veya hesabı askıya alma hakkını saklı tutar.",
           "p3": "Yasak içerik ve kullanımların ayrıntılı listesi, bu Koşullar'ın ayrılmaz parçası olan Kabul Edilebilir Kullanım Politikası'nda yer alır."
         },
         "plans": {
           "title": "Ücretler",
           "p1": "Hizmet, abonelik yerine kullanım başına ücretlendirilir. Sözleşmenin hangi yolla hazırlandığına bakılmaksızın tek bir birim ücret uygulanır. Geçerli birim ücret Hizmet'in fiyatlandırma sayfasında yayımlanır ve bu Koşullar'ın eki niteliğindedir. Ücretler ABD doları cinsinden belirlenir.",
           "p2": "Sözleşme taslağının hazırlanması, düzenlenmesi, önizlenmesi ve tutarlılık kontrolü ücrete tabi değildir. Ücrete tabi olan tek işlem, bir sözleşmenin PDF belgesinin ilk kez oluşturulmasıdır; ödeme bu aşamada Paddle üzerinden alınır. Her ödeme tek bir sözleşmeye karşılık gelir. Aynı sözleşmenin sonraki PDF belgeleri ücretsizdir.",
-          "p5": "Şirket, birim ücreti değiştirme hakkını saklı tutar; değişiklik, ödemesi daha önce yapılmış sözleşmeleri etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır.",
-          "p6": "Hizmet'e ilişkin satın alımlar, Şirket'in çevrim içi yeniden satıcısı Paddle.com üzerinden yapılır. Paddle.com Market Limited ve alıcının bulunduğu ülkeye göre grup şirketleri (“Paddle”), bu satın alımlarda kayıtlı satıcı (Merchant of Record) sıfatıyla hareket eder: ödemeyi tahsil eder, uygulanabilir vergileri hesaplayıp tahsil eder ve işleme ilişkin fatura veya makbuzu düzenler. Kart bilgileri doğrudan Paddle tarafından toplanır; Şirket tarafından işlenmez ve saklanmaz. Satın alımlar, bu Koşullar'a ek olarak Paddle'ın Alıcı Koşulları'na (paddle.com/legal/buyer-terms) tabidir."
+          "p5": "İşletmeci, birim ücreti değiştirme hakkını saklı tutar; değişiklik, ödemesi daha önce yapılmış sözleşmeleri etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır.",
+          "p6": "Hizmet'e ilişkin satın alımlar, İşletmeci'nin çevrim içi yeniden satıcısı Paddle.com üzerinden yapılır. Paddle.com Market Limited ve alıcının bulunduğu ülkeye göre grup şirketleri (“Paddle”), bu satın alımlarda kayıtlı satıcı (Merchant of Record) sıfatıyla hareket eder: ödemeyi tahsil eder, uygulanabilir vergileri hesaplayıp tahsil eder ve işleme ilişkin fatura veya makbuzu düzenler. Kart bilgileri doğrudan Paddle tarafından toplanır; İşletmeci tarafından işlenmez ve saklanmaz. Satın alımlar, bu Koşullar'a ek olarak Paddle'ın Alıcı Koşulları'na (paddle.com/legal/buyer-terms) tabidir."
         },
         "refunds": {
           "title": "İade politikası",
@@ -468,39 +469,39 @@
         },
         "ip": {
           "title": "Fikri mülkiyet",
-          "p1": "Hizmet'i oluşturan yazılım, arayüz, tasarım, marka ve içeriklere ilişkin fikri ve sınai haklar Şirket'e veya lisans verenlerine aittir. Bu Koşullar, Kullanıcı'ya Hizmet'i kullanma yönünde devredilemez ve münhasır olmayan sınırlı bir hak tanır; bunun ötesinde bir hak devri anlamına gelmez.",
-          "p2": "Kullanıcı'nın Hizmet'e girdiği bilgiler ile Hizmet aracılığıyla ürettiği sözleşme metinleri üzerindeki haklar Kullanıcı'da kalır. Şirket bu içerikler üzerinde yalnızca Hizmet'i sunmak, sürdürmek ve güvenliğini sağlamak amacıyla ve bu amaçla sınırlı olarak işleme yetkisine sahiptir.",
-          "p3": "Şirket, Kullanıcı içeriğini pazarlama amacıyla üçüncü kişilere açmaz. İçeriğin hangi hizmet sağlayıcılara hangi amaçla iletildiği Gizlilik Politikası'nda açıklanmıştır."
+          "p1": "Hizmet'i oluşturan yazılım, arayüz, tasarım, marka ve içeriklere ilişkin fikri ve sınai haklar İşletmeci'ye veya lisans verenlerine aittir. Bu Koşullar, Kullanıcı'ya Hizmet'i kullanma yönünde devredilemez ve münhasır olmayan sınırlı bir hak tanır; bunun ötesinde bir hak devri anlamına gelmez.",
+          "p2": "Kullanıcı'nın Hizmet'e girdiği bilgiler ile Hizmet aracılığıyla ürettiği sözleşme metinleri üzerindeki haklar Kullanıcı'da kalır. İşletmeci bu içerikler üzerinde yalnızca Hizmet'i sunmak, sürdürmek ve güvenliğini sağlamak amacıyla ve bu amaçla sınırlı olarak işleme yetkisine sahiptir.",
+          "p3": "İşletmeci, Kullanıcı içeriğini pazarlama amacıyla üçüncü kişilere açmaz. İçeriğin hangi hizmet sağlayıcılara hangi amaçla iletildiği Gizlilik Politikası'nda açıklanmıştır."
         },
         "sharing": {
           "title": "Paylaşım bağlantıları",
           "p1": "Kullanıcı, hazır durumdaki bir sözleşmesi için herkese açık bir paylaşım bağlantısı oluşturabilir. Bağlantı, tahmin edilmesi güç rastgele bir anahtar içerir; ancak bağlantıya sahip olan herkes oturum açmaksızın sözleşmenin başlığına, metnine ve PDF çıktısına erişebilir.",
           "p2": "Paylaşım bağlantısı, sözleşmenin paylaşım anındaki hâline sabitlenmez. Bağlantı her açıldığında sözleşmenin en güncel sürümü görüntülenir; paylaşımdan sonra yapılan düzenlemeler mevcut bağlantı üzerinden görünür hâle gelir.",
           "p3": "Bağlantılar süre sınırı olmaksızın geçerlidir. Kullanıcı bağlantıyı dilediği zaman iptal edebilir; iptal işlemi geri alınamaz ve aynı sözleşme için yeni bir bağlantı oluşturulması gerekir. Sözleşmenin hazır durumdan çıkarılması hâlinde bağlantı çalışmaz.",
-          "p4": "Bağlantının kimlerle paylaşıldığının denetimi Kullanıcı'ya aittir. Şirket, bağlantıyı elde eden üçüncü kişilerin erişiminden sorumlu tutulamaz."
+          "p4": "Bağlantının kimlerle paylaşıldığının denetimi Kullanıcı'ya aittir. İşletmeci, bağlantıyı elde eden üçüncü kişilerin erişiminden sorumlu tutulamaz."
         },
         "availability": {
           "title": "Hizmetin sürekliliği ve değişiklikler",
-          "p1": "Şirket, Hizmet'in kesintisiz ve hatasız sunulacağını taahhüt etmez. Bakım, güncelleme, altyapı arızası veya üçüncü taraf hizmet sağlayıcılardan kaynaklanan sebeplerle geçici kesintiler yaşanabilir.",
-          "p2": "Şirket, Hizmet'in özelliklerini geliştirme, değiştirme veya sona erdirme hakkını saklı tutar. Kullanıcı aleyhine sonuç doğuran esaslı değişiklikler, makul bir süre önce Hizmet içinde veya e-posta yoluyla duyurulur.",
+          "p1": "İşletmeci, Hizmet'in kesintisiz ve hatasız sunulacağını taahhüt etmez. Bakım, güncelleme, altyapı arızası veya üçüncü taraf hizmet sağlayıcılardan kaynaklanan sebeplerle geçici kesintiler yaşanabilir.",
+          "p2": "İşletmeci, Hizmet'in özelliklerini geliştirme, değiştirme veya sona erdirme hakkını saklı tutar. Kullanıcı aleyhine sonuç doğuran esaslı değişiklikler, makul bir süre önce Hizmet içinde veya e-posta yoluyla duyurulur.",
           "p3": "Planlı bakımlar, mümkün olduğu ölçüde kullanım yoğunluğunun düşük olduğu zaman dilimlerinde yapılır."
         },
         "liability": {
           "title": "Sorumluluğun sınırlandırılması",
-          "p1": "Şirket, Hizmet'i mevcut hâliyle sunar. Hizmet'in belirli bir amaca uygunluğuna veya belirli bir sonucu sağlayacağına ilişkin açık ya da zımni bir taahhütte bulunulmaz.",
-          "p2": "Şirket'in sorumluluğu, kendisine atfedilebilen kusur hâlleriyle sınırlıdır. Şirket, üretilen taslakların içeriğinden, Kullanıcı'nın bu taslakları denetlemeden kullanmasından ve bundan doğan sonuçlardan sorumlu değildir.",
-          "p3": "Şirket; dolaylı zararlardan, kâr kaybından, veri kaybından ve iş kesintisinden, öngörülebilir olmadıkları ölçüde sorumlu tutulamaz.",
-          "p4": "Şirket'in kastı veya ağır kusuru hâlleri ile tüketici mevzuatından doğan sorumluluğu bakımından bu maddedeki sınırlamalar uygulanmaz."
+          "p1": "İşletmeci, Hizmet'i mevcut hâliyle sunar. Hizmet'in belirli bir amaca uygunluğuna veya belirli bir sonucu sağlayacağına ilişkin açık ya da zımni bir taahhütte bulunulmaz.",
+          "p2": "İşletmeci'nin sorumluluğu, kendisine atfedilebilen kusur hâlleriyle sınırlıdır. İşletmeci, üretilen taslakların içeriğinden, Kullanıcı'nın bu taslakları denetlemeden kullanmasından ve bundan doğan sonuçlardan sorumlu değildir.",
+          "p3": "İşletmeci; dolaylı zararlardan, kâr kaybından, veri kaybından ve iş kesintisinden, öngörülebilir olmadıkları ölçüde sorumlu tutulamaz.",
+          "p4": "İşletmeci'nin kastı veya ağır kusuru hâlleri ile tüketici mevzuatından doğan sorumluluğu bakımından bu maddedeki sınırlamalar uygulanmaz."
         },
         "termination": {
           "title": "Askıya alma ve fesih",
           "p1": "Kullanıcı, Hizmet'i kullanmayı dilediği zaman sonlandırabilir.",
-          "p2": "Şirket; bu Koşullar'ın esaslı ihlali, hukuka aykırı kullanım, ödeme yükümlülüğünün yerine getirilmemesi veya Hizmet'in güvenliğini tehdit eden davranışlar hâlinde hesabı askıya alabilir ya da sözleşmeyi feshedebilir. Askıya alma, mümkün olduğu ölçüde önceden bildirimle yapılır.",
+          "p2": "İşletmeci; bu Koşullar'ın esaslı ihlali, hukuka aykırı kullanım, ödeme yükümlülüğünün yerine getirilmemesi veya Hizmet'in güvenliğini tehdit eden davranışlar hâlinde hesabı askıya alabilir ya da sözleşmeyi feshedebilir. Askıya alma, mümkün olduğu ölçüde önceden bildirimle yapılır.",
           "p3": "Kullanıcı sözleşmelerini arşivleyebilir; arşivleme kaydın silinmesi anlamına gelmez. Ödeme ve kullanım kayıtları, çalışma alanı etkinlik kayıtları ve yönetici işlem kayıtları, hesap verilebilirliğin sağlanması amacıyla değiştirilemez biçimde tutulur ve Hizmet üzerinden silinemez. Verilerin saklanmasına ve silinmesine ilişkin ayrıntılar Gizlilik Politikası'nda açıklanmıştır."
         },
         "changes": {
           "title": "Koşullardaki değişiklikler",
-          "p1": "Şirket bu Koşullar'ı güncelleyebilir. Güncellenen metin bu sayfada yayımlanır ve sayfanın başındaki yürürlük tarihi değiştirilir.",
+          "p1": "İşletmeci bu Koşullar'ı güncelleyebilir. Güncellenen metin bu sayfada yayımlanır ve sayfanın başındaki yürürlük tarihi değiştirilir.",
           "p2": "Kullanıcı aleyhine sonuç doğuran esaslı değişiklikler, yürürlüğe girmeden makul bir süre önce duyurulur. Duyuruyu takiben Hizmet'in kullanılmaya devam edilmesi, güncellenen Koşullar'ın kabul edildiği anlamına gelir."
         },
         "law": {
@@ -511,8 +512,8 @@
         },
         "contact": {
           "title": "İletişim",
-          "p1": "Bu Koşullar'a ilişkin soru ve bildirimler için Şirket'in iletişim bilgileri aşağıdadır.",
-          "p2": "Şirket, Kullanıcı'ya yapacağı bildirimleri hesapta kayıtlı e-posta adresine veya Hizmet içi duyuru yoluyla gönderir."
+          "p1": "Bu Koşullar'a ilişkin soru ve bildirimler için İşletmeci'nin iletişim bilgileri aşağıdadır.",
+          "p2": "İşletmeci, Kullanıcı'ya yapacağı bildirimleri hesapta kayıtlı e-posta adresine veya Hizmet içi duyuru yoluyla gönderir."
         }
       }
     },
@@ -553,12 +554,12 @@
         },
         "enforcement": {
           "title": "Aykırılık hâlinde",
-          "p1": "Şirket, bu politikaya aykırı içeriği kaldırma, ilgili işlemi durdurma, erişimi kısıtlama, hesabı askıya alma veya kapatma hakkını saklı tutar.",
+          "p1": "İşletmeci, bu politikaya aykırı içeriği kaldırma, ilgili işlemi durdurma, erişimi kısıtlama, hesabı askıya alma veya kapatma hakkını saklı tutar.",
           "p2": "Hukuka aykırılık şüphesi taşıyan durumlar yetkili makamlara bildirilebilir."
         },
         "reporting": {
           "title": "Bildirim ve iletişim",
-          "p1": "Bu politikaya aykırı olduğu düşünülen bir kullanım aşağıdaki iletişim bilgileri üzerinden Şirket'e bildirilebilir."
+          "p1": "Bu politikaya aykırı olduğu düşünülen bir kullanım aşağıdaki iletişim bilgileri üzerinden İşletmeci'ye bildirilebilir."
         }
       }
     },
@@ -566,7 +567,7 @@
       "title": "İade Politikası",
       "metaDescription": "SözleşmeAI'da ödenen ücretin hangi hâllerde iade edildiği, PDF teslim edildikten sonraki durum ve iade talebinin Paddle veya e-posta ile nasıl iletileceği.",
       "intro": "Bu İade Politikası, {ownerName} tarafından işletilen {tradeName} (sozlesmeai.com) üzerinden yapılan satın alımlar için geçerlidir.",
-      "lastUpdated": "Son güncelleme: 30 Eylül 2026",
+      "lastUpdated": "Son güncelleme: 1 Ekim 2026",
       "articles": {
         "payment": {
           "title": "Ödeme ve satıcı",
@@ -650,7 +651,7 @@
           "p3": "Hâlihazırda kullanılan model sağlayıcıları şunlardır:",
           "i1": "Anthropic PBC — büyük dil modeli çıkarımı (Amerika Birleşik Devletleri).",
           "i2": "OpenAI, L.L.C. — büyük dil modeli çıkarımı (Amerika Birleşik Devletleri).",
-          "p4": "Aktarılan içerik, ilgili sağlayıcının kendi hizmet ve veri işleme şartlarına tabidir. Şirket, sağlayıcının verileri kendi sistemlerinde ne kadar süreyle tuttuğu konusunda bağımsız bir taahhütte bulunacak konumda değildir. Bu nedenle sözleşme metinlerine gerekmedikçe kimlik, iletişim veya finansal ayrıntı yazılmaması önerilir.",
+          "p4": "Aktarılan içerik, ilgili sağlayıcının kendi hizmet ve veri işleme şartlarına tabidir. İşletmeci, sağlayıcının verileri kendi sistemlerinde ne kadar süreyle tuttuğu konusunda bağımsız bir taahhütte bulunacak konumda değildir. Bu nedenle sözleşme metinlerine gerekmedikçe kimlik, iletişim veya finansal ayrıntı yazılmaması önerilir.",
           "p5": "Kullanılan sağlayıcı değiştiğinde bu bölüm güncellenir."
         },
         "cookies": {
@@ -689,7 +690,7 @@
           "p1": "Kişisel verilerin güvenliği için idari ve teknik tedbirler uygulanır.",
           "i1": "Veritabanında satır düzeyinde erişim kuralları uygulanır; her kayıt yalnızca ilgili çalışma alanının yetkili üyelerine görünür.",
           "i2": "Üretilen PDF dosyaları herkese açık olmayan bir depolama alanında tutulur ve yalnızca kısa ömürlü, imzalı bağlantılarla sunulur.",
-          "i3": "Parolalar kimlik doğrulama sağlayıcısında geri döndürülemez biçimde saklanır; Şirket parolaları görüntüleyemez.",
+          "i3": "Parolalar kimlik doğrulama sağlayıcısında geri döndürülemez biçimde saklanır; İşletmeci parolaları görüntüleyemez.",
           "i4": "Sistem bileşenleri en az yetki ilkesine göre yetkilendirilir; yetki sınırlarını aşan erişimler kısıtlanmıştır.",
           "p2": "Alınan tedbirlere rağmen internet üzerinden yapılan hiçbir aktarım veya saklama yöntemi mutlak güvenlik sağlamaz. Hesabınızın güvenliği için güçlü ve size özgü bir parola kullanmanız önemlidir."
         },
@@ -710,7 +711,7 @@
         },
         "processors": {
           "title": "Hizmet sağlayıcılar",
-          "p1": "Hizmet'in sunulabilmesi için aşağıdaki hizmet sağlayıcılardan yararlanılır. Paddle dışındaki sağlayıcılar verileri yalnızca Şirket'in talimatları doğrultusunda ve kendilerine verilen amaçla sınırlı olarak işler. Paddle, satın alma işleminin satıcısı olarak ödemeye ilişkin verileri kendi adına, ayrı bir veri sorumlusu sıfatıyla işler.",
+          "p1": "Hizmet'in sunulabilmesi için aşağıdaki hizmet sağlayıcılardan yararlanılır. Paddle dışındaki sağlayıcılar verileri yalnızca İşletmeci'nin talimatları doğrultusunda ve kendilerine verilen amaçla sınırlı olarak işler. Paddle, satın alma işleminin satıcısı olarak ödemeye ilişkin verileri kendi adına, ayrı bir veri sorumlusu sıfatıyla işler.",
           "r1Label": "Supabase",
           "r1Value": "Kimlik doğrulama, veritabanı ve dosya depolama. Altyapı Avrupa Birliği (İrlanda) bölgesindedir.",
           "r2Label": "Anthropic PBC",
@@ -720,10 +721,10 @@
           "r4Label": "Uygulama barındırma sağlayıcısı",
           "r4Value": "Web uygulamasının çalıştırılması ve son kullanıcıya sunulması.",
           "r5Label": "Paddle.com Market Limited",
-          "r5Value": "Satın alımlarda kayıtlı satıcı (Merchant of Record): ödemenin tahsili, uygulanabilir vergiler ve fatura veya makbuzun düzenlenmesi. Birleşik Krallık'ta kuruludur; alıcının bulunduğu ülkeye göre satış Paddle.com Inc. (Amerika Birleşik Devletleri) veya Paddle.com (Canada) Ltd. (Kanada) tarafından yapılır. Satın alma sırasında adınız, e-posta adresiniz, fatura adresiniz veya ülkeniz ile kart numarası gibi ödeme aracı bilgileriniz doğrudan Paddle tarafından toplanır; ödeme aracı bilgileri Şirket tarafından işlenmez ve saklanmaz. Şirket, satın almanın hesabınızla eşleştirilebilmesi için e-posta adresinizi ve işlem tanımlayıcılarını Paddle ile paylaşabilir. Paddle bu verileri kendi gizlilik politikasına (paddle.com/legal/privacy) göre işler.",
+          "r5Value": "Satın alımlarda kayıtlı satıcı (Merchant of Record): ödemenin tahsili, uygulanabilir vergiler ve fatura veya makbuzun düzenlenmesi. Birleşik Krallık'ta kuruludur; alıcının bulunduğu ülkeye göre satış Paddle.com Inc. (Amerika Birleşik Devletleri) veya Paddle.com (Canada) Ltd. (Kanada) tarafından yapılır. Satın alma sırasında adınız, e-posta adresiniz, fatura adresiniz veya ülkeniz ile kart numarası gibi ödeme aracı bilgileriniz doğrudan Paddle tarafından toplanır; ödeme aracı bilgileri İşletmeci tarafından işlenmez ve saklanmaz. İşletmeci, satın almanın hesabınızla eşleştirilebilmesi için e-posta adresinizi ve işlem tanımlayıcılarını Paddle ile paylaşabilir. Paddle bu verileri kendi gizlilik politikasına (paddle.com/legal/privacy) göre işler.",
           "r6Label": "Resend",
           "r6Value": "İşlem e-postalarının gönderimi: hesap doğrulama ve parola sıfırlama e-postaları, satın alma sonrasında gönderilen PDF bildirimi, e-postayla gönderilen paylaşım bağlantıları ve iletişim formu mesajları. Bu kapsamda alıcının e-posta adresi ve e-postanın içeriği işlenir.",
-          "p2": "PDF çıktıları dış bir hizmete gönderilmeden Şirket'in kendi sunucusunda oluşturulur. Arayüz yazı tipleri uygulama ile birlikte sunulur; sayfa görüntülenirken üçüncü taraf sunuculara istek gönderilmez.",
+          "p2": "PDF çıktıları dış bir hizmete gönderilmeden İşletmeci'nin kendi sunucusunda oluşturulur. Arayüz yazı tipleri uygulama ile birlikte sunulur; sayfa görüntülenirken üçüncü taraf sunuculara istek gönderilmez.",
           "p3": "Sağlayıcı listesi değiştiğinde bu bölüm güncellenir."
         },
         "children": {
@@ -737,7 +738,7 @@
         },
         "contact": {
           "title": "İletişim ve başvuru",
-          "p1": "Bu Politika kapsamındaki soru, talep ve başvurularınız için Şirket'in iletişim bilgileri aşağıdadır.",
+          "p1": "Bu Politika kapsamındaki soru, talep ve başvurularınız için İşletmeci'nin iletişim bilgileri aşağıdadır.",
           "p2": "Başvurunuzu kimliğinizi tevsik edici bilgilerle birlikte iletmeniz, talebin daha hızlı sonuçlandırılmasını sağlar."
         }
       }
