@@ -68,7 +68,8 @@ begin
   select count(*) into v_count
   from pg_policies p
   where p.schemaname = 'public'
-    and p.tablename in ('contract_payments', 'pdf_payment_consents', 'contract_operation_runs')
+    and p.tablename in ('contract_payments', 'pdf_payment_consents', 'contract_operation_runs',
+                        'paddle_webhook_events')
     and p.cmd <> 'SELECT';
   if v_count > 0 then
     raise exception 'İDDİA BAŞARISIZ: ödeme/onay/sayaç tablolarında % yazma politikası var', v_count;
@@ -123,13 +124,15 @@ begin
   end if;
 
   -- 9) Ödeme RPC'lerini YALNIZCA service_role çalıştırabilir. `authenticated`
-  --    ya da `anon` bunlara erişirse herkes bir sözleşmeyi ödenmiş yapabilir
-  --    ya da başkasının ödemesini iade edilmiş gösterebilir.
+  --    ya da `anon` bunlara erişirse herkes bir sözleşmeyi ödenmiş yapabilir,
+  --    başkasının ödemesini iade edilmiş gösterebilir ya da gelecek bir
+  --    webhook olayını "işlendi" diye işaretleyip yutturabilir (20261001120000).
   select count(*) into v_count
   from pg_proc p
   join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public'
-    and p.proname in ('record_contract_payment', 'record_contract_refund')
+    and p.proname in ('record_contract_payment', 'record_contract_refund',
+                      'paddle_webhook_event_seen', 'record_paddle_webhook_event')
     and (has_function_privilege('authenticated', p.oid, 'EXECUTE')
          or has_function_privilege('anon', p.oid, 'EXECUTE'));
   if v_count > 0 then

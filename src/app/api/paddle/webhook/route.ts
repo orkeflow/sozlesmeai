@@ -1,8 +1,9 @@
 /* Webhook'u Paddle çağırır: ortada kullanıcı oturumu YOKTUR, dolayısıyla
-   RLS'li istemciyle ödeme yazılamaz. Yazma yüzeyi iki SECURITY DEFINER RPC ile
-   sınırlı (`record_contract_payment`, `record_contract_refund` — yalnızca
+   RLS'li istemciyle ödeme yazılamaz. Yazma yüzeyi SECURITY DEFINER RPC'lerle
+   sınırlı (`record_contract_payment`, `record_contract_refund`, olay kaydı için
+   `paddle_webhook_event_seen` / `record_paddle_webhook_event` — hepsi yalnızca
    service_role'e grant edilmiş); service role burada "her şeyi yapabilen
-   istemci" değil, "o iki fonksiyonu çağırabilen kimlik" olarak kullanılıyor.
+   istemci" değil, "o fonksiyonları çağırabilen kimlik" olarak kullanılıyor.
    İkinci gerekçeli çağrı yeri; birincisi s/[token] (paylaşımın imzalı URL'i). */
 // eslint-disable-next-line no-restricted-imports -- gerekçe yukarıda
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -20,17 +21,20 @@ import {
   parsePaddleEvent,
   verifyPaddleSignature,
   type PaddleCustomData,
+  type ParsedPaddleEvent,
 } from "@/lib/payments/paddle/webhook";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 /**
- * POST /api/webhooks/paddle — Paddle olay alıcısı. Bir sözleşmenin ödemesini
- * yazan ve kaldıran TEK yer.
+ * POST /api/paddle/webhook — Paddle olay alıcısı. Bir sözleşmenin ödemesini
+ * yazan ve kaldıran TEK yer (istemcideki "checkout tamamlandı" olayı hiçbir
+ * hak açmaz).
  *
  * Yanıt kodları Paddle'ın yeniden deneme davranışına göre seçilir:
- *   400 — imza tutmadı / gövde bozuk. Hiçbir şey yazılmaz.
+ *   401 — imza yok ya da tutmadı. Hiçbir şey yazılmaz.
+ *   400 — imza geçerli ama gövde bozuk. Hiçbir şey yazılmaz.
  *   200 — ilgilenmediğimiz olay, ya da işlendi. 4xx dönmek Paddle'ı boşuna
  *         tekrarlatırdı.
  *   500 — para alındı ama sözleşmeye yazılamadı. Paddle'ın tekrar denemesini
@@ -38,8 +42,13 @@ export const maxDuration = 60;
  *         tamamlar.
  *   503 — webhook sırrı tanımlı değil (kurulum eksiği).
  *
- * İdempotency veritabanında: `contract_payments.paddle_transaction_id` unique;
- * aynı olayın ikinci teslimi hiçbir satır yazmaz.
+ * İdempotency iki katmanlı:
+ *   - olay: `paddle_webhook_events.event_id`. Başarıyla işlenen olay kaydedilir;
+ *     aynı `event_id` yeniden gelirse (Paddle'ın tekrar denemesi, panelden
+ *     "Replay") hiçbir şey yapılmadan 200 döner. 5xx yolları olayı KAYDETMEZ,
+ *     ki Paddle'ın tekrar denemesi işlesin.
+ *   - ödeme: `contract_payments.paddle_transaction_id` unique — iki teslim aynı
+ *     anda gelse bile ikinci satır yazılmaz.
  */
 export async function POST(request: Request) {
   let secret: string;
@@ -47,7 +56,7 @@ export async function POST(request: Request) {
     secret = paddleWebhookSecret();
   } catch (error) {
     if (error instanceof PaddleConfigError) {
-      logAppError("webhooks/paddle", "PADDLE_WEBHOOK_SECRET tanımlı değil");
+      logAppError("paddle/webhook", "PADDLE_WEBHOOK_SECRET tanımlı değil");
       return Response.json({ error: "unavailable" }, { status: 503 });
     }
     throw error;
@@ -55,13 +64,13 @@ export async function POST(request: Request) {
 
   const rawBody = await request.text();
   if (!verifyPaddleSignature(rawBody, request.headers.get("paddle-signature"), secret)) {
-    logAppError("webhooks/paddle", "imza doğrulanamadı");
-    return Response.json({ error: "invalid_signature" }, { status: 400 });
+    logAppError("paddle/webhook", "imza doğrulanamadı");
+    return Response.json({ error: "invalid_signature" }, { status: 401 });
   }
 
   const event = parsePaddleEvent(rawBody);
   if (event.kind === "invalid") {
-    logAppError("webhooks/paddle", "gövde beklenen şekilde değil");
+    logAppError("paddle/webhook", "gövde beklenen şekilde değil");
     return Response.json({ error: "invalid_body" }, { status: 400 });
   }
   if (event.kind === "ignored") {
@@ -70,10 +79,53 @@ export async function POST(request: Request) {
 
   const supabase = createAdminClient();
 
+  const { data: seen, error: seenError } = await supabase.rpc("paddle_webhook_event_seen", {
+    p_event_id: event.eventId,
+  });
+  if (seenError) {
+    logAppError("paddle/webhook: paddle_webhook_event_seen", { code: seenError.code, message: seenError.message });
+    return Response.json({ error: "event_check_failed" }, { status: 500 });
+  }
+  if (seen === true) {
+    console.info("[paddle/webhook] olay daha önce işlendi", { event_id: event.eventId });
+    return Response.json({ ok: true, duplicate: true });
+  }
+
+  const response = await handleEvent(supabase, event);
+  if (response.ok) {
+    const eventType = event.kind === "transaction_completed" ? "transaction.completed" : event.eventType;
+    const { error } = await supabase.rpc("record_paddle_webhook_event", {
+      p_event_id: event.eventId,
+      p_event_type: eventType,
+    });
+    /* İş zaten yapıldı; olay kaydı düşerse tekrar teslim yine zararsız
+       (ödeme/iade RPC'leri işlem kimliğine göre idempotent). 500 dönmek
+       yapılmış işi Paddle'a "olmadı" diye bildirirdi. */
+    if (error) {
+      logAppError("paddle/webhook: record_paddle_webhook_event", {
+        code: error.code,
+        message: error.message,
+        event_id: event.eventId,
+      });
+    }
+  }
+  return response;
+}
+
+async function handleEvent(
+  supabase: ReturnType<typeof createAdminClient>,
+  event: Exclude<ParsedPaddleEvent, { kind: "invalid" } | { kind: "ignored" }>,
+): Promise<Response> {
+  if (event.kind === "payment_failed") {
+    // Yalnızca log: hak açılmaz, kapanmaz. Kullanıcı overlay'de tekrar deneyebilir.
+    console.warn("[paddle/webhook] ödeme başarısız", { event_id: event.eventId, transaction_id: event.transactionId });
+    return Response.json({ ok: true });
+  }
+
   if (event.kind === "adjustment") {
     const { adjustment } = event;
     if (!adjustmentRevokesPayment(adjustment)) {
-      console.info("[webhooks/paddle] düzeltme hakkı değiştirmiyor", {
+      console.info("[paddle/webhook] düzeltme hakkı değiştirmiyor", {
         adjustment_id: adjustment.id,
         action: adjustment.action,
         status: adjustment.status,
@@ -88,7 +140,7 @@ export async function POST(request: Request) {
       p_transaction_id: adjustment.transaction_id,
     });
     if (error) {
-      logAppError("webhooks/paddle: record_contract_refund", {
+      logAppError("paddle/webhook: record_contract_refund", {
         code: error.code,
         message: error.message,
         transaction_id: adjustment.transaction_id,
@@ -110,20 +162,20 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof PaddleConfigError) {
       // Para alınmış olabilir: 500 → Paddle tekrar dener, env eklenince tamamlanır.
-      logAppError("webhooks/paddle", "PADDLE_PRICE_ID tanımlı değil", { transaction_id: transaction.id });
+      logAppError("paddle/webhook", "PADDLE_PRICE_ID_PDF tanımlı değil", { transaction_id: transaction.id });
       return Response.json({ error: "unavailable" }, { status: 500 });
     }
     throw error;
   }
   if (!transaction.items.some((item) => item.price?.id === priceId)) {
-    console.info("[webhooks/paddle] bu ürünün işlemi değil", { transaction_id: transaction.id });
+    console.info("[paddle/webhook] bu ürünün işlemi değil", { transaction_id: transaction.id });
     return Response.json({ ok: true, ignored: "other_price" });
   }
 
   const customData = paddleCustomDataSchema.safeParse(transaction.custom_data);
   if (!customData.success) {
     // Bizim fiyatımız ama bizim yazmadığımız veri: para alındı, sözleşme bilinmiyor.
-    logAppError("webhooks/paddle: custom_data eksik ya da bozuk", { transaction_id: transaction.id });
+    logAppError("paddle/webhook: custom_data eksik ya da bozuk", { transaction_id: transaction.id });
     return Response.json({ error: "unknown_contract" }, { status: 500 });
   }
 
@@ -133,7 +185,7 @@ export async function POST(request: Request) {
     p_consent_id: customData.data.consent_id,
   });
   if (error) {
-    logAppError("webhooks/paddle: record_contract_payment", {
+    logAppError("paddle/webhook: record_contract_payment", {
       code: error.code,
       message: error.message,
       transaction_id: transaction.id,
@@ -175,10 +227,10 @@ async function sendPdfReadyEmail(
     await sendEmail({ to: profile.email, ...email, idempotencyKey: `pdf-ready:${transactionId}` });
   } catch (error) {
     if (error instanceof EmailConfigError) {
-      console.info("[webhooks/paddle] e-posta yapılandırılmamış, bildirim atlandı");
+      console.info("[paddle/webhook] e-posta yapılandırılmamış, bildirim atlandı");
       return;
     }
-    logAppError("webhooks/paddle: ödeme e-postası gönderilemedi", {
+    logAppError("paddle/webhook: ödeme e-postası gönderilemedi", {
       transaction_id: transactionId,
       message: error instanceof Error ? error.message : String(error),
     });

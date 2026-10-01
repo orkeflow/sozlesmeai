@@ -14,8 +14,10 @@ import { z } from "zod";
  * farklı baytlar üretir ve imza hiçbir zaman tutmaz.
  *
  * `ts` penceresi yeniden oynatmaya karşı: 5 dakikadan eski (ya da ileri
- * tarihli) bir imza reddedilir. İdempotency ayrıca veritabanında
- * (`paddle_transaction_id` unique), yani pencere tek savunma değil.
+ * tarihli) bir imza reddedilir. İdempotency ayrıca veritabanında — olay
+ * düzeyinde `paddle_webhook_events.event_id`, ödeme düzeyinde
+ * `contract_payments.paddle_transaction_id` (ikisi de unique) — yani pencere
+ * tek savunma değil.
  */
 const MAX_SIGNATURE_AGE_SECONDS = 5 * 60;
 
@@ -83,8 +85,9 @@ const adjustmentSchema = z.object({
 export type ParsedPaddleEvent =
   | { kind: "invalid" }
   | { kind: "ignored"; eventType: string }
+  | { kind: "payment_failed"; eventId: string; eventType: string; transactionId: string | null }
   | { kind: "transaction_completed"; eventId: string; transaction: z.infer<typeof transactionSchema> }
-  | { kind: "adjustment"; eventId: string; adjustment: z.infer<typeof adjustmentSchema> };
+  | { kind: "adjustment"; eventId: string; eventType: string; adjustment: z.infer<typeof adjustmentSchema> };
 
 export function parsePaddleEvent(rawBody: string): ParsedPaddleEvent {
   let json: unknown;
@@ -103,9 +106,14 @@ export function parsePaddleEvent(rawBody: string): ParsedPaddleEvent {
       ? { kind: "transaction_completed", eventId, transaction: transaction.data }
       : { kind: "invalid" };
   }
+  if (eventType === "transaction.payment_failed") {
+    // Yalnızca log'a düşer; hakka dokunmaz. Kimlik yoksa da olay geçerli sayılır.
+    const id = z.object({ id: z.string().min(1) }).safeParse(data);
+    return { kind: "payment_failed", eventId, eventType, transactionId: id.success ? id.data.id : null };
+  }
   if (eventType === "adjustment.created" || eventType === "adjustment.updated") {
     const adjustment = adjustmentSchema.safeParse(data);
-    return adjustment.success ? { kind: "adjustment", eventId, adjustment: adjustment.data } : { kind: "invalid" };
+    return adjustment.success ? { kind: "adjustment", eventId, eventType, adjustment: adjustment.data } : { kind: "invalid" };
   }
   return { kind: "ignored", eventType };
 }

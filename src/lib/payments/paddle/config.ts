@@ -10,10 +10,12 @@ import "server-only";
  * `crypto`. İstemci tarafı Paddle.js'i Paddle'ın kendi CDN'inden yükler
  * (bkz. client.ts).
  *
- * `NEXT_PUBLIC_*` YOK: istemcinin ihtiyaç duyduğu iki değer (ortam ve
- * client-side token) checkout rotasının yanıtında gidiyor. Böylece hiçbiri
- * build'e gömülmüyor, hepsi çalışma anında okunuyor (Vercel env
- * değişikliğini yine de yalnızca yeni deployment'a uygular).
+ * Tek `NEXT_PUBLIC_*` değer client-side token (`NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`):
+ * gizli değil, Paddle.js'in kendisi tarayıcıda kullanıyor. BUILD ANINDA
+ * istemci paketine gömülür — Vercel'de build'den ÖNCE tanımlı olmalı. Ortam
+ * (`PADDLE_ENV`) checkout rotasının yanıtında gider. `PADDLE_API_KEY` ve
+ * `PADDLE_WEBHOOK_SECRET` yalnızca bu (server-only) modülde okunur; hiçbiri
+ * `NEXT_PUBLIC_` ile başlamamalı.
  */
 
 /** Yapılandırma eksik. Rotalar bunu 503'e çevirir — kod hatası değil, kurulum eksiği. */
@@ -55,9 +57,12 @@ export function paddleWebhookSecret(): string {
   return required("PADDLE_WEBHOOK_SECRET");
 }
 
-/** Paddle.js'in client-side token'ı. Gizli değil; yine de yalnızca checkout yanıtında gider. */
+/**
+ * Paddle.js'in client-side token'ı. İstemci onu kendi paketinden okur (bkz.
+ * client.ts); sunucu yalnızca "checkout yapılandırılmış mı" sorusu için okur.
+ */
 export function paddleClientToken(): string {
-  return required("PADDLE_CLIENT_TOKEN");
+  return required("NEXT_PUBLIC_PADDLE_CLIENT_TOKEN");
 }
 
 /**
@@ -69,7 +74,7 @@ export function paddleClientToken(): string {
  * ödeme sözleşmeye yazılmaz (metadata'ya güvenilmez).
  */
 export function paddlePriceId(): string {
-  return required("PADDLE_PRICE_ID");
+  return required("PADDLE_PRICE_ID_PDF");
 }
 
 /** Checkout'un ihtiyaç duyduğu her şey tanımlı mı — ekranda erken karar için. */

@@ -20,6 +20,7 @@ type PaddleGlobal = {
   Checkout: {
     open: (options: {
       transactionId: string;
+      customer?: { email: string };
       settings?: { displayMode?: "overlay"; locale?: string };
     }) => void;
     close: () => void;
@@ -57,19 +58,27 @@ export type CheckoutOutcome = "completed" | "closed";
 /**
  * Sunucunun oluşturduğu işlemi overlay'de açar. Kullanıcı ödemeyi bitirirse
  * `completed`, pencereyi kapatırsa `closed` ile çözülür. Betik yüklenemezse
- * fırlatır — çağıran "ödeme şu an kullanılamıyor" der.
+ * ya da client-side token build'e girmemişse fırlatır — çağıran "ödeme şu an
+ * kullanılamıyor" der.
+ *
+ * `completed` YALNIZCA PDF'i yeniden istemenin işaretidir: PDF hakkını açan
+ * şey Paddle'ın imzalı webhook'u; o gelmeden PDF rotası 402 dönmeye devam eder.
  */
 export async function openPaddleCheckout(input: {
   transactionId: string;
-  clientToken: string;
   environment: "sandbox" | "production";
   locale: string;
+  customerEmail: string | null;
 }): Promise<CheckoutOutcome> {
+  // Build anında gömülür (NEXT_PUBLIC_); tanımsızsa ödeme açılmaz.
+  const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN;
+  if (!token) throw new Error("paddle_client_token");
   const paddle = await loadScript();
   if (!initialized) {
+    // PADDLE_ENV: sandbox → Environment.set("sandbox"); production → çağrı yok.
     if (input.environment === "sandbox") paddle.Environment.set("sandbox");
     paddle.Initialize({
-      token: input.clientToken,
+      token,
       eventCallback: (event) => currentHandler?.(event),
     });
     initialized = true;
@@ -92,6 +101,7 @@ export async function openPaddleCheckout(input: {
     };
     paddle.Checkout.open({
       transactionId: input.transactionId,
+      ...(input.customerEmail ? { customer: { email: input.customerEmail } } : {}),
       settings: { displayMode: "overlay", locale: input.locale },
     });
   });

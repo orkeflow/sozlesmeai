@@ -547,6 +547,26 @@ export type Database = {
         }
         Relationships: []
       }
+      // 20261001120000: işlenmiş Paddle webhook olayları (event_id idempotency).
+      // Yazma yalnızca service_role'ün `record_paddle_webhook_event`'i.
+      paddle_webhook_events: {
+        Row: {
+          event_id: string
+          event_type: string
+          processed_at: string
+        }
+        Insert: {
+          event_id: string
+          event_type: string
+          processed_at?: string
+        }
+        Update: {
+          event_id?: string
+          event_type?: string
+          processed_at?: string
+        }
+        Relationships: []
+      }
       // 20260930120000: ödeme öncesi cayma onayı. Yazma `record_pdf_consent`;
       // işlem kimliğini webhook bağlar.
       pdf_payment_consents: {
@@ -805,6 +825,15 @@ export type Database = {
       record_contract_refund: {
         Args: { p_transaction_id: string }
         Returns: boolean
+      }
+      // 20261001120000: Paddle webhook olay kaydı — yalnızca service_role.
+      paddle_webhook_event_seen: {
+        Args: { p_event_id: string }
+        Returns: boolean
+      }
+      record_paddle_webhook_event: {
+        Args: { p_event_id: string; p_event_type: string }
+        Returns: undefined
       }
       // 20260930120000: AI işlem sayacının tek yazma yolu.
       record_contract_operation: {

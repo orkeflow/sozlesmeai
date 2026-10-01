@@ -463,10 +463,10 @@ function ContractWorkspace({
       }
       const data = (await res.json().catch(() => null)) as {
         transactionId?: string;
-        clientToken?: string;
         environment?: "sandbox" | "production";
+        customerEmail?: string | null;
       } | null;
-      if (!res.ok || !data?.transactionId || !data.clientToken || !data.environment) {
+      if (!res.ok || !data?.transactionId || !data.environment) {
         setPdfError(res.status === 503 ? "paymentUnavailable" : "generic");
         return;
       }
@@ -475,9 +475,9 @@ function ContractWorkspace({
       try {
         outcome = await openPaddleCheckout({
           transactionId: data.transactionId,
-          clientToken: data.clientToken,
           environment: data.environment,
           locale,
+          customerEmail: data.customerEmail ?? null,
         });
       } catch {
         setPdfError("paymentUnavailable");

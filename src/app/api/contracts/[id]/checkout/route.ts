@@ -8,7 +8,7 @@ import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
 import { PDF_CONSENT_POLICY_VERSION } from "@/lib/payments/consent";
 import { createPdfTransaction } from "@/lib/payments/paddle/api";
-import { paddleCheckoutConfigured, paddleClientToken, paddleEnvironment } from "@/lib/payments/paddle/config";
+import { paddleCheckoutConfigured, paddleEnvironment } from "@/lib/payments/paddle/config";
 
 export const dynamic = "force-dynamic";
 /** Tüm API rotaları gibi (CLAUDE.md "PDF"): Paddle API çağrısı + 3-4 Supabase gidiş-gelişi. */
@@ -65,6 +65,7 @@ export const POST = withApiErrors("contracts/checkout", async function POST(
 
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub as string | undefined;
+  const userEmail = typeof claims?.claims?.email === "string" ? claims.claims.email : null;
   if (!userId) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
@@ -103,7 +104,7 @@ export const POST = withApiErrors("contracts/checkout", async function POST(
   }
 
   if (!paddleCheckoutConfigured()) {
-    logAppError("contracts/checkout", "Paddle yapılandırılmamış (PADDLE_API_KEY / PADDLE_CLIENT_TOKEN / PADDLE_PRICE_ID)");
+    logAppError("contracts/checkout", "Paddle yapılandırılmamış (PADDLE_API_KEY / NEXT_PUBLIC_PADDLE_CLIENT_TOKEN / PADDLE_PRICE_ID_PDF)");
     return Response.json({ error: "payment_unavailable" }, { status: 503 });
   }
 
@@ -133,7 +134,8 @@ export const POST = withApiErrors("contracts/checkout", async function POST(
 
   return Response.json({
     transactionId,
-    clientToken: paddleClientToken(),
     environment: paddleEnvironment(),
+    // Paddle formundaki e-posta alanını doldurmak için; kullanıcı değiştirebilir.
+    customerEmail: userEmail,
   });
 });
