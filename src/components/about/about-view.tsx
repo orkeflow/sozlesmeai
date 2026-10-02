@@ -19,7 +19,7 @@ const APPROACH_ITEMS = [
   { key: "payAtPdf", Icon: Receipt },
 ] as const;
 
-const BOUNDARY_ITEMS = ["signature", "legalAdvice", "compliance"] as const;
+const BOUNDARY_ITEMS = ["signature", "compliance"] as const;
 
 /**
  * Hakkımızda sayfasının gövdesi.

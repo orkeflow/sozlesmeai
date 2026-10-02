@@ -3,28 +3,27 @@
 import * as React from "react";
 
 /**
- * Landing fiyat kartı: `/api/paddle/price-preview`'dan GERÇEK, Paddle
- * kaynaklı bir toplam. Yükleme sırasında ve başarısızlıkta "—" — asla sabit
- * "$6.49" etiketine düşmüyor (o etiket yalnızca yapısal veride ve TL yaklaşık
- * satırında kalıyor, bkz. pricing-section.tsx / structured-data.tsx).
+ * Landing fiyat kartı: sunucuda `fallback` (`pricing.tier.price`, "$6.49") ile
+ * render edilir; `/api/paddle/price-preview`'dan Paddle kaynaklı bir toplam
+ * gelirse onunla değişir. Yükleme sırasında ve başarısızlıkta fallback kalır —
+ * fiyat alanı HİÇBİR zaman boş ya da "—" görünmez (JS çalıştırmayan
+ * tarayıcılar ve inceleyiciler de fiyatı görür).
  */
-export function PricePreviewBadge() {
-  const [formattedTotal, setFormattedTotal] = React.useState<string | null>(null);
+export function PricePreviewBadge({ fallback }: { fallback: string }) {
+  const [formattedTotal, setFormattedTotal] = React.useState(fallback);
 
   React.useEffect(() => {
     let cancelled = false;
     fetch("/api/paddle/price-preview")
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { formattedTotal?: string } | null) => {
-        if (!cancelled) setFormattedTotal(data?.formattedTotal ?? null);
+        if (!cancelled && data?.formattedTotal) setFormattedTotal(data.formattedTotal);
       })
-      .catch(() => {
-        if (!cancelled) setFormattedTotal(null);
-      });
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
   }, []);
 
-  return <>{formattedTotal ?? "—"}</>;
+  return <>{formattedTotal}</>;
 }

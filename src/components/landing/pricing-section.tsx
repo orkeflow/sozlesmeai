@@ -65,7 +65,7 @@ export function PricingSection() {
               className="mt-5 font-heading text-[2rem] font-bold leading-none tracking-tight text-ink-950"
               data-numeric
             >
-              <PricePreviewBadge />
+              <PricePreviewBadge fallback={t("tier.price")} />
               <span className="ml-1.5 text-helper font-normal text-stone-600">
                 {t("perDocument")}
               </span>

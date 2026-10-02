@@ -56,7 +56,7 @@
       },
       "missing": {
         "title": "Gözden kaçan maddeler",
-        "body": "Teslim tarihi, fesih koşulu ya da gecikme faizi gibi alanlar sözleşme imzalanana kadar fark edilmiyor."
+        "body": "Eksik alanlar ve tutarsızlıklar belge tamamlanana kadar gözden kaçabilir."
       },
       "versions": {
         "title": "Kaybolan sürümler",
@@ -230,8 +230,8 @@
         "answer": "Hayır, yok ve planlanmıyor. Ürün sözleşmeyi hazırlar, düzenlemene izin verir, PDF'ini üretir ve arşivler. Belgeyi ıslak imzayla ya da kendi e-imza aracınla imzalamak sana kalır."
       },
       "types": {
-        "question": "Hangi sözleşme türleri destekleniyor?",
-        "answer": "Kira, iş, gizlilik (NDA) ve hizmet için hazır şablonlar var; alanları doldurup sözleşmeyi oluşturabilirsin. Uygun bir şablon yoksa ihtiyacını anlatarak başla: sistem uygun türü önerir, kabul edebilir ya da değiştirebilirsin. İki yol da aynı ücrete tabidir ve ikisinde de AI özellikleri açıktır."
+        "question": "Hangi şablonlar var?",
+        "answer": "Hazır şablonlar: kira, iş, gizlilik (NDA) ve hizmet. Alanları doldurup belgeyi oluşturabilirsin. Uygun bir şablon yoksa ihtiyacını anlatarak başla: sistem uygun türü önerir, kabul edebilir ya da değiştirebilirsin. İki yol da aynı ücrete tabidir ve ikisinde de AI özellikleri açıktır."
       },
       "payment": {
         "question": "Ücret ne zaman alınır?",
@@ -310,10 +310,6 @@
           "title": "İmzalamaz",
           "body": "SözleşmeAI belgeyi hazırlar, düzenlemene izin verir, PDF'ini üretir ve arşivler. İmza adımı ürünün kapsamı dışında: elektronik imza yok ve planlanmıyor. Belgeyi ıslak imzayla ya da kendi e-imza aracınla imzalamak sana kalır."
         },
-        "legalAdvice": {
-          "title": "Hukuki görüş vermez",
-          "body": "Tutarlılık kontrolü, metindeki boşlukları ve çelişkileri işaret eder; hukuki danışmanlık değildir ve sözleşmenin geçerliliğini garanti etmez. Kritik işlerde belgeyi bir hukuk profesyoneline göstermek gerekir."
-        },
         "compliance": {
           "title": "Mevzuata uygunluk taahhüt etmez",
           "body": "Üretilen metin yaygın sözleşme yapısını izler, ancak belirli bir ülkenin mevzuatına otomatik uygunluk iddiası taşımaz. Hangi kuralın senin durumunda geçerli olduğu, belgenin kendisinden değil uygulanacak hukuktan çıkar."
@@ -330,7 +326,7 @@
     },
     "whoOperates": {
       "title": "SözleşmeAI'ı kim işletiyor?",
-      "body": "SözleşmeAI, {ownerName} tarafından bağımsız olarak geliştirilen ve işletilen bir yazılım ürünüdür. SözleşmeAI bir hukuk bürosu değildir ve hukuki danışmanlık hizmeti sunmaz. İletişim: destek@sozlesmeai.com"
+      "body": "SözleşmeAI, {ownerName} tarafından bağımsız olarak geliştirilen ve işletilen bir yazılım ürünüdür. SözleşmeAI bir yazılım ürünüdür, hukuki danışmanlık sunmaz. İletişim: destek@sozlesmeai.com"
     },
     "cta": {
       "title": "Kendin dene",
@@ -403,7 +399,7 @@
     "terms": {
       "title": "Kullanım Koşulları",
       "metaDescription": "Hizmetin kapsamı, hesap kullanımı, ücret kuralları, üretilen içeriğin sorumluluğu ve fesih koşulları.",
-      "intro": "Bu Kullanım Koşulları, Hizmet'e kayıt olan Kullanıcı ile İşletmeci arasındaki ilişkiyi düzenler. Metin, hesabın kullanımını, üretilen sözleşme taslaklarının niteliğini ve tarafların sorumluluklarını belirler.",
+      "intro": "Bu Kullanım Koşulları, Hizmet'e kayıt olan Kullanıcı ile İşletmeci arasındaki ilişkiyi düzenler. Metin, hesabın kullanımını, üretilen belgelerin niteliğini ve tarafların sorumluluklarını belirler.",
       "articles": {
         "parties": {
           "title": "Taraflar ve konu",
@@ -417,7 +413,7 @@
           "i1": "Hizmet: İşletmeci tarafından çevrim içi olarak sunulan, şablon tabanlı ve yapay zekâ destekli belge oluşturma ve düzenleme yazılımı.",
           "i2": "Kullanıcı: Hizmet'te hesap oluşturan ve Hizmet'i kullanan gerçek veya tüzel kişi.",
           "i3": "Çalışma Alanı: Sözleşmelerin ve üyelerin tutulduğu, erişimi yetkilendirmeye bağlı çalışma birimi.",
-          "i4": "Taslak: Kullanıcı'nın verdiği bilgiler doğrultusunda Hizmet aracılığıyla oluşturulan sözleşme metni.",
+          "i4": "Taslak: Kullanıcı'nın verdiği bilgiler doğrultusunda Hizmet aracılığıyla oluşturulan belge.",
           "i5": "Sürüm: Taslağın belirli bir andaki kayıtlı hâli. Her düzenleme yeni bir sürüm olarak saklanır."
         },
         "account": {
@@ -455,7 +451,7 @@
         "plans": {
           "title": "Ücretler",
           "p1": "Hizmet, abonelik yerine kullanım başına ücretlendirilir. Sözleşmenin hangi yolla hazırlandığına bakılmaksızın tek bir birim ücret uygulanır. Geçerli birim ücret Hizmet'in fiyatlandırma sayfasında yayımlanır ve bu Koşullar'ın eki niteliğindedir. Ücretler ABD doları cinsinden belirlenir.",
-          "p2": "Sözleşme taslağının hazırlanması, düzenlenmesi, önizlenmesi ve tutarlılık kontrolü ücrete tabi değildir. Ücrete tabi olan tek işlem, bir sözleşmenin PDF belgesinin ilk kez oluşturulmasıdır; ödeme bu aşamada Paddle üzerinden alınır. Her ödeme tek bir sözleşmeye karşılık gelir. Aynı sözleşmenin sonraki PDF belgeleri ücretsizdir.",
+          "p2": "Belgenin hazırlanması, düzenlenmesi, önizlenmesi ve tutarlılık kontrolü ücrete tabi değildir. Ücrete tabi olan tek işlem, bir sözleşmenin PDF belgesinin ilk kez oluşturulmasıdır; ödeme bu aşamada Paddle üzerinden alınır. Her ödeme tek bir sözleşmeye karşılık gelir. Aynı sözleşmenin sonraki PDF belgeleri ücretsizdir.",
           "p5": "İşletmeci, birim ücreti değiştirme hakkını saklı tutar; değişiklik, ödemesi daha önce yapılmış sözleşmeleri etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır.",
           "p6": "Hizmet'e ilişkin satın alımlar, İşletmeci'nin çevrim içi yeniden satıcısı Paddle.com üzerinden yapılır. Paddle.com Market Limited ve alıcının bulunduğu ülkeye göre grup şirketleri (“Paddle”), bu satın alımlarda kayıtlı satıcı (Merchant of Record) sıfatıyla hareket eder: ödemeyi tahsil eder, uygulanabilir vergileri hesaplayıp tahsil eder ve işleme ilişkin fatura veya makbuzu düzenler. Kart bilgileri doğrudan Paddle tarafından toplanır; İşletmeci tarafından işlenmez ve saklanmaz. Satın alımlar, bu Koşullar'a ek olarak Paddle'ın Alıcı Koşulları'na (paddle.com/legal/buyer-terms) tabidir."
         },

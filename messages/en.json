@@ -56,7 +56,7 @@
       },
       "missing": {
         "title": "Clauses that slip through",
-        "body": "Delivery dates, termination terms, or late-payment interest go unnoticed until the contract is already signed."
+        "body": "Missing fields and inconsistencies can go unnoticed until the document is finished."
       },
       "versions": {
         "title": "Versions that go missing",
@@ -230,8 +230,8 @@
         "answer": "No, and it is not planned. The product prepares the contract, lets you edit it, generates the PDF and archives it. Signing the document, on paper or with your own e-signature tool, is up to you."
       },
       "types": {
-        "question": "Which contract types are supported?",
-        "answer": "There are ready-made templates for rental, employment, confidentiality (NDA) and services. Fill one in and the contract is created. If none of them fits, describe what you need instead: the system suggests a type, and you can accept or change that suggestion. Both routes cost the same and both include the AI features."
+        "question": "Which templates are available?",
+        "answer": "Ready-made templates: rental, employment, confidentiality (NDA) and services. Fill one in and the document is created. If none of them fits, describe what you need instead: the system suggests a type, and you can accept or change that suggestion. Both routes cost the same and both include the AI features."
       },
       "payment": {
         "question": "When am I charged?",
@@ -310,10 +310,6 @@
           "title": "It does not sign",
           "body": "SözleşmeAI prepares the document, lets you edit it, produces its PDF and archives it. Signing is outside the product's scope: there is no electronic signature and none is planned. Signing the document, by hand or with your own e-signature tool, is up to you."
         },
-        "legalAdvice": {
-          "title": "It does not give legal advice",
-          "body": "The consistency check points at gaps and contradictions in the text; it is not legal advice and it does not guarantee that a contract is valid. For anything critical the document should be shown to a legal professional."
-        },
         "compliance": {
           "title": "It does not promise legal conformity",
           "body": "The text produced follows common contract structure, but carries no claim of automatic conformity with any particular country's legislation. Which rule applies in your situation follows from the governing law, not from the document itself."
@@ -330,7 +326,7 @@
     },
     "whoOperates": {
       "title": "Who operates SözleşmeAI?",
-      "body": "SözleşmeAI is a software product independently developed and operated by {ownerName}. SözleşmeAI is not a law firm and does not provide legal advice services. Contact: destek@sozlesmeai.com"
+      "body": "SözleşmeAI is a software product independently developed and operated by {ownerName}. SözleşmeAI is a software product and does not provide legal advice. Contact: destek@sozlesmeai.com"
     },
     "cta": {
       "title": "Try it yourself",
@@ -403,7 +399,7 @@
     "terms": {
       "title": "Terms of Use",
       "metaDescription": "Scope of the service, account use, fee rules, responsibility for generated content, and termination.",
-      "intro": "These Terms of Use govern the relationship between the User who registers for the Service and the Operator. They set out how the account may be used, what the generated contract drafts are and are not, and what each party is responsible for.",
+      "intro": "These Terms of Use govern the relationship between the User who registers for the Service and the Operator. They set out how the account may be used, what the generated documents are and are not, and what each party is responsible for.",
       "articles": {
         "parties": {
           "title": "Parties and subject matter",
@@ -417,7 +413,7 @@
           "i1": "Service: the template-based, AI-assisted document creation and editing software provided online by the Operator.",
           "i2": "User: the natural or legal person who creates an account on the Service and uses it.",
           "i3": "Workspace: the unit that holds contracts and members, and to which access is granted by authorisation.",
-          "i4": "Draft: a contract text produced through the Service on the basis of the information the User provides.",
+          "i4": "Draft: a document produced through the Service on the basis of the information the User provides.",
           "i5": "Version: the stored state of a Draft at a given moment. Every edit is retained as a new version."
         },
         "account": {
@@ -455,7 +451,7 @@
         "plans": {
           "title": "Fees",
           "p1": "The Service is charged per use rather than by subscription. A single unit fee applies regardless of how the contract was prepared. The applicable unit fee is published on the Service's pricing page, which forms an annex to these Terms. Fees are denominated in US dollars.",
-          "p2": "Preparing, editing, previewing and consistency-checking a contract draft is not charged. The only chargeable operation is generating a contract's PDF document for the first time; payment is taken through Paddle at that stage. Each payment corresponds to a single contract. Later PDF documents of the same contract are free of charge.",
+          "p2": "Preparing, editing, previewing and consistency-checking a document is not charged. The only chargeable operation is generating a contract's PDF document for the first time; payment is taken through Paddle at that stage. Each payment corresponds to a single contract. Later PDF documents of the same contract are free of charge.",
           "p5": "The Operator reserves the right to change the unit fee; such a change does not affect contracts that have already been paid for. For Users who qualify as consumers, the rights of withdrawal and refund arising under the Turkish Consumer Protection Act No. 6502 and related legislation are reserved.",
           "p6": "Purchases of the Service are made through Paddle.com, the Operator's online reseller. Paddle.com Market Limited and, depending on the buyer's country, its group companies (“Paddle”) act as the Merchant of Record for those purchases: Paddle collects the payment, calculates and collects applicable taxes, and issues the invoice or receipt for the transaction. Card details are collected directly by Paddle; they are neither processed nor stored by the Operator. In addition to these Terms, purchases are subject to Paddle's Buyer Terms (paddle.com/legal/buyer-terms)."
         },
