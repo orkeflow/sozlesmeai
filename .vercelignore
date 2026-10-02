@@ -1,7 +1,7 @@
 # Hiçbir env dosyası deploy'a gitmez (2026-10-01). Vercel CLI .gitignore'u
 # okumaz; varsayılan listesi .env.local'i dışlar ama .env'i GÖNDERİR. Env
-# değerleri yalnızca Vercel panelinden gelir (Production = canlı Paddle,
-# Preview = sandbox). Şablon .env.example zararsız, gidebilir.
+# değerleri yalnızca Vercel panelinden gelir. Şablon .env.example zararsız,
+# gidebilir.
 .env
 .env.*
 !.env.example

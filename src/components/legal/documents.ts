@@ -620,7 +620,6 @@ export const REFUNDS_ARTICLES: readonly LegalArticle[] = [
         items: [
           "legal.refunds.articles.request.i1",
           "legal.refunds.articles.request.i2",
-          "legal.refunds.articles.request.i3",
         ],
       },
     ],

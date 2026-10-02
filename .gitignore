@@ -33,7 +33,7 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 # .env, .env.local, .env.*.local hepsi bu kuralda. Şablon (.env.example) commit'lenir;
-# Paddle sandbox değerleri .env.local'de (2026-10-01).
+# Yerel değerler .env.local'de.
 !.env.example
 
 # vercel

@@ -82,7 +82,7 @@ src/lib/contracts/document-model.ts  # one document model for preview AND PDF
 src/lib/contracts/form-requirement.ts# form-requirement kinds (mirror of a CHECK)
 src/lib/contracts/interview/         # interview engine core — pure
 src/lib/ai/                          # interview-tool/-turn/-prompts, draft-tool, suggest-tool, provider/
-src/lib/payments/                    # Paddle config/webhook/API, consent policy version
+src/lib/payments/                    # try-display (TRY approximation of the price label); no payment provider since 2026-10-02
 src/lib/email/                       # Resend
 supabase/templates/                  # auth email templates (pasted into dashboard by hand)
 messages/{tr,en}.json                # ALL visible text
@@ -183,7 +183,7 @@ messages/{tr,en}.json                # ALL visible text
 - Production `https://sozlesmeai.com`, project `sozlesmeai` on team `orke-flow`. **No Git integration** — `vercel deploy --prod` is manual.
 - ⚠️ Read `docs/deploy-vercel.md` before any `vercel` command (the CLI needs a `NODE_OPTIONS` shim here).
 - ⚠️ `NEXT_PUBLIC_SITE_URL=https://sozlesmeai.com` is build-time; set before build. Env values are `sensitive` and unreadable — overwrite, then measure with `check:seo`.
-- A green build is not a working app (only the Paddle env is checked at build). An alias 404 → check the project/team still exists.
+- A green build is not a working app (no env is checked at build any more). An alias 404 → check the project/team still exists.
 
 ## Design guidelines (non-negotiable)
 
@@ -197,25 +197,23 @@ messages/{tr,en}.json                # ALL visible text
 - **Brand:** `SözleşmeAI` in both locales via `nav.brand`. Hardcoded copies: `src/lib/ai/prompts.ts`, `buildContractFooterTemplate()`, `src/lib/email/layout.ts`, `supabase/templates/*.html` — a rename touches all plus `legal.entity.tradeName` and the artwork. Browser icons are generated (`export:icons`), never hand-edited; no `icons` metadata field. Read `docs/brand-assets.md` first.
 
 ## Billing model
-- No subscription, no credits, no balance (removed 2026-09-30, `20260930120000_remove_credits_paddle_payments.sql`). Drafting, editing, previewing and every AI operation are free; **a contract's first PDF is paid** through Paddle ($6.49); later PDFs of the same contract are free.
+- No subscription, no credits, no balance (removed 2026-09-30, `20260930120000_remove_credits_paddle_payments.sql`). Drafting, editing, previewing and every AI operation are free; **a contract's first PDF is paid ($6.49)** — but **no payment provider is connected since 2026-10-02** (Paddle removed), so the first PDF of an unpaid contract is closed until a new provider is wired; later PDFs of an already-paid contract stay free.
 - "Paid" = a `contract_payments` row with `status = 'paid'` for the contract. The PDF route answers **402 `payment_required`** without one; nothing is charged inside the PDF route. A refund/chargeback turns the row `refunded` and the free-PDF right closes.
 - **The five AI routes have no payment gate.** Per-contract limits are data (`operation_limits.per_contract_limit`), gated by `contract_operation_quota` before provider calls; counted from `contract_operation_runs` (append-only, written only by `record_contract_operation`, and inside `create_contract_version`), not `llm_usage`. An unknown operation is refused.
-- Price lives in one place: `pricing.tier.price` (both locales). The TRY line derives from the label. The Paddle price (`PADDLE_PRICE_ID_PDF`) is the only other copy allowed; it has no sync probe yet. Token prices only in `src/lib/billing/rates.ts`.
+- Price lives in one place: `pricing.tier.price` (both locales). The TRY line derives from the label. A payment provider's price object (once one is connected) is the only other copy allowed. Token prices only in `src/lib/billing/rates.ts`.
 - `billing-exempt.ts` ≠ `isPlatformAdmin()`. Exemption covers **only the PDF** (no 402, no payment row); never exempt the quota counter rows.
 - `/admin` shows API cost only; revenue is never derived from our tables (`contract_payments` carries no amount). Nothing there throws (`—` on failure).
 
-## Payments — Paddle (wired 2026-09-30, keys pending)
-- Paddle is merchant of record. Code: `src/lib/payments/paddle/*` (no SDK; Paddle.js from Paddle's CDN), `POST /api/contracts/[id]/checkout`, `POST /api/paddle/webhook`. Env: `PADDLE_ENV` (exactly `sandbox` or `production`), `PADDLE_API_KEY`, `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` (the only public one — inlined at build, set before building), `PADDLE_PRICE_ID_PDF`, `PADDLE_WEBHOOK_SECRET`. The API key and webhook secret never get a `NEXT_PUBLIC_` name. **Fail fast (2026-10-01):** `next.config.ts` calls `assertPaddleEnv()` (`env-check.ts`) — a missing var, or a key whose prefix doesn't match `PADDLE_ENV` (sandbox: `pdl_sdbx_` / `test_`; production: `pdl_live_` / `live_`), stops dev/build/start and names the variable, never the value. Local `.env.local` and Vercel Preview = sandbox, Production = live. Checkout 503 → `pdf.errorPaymentUnavailable` stays as a second guard.
-- Flow: PDF 402 → `PaymentConsent` (mandatory checkbox **directly above** the pay button, unticked each time, button disabled until ticked, "preview free" note beside it) → `handleProceedToPayment` (the one place a checkout opens) → checkout route **records the consent** (`record_pdf_consent`: user, contract, time, `PDF_CONSENT_POLICY_VERSION`) and **creates the transaction server-side** with `custom_data` (contract, consent, user, locale) → Paddle.js opens that transaction id (+ `customer.email`, `settings.locale`) → webhook writes the payment and binds the transaction id to the consent → client retries the PDF.
-- The checkout route refuses without `consent: true` + the current policy version (400) and when the contract is already paid (409). Changing the consent text or refund policy in substance = bump `PDF_CONSENT_POLICY_VERSION` (`src/lib/payments/consent.ts`).
-- Webhook rules: requests from outside Paddle's IP list are 403 before the body is read — the list is fetched from `<api base>/ips` (`ip-allowlist.ts`, 1 h cache, never hard-coded; unreachable with no cached list → 503); **only a signature-verified webhook writes or revokes a payment** (raw body, `Paddle-Signature` `ts:body` HMAC, `timingSafeEqual`, 5-min window; bad/missing signature → 401); the payment is tied to the contract only if the transaction contains `PADDLE_PRICE_ID_PDF`; idempotency = `event_id` (`paddle_webhook_events`, written only after successful handling) in front of Paddle's transaction id (unique); money taken but not written → 5xx so Paddle retries; approved full refunds and chargebacks revoke, partial refunds only log; `transaction.payment_failed` only logs; unknown events 200.
-- `service_role` call sites: `s/[token]` and the webhook (four `SECURITY DEFINER` RPCs granted to `service_role` only — two payment, two webhook-event — Assertion 9). Card details are never stored (`plans.p6`, `processors.r5`).
-- Legal copy names Paddle as merchant of record (Terms `plans.p6`, `/refunds`, Privacy `processors.r5`); the provider's name in visible text lives only in `messages/*.json`. A change of provider, or of who takes the withdrawal consent, is a `/lawyer` edit to those places together.
+## Payments — no provider connected (Paddle removed 2026-10-02)
+- Paddle's code, routes (`/api/paddle/*`, `/api/contracts/[id]/checkout`), env vars (`PADDLE_*`), the `next.config.ts` env check, the consent UI and `PDF_CONSENT_POLICY_VERSION` were deleted; `webhook-event` table and its two RPCs were dropped (`20261002110000_drop_paddle_webhook_events.sql`). **The gate stays:** the PDF route still answers **402** to a contract without a `paid` row and the screen shows `pdf.errorPaymentUnavailable` (no payment step). Contracts with a `paid` row and billing-exempt accounts still get PDFs.
+- Kept on purpose: `contract_payments`, `pdf_payment_consents`, `record_contract_payment` / `record_contract_refund` / `record_pdf_consent` / `mark_pdf_delivered` (provider-independent names; Assertions 5 and 9). Leftover to rename when the next provider arrives: the `paddle_transaction_id` columns.
+- **What the next provider must rebuild** (see `docs/billing.md` for the old design): server-side transaction creation with our own `custom_data`; a consent record (`record_pdf_consent`) before checkout, with a policy-version constant bumped when the consent/refund text changes; **only a signature-verified webhook writes or revokes a payment** (raw body, constant-time compare, replay window, event-level idempotency), tied to the contract only if the transaction carries our price id; money taken but not written → 5xx so the provider retries; full refunds/chargebacks revoke. Fail-fast env check at startup (name the variable, never the value). Never fabricate keys; ask the owner.
+- Legal copy was made provider-neutral on 2026-10-02 ("payment service provider" in Terms `plans.p6`, `/refunds`, Privacy `processors.r5`); naming the new provider and who takes the withdrawal consent is a `/lawyer` edit to those places together.
 
 ## Email — Resend
 - Auth mail: Supabase SMTP via Resend, templates `supabase/templates/*.html` pasted into the Supabase dashboard. App mail: `src/lib/email/` REST, no SDK, `EmailConfigError` when unset. Sender `EMAIL_FROM` = `destek@sozlesmeai.com`.
 - **App mail bodies live in Resend Templates (dashboard = source of truth, since 2026-09-29).** Code sends only alias + variables + subject; aliases/variables are the one list in `resend-templates.ts`. No conditionals or locales in Resend → one template per locale, `share-note-*` separate. Variables print raw: escape user text in `templates.ts`. Subjects stay in `messages/*.json` `email.*.subject`. `seed:email-templates` only creates missing aliases (never overwrites the dashboard). `layout.ts` is seed-only now. Max one red button, one image (header logo). Links via `siteOrigin()`.
-- Payment email (sent by the Paddle webhook after the payment row is written, Resend idempotency `pdf-ready:<transaction id>`) never throws or changes the webhook status. Contact form: no auto-reply. Send quotas in DB (`claim_email_send`). Setup: `docs/email-resend.md`.
+- The "payment received" email (`buildPdfReadyEmail`, template `pdf-ready`) has no sender since the webhook was removed; keep it for the next provider's webhook. Contact form: no auto-reply. Send quotas in DB (`claim_email_send`). Setup: `docs/email-resend.md`.
 
 ## Product principles
 - AI output is never shown as final; draft/review/approved are visually distinct; everything is editable.
@@ -229,11 +227,11 @@ messages/{tr,en}.json                # ALL visible text
 - Live project **`oiwhiabqcfjelawnuivc`**. ⚠️ Read `docs/supabase-ops.md` before applying anything: never push to `yfqhtoyhfwxxyaihlnnu`; via MCP use `execute_sql` + a hand-written `schema_migrations` row, **never bare `apply_migration`**.
 - RLS on every `public` table; never inline a policy that queries its own table — add a `private.*` SECURITY DEFINER helper.
 - `src/lib/supabase/types.ts` is hand-annotated: regenerate, **diff, apply only real differences**.
-- `service_role` only in `src/lib/supabase/admin.ts`, two justified call sites (`s/[token]`, `api/paddle/webhook`); ESLint enforces it.
+- `service_role` only in `src/lib/supabase/admin.ts`, one justified call site now (`s/[token]`); a new payment webhook would be the second. ESLint enforces it.
 - `contract_operation_runs`, `workspace_activity`, `admin_audit_log` are append-only; if triggers are ever disabled, re-enable in the same transaction and prove with `delete … where false`.
 - `contract_versions` only via `create_contract_version`. Don't name a column after a function's OUT parameter (42702).
 - Postgres errors reach clients only through `src/lib/db/errors.ts` / `safe.ts`; extend `MESSAGE_ALLOWLIST` for new labels. Validate at the boundary with `src/lib/db/schemas.ts`.
 
 ## Open items
 
-Full list: **`docs/open-items.md`**. Launch blockers: the `rental` template's `deposit` (TBK 342) and `term` (TBK 347/1) clauses are wrong; `legal.entity.address` is empty (KVKK art. 10) — hidden on the owner's decision 2026-09-29; Paddle is wired but its keys and webhook are not set, so PDF purchase stays closed until they are (2026-09-30).
+Full list: **`docs/open-items.md`**. Launch blockers: the `rental` template's `deposit` (TBK 342) and `term` (TBK 347/1) clauses are wrong; `legal.entity.address` is empty (KVKK art. 10) — hidden on the owner's decision 2026-09-29; no payment provider is connected (Paddle removed 2026-10-02), so the first PDF of an unpaid contract stays closed until one is wired.

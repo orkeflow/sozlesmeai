@@ -5,6 +5,8 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
 
 ## Billing model — first PDF of a contract, paid through Paddle (since 2026-09-30)
 
+> Obsolete since 2026-10-02 — Paddle was removed (no provider is connected; the PDF gate stays and the first PDF of an unpaid contract is closed). Kept below as the design the next provider must rebuild.
+
 **This section is the current model; the one after it is history.** The owner removed the credit system on 2026-09-30 for the Paddle application (`20260930120000_remove_credits_paddle_payments.sql`, applied live the same day): the ledger, the balances, the admin grant and every credit surface are gone, with the 38 ledger rows and the 15 units left in two workspaces deleted knowingly.
 
 - **What is paid.** Drafting, editing, previewing and every AI operation are free. A contract's **first PDF** is paid through Paddle ($6.49 — the label is `pricing.tier.price`, the charging copy is the Paddle price behind `PADDLE_PRICE_ID_PDF`); later PDFs of the same contract are free.

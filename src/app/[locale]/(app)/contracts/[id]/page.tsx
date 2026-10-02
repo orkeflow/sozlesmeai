@@ -1,11 +1,10 @@
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 
 import { ContractWorkspace } from "@/components/contracts/contract-workspace";
 import { InterviewWorkspace } from "@/components/contracts/interview-workspace";
 import type { ChatMessage } from "@/components/contracts/chat-panel";
-import type { Finding, PaddlePricing, VersionEntry } from "@/components/contracts/draft-panel";
+import type { Finding, VersionEntry } from "@/components/contracts/draft-panel";
 import type { ShareEntry } from "@/components/contracts/share-panel";
 import {
   getContract,
@@ -15,13 +14,10 @@ import {
   getContractMessages,
   getContractShares,
   getContractVersions,
-  getContractPaid,
   getMembershipRole,
 } from "@/lib/dal";
-import { isBillingExempt } from "@/lib/billing/billing-exempt";
 import { sectionsSchema } from "@/lib/contracts/schema";
 import { interviewStateSchema } from "@/lib/contracts/interview";
-import { pdfPricingContext } from "@/lib/payments/paddle/config";
 import type { AppLocale } from "@/i18n/routing";
 
 /**
@@ -86,26 +82,6 @@ export default async function ContractDetailPage({ params }: PageProps<"/[locale
     );
   }
 
-  /**
-   * Bu sözleşmenin PDF'i ücretsiz mi — ödenmiş bir sözleşme ya da ücret
-   * alınmayan bir hesap. Yalnızca onay diyaloğundaki ücret cümlesini seçer;
-   * kapının kendisi PDF rotasında.
-   *
-   * Yukarıdaki Promise.all'a katılmıyor çünkü görüşme dalı bu noktaya hiç
-   * gelmiyor — orada PDF düğmesi yok, yani okuma da boşa giderdi.
-   */
-  const [paid, exempt] = await Promise.all([getContractPaid(id), isBillingExempt()]);
-  const pdfFree = paid || exempt;
-
-  /**
-   * Ödeme adımının fiyat önizlemesi için PROP olarak geçecek bağlam —
-   * `Paddle.PricePreview()` çağrısı istemcide yapılır (bkz. draft-panel.tsx),
-   * burada yalnızca kimlik/ortam/ülke okunur. Public bir env değişkeni YOK.
-   */
-  const pricingConfig = pdfPricingContext();
-  const countryCode = (await headers()).get("x-vercel-ip-country") ?? undefined;
-  const paddlePricing: PaddlePricing | null = pricingConfig ? { ...pricingConfig, countryCode } : null;
-
   const messages: ChatMessage[] = rawMessages.map((m) => ({
     id: String(m.id),
     role: m.role,
@@ -145,8 +121,6 @@ export default async function ContractDetailPage({ params }: PageProps<"/[locale
         initialFindings={findings}
         initialShares={shares}
         initialFormRequirement={formRequirement}
-        pdfFree={pdfFree}
-        paddlePricing={paddlePricing}
       />
     </div>
   );

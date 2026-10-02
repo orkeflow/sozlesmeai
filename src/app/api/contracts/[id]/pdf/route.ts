@@ -66,12 +66,13 @@ function pdfFileName(title: string, versionNo: number): string {
  * üzerinden sunucuda yeniden hesaplıyor (B1 — çapraz-kiracı dosya sızıntısı
  * zincirinin kökü kapatıldı).
  *
- * ÖDEME (2026-09-30): bir sözleşmenin İLK PDF'i ücretlidir ve Paddle üzerinden
- * ÖNCEDEN ödenir (checkout rotası + webhook). Bu rota para almaz; yalnızca
+ * ÖDEME: bir sözleşmenin İLK PDF'i ücretlidir. Bu rota para almaz; yalnızca
  * sözleşmenin ödenmiş (iade edilmemiş) bir `contract_payments` satırı var mı
- * diye bakar. Yoksa 402 — ekran onay kutusunu ve ödeme adımını açar. Varsa
- * bu ve sonraki bütün PDF'ler ücretsizdir. Paddle'dan iade gelirse satır
- * `refunded` olur ve kapı yeniden kapanır.
+ * diye bakar. Yoksa 402. 2026-10-02'de ödeme sağlayıcısı (Paddle) kaldırıldı:
+ * satırı yazan checkout/webhook yok, yani ödenmemiş sözleşmelerde PDF yeni
+ * bir sağlayıcı bağlanana kadar kapalı (ekran "ödeme alınamıyor" der). Satırı
+ * olan sözleşmelerin ve muaf hesapların PDF'i çalışır. Satır `refunded` olursa
+ * kapı yeniden kapanır.
  *
  * DİL (2026-09-14): belge, kullanıcının o an okuduğu arayüzün dilinde
  * basılır. Bu rota `[locale]` segmentinin DIŞINDA ve src/proxy.ts `/api`'yi

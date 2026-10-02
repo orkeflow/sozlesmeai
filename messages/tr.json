@@ -198,7 +198,7 @@
       }
     },
     "cta": "Ücretsiz başla",
-    "paddleNote": "Ödemeler Paddle üzerinden alınır. PDF indirildikten sonra iade yapılmaz. Teknik hata veya mükerrer ödeme durumunda tam iade edilir. <link>İade Politikası</link>"
+    "paymentNote": "Ödeme yalnızca PDF indirirken alınır. PDF indirildikten sonra iade yapılmaz. Teknik hata veya mükerrer ödeme durumunda tam iade edilir. <link>İade Politikası</link>"
   },
   "trust": {
     "title": "Kontrol sende kalır",
@@ -451,9 +451,9 @@
         "plans": {
           "title": "Ücretler",
           "p1": "Hizmet, abonelik yerine kullanım başına ücretlendirilir. Sözleşmenin hangi yolla hazırlandığına bakılmaksızın tek bir birim ücret uygulanır. Geçerli birim ücret Hizmet'in fiyatlandırma sayfasında yayımlanır ve bu Koşullar'ın eki niteliğindedir. Ücretler ABD doları cinsinden belirlenir.",
-          "p2": "Belgenin hazırlanması, düzenlenmesi, önizlenmesi ve tutarlılık kontrolü ücrete tabi değildir. Ücrete tabi olan tek işlem, bir sözleşmenin PDF belgesinin ilk kez oluşturulmasıdır; ödeme bu aşamada Paddle üzerinden alınır. Her ödeme tek bir sözleşmeye karşılık gelir. Aynı sözleşmenin sonraki PDF belgeleri ücretsizdir.",
+          "p2": "Belgenin hazırlanması, düzenlenmesi, önizlenmesi ve tutarlılık kontrolü ücrete tabi değildir. Ücrete tabi olan tek işlem, bir sözleşmenin PDF belgesinin ilk kez oluşturulmasıdır; ödeme bu aşamada alınır. Her ödeme tek bir sözleşmeye karşılık gelir. Aynı sözleşmenin sonraki PDF belgeleri ücretsizdir.",
           "p5": "İşletmeci, birim ücreti değiştirme hakkını saklı tutar; değişiklik, ödemesi daha önce yapılmış sözleşmeleri etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır.",
-          "p6": "Hizmet'e ilişkin satın alımlar, İşletmeci'nin çevrim içi yeniden satıcısı Paddle.com üzerinden yapılır. Paddle.com Market Limited ve alıcının bulunduğu ülkeye göre grup şirketleri (“Paddle”), bu satın alımlarda kayıtlı satıcı (Merchant of Record) sıfatıyla hareket eder: ödemeyi tahsil eder, uygulanabilir vergileri hesaplayıp tahsil eder ve işleme ilişkin fatura veya makbuzu düzenler. Kart bilgileri doğrudan Paddle tarafından toplanır; İşletmeci tarafından işlenmez ve saklanmaz. Satın alımlar, bu Koşullar'a ek olarak Paddle'ın Alıcı Koşulları'na (paddle.com/legal/buyer-terms) tabidir."
+          "p6": "Hizmet'e ilişkin ödemeler, bir ödeme hizmeti sağlayıcısı aracılığıyla alınır. Kart bilgileri doğrudan ödeme hizmeti sağlayıcısı tarafından toplanır; İşletmeci tarafından işlenmez ve saklanmaz."
         },
         "refunds": {
           "title": "İade politikası",
@@ -558,13 +558,13 @@
     },
     "refunds": {
       "title": "İade Politikası",
-      "metaDescription": "SözleşmeAI'da ödenen ücretin hangi hâllerde iade edildiği, PDF teslim edildikten sonraki durum ve iade talebinin Paddle veya e-posta ile nasıl iletileceği.",
+      "metaDescription": "SözleşmeAI'da ödenen ücretin hangi hâllerde iade edildiği, PDF teslim edildikten sonraki durum ve iade talebinin e-posta ile nasıl iletileceği.",
       "intro": "Bu İade Politikası, {ownerName} tarafından işletilen {tradeName} (sozlesmeai.com) üzerinden yapılan satın alımlar için geçerlidir.",
       "lastUpdated": "Son güncelleme: 1 Ekim 2026",
       "articles": {
         "payment": {
-          "title": "Ödeme ve satıcı",
-          "p1": "Satın alımlar Paddle.com Market Limited ve grup şirketleri (\"Paddle\") aracılığıyla gerçekleştirilir. Paddle kayıtlı satıcı (Merchant of Record) olarak ödemeyi tahsil eder, vergileri uygular ve faturayı düzenler. İadeler de Paddle tarafından yapılır. Bu politika, Paddle Alıcı Şartları ve Paddle İade Politikası ile birlikte uygulanır."
+          "title": "Ödeme",
+          "p1": "Ödemeler bir ödeme hizmeti sağlayıcısı aracılığıyla alınır. Ödeme hizmeti sağlayıcısı ödemeyi tahsil eder; iadeler de bu sağlayıcı üzerinden yapılır."
         },
         "chargeable": {
           "title": "Ücretlendirilen işlem",
@@ -583,13 +583,12 @@
         },
         "request": {
           "title": "İade nasıl talep edilir?",
-          "i1": "Paddle makbuz e-postasındaki destek bağlantısı",
-          "i2": "paddle.net üzerinden \"Request refund\"",
-          "i3": "destek@sozlesmeai.com adresine ödeme tarihi ve ilgili sözleşme belirtilerek e-posta"
+          "i1": "Ödeme makbuzu e-postasındaki destek bağlantısı",
+          "i2": "destek@sozlesmeai.com adresine ödeme tarihi ve ilgili sözleşme belirtilerek e-posta"
         },
         "abuse": {
           "title": "Kötüye kullanım",
-          "p1": "Paddle, dolandırıcılık veya açık kötüye kullanım şüphesi olan talepleri reddetme hakkını saklı tutar."
+          "p1": "İşletmeci, dolandırıcılık veya açık kötüye kullanım şüphesi olan talepleri reddetme hakkını saklı tutar."
         },
         "statutoryRights": {
           "title": "Yasal haklar",
@@ -618,7 +617,7 @@
           "i6": "Tercih bilgisi: arayüz dili ve son kullanılan çalışma alanı.",
           "i7": "Onay kayıtları: Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul ettiğiniz ana ilişkin zaman bilgisi.",
           "i8": "İletişim formu verileri: iletişim formu üzerinden gönderdiğiniz ad, e-posta adresi ve mesaj; kötüye kullanımı önlemek için IP adresinizin geri döndürülemez özeti kısa süreyle tutulur.",
-          "i9": "Ödeme ve onay kayıtları: Paddle'dan alınan ödeme kayıtları (işlem numarası, ödendi veya iade edildi durumu ve ilgili tarihler; kart bilgisi içermez) ile ödeme öncesinde verdiğiniz cayma hakkına ilişkin onayın kaydı (kullanıcı, sözleşme, onay zamanı, onaylanan metnin sürümü ve Paddle işlem numarası).",
+          "i9": "Ödeme ve onay kayıtları: ödeme hizmeti sağlayıcısından alınan ödeme kayıtları (işlem numarası, ödendi veya iade edildi durumu ve ilgili tarihler; kart bilgisi içermez) ile ödeme öncesinde verdiğiniz cayma hakkına ilişkin onayın kaydı (kullanıcı, sözleşme, onay zamanı, onaylanan metnin sürümü ve ödeme işlem numarası).",
           "p2": "Hizmet, özel nitelikli kişisel veri toplamayı amaçlamaz. Sözleşme metinlerine bu nitelikte veri girilmemesi önerilir; girilen içeriğin denetimi Kullanıcı'ya aittir."
         },
         "collection": {
@@ -661,7 +660,7 @@
         "transfers": {
           "title": "Verilerin saklandığı yer ve yurt dışına aktarım",
           "p1": "Hizmet'in veritabanı, kimlik doğrulama ve dosya depolama altyapısı, Avrupa Birliği (İrlanda) bölgesinde konumlandırılmış sunucularda barındırılır.",
-          "p2": "Yapay zekâ model sağlayıcılarına, e-posta gönderim sağlayıcısına ve satın alımlarda ödeme sağlayıcısı Paddle'a yapılan aktarımlar ile uygulama barındırma hizmetleri, verilerin Türkiye dışına aktarılması sonucunu doğurur.",
+          "p2": "Yapay zekâ model sağlayıcılarına, e-posta gönderim sağlayıcısına ve satın alımlarda ödeme hizmeti sağlayıcısına yapılan aktarımlar ile uygulama barındırma hizmetleri, verilerin Türkiye dışına aktarılması sonucunu doğurur.",
           "p3": "Yurt dışına aktarım, 6698 sayılı Kanun'un 9. maddesi çerçevesinde, aktarımın hizmetin sunulması için zorunlu olduğu hâllerde ve uygun güvencelerin sağlanması kaydıyla gerçekleştirilir. Avrupa Birliği Genel Veri Koruma Tüzüğü bakımından aktarımlar, Tüzük'ün uluslararası aktarıma ilişkin hükümlerine dayanır."
         },
         "retention": {
@@ -704,7 +703,7 @@
         },
         "processors": {
           "title": "Hizmet sağlayıcılar",
-          "p1": "Hizmet'in sunulabilmesi için aşağıdaki hizmet sağlayıcılardan yararlanılır. Paddle dışındaki sağlayıcılar verileri yalnızca İşletmeci'nin talimatları doğrultusunda ve kendilerine verilen amaçla sınırlı olarak işler. Paddle, satın alma işleminin satıcısı olarak ödemeye ilişkin verileri kendi adına, ayrı bir veri sorumlusu sıfatıyla işler.",
+          "p1": "Hizmet'in sunulabilmesi için aşağıdaki hizmet sağlayıcılardan yararlanılır. Ödeme hizmeti sağlayıcısı dışındaki sağlayıcılar verileri yalnızca İşletmeci'nin talimatları doğrultusunda ve kendilerine verilen amaçla sınırlı olarak işler. Ödeme hizmeti sağlayıcısı, ödemeye ilişkin verileri kendi adına, ayrı bir veri sorumlusu sıfatıyla işler.",
           "r1Label": "Supabase",
           "r1Value": "Kimlik doğrulama, veritabanı ve dosya depolama. Altyapı Avrupa Birliği (İrlanda) bölgesindedir.",
           "r2Label": "Anthropic PBC",
@@ -713,8 +712,8 @@
           "r3Value": "Sözleşme taslağı üretimi ve tutarlılık kontrolü için büyük dil modeli çıkarımı.",
           "r4Label": "Uygulama barındırma sağlayıcısı",
           "r4Value": "Web uygulamasının çalıştırılması ve son kullanıcıya sunulması.",
-          "r5Label": "Paddle.com Market Limited",
-          "r5Value": "Satın alımlarda kayıtlı satıcı (Merchant of Record): ödemenin tahsili, uygulanabilir vergiler ve fatura veya makbuzun düzenlenmesi. Birleşik Krallık'ta kuruludur; alıcının bulunduğu ülkeye göre satış Paddle.com Inc. (Amerika Birleşik Devletleri) veya Paddle.com (Canada) Ltd. (Kanada) tarafından yapılır. Satın alma sırasında adınız, e-posta adresiniz, fatura adresiniz veya ülkeniz ile kart numarası gibi ödeme aracı bilgileriniz doğrudan Paddle tarafından toplanır; ödeme aracı bilgileri İşletmeci tarafından işlenmez ve saklanmaz. İşletmeci, satın almanın hesabınızla eşleştirilebilmesi için e-posta adresinizi ve işlem tanımlayıcılarını Paddle ile paylaşabilir. Paddle bu verileri kendi gizlilik politikasına (paddle.com/legal/privacy) göre işler.",
+          "r5Label": "Ödeme hizmeti sağlayıcısı",
+          "r5Value": "Satın alımlarda ödemenin tahsili. Satın alma sırasında adınız, e-posta adresiniz, fatura adresiniz veya ülkeniz ile kart numarası gibi ödeme aracı bilgileriniz doğrudan ödeme hizmeti sağlayıcısı tarafından toplanır; ödeme aracı bilgileri İşletmeci tarafından işlenmez ve saklanmaz. İşletmeci, satın almanın hesabınızla eşleştirilebilmesi için e-posta adresinizi ve işlem tanımlayıcılarını ödeme hizmeti sağlayıcısıyla paylaşabilir.",
           "r6Label": "Resend",
           "r6Value": "İşlem e-postalarının gönderimi: hesap doğrulama ve parola sıfırlama e-postaları, satın alma sonrasında gönderilen PDF bildirimi, e-postayla gönderilen paylaşım bağlantıları ve iletişim formu mesajları. Bu kapsamda alıcının e-posta adresi ve e-postanın içeriği işlenir.",
           "p2": "PDF çıktıları dış bir hizmete gönderilmeden İşletmeci'nin kendi sunucusunda oluşturulur. Arayüz yazı tipleri uygulama ile birlikte sunulur; sayfa görüntülenirken üçüncü taraf sunuculara istek gönderilmez.",
@@ -1358,7 +1357,6 @@
         },
         "confirm": {
           "title": "PDF indirilsin mi?",
-          "charge": "Bu sözleşmenin ilk PDF'i ücretlidir; ödeme bir sonraki adımda alınır. Aynı sözleşmenin sonraki PDF'leri ücretsizdir.",
           "action": "Yine de indir",
           "cancel": "Vazgeç"
         }
@@ -1441,14 +1439,7 @@
         "preparing": "Hazırlanıyor…",
         "error": "PDF hazırlanamadı. Lütfen tekrar dene.",
         "errorBusy": "Sunucu şu anda başka bir PDF üretiyor. Birkaç saniye sonra tekrar dene; ücret alınmadı.",
-        "errorPaymentUnavailable": "Şu anda ödeme alınamıyor, bu yüzden PDF indirilemiyor. Sözleşmen olduğu gibi duruyor; senden ücret alınmadı.",
-        "paymentPending": "Ödemen alındı. PDF birkaç saniye içinde hazır olacak; birazdan \"PDF indir\"e yeniden bas.",
-        "verifyingPayment": "Ödemen doğrulanıyor…",
-        "priceUnavailable": "Fiyat şu anda alınamıyor.",
-        "consentLabel": "PDF belgesinin ödemeden hemen sonra oluşturulup teslim edilmesini onaylıyorum. Dijital içerik teslim edildiği için cayma hakkımı kaybedeceğimi biliyorum. <link>İade Politikası</link>",
-        "proceedToPayment": "Ödemeye geç",
-        "previewFreeNote": "Ödemeden önce taslağınızı ücretsiz önizleyebilirsiniz.",
-        "opensInNewTab": "(yeni sekmede açılır)"
+        "errorPaymentUnavailable": "Şu anda ödeme alınamıyor, bu yüzden PDF indirilemiyor. Sözleşmen olduğu gibi duruyor; senden ücret alınmadı."
       }
     },
     "interview": {

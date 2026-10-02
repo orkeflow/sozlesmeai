@@ -4,7 +4,6 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/landing/container";
 import { Link } from "@/i18n/navigation";
-import { PricePreviewBadge } from "@/components/landing/price-preview-badge";
 import { SectionHeading } from "@/components/landing/section-heading";
 
 /**
@@ -21,9 +20,10 @@ import { SectionHeading } from "@/components/landing/section-heading";
  * CTA'sı kartın ALTINDA.
  *
  * PAKETLER KALDIRILDI (2026-09-26, PDF'te ödeme): önceden yükleme yok, satılan
- * tek şey bir sözleşmenin ilk PDF'i. Kartın hemen altındaki not ödemenin
- * Paddle'dan alındığını ve iade kuralını söylüyor, İade Politikası'na bağlanıyor
- * (2026-09-30, Paddle incelemesi).
+ * tek şey bir sözleşmenin ilk PDF'i. Kartın hemen altındaki not iade kuralını
+ * söylüyor ve İade Politikası'na bağlanıyor. Fiyat etiketi yalnızca
+ * `pricing.tier.price` (ödeme sağlayıcısından canlı okunan bir değer yok,
+ * 2026-10-02'de Paddle kaldırıldı).
  *
  * `FEATURE_KEYS` kısa ("f1") değil TAM yol tutar: `.map` içinde şablon
  * literaliyle kurulan yollar tip düzeyinde çapraz çarpıma dönüşüp var olmayan
@@ -65,7 +65,7 @@ export function PricingSection() {
               className="mt-5 font-heading text-[2rem] font-bold leading-none tracking-tight text-ink-950"
               data-numeric
             >
-              <PricePreviewBadge fallback={t("tier.price")} />
+              {t("tier.price")}
               <span className="ml-1.5 text-helper font-normal text-stone-600">
                 {t("perDocument")}
               </span>
@@ -83,7 +83,7 @@ export function PricingSection() {
             </ul>
           </div>
           <p className="mt-3 text-center text-helper leading-relaxed text-stone-600">
-            {t.rich("paddleNote", {
+            {t.rich("paymentNote", {
               link: (chunks) => (
                 <Link href="/refunds" className="font-medium text-ink-950 underline underline-offset-2 hover:text-brand-red-700">
                   {chunks}

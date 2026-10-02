@@ -49,7 +49,7 @@ const BOUNDARY_ITEMS = ["signature", "compliance"] as const;
  * olarak kaydediyor). Bu yüzden sayfada kuruluş yılı, ekip, adres ya da unvan
  * iddiası YOK ve künye bloğu da yok — künyenin tek yeri `legal.entity.*` ve
  * onu basan yasal belgeler. Tek istisna "kim işletiyor" bölümü (2026-09-30,
- * sahibin metni, Paddle incelemesi): bireysel satıcının adını `{ownerName}`
+ * sahibin metni): bireysel satıcının adını `{ownerName}`
  * ile `legal.entity.ownerName`dan alır, elle yazmaz.
  *
  * RAKAM YOK. `payAtPdf` ücretin PDF'te ve sözleşme başına bir kez alındığını

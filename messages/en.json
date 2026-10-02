@@ -198,7 +198,7 @@
       }
     },
     "cta": "Start for free",
-    "paddleNote": "Payments are taken through Paddle. No refund is made once the PDF has been downloaded. A full refund is made in case of a technical error or a duplicate payment. <link>Refund policy</link>"
+    "paymentNote": "Payment is taken only when you download the PDF. No refund is made once the PDF has been downloaded. A full refund is made in case of a technical error or a duplicate payment. <link>Refund policy</link>"
   },
   "trust": {
     "title": "Control stays with you",
@@ -451,9 +451,9 @@
         "plans": {
           "title": "Fees",
           "p1": "The Service is charged per use rather than by subscription. A single unit fee applies regardless of how the contract was prepared. The applicable unit fee is published on the Service's pricing page, which forms an annex to these Terms. Fees are denominated in US dollars.",
-          "p2": "Preparing, editing, previewing and consistency-checking a document is not charged. The only chargeable operation is generating a contract's PDF document for the first time; payment is taken through Paddle at that stage. Each payment corresponds to a single contract. Later PDF documents of the same contract are free of charge.",
+          "p2": "Preparing, editing, previewing and consistency-checking a document is not charged. The only chargeable operation is generating a contract's PDF document for the first time; payment is taken at that stage. Each payment corresponds to a single contract. Later PDF documents of the same contract are free of charge.",
           "p5": "The Operator reserves the right to change the unit fee; such a change does not affect contracts that have already been paid for. For Users who qualify as consumers, the rights of withdrawal and refund arising under the Turkish Consumer Protection Act No. 6502 and related legislation are reserved.",
-          "p6": "Purchases of the Service are made through Paddle.com, the Operator's online reseller. Paddle.com Market Limited and, depending on the buyer's country, its group companies (“Paddle”) act as the Merchant of Record for those purchases: Paddle collects the payment, calculates and collects applicable taxes, and issues the invoice or receipt for the transaction. Card details are collected directly by Paddle; they are neither processed nor stored by the Operator. In addition to these Terms, purchases are subject to Paddle's Buyer Terms (paddle.com/legal/buyer-terms)."
+          "p6": "Payments for the Service are taken through a payment service provider. Card details are collected directly by the payment service provider; they are not processed or stored by the Operator."
         },
         "refunds": {
           "title": "Refund policy",
@@ -558,13 +558,13 @@
     },
     "refunds": {
       "title": "Refund Policy",
-      "metaDescription": "When the fee paid on SözleşmeAI is refunded, what applies once the PDF document has been delivered, and how to send a refund request through Paddle or by email.",
+      "metaDescription": "When the fee paid on SözleşmeAI is refunded, what applies once the PDF document has been delivered, and how to send a refund request by email.",
       "intro": "This Refund Policy applies to purchases made through {tradeName} (sozlesmeai.com), operated by {ownerName}.",
       "lastUpdated": "Last updated: 1 October 2026",
       "articles": {
         "payment": {
-          "title": "Payment and seller",
-          "p1": "Purchases are made through Paddle.com Market Limited and its group companies (\"Paddle\"). As the Merchant of Record, Paddle collects the payment, applies taxes and issues the invoice. Refunds are also made by Paddle. This policy applies together with Paddle's Buyer Terms and Paddle's Refund Policy."
+          "title": "Payment",
+          "p1": "Payments are taken through a payment service provider. The payment service provider collects the payment; refunds are also made through that provider."
         },
         "chargeable": {
           "title": "The chargeable operation",
@@ -583,13 +583,12 @@
         },
         "request": {
           "title": "How to request a refund",
-          "i1": "Through the support link in Paddle's receipt email",
-          "i2": "At paddle.net, using \"Request refund\"",
-          "i3": "By emailing destek@sozlesmeai.com, stating the payment date and the contract concerned"
+          "i1": "The support link in the payment receipt email",
+          "i2": "An email to destek@sozlesmeai.com stating the payment date and the contract concerned"
         },
         "abuse": {
           "title": "Abuse",
-          "p1": "Paddle reserves the right to refuse requests where fraud or clear abuse is suspected."
+          "p1": "The Operator reserves the right to refuse requests where fraud or clear abuse is suspected."
         },
         "statutoryRights": {
           "title": "Statutory rights",
@@ -618,7 +617,7 @@
           "i6": "Preference data: interface language and the workspace you last used.",
           "i7": "Consent records: the time at which you accepted the Terms of Use and this Privacy Policy.",
           "i8": "Contact form data: the name, email address and message you send through the contact form; an irreversible hash of your IP address is kept briefly to prevent abuse.",
-          "i9": "Payment and consent records: payment records received from Paddle (transaction number, paid or refunded status and the relevant dates; no card details) and the record of the consent concerning the right of withdrawal that you give before payment (user, contract, time of consent, version of the text consented to and the Paddle transaction number).",
+          "i9": "Payment and consent records: payment records received from the payment service provider (transaction number, paid or refunded status and the relevant dates; no card details) and the record of the consent concerning the right of withdrawal that you give before payment (user, contract, time of consent, version of the text consented to and the payment transaction number).",
           "p2": "The Service is not intended to collect special categories of personal data. We recommend not entering such data into contract texts; the content you enter remains under your control."
         },
         "collection": {
@@ -661,7 +660,7 @@
         "transfers": {
           "title": "Where data is held and international transfers",
           "p1": "The database, authentication and file storage infrastructure of the Service is hosted on servers located in the European Union (Ireland) region.",
-          "p2": "Transfers to AI model providers, to the email delivery provider and, for purchases, to the payment provider Paddle, as well as application hosting, result in data being transferred outside Türkiye.",
+          "p2": "Transfers to AI model providers, to the email delivery provider and, for purchases, to the payment service provider, as well as application hosting, result in data being transferred outside Türkiye.",
           "p3": "Transfers abroad are made within the framework of article 9 of Act No. 6698, where the transfer is necessary in order to provide the service and appropriate safeguards are in place. Under the General Data Protection Regulation, transfers rely on the Regulation's provisions on international transfers."
         },
         "retention": {
@@ -704,7 +703,7 @@
         },
         "processors": {
           "title": "Service providers",
-          "p1": "The following service providers are used in order to deliver the Service. The providers other than Paddle process data only on the Operator's instructions and only for the purpose for which it was given to them. Paddle, as the seller in the purchase transaction, processes payment-related data on its own behalf, as a separate data controller.",
+          "p1": "The following service providers are used in order to deliver the Service. The providers other than the payment service provider process data only on the Operator's instructions and only for the purpose for which it was given to them. The payment service provider processes payment-related data on its own behalf, as a separate data controller.",
           "r1Label": "Supabase",
           "r1Value": "Authentication, database and file storage. The infrastructure is in the European Union (Ireland) region.",
           "r2Label": "Anthropic PBC",
@@ -713,8 +712,8 @@
           "r3Value": "Large language model inference for contract drafting and consistency checking.",
           "r4Label": "Application hosting provider",
           "r4Value": "Running the web application and serving it to end users.",
-          "r5Label": "Paddle.com Market Limited",
-          "r5Value": "Merchant of Record for purchases: collection of payment, applicable taxes, and issuing the invoice or receipt. It is established in the United Kingdom; depending on the buyer's country, the sale is made by Paddle.com Inc. (United States) or Paddle.com (Canada) Ltd. (Canada). At purchase, your name, email address, billing address or country, and payment-instrument details such as the card number are collected directly by Paddle; payment-instrument details are neither processed nor stored by the Operator. The Operator may share your email address and transaction identifiers with Paddle so that the purchase can be matched to your account. Paddle processes this data under its own privacy policy (paddle.com/legal/privacy).",
+          "r5Label": "Payment service provider",
+          "r5Value": "Collection of payment for purchases. When you make a purchase, your name, email address, billing address or country, and payment instrument details such as a card number, are collected directly by the payment service provider; payment instrument details are not processed or stored by the Operator. The Operator may share your email address and transaction identifiers with the payment service provider so that the purchase can be matched to your account.",
           "r6Label": "Resend",
           "r6Value": "Delivery of transactional email: account verification and password reset emails, the PDF notice sent after a purchase, share links sent by email and contact form messages. For this purpose the recipient's email address and the content of the email are processed.",
           "p2": "PDF output is produced on the Operator's own server without being sent to an external service. Interface fonts are served together with the application, so no request goes to a third-party server while a page is displayed.",
@@ -1358,7 +1357,6 @@
         },
         "confirm": {
           "title": "Download the PDF?",
-          "charge": "This contract's first PDF is paid; payment is taken in the next step. Later PDFs of the same contract are free.",
           "action": "Download anyway",
           "cancel": "Cancel"
         }
@@ -1441,14 +1439,7 @@
         "preparing": "Preparing…",
         "error": "Couldn't prepare the PDF. Please try again.",
         "errorBusy": "The server is generating another PDF right now. Try again in a few seconds; you have not been charged.",
-        "errorPaymentUnavailable": "Payments cannot be taken right now, so the PDF cannot be downloaded. Your contract stays exactly as it is; you have not been charged.",
-        "paymentPending": "Your payment was received. The PDF will be ready in a few seconds; press \"Download PDF\" again shortly.",
-        "verifyingPayment": "Verifying your payment…",
-        "priceUnavailable": "Price unavailable right now.",
-        "consentLabel": "I agree that the PDF will be generated and delivered immediately after payment. I understand that I lose my right of withdrawal once the digital content is delivered. <link>Refund policy</link>",
-        "proceedToPayment": "Continue to payment",
-        "previewFreeNote": "You can preview your draft free of charge before paying.",
-        "opensInNewTab": "(opens in a new tab)"
+        "errorPaymentUnavailable": "Payments cannot be taken right now, so the PDF cannot be downloaded. Your contract stays exactly as it is; you have not been charged."
       }
     },
     "interview": {

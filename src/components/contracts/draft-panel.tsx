@@ -10,10 +10,6 @@ import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Checkbox } from "@/components/ui/checkbox";
-import { CheckboxField } from "@/components/ui/checkbox-field";
-import { Link } from "@/i18n/navigation";
-import { previewPdfPrice } from "@/lib/payments/paddle/client";
 import { ContractDocument } from "@/components/contracts/contract-document";
 import { SuggestionPanel, type SuggestState } from "@/components/contracts/suggestion-panel";
 import { A4 } from "@/lib/contracts/document-model";
@@ -21,10 +17,9 @@ import { requiresExternalForm, type FormRequirement } from "@/lib/contracts/form
 import type { ContractSection } from "@/lib/contracts/schema";
 
 /** PDF üretiminin ayrı başarısızlık sebepleri — bkz. aşağıdaki render.
- *  `paymentUnavailable` = ödeme penceresi açılamadı (Paddle yapılandırılmamış
- *  ya da betiği yüklenemedi). `paymentPending` = ödeme tamamlandı ama webhook
- *  henüz gelmedi; PDF birazdan hazır olur. */
-export type PdfErrorKind = "paymentUnavailable" | "paymentPending" | "busy" | "generic" | null;
+ *  `paymentUnavailable` = PDF ödeme gerektiriyor (402) ama ödeme sağlayıcısı
+ *  yok (2026-10-02'de kaldırıldı); tekrar denemek işe yaramaz. */
+export type PdfErrorKind = "paymentUnavailable" | "busy" | "generic" | null;
 
 export type VersionEntry = {
   id: string;
@@ -32,14 +27,6 @@ export type VersionEntry = {
   source: "ai_draft" | "ai_edit" | "manual";
   sections: ContractSection[];
 };
-
-/**
- * Ödeme adımının fiyat önizlemesi için PROP olarak gelen iki değer — sunucuda
- * `pdfPricingContext()` ile okunur (bkz. contract sayfası). `countryCode`
- * `x-vercel-ip-country` başlığından, yoksa Paddle ziyaretçinin IP'sinden kendi
- * saptıyor.
- */
-export type PaddlePricing = { priceId: string; environment: "sandbox" | "production"; countryCode?: string };
 
 export type Finding = {
   id: number;
@@ -86,17 +73,12 @@ function DraftPanel({
   reviewing,
   reviewError,
   suggest,
-  pdfFree,
   onApprove,
   approving,
   shareSlot,
   onDownloadPdf,
   downloadingPdf,
   pdfError,
-  paymentConsentOpen,
-  onProceedToPayment,
-  paddlePricing,
-  verifyingPayment,
   formRequirement,
 }: {
   status: "draft" | "review" | "ready" | "shared" | "error";
@@ -120,22 +102,12 @@ function DraftPanel({
    * suggestion-panel.tsx → SuggestState).
    */
   suggest: SuggestState;
-  /** Bu sözleşmenin PDF'i ücretsiz mi; değilse onay diyaloğu ücret cümlesini ekler. */
-  pdfFree: boolean;
   onApprove: () => void;
   approving: boolean;
   shareSlot?: React.ReactNode;
   onDownloadPdf: () => void;
   downloadingPdf: boolean;
   pdfError: PdfErrorKind;
-  /** PDF ödeme gerektirdi (402): ödeme penceresinden önceki onay adımı açık. */
-  paymentConsentOpen: boolean;
-  /** Yalnızca onay kutusu işaretliyken çağrılır; ödeme akışını başlatır. */
-  onProceedToPayment: () => void;
-  /** Fiyat önizlemesi için sunucudan gelen bağlam; Paddle yapılandırılmamışsa null. */
-  paddlePricing: PaddlePricing | null;
-  /** Ödeme tamamlandı, webhook/PDF yoklanıyor — düğme metni "Hazırlanıyor"dan ayrışır. */
-  verifyingPayment: boolean;
   /** `contract_types.form_requirement` — null: tür yok ya da sözlükte değil. */
   formRequirement: FormRequirement | null;
 }) {
@@ -506,19 +478,11 @@ function DraftPanel({
                     <ConfirmDialog
                       trigger={
                         <Button size="sm" disabled={downloadingPdf}>
-                          {downloadingPdf
-                            ? verifyingPayment
-                              ? t("pdf.verifyingPayment")
-                              : t("pdf.preparing")
-                            : t("pdf.download")}
+                          {downloadingPdf ? t("pdf.preparing") : t("pdf.download")}
                         </Button>
                       }
                       title={t("formRequirement.confirm.title")}
-                      description={
-                        pdfFree
-                          ? t(`formRequirement.kinds.${formRequirement}`)
-                          : `${t(`formRequirement.kinds.${formRequirement}`)} ${t("formRequirement.confirm.charge")}`
-                      }
+                      description={t(`formRequirement.kinds.${formRequirement}`)}
                       confirmLabel={t("formRequirement.confirm.action")}
                       cancelLabel={t("formRequirement.confirm.cancel")}
                       confirmVariant="primary"
@@ -527,11 +491,7 @@ function DraftPanel({
                     />
                   ) : (
                     <Button size="sm" onClick={onDownloadPdf} disabled={downloadingPdf}>
-                      {downloadingPdf
-                        ? verifyingPayment
-                          ? t("pdf.verifyingPayment")
-                          : t("pdf.preparing")
-                        : t("pdf.download")}
+                      {downloadingPdf ? t("pdf.preparing") : t("pdf.download")}
                     </Button>
                   )}
                   {shareSlot}
@@ -539,17 +499,11 @@ function DraftPanel({
               )}
             </div>
           )}
-          {status === "ready" && paymentConsentOpen && (
-            <PaymentConsent paddlePricing={paddlePricing} onProceed={onProceedToPayment} />
-          )}
           {/* Ayrı sebep, ayrı mesaj: "tekrar deneyin" ödemesi kapalı bir
               ortamda ASLA işe yaramaz; 503 ise sunucunun o anki kapasitesi —
               beklemek işe yarar. */}
           {status === "ready" && pdfError === "paymentUnavailable" && (
             <p className="w-full text-helper text-state-error">{t("pdf.errorPaymentUnavailable")}</p>
-          )}
-          {status === "ready" && pdfError === "paymentPending" && (
-            <p className="w-full text-helper text-stone-600">{t("pdf.paymentPending")}</p>
           )}
           {status === "ready" && pdfError === "busy" && (
             <p className="w-full text-helper text-state-error">{t("pdf.errorBusy")}</p>
@@ -559,91 +513,6 @@ function DraftPanel({
           )}
         </div>
       )}
-    </div>
-  );
-}
-
-/**
- * Ödeme penceresinden ÖNCE zorunlu cayma hakkı onayı: kutu işaretlenmeden
- * ödeme düğmesi kapalı kalır. Kutu, düğmenin HEMEN ÜSTÜNDE. Düğme `secondary` —
- * ekranın tek birincil eylemi hâlâ "PDF indir" (design.md §3).
- *
- * Ayrı bileşen, çünkü kutunun durumu adımla birlikte doğup ölmeli: adım her
- * açıldığında kutu BOŞ başlar, onay önceki bir ödeme denemesinden devralınmaz.
- *
- * Onay yalnızca burada değil: checkout rotası `consent: true` ve politika
- * sürümü gelmeden ödeme penceresini açmaz ve onayı kaydeder
- * (`pdf_payment_consents`). Metin değişirse `PDF_CONSENT_POLICY_VERSION` da
- * değişir (src/lib/payments/consent.ts).
- */
-function PaymentConsent({
-  paddlePricing,
-  onProceed,
-}: {
-  /** Paddle yapılandırılmamışsa null — fiyat hiç gösterilmez, düğme hep kapalı kalır. */
-  paddlePricing: PaddlePricing | null;
-  onProceed: () => void;
-}) {
-  const t = useTranslations("dashboard.contractScreen");
-  const [consent, setConsent] = React.useState(false);
-  const [priceLabel, setPriceLabel] = React.useState<string | null>(null);
-  /* Başlangıç değeri PROP'tan: yapılandırma yoksa (paddlePricing null) hiç
-     yüklenecek bir şey yok, bunu bir efekt içinde setState ile "öğrenmeye"
-     gerek yok — zaten render anında biliniyor. */
-  const [priceLoading, setPriceLoading] = React.useState(paddlePricing !== null);
-
-  /**
-   * Gerçek `Paddle.PricePreview()` çağrısı — bu adım zaten checkout için
-   * Paddle.js'i yükleyecek, burada ayrı bir şey yüklenmiyor (bkz. client.ts).
-   * Hiç çözülmezse (yapılandırma yok) düğme `!priceAvailable` ile kapalı kalır.
-   */
-  React.useEffect(() => {
-    if (!paddlePricing) return;
-    let cancelled = false;
-    previewPdfPrice(paddlePricing).then((total) => {
-      if (cancelled) return;
-      setPriceLabel(total);
-      setPriceLoading(false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [paddlePricing]);
-
-  const priceAvailable = priceLabel !== null;
-
-  return (
-    <div className="w-full space-y-3 rounded-[var(--radius)] border border-stone-200 bg-paper-50 p-3">
-      <p className="font-heading text-card-title text-ink-950" data-numeric>
-        {priceLabel ?? "—"}
-      </p>
-      <CheckboxField
-        id="pdf-withdrawal-consent"
-        required
-        label={t.rich("pdf.consentLabel", {
-          link: (chunks) => (
-            <Link
-              href="/refunds"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-brand-red-600 hover:text-brand-red-700"
-            >
-              {chunks}
-              <span className="sr-only"> {t("pdf.opensInNewTab")}</span>
-            </Link>
-          ),
-        })}
-      >
-        <Checkbox checked={consent} onCheckedChange={(checked) => setConsent(checked === true)} />
-      </CheckboxField>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <Button variant="secondary" size="sm" onClick={onProceed} disabled={!consent || !priceAvailable}>
-          {t("pdf.proceedToPayment")}
-        </Button>
-        <p className="text-helper text-stone-600">
-          {!priceLoading && !priceAvailable ? t("pdf.priceUnavailable") : t("pdf.previewFreeNote")}
-        </p>
-      </div>
     </div>
   );
 }

@@ -433,7 +433,7 @@ export type Database = {
           },
         ]
       }
-      // 20260930120000: bir sözleşmenin ilk PDF'inin Paddle ödemesi. `status`
+      // 20260930120000: bir sözleşmenin ilk PDF'inin ödemesi (kolon adı paddle_transaction_id kaldı). `status`
       // 'paid' | 'refunded' (CHECK, enum değil). Üyeler yalnızca okur; yazma
       // service_role RPC'leriyle (record_contract_payment / _refund).
       contract_payments: {
@@ -547,28 +547,8 @@ export type Database = {
         }
         Relationships: []
       }
-      // 20261001120000: işlenmiş Paddle webhook olayları (event_id idempotency).
-      // Yazma yalnızca service_role'ün `record_paddle_webhook_event`'i.
-      paddle_webhook_events: {
-        Row: {
-          event_id: string
-          event_type: string
-          processed_at: string
-        }
-        Insert: {
-          event_id: string
-          event_type: string
-          processed_at?: string
-        }
-        Update: {
-          event_id?: string
-          event_type?: string
-          processed_at?: string
-        }
-        Relationships: []
-      }
       // 20260930120000: ödeme öncesi cayma onayı. Yazma `record_pdf_consent`;
-      // işlem kimliğini webhook bağlar.
+      // işlem kimliğini ödeme kaydı bağlar.
       pdf_payment_consents: {
         Row: {
           consented_at: string
@@ -817,7 +797,7 @@ export type Database = {
           allowed: boolean
         }[]
       }
-      // 20260930120000: Paddle ödemesi / iadesi — yalnızca service_role.
+      // 20260930120000: ödeme / iade yazımı — yalnızca service_role.
       record_contract_payment: {
         Args: { p_consent_id: string; p_contract_id: string; p_transaction_id: string }
         Returns: boolean
@@ -825,15 +805,6 @@ export type Database = {
       record_contract_refund: {
         Args: { p_transaction_id: string }
         Returns: boolean
-      }
-      // 20261001120000: Paddle webhook olay kaydı — yalnızca service_role.
-      paddle_webhook_event_seen: {
-        Args: { p_event_id: string }
-        Returns: boolean
-      }
-      record_paddle_webhook_event: {
-        Args: { p_event_id: string; p_event_type: string }
-        Returns: undefined
       }
       // 20260930120000: AI işlem sayacının tek yazma yolu.
       record_contract_operation: {

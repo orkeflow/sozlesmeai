@@ -284,7 +284,7 @@ function toTokenTotals(
  * YALNIZCA GİDER (2026-09-30): gelir ödeme sağlayıcısının gerçek işlem
  * listesinden okunuyordu. Gelir `contract_payments` üzerinden TÜRETİLMEZ (tablo
  * tutar taşımıyor; repoda satış fiyatının ikinci bir kopyası olmamalı) — gelir
- * kartı Paddle'ın işlem listesi okunabildiğinde geri gelir.
+ * kartı bir ödeme sağlayıcısının işlem listesi okunabildiğinde geri gelir.
  *
  * Gider `admin_llm_usage_summary` üzerinden: RPC tek bir `p_since` alıyor, o
  * yüzden önceki pencere = (2×pencere toplamı) − (son pencere toplamı), model

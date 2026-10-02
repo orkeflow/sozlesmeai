@@ -8,7 +8,6 @@ import { ChatPanel, type ChatErrorKind, type ChatMessage } from "@/components/co
 import {
   DraftPanel,
   type Finding,
-  type PaddlePricing,
   type PdfErrorKind,
   type VersionEntry,
 } from "@/components/contracts/draft-panel";
@@ -17,14 +16,8 @@ import type { Suggestion } from "@/components/contracts/suggestion-panel";
 import type { ContractSection } from "@/lib/contracts/schema";
 import type { AppLocale } from "@/i18n/routing";
 import type { FormRequirement } from "@/lib/contracts/form-requirement";
-import { PDF_CONSENT_POLICY_VERSION } from "@/lib/payments/consent";
-import { openPaddleCheckout } from "@/lib/payments/paddle/client";
 
 type ContractStatus = "draft" | "review" | "ready" | "shared" | "error";
-
-/** Ödeme tamamlandıktan sonra webhook'u bekleme: 10 × 2 sn. */
-const PAYMENT_CONFIRM_ATTEMPTS = 10;
-const PAYMENT_CONFIRM_DELAY_MS = 2000;
 
 type TurnEvent =
   | { type: "text"; text: string }
@@ -85,8 +78,6 @@ function ContractWorkspace({
   initialFindings,
   initialShares,
   initialFormRequirement,
-  pdfFree,
-  paddlePricing,
 }: {
   contractId: string;
   contractTitle: string;
@@ -99,13 +90,6 @@ function ContractWorkspace({
   initialShares: ShareEntry[];
   /** `contract_types.form_requirement`; tür yoksa veya sözlükte değilse null. */
   initialFormRequirement: FormRequirement | null;
-  /**
-   * Bu sözleşmenin PDF'i ücretsiz mi (ödenmiş sözleşme ya da ücret alınmayan
-   * hesap). Yalnızca onay diyaloğundaki ücret cümlesini seçer; kapı sunucuda.
-   */
-  pdfFree: boolean;
-  /** Ödeme adımının fiyat önizlemesi için sunucuda okunan bağlam; bkz. page.tsx. */
-  paddlePricing: PaddlePricing | null;
 }) {
   const tChat = useTranslations("dashboard.contractScreen.chat");
   const tDraft = useTranslations("dashboard.contractScreen.draft");
@@ -162,10 +146,6 @@ function ContractWorkspace({
 
   const [downloadingPdf, setDownloadingPdf] = React.useState(false);
   const [pdfError, setPdfError] = React.useState<PdfErrorKind>(null);
-  /** 402'den sonra açılan ödeme öncesi onay adımı (bkz. handleDownloadPdf). */
-  const [paymentConsentOpen, setPaymentConsentOpen] = React.useState(false);
-  /** Overlay "tamamlandı" dedi, webhook/PDF yoklanıyor — ayrı metin için (bkz. handleProceedToPayment). */
-  const [verifyingPayment, setVerifyingPayment] = React.useState(false);
 
   const latestSections = versions[0]?.sections ?? [];
   const viewingVersion = versions.find((v) => v.id === viewingVersionId) ?? null;
@@ -386,7 +366,8 @@ function ContractWorkspace({
       });
       const data = await res.json();
       /* Sunucu KODU değil, HTTP DURUMU okunuyor: 402 → bu sözleşmenin ilk
-         PDF'i henüz ödenmedi; 503 geçici kapasite. */
+         PDF'i için ödeme gerekiyor (şu an ödeme sağlayıcısı yok); 503 geçici
+         kapasite. */
       if (!res.ok || !data.url) {
         return res.status === 402 ? "payment" : res.status === 503 ? "busy" : "generic";
       }
@@ -415,101 +396,26 @@ function ContractWorkspace({
    * TEK ADIM: istek at, dönen imzalı URL ile dosyayı indir. Ara bir "oluştur"
    * adımı yok — kullanıcının istediği şey dosyanın inmesi.
    *
-   * 402 (bu sözleşmenin ilk PDF'i ödenmedi) ödeme gerektiği anlamına gelir:
-   * ödeme penceresinden ÖNCE zorunlu onay adımı açılır (bkz.
-   * handleProceedToPayment). Ücretsiz geçen yollar (ödenmiş sözleşmenin
-   * sonraki PDF'i, muaf hesap) 402 almadığı için onayı hiç görmez.
+   * 402 (bu sözleşmenin ilk PDF'i ödenmedi): ödeme sağlayıcısı kaldırıldığı
+   * için (2026-10-02) ödeme adımı yok; kullanıcıya PDF'in şu an
+   * indirilemediği söylenir. Ücretsiz geçen yollar (ödenmiş sözleşmenin
+   * sonraki PDF'i, muaf hesap) 402 almaz.
    *
-   * URL BİLEREK ÖNBELLEĞE ALINMIYOR. İkinci tıklama rotaya yeniden gider;
-   * ücret açısından güvenli, çünkü rota ödenmiş sözleşmede ikinci kez ödeme
-   * istemiyor. URL'i tutmanın bedeli sessiz bir bozulma olurdu: imzalı URL
-   * 300 sn sonra ölüyor ve süresi dolmuş bir bağlantı PDF yerine Supabase'in
-   * hata gövdesini indirirdi.
+   * URL BİLEREK ÖNBELLEĞE ALINMIYOR: imzalı URL 300 sn sonra ölüyor ve süresi
+   * dolmuş bir bağlantı PDF yerine Supabase'in hata gövdesini indirirdi.
    */
   const handleDownloadPdf = async () => {
     setDownloadingPdf(true);
     setPdfError(null);
-    setPaymentConsentOpen(false);
     try {
       const result = await requestPdf();
       if (result === "payment") {
-        setPaymentConsentOpen(true);
+        setPdfError("paymentUnavailable");
       } else if (result !== "ok") {
         setPdfError(result);
       }
     } finally {
       setDownloadingPdf(false);
-    }
-  };
-
-  /**
-   * Ödeme penceresinin açılacağı TEK yer — yalnızca onay kutusu işaretlendikten
-   * sonra çağrılır (düğme o zamana kadar kapalı, bkz. draft-panel.tsx).
-   *
-   * 1. Checkout rotası onayı KAYDEDER ve Paddle'da işlemi oluşturur (onay
-   *    `consent: true` + politika sürümü olmadan sunucu reddeder).
-   * 2. Paddle overlay'i açılır. Kullanıcı kapatırsa hiçbir şey olmaz.
-   * 3. Ödeme tamamlanınca PDF'i iste. Ödemeyi sözleşmeye yazan şey Paddle'ın
-   *    webhook'u ve overlay'in "tamamlandı" olayından birkaç saniye sonra
-   *    gelebilir; o yüzden 402 kısa bir süre tekrar denenir. Süre dolarsa
-   *    kullanıcıya ödemenin alındığı ve PDF'in birazdan hazır olacağı söylenir
-   *    — "ödeme alınamadı" demek yanlış olurdu.
-   */
-  const handleProceedToPayment = async () => {
-    setPaymentConsentOpen(false);
-    setPdfError(null);
-    setDownloadingPdf(true);
-    try {
-      const res = await fetch(`/api/contracts/${contractId}/checkout`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ consent: true, policyVersion: PDF_CONSENT_POLICY_VERSION, locale }),
-      });
-
-      if (res.status === 409) {
-        // Başka bir sekmede ödenmiş: doğrudan indir.
-        const result = await requestPdf();
-        if (result !== "ok") setPdfError(result === "payment" ? "generic" : result);
-        return;
-      }
-      const data = (await res.json().catch(() => null)) as {
-        transactionId?: string;
-        environment?: "sandbox" | "production";
-        customerEmail?: string | null;
-      } | null;
-      if (!res.ok || !data?.transactionId || !data.environment) {
-        setPdfError(res.status === 503 ? "paymentUnavailable" : "generic");
-        return;
-      }
-
-      let outcome: "completed" | "closed";
-      try {
-        outcome = await openPaddleCheckout({
-          transactionId: data.transactionId,
-          environment: data.environment,
-          locale,
-          customerEmail: data.customerEmail ?? null,
-        });
-      } catch {
-        setPdfError("paymentUnavailable");
-        return;
-      }
-      if (outcome !== "completed") return;
-
-      setVerifyingPayment(true);
-      for (let attempt = 0; attempt < PAYMENT_CONFIRM_ATTEMPTS; attempt++) {
-        const result = await requestPdf();
-        if (result === "ok") return;
-        if (result !== "payment") {
-          setPdfError(result);
-          return;
-        }
-        await new Promise((resolve) => setTimeout(resolve, PAYMENT_CONFIRM_DELAY_MS));
-      }
-      setPdfError("paymentPending");
-    } finally {
-      setDownloadingPdf(false);
-      setVerifyingPayment(false);
     }
   };
 
@@ -572,7 +478,6 @@ function ContractWorkspace({
             onApply: handleApplySuggestion,
             onDismiss: handleDismissSuggestion,
           }}
-          pdfFree={pdfFree}
           onApprove={handleApprove}
           approving={approving}
           shareSlot={
@@ -588,10 +493,6 @@ function ContractWorkspace({
           downloadingPdf={downloadingPdf}
           formRequirement={formRequirement}
           pdfError={pdfError}
-          paymentConsentOpen={paymentConsentOpen}
-          onProceedToPayment={handleProceedToPayment}
-          paddlePricing={paddlePricing}
-          verifyingPayment={verifyingPayment}
         />
       </div>
     </div>
