@@ -1,7 +1,7 @@
 {
   "projectId": "f3e69b9a-a3a4-468d-9404-3a028d3ec266",
   "type": "frontend",
-  "name": "Fiyatlandırma tek fiyat ve TL karşılığı gösterir",
+  "name": "Fiyatlandırma tek fiyat, TRY ve KDV dahil",
   "planSteps": [
     {
       "type": "action",
@@ -9,11 +9,11 @@
     },
     {
       "type": "assertion",
-      "description": "The pricing card is titled \"Bir sözleşme\" and shows the price \"$6.49\"."
+      "description": "The pricing card is titled \"Belge başına\" and shows the price \"299 ₺\" followed by \"/ belge\"."
     },
     {
       "type": "assertion",
-      "description": "Directly under that dollar price there is an approximate Turkish lira line that starts with the almost-equal sign (≈) and ends with \"TL\"."
+      "description": "The card text says \"KDV dahil\" and contains no dollar sign, no \"USD\" and no almost-equal sign (≈)."
     },
     {
       "type": "assertion",

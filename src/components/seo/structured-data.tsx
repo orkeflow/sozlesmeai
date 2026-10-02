@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { JsonLd } from "@/components/seo/json-ld";
 import { FAQ_ITEMS } from "@/components/landing/faq-section";
-import { usdAmountFromLabel } from "@/lib/payments/try-display";
+import { PRICE_PDF_TRY } from "@/lib/billing/price";
 import { localeUrl, type IndexableRoute } from "@/lib/seo/alternates";
 import { siteOrigin } from "@/lib/site-url";
 
@@ -78,11 +78,6 @@ export async function LandingStructuredData({ locale }: { locale: string }) {
   const tPricing = await getTranslations({ locale, namespace: "pricing.tier" });
   const tFaq = await getTranslations({ locale, namespace: "faq" });
 
-  // Fiyat ekrandaki dizeden okunur, koda yazılmaz (bkz. usdAmountFromLabel).
-  // Ayrıştırılamazsa `offers` BLOĞU HİÇ BASILMAZ — eksik bir alan, ekranla
-  // çelişen bir rakamdan iyidir.
-  const price = usdAmountFromLabel(tPricing("price"));
-
   return (
     <JsonLd
       data={[
@@ -97,17 +92,14 @@ export async function LandingStructuredData({ locale }: { locale: string }) {
           description: tMeta("description"),
           inLanguage: locale,
           publisher: { "@id": ORGANIZATION_ID },
-          ...(price
-            ? {
-                offers: {
-                  "@type": "Offer",
-                  name: tPricing("name"),
-                  price,
-                  priceCurrency: "USD",
-                  category: "OneTimePayment",
-                },
-              }
-            : {}),
+          // Kartla aynı kaynak: PRICE_PDF_TRY (TRY, KDV dahil).
+          offers: {
+            "@type": "Offer",
+            name: tPricing("name"),
+            price: PRICE_PDF_TRY.toFixed(2),
+            priceCurrency: "TRY",
+            category: "OneTimePayment",
+          },
         },
         {
           "@context": "https://schema.org",

@@ -173,18 +173,14 @@
       }
     }
   },
-  "currency": {
-    "approxTry": "≈ {amount} TL",
-    "note": "Tahsilat ABD doları üzerinden yapılır. TL karşılığı yaklaşıktır; kartına yansıyan tutar bankanın kuruna göre değişir."
-  },
   "pricing": {
     "title": "Fiyatlandırma",
     "description": "Abonelik yok, önceden ödeme yok. Sözleşmeni ücretsiz hazırlarsın; yalnızca PDF'ini indirdiğin sözleşme için ödersin.",
     "perDocument": "/ belge",
     "tier": {
       "name": "Belge başına",
-      "price": "$6.49",
-      "tagline": "Taslak hazırlama ve düzenleme ücretsizdir. Yalnızca PDF indirirken ödeme yaparsın; aynı belgenin sonraki PDF'leri ücretsizdir.",
+      "price": "{price} ₺",
+      "tagline": "KDV dahil. Taslak ve düzenleme ücretsiz, yalnızca PDF indirirken ödersin. Aynı belgenin sonraki PDF'leri ücretsiz.",
       "features": {
         "f1": "Şablondan veya anlatarak oluştur",
         "f2": "Eksik bilgiler işaretlenir",
@@ -193,7 +189,7 @@
       }
     },
     "cta": "Ücretsiz başla",
-    "paymentNote": "Ödeme yalnızca PDF indirirken alınır. PDF indirildikten sonra iade yapılmaz. Teknik hata veya mükerrer ödeme durumunda tam iade edilir. <link>İade Politikası</link>"
+    "paymentNote": "Ödemeler Lemon Squeezy üzerinden alınır. PDF indirildikten sonra iade yapılmaz. Teknik hata veya mükerrer ödeme durumunda tam iade edilir. <link>İade Politikası</link>"
   },
   "trust": {
     "title": "Kontrol sende kalır",
@@ -445,10 +441,10 @@
         },
         "plans": {
           "title": "Ücretler",
-          "p1": "Hizmet, abonelik yerine kullanım başına ücretlendirilir. Sözleşmenin hangi yolla hazırlandığına bakılmaksızın tek bir birim ücret uygulanır. Geçerli birim ücret Hizmet'in fiyatlandırma sayfasında yayımlanır ve bu Koşullar'ın eki niteliğindedir. Ücretler ABD doları cinsinden belirlenir.",
+          "p1": "Hizmet, abonelik yerine kullanım başına ücretlendirilir. Sözleşmenin hangi yolla hazırlandığına bakılmaksızın tek bir birim ücret uygulanır. Geçerli birim ücret Hizmet'in fiyatlandırma sayfasında yayımlanır ve bu Koşullar'ın eki niteliğindedir. Ücretler Türk lirası (TRY) cinsinden ve KDV dahil olarak belirlenir.",
           "p2": "Belgenin hazırlanması, düzenlenmesi, önizlenmesi ve tutarlılık kontrolü ücrete tabi değildir. Ücrete tabi olan tek işlem, bir sözleşmenin PDF belgesinin ilk kez oluşturulmasıdır; ödeme bu aşamada alınır. Her ödeme tek bir sözleşmeye karşılık gelir. Aynı sözleşmenin sonraki PDF belgeleri ücretsizdir.",
           "p5": "İşletmeci, birim ücreti değiştirme hakkını saklı tutar; değişiklik, ödemesi daha önce yapılmış sözleşmeleri etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır.",
-          "p6": "Hizmet'e ilişkin ödemeler, bir ödeme hizmeti sağlayıcısı aracılığıyla alınır. Kart bilgileri doğrudan ödeme hizmeti sağlayıcısı tarafından toplanır; İşletmeci tarafından işlenmez ve saklanmaz."
+          "p6": "Hizmet'e ilişkin ödemeler, Merchant of Record ve ödeme işleyen taraf olarak Lemon Squeezy aracılığıyla alınır. Kart bilgileri doğrudan Lemon Squeezy tarafından toplanır; İşletmeci tarafından işlenmez ve saklanmaz."
         },
         "refunds": {
           "title": "İade politikası",
@@ -559,7 +555,7 @@
       "articles": {
         "payment": {
           "title": "Ödeme",
-          "p1": "Ödemeler bir ödeme hizmeti sağlayıcısı aracılığıyla alınır. Ödeme hizmeti sağlayıcısı ödemeyi tahsil eder; iadeler de bu sağlayıcı üzerinden yapılır."
+          "p1": "Ödemeler, Merchant of Record ve ödeme işleyen taraf olarak Lemon Squeezy aracılığıyla alınır. Lemon Squeezy ödemeyi tahsil eder; iadeler de Lemon Squeezy üzerinden yapılır. Ödemeye ilişkin işlemlere Lemon Squeezy Buyer Terms hükümleri de uygulanır."
         },
         "chargeable": {
           "title": "Ücretlendirilen işlem",
@@ -612,7 +608,7 @@
           "i6": "Tercih bilgisi: arayüz dili ve son kullanılan çalışma alanı.",
           "i7": "Onay kayıtları: Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul ettiğiniz ana ilişkin zaman bilgisi.",
           "i8": "İletişim formu verileri: iletişim formu üzerinden gönderdiğiniz ad, e-posta adresi ve mesaj; kötüye kullanımı önlemek için IP adresinizin geri döndürülemez özeti kısa süreyle tutulur.",
-          "i9": "Ödeme ve onay kayıtları: ödeme hizmeti sağlayıcısından alınan ödeme kayıtları (işlem numarası, ödendi veya iade edildi durumu ve ilgili tarihler; kart bilgisi içermez) ile ödeme öncesinde verdiğiniz cayma hakkına ilişkin onayın kaydı (kullanıcı, sözleşme, onay zamanı, onaylanan metnin sürümü ve ödeme işlem numarası).",
+          "i9": "Ödeme ve onay kayıtları: Lemon Squeezy'den alınan ödeme kayıtları (işlem numarası, ödendi veya iade edildi durumu ve ilgili tarihler; kart bilgisi içermez) ile ödeme öncesinde verdiğiniz cayma hakkına ilişkin onayın kaydı (kullanıcı, sözleşme, onay zamanı, onaylanan metnin sürümü ve ödeme işlem numarası).",
           "p2": "Hizmet, özel nitelikli kişisel veri toplamayı amaçlamaz. Sözleşme metinlerine bu nitelikte veri girilmemesi önerilir; girilen içeriğin denetimi Kullanıcı'ya aittir."
         },
         "collection": {
@@ -655,7 +651,7 @@
         "transfers": {
           "title": "Verilerin saklandığı yer ve yurt dışına aktarım",
           "p1": "Hizmet'in veritabanı, kimlik doğrulama ve dosya depolama altyapısı, Avrupa Birliği (İrlanda) bölgesinde konumlandırılmış sunucularda barındırılır.",
-          "p2": "Yapay zekâ model sağlayıcılarına, e-posta gönderim sağlayıcısına ve satın alımlarda ödeme hizmeti sağlayıcısına yapılan aktarımlar ile uygulama barındırma hizmetleri, verilerin Türkiye dışına aktarılması sonucunu doğurur.",
+          "p2": "Yapay zekâ model sağlayıcılarına, e-posta gönderim sağlayıcısına ve satın alımlarda Merchant of Record ve ödeme işleyen taraf olan Lemon Squeezy'ye yapılan aktarımlar ile uygulama barındırma hizmetleri, verilerin Türkiye dışına aktarılması sonucunu doğurur.",
           "p3": "Yurt dışına aktarım, 6698 sayılı Kanun'un 9. maddesi çerçevesinde, aktarımın hizmetin sunulması için zorunlu olduğu hâllerde ve uygun güvencelerin sağlanması kaydıyla gerçekleştirilir. Avrupa Birliği Genel Veri Koruma Tüzüğü bakımından aktarımlar, Tüzük'ün uluslararası aktarıma ilişkin hükümlerine dayanır."
         },
         "retention": {
@@ -698,7 +694,7 @@
         },
         "processors": {
           "title": "Hizmet sağlayıcılar",
-          "p1": "Hizmet'in sunulabilmesi için aşağıdaki hizmet sağlayıcılardan yararlanılır. Ödeme hizmeti sağlayıcısı dışındaki sağlayıcılar verileri yalnızca İşletmeci'nin talimatları doğrultusunda ve kendilerine verilen amaçla sınırlı olarak işler. Ödeme hizmeti sağlayıcısı, ödemeye ilişkin verileri kendi adına, ayrı bir veri sorumlusu sıfatıyla işler.",
+          "p1": "Hizmet'in sunulabilmesi için aşağıdaki hizmet sağlayıcılardan yararlanılır. Lemon Squeezy dışındaki sağlayıcılar verileri yalnızca İşletmeci'nin talimatları doğrultusunda ve kendilerine verilen amaçla sınırlı olarak işler. Lemon Squeezy, Merchant of Record ve ödeme işleyen taraf olarak ödemeye ilişkin verileri kendi adına, ayrı bir veri sorumlusu sıfatıyla işler.",
           "r1Label": "Supabase",
           "r1Value": "Kimlik doğrulama, veritabanı ve dosya depolama. Altyapı Avrupa Birliği (İrlanda) bölgesindedir.",
           "r2Label": "Anthropic PBC",
@@ -707,8 +703,8 @@
           "r3Value": "Sözleşme taslağı üretimi ve tutarlılık kontrolü için büyük dil modeli çıkarımı.",
           "r4Label": "Uygulama barındırma sağlayıcısı",
           "r4Value": "Web uygulamasının çalıştırılması ve son kullanıcıya sunulması.",
-          "r5Label": "Ödeme hizmeti sağlayıcısı",
-          "r5Value": "Satın alımlarda ödemenin tahsili. Satın alma sırasında adınız, e-posta adresiniz, fatura adresiniz veya ülkeniz ile kart numarası gibi ödeme aracı bilgileriniz doğrudan ödeme hizmeti sağlayıcısı tarafından toplanır; ödeme aracı bilgileri İşletmeci tarafından işlenmez ve saklanmaz. İşletmeci, satın almanın hesabınızla eşleştirilebilmesi için e-posta adresinizi ve işlem tanımlayıcılarını ödeme hizmeti sağlayıcısıyla paylaşabilir.",
+          "r5Label": "Lemon Squeezy (Merchant of Record)",
+          "r5Value": "Satın alımlarda ödemenin tahsili. Satın alma sırasında adınız, e-posta adresiniz, fatura adresiniz veya ülkeniz ile kart numarası gibi ödeme aracı bilgileriniz doğrudan Lemon Squeezy tarafından toplanır; ödeme aracı bilgileri İşletmeci tarafından işlenmez ve saklanmaz. İşletmeci, satın almanın hesabınızla eşleştirilebilmesi için e-posta adresinizi ve işlem tanımlayıcılarını Lemon Squeezy ile paylaşabilir.",
           "r6Label": "Resend",
           "r6Value": "İşlem e-postalarının gönderimi: hesap doğrulama ve parola sıfırlama e-postaları, satın alma sonrasında gönderilen PDF bildirimi, e-postayla gönderilen paylaşım bağlantıları ve iletişim formu mesajları. Bu kapsamda alıcının e-posta adresi ve e-postanın içeriği işlenir.",
           "p2": "PDF çıktıları dış bir hizmete gönderilmeden İşletmeci'nin kendi sunucusunda oluşturulur. Arayüz yazı tipleri uygulama ile birlikte sunulur; sayfa görüntülenirken üçüncü taraf sunuculara istek gönderilmez.",

@@ -15,7 +15,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | End-to-end tests | `docs/testing-e2e.md` |
 | i18n, Contract document model, Ready templates, Landing demo, Public pages, Server errors, Product principles | `docs/architecture.md` |
 | AI interview engine, AI clause suggestions, LLM provider, Phase Plan | `docs/ai.md` |
-| Billing model (incl. "Why $6.49"), Payments | `docs/billing.md` (+ `docs/open-items.md` for what the next provider must rebuild) |
+| Billing model (incl. "Why $6.49" — historical, price is now 299 ₺), Payments | `docs/billing.md` (+ `docs/open-items.md` for what the next provider must rebuild) |
 | Email — Resend · Deployment — Vercel · PDF render provider · Brand | `docs/email-resend.md` · `docs/deploy-vercel.md` · `docs/pdf-render.md` · `docs/brand-assets.md` |
 | Database security (incl. "Append-only audit tables") | `docs/supabase-ops.md` |
 | SEO / GEO / AEO · Form requirements, Legal maintenance | `docs/seo/README.md` · `docs/legal/README.md` |
@@ -82,7 +82,8 @@ src/lib/contracts/document-model.ts  # one document model for preview AND PDF
 src/lib/contracts/form-requirement.ts# form-requirement kinds (mirror of a CHECK)
 src/lib/contracts/interview/         # interview engine core — pure
 src/lib/ai/                          # interview-tool/-turn/-prompts, draft-tool, suggest-tool, provider/
-src/lib/payments/                    # try-display (TRY approximation of the price label); no payment provider since 2026-10-02
+src/lib/billing/price.ts             # PRICE_PDF_TRY — the only fixed customer price
+src/lib/payments/                    # no payment provider since 2026-10-02
 src/lib/email/                       # Resend
 supabase/templates/                  # auth email templates (pasted into dashboard by hand)
 messages/tr.json                     # ALL visible text
@@ -197,18 +198,18 @@ messages/tr.json                     # ALL visible text
 - **Brand:** `SözleşmeAI` via `nav.brand`. Hardcoded copies: `src/lib/ai/prompts.ts`, `buildContractFooterTemplate()`, `src/lib/email/layout.ts`, `supabase/templates/*.html` — a rename touches all plus `legal.entity.tradeName` and the artwork. Browser icons are generated (`export:icons`), never hand-edited; no `icons` metadata field. Read `docs/brand-assets.md` first.
 
 ## Billing model
-- No subscription, no credits, no balance (removed 2026-09-30, `20260930120000_remove_credits_paddle_payments.sql`). Drafting, editing, previewing and every AI operation are free; **a contract's first PDF is paid ($6.49)** — but **no payment provider is connected since 2026-10-02** (Paddle removed), so the first PDF of an unpaid contract is closed until a new provider is wired; later PDFs of an already-paid contract stay free.
+- No subscription, no credits, no balance (removed 2026-09-30, `20260930120000_remove_credits_paddle_payments.sql`). Drafting, editing, previewing and every AI operation are free; **a contract's first PDF is paid (299 ₺ TRY, VAT included; was $6.49 until 2026-10-02)** — but **no payment provider is connected since 2026-10-02** (Paddle removed), so the first PDF of an unpaid contract is closed until a new provider is wired; later PDFs of an already-paid contract stay free.
 - "Paid" = a `contract_payments` row with `status = 'paid'` for the contract. The PDF route answers **402 `payment_required`** without one; nothing is charged inside the PDF route. A refund/chargeback turns the row `refunded` and the free-PDF right closes.
 - **The five AI routes have no payment gate.** Per-contract limits are data (`operation_limits.per_contract_limit`), gated by `contract_operation_quota` before provider calls; counted from `contract_operation_runs` (append-only, written only by `record_contract_operation`, and inside `create_contract_version`), not `llm_usage`. An unknown operation is refused.
-- Price lives in one place: `pricing.tier.price`. The TRY line derives from the label. A payment provider's price object (once one is connected) is the only other copy allowed. Token prices only in `src/lib/billing/rates.ts`.
+- Price lives in one place: `PRICE_PDF_TRY` in `src/lib/billing/price.ts` (TRY, VAT included); the card and JSON-LD read it, message files take `{price}`. No figure on legal pages. A payment provider's price object (Lemon Squeezy, once connected, must be 299 TRY) is the only other copy allowed. Token prices only in `src/lib/billing/rates.ts`.
 - `billing-exempt.ts` ≠ `isPlatformAdmin()`. Exemption covers **only the PDF** (no 402, no payment row); never exempt the quota counter rows.
 - `/admin` shows API cost only; revenue is never derived from our tables (`contract_payments` carries no amount). Nothing there throws (`—` on failure).
 
 ## Payments — no provider connected (Paddle removed 2026-10-02)
-- Paddle's code, routes (`/api/paddle/*`, `/api/contracts/[id]/checkout`), env vars (`PADDLE_*`), the `next.config.ts` env check, the consent UI and `PDF_CONSENT_POLICY_VERSION` were deleted; `webhook-event` table and its two RPCs were dropped (`20261002110000_drop_paddle_webhook_events.sql`). **The gate stays:** the PDF route still answers **402** to a contract without a `paid` row and the screen shows `pdf.errorPaymentUnavailable` (no payment step). Contracts with a `paid` row and billing-exempt accounts still get PDFs.
+- Paddle's code, routes (`/api/paddle/*`, `/api/contracts/[id]/checkout`), env vars (`PADDLE_*`), the `next.config.ts` env check, the consent UI and `PDF_CONSENT_POLICY_VERSION` were deleted; the `paddle_webhook_events` table and its two RPCs have a drop migration (`20261002110000_drop_paddle_webhook_events.sql`) that is **written but not yet applied live** (nothing calls them; apply it, then re-run `security_assertions.sql`). **The gate stays:** the PDF route still answers **402** to a contract without a `paid` row and the screen shows `pdf.errorPaymentUnavailable` (no payment step). Contracts with a `paid` row and billing-exempt accounts still get PDFs.
 - Kept on purpose: `contract_payments`, `pdf_payment_consents`, `record_contract_payment` / `record_contract_refund` / `record_pdf_consent` / `mark_pdf_delivered` (provider-independent names; Assertions 5 and 9). Leftover to rename when the next provider arrives: the `paddle_transaction_id` columns.
 - **What the next provider must rebuild** (see `docs/billing.md` for the old design): server-side transaction creation with our own `custom_data`; a consent record (`record_pdf_consent`) before checkout, with a policy-version constant bumped when the consent/refund text changes; **only a signature-verified webhook writes or revokes a payment** (raw body, constant-time compare, replay window, event-level idempotency), tied to the contract only if the transaction carries our price id; money taken but not written → 5xx so the provider retries; full refunds/chargebacks revoke. Fail-fast env check at startup (name the variable, never the value). Never fabricate keys; ask the owner.
-- Legal copy was made provider-neutral on 2026-10-02 ("payment service provider" in Terms `plans.p6`, `/refunds`, Privacy `processors.r5`); naming the new provider and who takes the withdrawal consent is a `/lawyer` edit to those places together.
+- **Lemon Squeezy is named in the copy but NOT connected** (2026-10-02): as Merchant of Record in the price note (`pricing.paymentNote`), Terms `plans.p6`, `/refunds` `payment.p1`, and Privacy `transfers.p2` / `processors.p1`, `r5Label`/`r5Value` / `dataCategories.i9`. The site therefore says "payments are taken through Lemon Squeezy" while the first PDF of an unpaid contract is still closed (402). The Lemon Squeezy product must be created at exactly **299 TRY, tax inclusive** (`PRICE_PDF_TRY`). Changing the provider, or who takes the withdrawal consent, is a `/lawyer` edit to all those places together.
 
 ## Email — Resend
 - Auth mail: Supabase SMTP via Resend, templates `supabase/templates/*.html` pasted into the Supabase dashboard. App mail: `src/lib/email/` REST, no SDK, `EmailConfigError` when unset. Sender `EMAIL_FROM` = `destek@sozlesmeai.com`.
@@ -234,4 +235,4 @@ messages/tr.json                     # ALL visible text
 
 ## Open items
 
-Full list: **`docs/open-items.md`**. Launch blockers: the `rental` template's `deposit` (TBK 342) and `term` (TBK 347/1) clauses are wrong; `legal.entity.address` is empty (KVKK art. 10) — hidden on the owner's decision 2026-09-29; no payment provider is connected (Paddle removed 2026-10-02), so the first PDF of an unpaid contract stays closed until one is wired.
+Full list: **`docs/open-items.md`**. Launch blockers: the `rental` template's `deposit` (TBK 342) and `term` (TBK 347/1) clauses are wrong; `legal.entity.address` is empty (KVKK art. 10) — hidden on the owner's decision 2026-09-29; no payment provider is connected (Paddle removed 2026-10-02; Lemon Squeezy is named in the copy at 299 ₺ but not wired), so the first PDF of an unpaid contract stays closed until one is.

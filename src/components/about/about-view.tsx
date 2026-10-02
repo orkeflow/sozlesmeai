@@ -54,7 +54,7 @@ const BOUNDARY_ITEMS = ["signature", "compliance"] as const;
  *
  * RAKAM YOK. `payAtPdf` ücretin PDF'te ve sözleşme başına bir kez alındığını
  * söylüyor ama kaç dolar olduğunu yazmıyor; fiyatın tek yeri
- * `pricing.tier.price`. İkinci bir kopya, bir migration'dan sonra arayüzün
+ * `PRICE_PDF_TRY` (src/lib/billing/price.ts). İkinci bir kopya, bir migration'dan sonra arayüzün
  * yalan söyleyeceği yer olurdu; bunun yerine `/#pricing`e bağlanıyor.
  *
  * "YAPMADIKLARI" BLOĞU GELECEK ZAMAN KULLANMIYOR: e-imza ERTELENMİŞ değil
