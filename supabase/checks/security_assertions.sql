@@ -155,5 +155,23 @@ begin
     raise exception 'İDDİA BAŞARISIZ: contracts_immutable_origin tetikleyicisi yok';
   end if;
 
+  -- 11) profiles üzerinde `authenticated` yalnızca full_name ve locale'i
+  --     güncelleyebilir (20261002100000). `email` istemciden yazılabilirse
+  --     paylaşım e-postasındaki gönderen kimliği ve ödeme e-postasının alıcısı
+  --     sahtelenebilir. has_column_privilege tablo düzeyindeki grant'i de sayar,
+  --     yani geri alınmamış bir tablo UPDATE'i burada yakalanır.
+  select count(*) into v_count
+  from unnest(array['id', 'email', 'created_at', 'updated_at']) as c(col)
+  where has_column_privilege('authenticated', 'public.profiles', c.col, 'UPDATE');
+  if v_count > 0 then
+    raise exception 'İDDİA BAŞARISIZ: authenticated profiles''ta % korumalı kolonu güncelleyebiliyor', v_count;
+  end if;
+  select count(*) into v_count
+  from unnest(array['full_name', 'locale']) as c(col)
+  where not has_column_privilege('authenticated', 'public.profiles', c.col, 'UPDATE');
+  if v_count > 0 then
+    raise exception 'İDDİA BAŞARISIZ: authenticated profiles''ta full_name/locale güncelleyemiyor (% kolon)', v_count;
+  end if;
+
   raise notice 'Tüm güvenlik iddiaları geçti.';
 end $$;
