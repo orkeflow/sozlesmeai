@@ -61,7 +61,6 @@ Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
 
 - [Ana sayfa (TR)](${origin}/tr): ürün tanıtımı, hesap açmadan denenebilen
   canlı demo, sık sorulan sorular.
-- [Home (EN)](${origin}/en): aynı sayfanın İngilizcesi.
 - [Hakkında](${origin}/tr/about): ürünün hangi yaklaşımı seçtiği ve neyi
   bilerek yapmadığı.
 - [Fiyatlandırma](${origin}/tr#pricing): güncel fiyat yalnızca burada yazar.

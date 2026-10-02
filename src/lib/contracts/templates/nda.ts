@@ -144,54 +144,5 @@ Yetkili bir merci tarafından hukuken zorunlu kılınan açıklamalar bu maddeye
         body: `İşbu sözleşme iki nüsha olarak düzenlenmiş, taraflarca okunarak imzalanmış ve her iki tarafa birer nüsha verilmiştir. Sözleşmeden doğan uyuşmazlıklarda Türk hukuku uygulanır.`,
       },
     ],
-    en: [
-      {
-        key: "parties",
-        titleKey: "items.nda.articles.parties",
-        body: `Disclosing Party: {{disclosingParty}}
-ID / Tax No: {{disclosingPartyId}}
-
-Receiving Party: {{receivingParty}}
-ID / Tax No: {{receivingPartyId}}`,
-      },
-      {
-        key: "confidential_information",
-        titleKey: "items.nda.articles.confidential_information",
-        body: `Confidential information means any non-public information the Disclosing Party shares with the Receiving Party in written, oral or electronic form.
-
-Scope: {{confidentialScope}}
-
-The absence of a confidentiality marking does not place information outside the scope of this agreement.`,
-      },
-      {
-        key: "obligations",
-        titleKey: "items.nda.articles.obligations",
-        body: `The Receiving Party shall use the confidential information solely for the following purpose: {{purpose}}
-
-The Receiving Party shall not share the confidential information with third parties; it may pass it on only to those employees and advisers who need to know it for that purpose, and only if they are bound by the same duty of confidentiality. The Receiving Party shall protect the information with no less care than it applies to its own confidential information.`,
-      },
-      {
-        key: "term",
-        titleKey: "items.nda.articles.term",
-        body: `This agreement takes effect on {{effectiveDate}}. The duty of confidentiality continues for {{durationYears}} years from the date the information was shared, and the end of any commercial relationship between the parties does not shorten that period.`,
-      },
-      {
-        key: "exceptions",
-        titleKey: "items.nda.articles.exceptions",
-        body: `The following is not treated as confidential information: information already public when shared; information that becomes public without fault of the Receiving Party; information lawfully obtained from a third party not bound by a duty of confidentiality; and information the Receiving Party develops independently of the confidential information.
-
-A disclosure legally required by a competent authority does not breach this article; the Receiving Party shall notify the Disclosing Party as soon as reasonably possible.`,
-      },
-      {
-        key: "remedies",
-        titleKey: "items.nda.articles.remedies",
-        body: `In the event of a breach, the Disclosing Party may require the breach to stop and claim compensation for the loss suffered. This agreement does not establish any further commercial relationship between the parties and grants no licence or right of use to either of them.`,
-      },
-      {
-        key: "final_provisions",
-        titleKey: "items.nda.articles.final_provisions",
-        body: `This agreement has been drawn up in two counterparts, read and signed by the parties, and one counterpart has been delivered to each party. Turkish law applies to disputes arising from this agreement.`,
-      },
-    ],
   },
 };

@@ -8,7 +8,6 @@ import { hasLocale } from "next-intl";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { StatusView } from "@/components/feedback/status-view";
 import trMessages from "../../messages/tr.json";
-import enMessages from "../../messages/en.json";
 import "./globals.css";
 
 // `--font-sans`/`--font-heading` (globals.css) `var(--font-inter)`'i
@@ -36,7 +35,6 @@ const interTight = Inter_Tight({
  */
 const MESSAGES: Record<AppLocale, typeof trMessages> = {
   tr: trMessages,
-  en: enMessages,
 };
 
 // Salt okunan bir dış değer (URL segmenti); `useEffect` içinde `setState`

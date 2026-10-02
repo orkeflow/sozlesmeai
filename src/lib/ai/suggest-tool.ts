@@ -3,7 +3,6 @@ import "server-only";
 import { z } from "zod";
 
 import type { LlmToolDef } from "@/lib/ai/provider";
-import type { AppLocale } from "@/i18n/routing";
 
 /**
  * AI madde önerisi — `/api/contracts/[id]/suggest`.
@@ -92,7 +91,7 @@ export const suggestionsInputSchema = z.object({
 
 export type SuggestionInput = z.infer<typeof suggestionsInputSchema>["suggestions"][number];
 
-const TR = (contractType: string | null, standardSectionKeys: string[]) => `Sen bir sözleşme taslağını inceleyip EKSİK veya ZAYIF maddeler için somut öneriler üreten bir asistansın.
+const PROMPT = (contractType: string | null, standardSectionKeys: string[]) => `Sen bir sözleşme taslağını inceleyip EKSİK veya ZAYIF maddeler için somut öneriler üreten bir asistansın.
 
 ${contractType ? `Sözleşme türü: ${contractType}.` : "Sözleşme türü belirtilmemiş."}
 ${
@@ -110,28 +109,6 @@ KURALLAR:
 
 Cevabını HER ZAMAN propose_suggestions aracını çağırarak ver — serbest metin yazma, başka bir araç kullanma. Öneri metinlerini TÜRKÇE yaz.`;
 
-const EN = (contractType: string | null, standardSectionKeys: string[]) => `You review a contract draft and propose concrete clauses that are MISSING or WEAK.
-
-${contractType ? `Contract type: ${contractType}.` : "Contract type not specified."}
-${
-  standardSectionKeys.length > 0
-    ? `Standard section skeleton for this type: ${standardSectionKeys.join(", ")}. When proposing a new section, prefer keys from this list that are not yet in the document; do not invent a parallel naming scheme.`
-    : "No section skeleton is defined for this type; choose snake_case keys yourself."
-}
-
-RULES:
-- Never re-propose a clause the document already has. If you are improving an existing clause, use kind="revise_clause" with that section's existing key.
-- Never fabricate information. If a clause needs a party name, amount, date or duration that is not in the document, write a bracketed placeholder (e.g. "[late payment interest rate]") and add the name of that information to the "missing" array.
-- Give at most 5 suggestions; fewer is better than more. If there is genuinely nothing to add, still call this tool with an empty suggestions array.
-- Write clause text in contract register, matching the tone of the existing sections.
-- Don't give legal advice; avoid claiming the draft is "error-free" or "legally guaranteed".
-
-ALWAYS answer by calling the propose_suggestions tool — no free text, no other tool. Write the suggestion text in ENGLISH.`;
-
-export function buildSuggestSystemPrompt(
-  locale: AppLocale,
-  contractType: string | null,
-  standardSectionKeys: string[],
-): string {
-  return locale === "en" ? EN(contractType, standardSectionKeys) : TR(contractType, standardSectionKeys);
+export function buildSuggestSystemPrompt(contractType: string | null, standardSectionKeys: string[]): string {
+  return PROMPT(contractType, standardSectionKeys);
 }

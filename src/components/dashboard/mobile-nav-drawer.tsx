@@ -9,7 +9,6 @@ import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "
 import { SidebarNavLinks } from "@/components/dashboard/sidebar-nav-links";
 import { WorkspaceSwitcher } from "@/components/dashboard/workspace-switcher";
 import { UserMenu } from "@/components/dashboard/user-menu";
-import { LocaleSwitcher } from "@/components/landing/locale-switcher";
 
 type WorkspaceSummary = { id: string; name: string; isPersonal: boolean };
 
@@ -76,9 +75,6 @@ function MobileNavDrawer({
           <SidebarNavLinks onNavigate={() => setOpen(false)} />
         </div>
         <div className="mt-4 shrink-0 border-t border-ink-800 pt-3">
-          <div className="mb-2 flex justify-end px-2">
-            <LocaleSwitcher />
-          </div>
           <UserMenu name={userName} email={userEmail} />
         </div>
       </DialogContent>

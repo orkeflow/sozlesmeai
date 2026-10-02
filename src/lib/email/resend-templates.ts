@@ -35,11 +35,11 @@ const ALIAS_BASE: Record<TemplateKind, string> = {
   contact: "contact",
 };
 
-/** İletişim e-postası yalnızca Türkçe: destek kutusunu okuyan taraf için. */
+/** Tüm e-postalar yalnızca Türkçe (İngilizce sürüm 2026-10-02'de kaldırıldı). */
 export const TEMPLATE_LOCALES: Record<TemplateKind, readonly string[]> = {
-  pdfReady: ["tr", "en"],
-  share: ["tr", "en"],
-  shareNote: ["tr", "en"],
+  pdfReady: ["tr"],
+  share: ["tr"],
+  shareNote: ["tr"],
   contact: ["tr"],
 };
 

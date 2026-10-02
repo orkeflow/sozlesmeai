@@ -121,7 +121,7 @@ export const POST = withApiErrors("contracts/turn", async function POST(
   if (!parsedBody.success) {
     return Response.json({ error: "invalid_message" }, { status: 400 });
   }
-  const { message, locale } = parsedBody.data;
+  const { message } = parsedBody.data;
 
   const { data: history } = await supabase
     .from("contract_messages")
@@ -220,7 +220,7 @@ export const POST = withApiErrors("contracts/turn", async function POST(
 
         for (let iteration = 0; iteration < MAX_TOOL_ITERATIONS; iteration++) {
           const system = [
-            { text: buildSystemPrompt(locale), cacheable: true },
+            { text: buildSystemPrompt(), cacheable: true },
             { text: buildDynamicStateBlock({ contractType: currentContractType, sections: sectionsState }) },
           ];
 
@@ -292,7 +292,7 @@ export const POST = withApiErrors("contracts/turn", async function POST(
         }
 
         const persistedText = [finalText, ...narrativeParts].filter(Boolean).join("\n\n") ||
-          (locale === "en" ? "Done." : "Tamamlandı.");
+          "Tamamlandı.";
 
         await supabase
           .from("contract_messages")

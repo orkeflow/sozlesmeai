@@ -40,7 +40,7 @@ const FOLDER = "Hazır Sözleşmeler";
 const CONTRACTS_DIR = join(OUT_ROOT, FOLDER);
 const PROPOSALS_DIR = join(OUT_ROOT, "_oneriler");
 
-const LOCALES = ["tr", "en"];
+const LOCALES = ["tr"];
 
 /** Şablon dosyası OLMAYAN modüller — registry, tipler, render yardımcıları. */
 const NOT_A_TEMPLATE = new Set(["index.ts", "types.ts", "render.ts", "labels.ts"]);
@@ -200,30 +200,6 @@ const T = {
       "Bu dosya bir sözleşme taslağının metnini gösterir; hukuki görüş veya geçerlilik garantisi değildir. " +
       "Önerilen değişiklikler taslak metindir ve avukat teyidi gerektirir.",
     optionsLabel: "seçenekler",
-  },
-  en: {
-    generated: "This file is GENERATED — do not edit by hand.",
-    regen: "To refresh: `npm run export:templates`",
-    source: "Source",
-    fields: "Information to be filled in",
-    colField: "Field",
-    colLabel: "Label",
-    colType: "Type",
-    colGroup: "Group",
-    colRequired: "Required",
-    colDefault: "Default",
-    yes: "yes",
-    no: "no",
-    contractText: "Agreement text",
-    omit: (field) => `_If ${field} is left empty, this article does not appear in the document._`,
-    proposal: "Proposed change",
-    rationale: "Rationale",
-    newArticles: "Articles proposed for addition",
-    noteTitle: "Note",
-    disclaimer:
-      "This file shows the text of a draft agreement; it is not legal advice and not a guarantee of validity. " +
-      "Proposed changes are draft text and need confirmation by a lawyer.",
-    optionsLabel: "options",
   },
 };
 

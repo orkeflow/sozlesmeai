@@ -31,7 +31,8 @@ export type TemplateLabels = {
 const TOKEN = /\{\{(\w+)\}\}/g;
 
 function intlLocale(locale: AppLocale): string {
-  return locale === "en" ? "en-GB" : "tr-TR";
+  void locale;
+  return "tr-TR";
 }
 
 /**

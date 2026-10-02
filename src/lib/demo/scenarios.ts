@@ -72,7 +72,6 @@ const SERVICE: DemoScenario = {
   promptKey: "ai.examples.service.text",
   title: {
     tr: "Hizmet Sözleşmesi",
-    en: "Services Agreement",
   },
   extracted: {
     tr: [
@@ -82,15 +81,6 @@ const SERVICE: DemoScenario = {
         field: "service_description",
         value:
           "Şirketin kurumsal web sitesinin bakımı, güvenlik güncellemelerinin uygulanması, içerik güncellemeleri ve aylık performans raporu hazırlanması.",
-      },
-    ],
-    en: [
-      { field: "provider", value: "Deniz Yılmaz" },
-      { field: "client", value: "Meridyen Architecture Ltd." },
-      {
-        field: "service_description",
-        value:
-          "Maintenance of the company's corporate website, application of security updates, content updates and preparation of a monthly performance report.",
       },
     ],
   },
@@ -106,13 +96,6 @@ const SERVICE: DemoScenario = {
       { field: "liability_cap", value: "sözleşme kapsamında ödenen toplam bedel" },
       { field: "confidentiality", value: "Evet" },
       { field: "governing_law", value: "Türk hukuku" },
-    ],
-    en: [
-      { field: "start_date", value: "Date of signature" },
-      { field: "termination_notice", value: "30 days" },
-      { field: "liability_cap", value: "the total fees paid under this agreement" },
-      { field: "confidentiality", value: "Yes" },
-      { field: "governing_law", value: "Turkish law" },
     ],
   },
   questionKeys: {
@@ -177,62 +160,6 @@ const SERVICE: DemoScenario = {
           "İşbu sözleşme iki nüsha olarak düzenlenmiş, taraflarca okunarak imzalanmış ve her iki tarafa birer nüsha verilmiştir. Sözleşmeden doğan uyuşmazlıklarda {{governing_law}} uygulanır.",
       },
     ],
-    en: [
-      {
-        key: "parties",
-        title: "Parties",
-        body: "Service Provider: {{provider}}\nClient: {{client}}",
-      },
-      {
-        key: "scope",
-        title: "Scope of Services",
-        body:
-          "The Service Provider undertakes to provide the Client with the services described below.\n\n" +
-          "{{service_description}}\n\n" +
-          "Requests falling outside this scope are charged separately, subject to the written agreement of both parties. The Service Provider shall perform the services with professional care.",
-      },
-      {
-        key: "payment",
-        title: "Fees and Payment",
-        body:
-          "The service fee is agreed at {{price}}. Payment terms: {{payment_terms}}.\n\n" +
-          "For amounts unpaid within fifteen days of the invoice date, the Service Provider reserves the right to claim default interest and to suspend the services.",
-      },
-      {
-        key: "term",
-        title: "Term",
-        body:
-          "This agreement takes effect on the date the parties sign it and remains in force for {{term_duration}}. " +
-          "Unless one party gives written notice to the contrary at least thirty days before the end of the term, the agreement renews automatically for the same period.",
-      },
-      {
-        key: "termination",
-        title: "Termination",
-        body:
-          "Either party may terminate this agreement on {{termination_notice}} written notice. Services rendered up to the termination date are payable to the Service Provider.\n\n" +
-          "No notice period applies where the other party breaches its obligations and fails to remedy the breach within a reasonable period given to it.",
-      },
-      {
-        key: "liability",
-        title: "Liability",
-        body:
-          "The Client shall provide the information, documents and access needed to perform the services in good time; the Service Provider is not responsible for delays caused by their absence.\n\n" +
-          "Unless the law provides otherwise, each party's liability under this agreement is limited to {{liability_cap}}.",
-      },
-      {
-        key: "confidentiality",
-        title: "Confidentiality",
-        body:
-          "Each party undertakes, during the term of this agreement and after it ends, not to disclose to third parties any trade secrets learned through this relationship and not to use them for any purpose outside this agreement.\n\n" +
-          "Information that is publicly available and information whose disclosure is required by law fall outside this obligation.",
-      },
-      {
-        key: "final_provisions",
-        title: "Final Provisions",
-        body:
-          "This agreement has been drawn up in two counterparts, read and signed by the parties, and one counterpart has been delivered to each party. {{governing_law}} applies to disputes arising from this agreement.",
-      },
-    ],
   },
 };
 
@@ -243,7 +170,6 @@ const RENTAL: DemoScenario = {
   promptKey: "ai.examples.rental.text",
   title: {
     tr: "Kira Sözleşmesi",
-    en: "Lease Agreement",
   },
   extracted: {
     tr: [
@@ -254,15 +180,6 @@ const RENTAL: DemoScenario = {
         value: "Bahçelievler Mah. Çınar Sok. No: 14/5, Çankaya / Ankara",
       },
       { field: "property_type", value: "Konut" },
-    ],
-    en: [
-      { field: "landlord", value: "Ayşe Korkmaz" },
-      { field: "tenant", value: "Mert Şahin" },
-      {
-        field: "property_address",
-        value: "Bahçelievler Mah. Çınar Sok. No: 14/5, Çankaya / Ankara",
-      },
-      { field: "property_type", value: "Residential" },
     ],
   },
   defaults: {
@@ -281,19 +198,6 @@ const RENTAL: DemoScenario = {
         value: "Olağan bakım Kiracı'ya, yapısal onarımlar Kiraya Veren'e aittir.",
       },
       { field: "termination_notice", value: "30 gün" },
-    ],
-    en: [
-      { field: "payment_day", value: "5" },
-      { field: "deposit_amount", value: "two months' rent" },
-      {
-        field: "utilities_responsibility",
-        value: "Service charges, electricity, water and gas are payable by the Tenant.",
-      },
-      {
-        field: "maintenance_responsibility",
-        value: "Routine maintenance is the Tenant's responsibility; structural repairs are the Landlord's.",
-      },
-      { field: "termination_notice", value: "30 days" },
     ],
   },
   questionKeys: {
@@ -362,68 +266,6 @@ const RENTAL: DemoScenario = {
         title: "Son Hükümler",
         body:
           "İşbu sözleşme iki nüsha olarak düzenlenmiş, taraflarca okunarak imzalanmış ve her iki tarafa birer nüsha verilmiştir. Sözleşmeden doğan uyuşmazlıklarda Türk hukuku uygulanır.",
-      },
-    ],
-    en: [
-      {
-        key: "parties",
-        title: "Parties",
-        body: "Landlord: {{landlord}}\nTenant: {{tenant}}",
-      },
-      {
-        key: "subject",
-        title: "Subject of the Agreement",
-        body:
-          "The subject of this agreement is the lease of the property described below to the Tenant.\n\n" +
-          "Address of the property: {{property_address}}\nType of the property: {{property_type}}\n\n" +
-          "The property is handed over to the Tenant in a condition fit for use. The handover record drawn up at that time forms an annex to this agreement.",
-      },
-      {
-        key: "rent",
-        title: "Rent",
-        body:
-          "The monthly rent is agreed at {{monthly_rent}}. The rent is paid on day {{payment_day}} of each month into the bank account notified by the Landlord.\n\n" +
-          "Increases to the rent for renewed lease periods are governed by the provisions of the Turkish Code of Obligations on residential and roofed business premises leases.",
-      },
-      {
-        key: "deposit",
-        title: "Deposit",
-        body:
-          "On signing this agreement the Tenant pays a deposit of {{deposit_amount}}.\n\n" +
-          "The deposit is returned to the Tenant after the agreement ends and the property has been taken back, after deduction of any unpaid rent and of damage not arising from ordinary use.",
-      },
-      {
-        key: "term",
-        title: "Lease Term",
-        body:
-          "The lease begins on {{lease_start}} and runs for {{lease_duration}}. At the end of the term the agreement may be renewed by written agreement of the parties; the statutory provisions on renewal are reserved.",
-      },
-      {
-        key: "obligations",
-        title: "Tenant's Obligations",
-        body:
-          "The Tenant may not use the property for any purpose other than that set out in this agreement and may not transfer or sublet the property without the Landlord's written consent.\n\n" +
-          "The Tenant shall use the property with care and act in accordance with the rules of neighbourly conduct.",
-      },
-      {
-        key: "utilities",
-        title: "Charges, Maintenance and Repairs",
-        body:
-          "Service charges and utilities: {{utilities_responsibility}}\n\n" +
-          "Maintenance and repairs: {{maintenance_responsibility}}",
-      },
-      {
-        key: "termination",
-        title: "Termination and Return",
-        body:
-          "Either party may terminate this agreement on {{termination_notice}} written notice. Where the Tenant fails to pay the rent, the provisions of the Turkish Code of Obligations on default apply.\n\n" +
-          "When the agreement ends the property is returned to the Landlord in the condition in which it was received; wear arising from ordinary use may not be charged to the Tenant.",
-      },
-      {
-        key: "final_provisions",
-        title: "Final Provisions",
-        body:
-          "This agreement has been drawn up in two counterparts, read and signed by the parties, and one counterpart has been delivered to each party. Turkish law applies to disputes arising from this agreement.",
       },
     ],
   },

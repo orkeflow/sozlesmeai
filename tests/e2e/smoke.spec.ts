@@ -7,15 +7,12 @@ import { expect, test } from "@playwright/test";
  */
 const PUBLIC_ROUTES = [
   "/tr",
-  "/en",
   "/tr/about",
-  "/en/about",
   "/tr/contact",
   "/tr/terms",
   "/tr/privacy",
   "/tr/acceptable-use",
   "/tr/refunds",
-  "/en/refunds",
   "/tr/login",
   "/tr/signup",
 ];

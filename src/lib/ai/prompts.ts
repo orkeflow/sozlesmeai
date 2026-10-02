@@ -1,7 +1,6 @@
 import "server-only";
 
 import type { ContractSections } from "@/lib/contracts/schema";
-import type { AppLocale } from "@/i18n/routing";
 
 /**
  * Sabit kurallar önbelleğe alınır (cache_control) — değişken taslak durumu
@@ -23,26 +22,10 @@ KESİN KURALLAR:
 - Bir araç çağrısından sonra kullanıcıya ne yaptığını tek-iki cümlede özetle.
 - Bir araç hata döndürürse ("save_failed", "db_error", "invalid_input" vb.) hatanın sebebini ASLA uydurma ve aynı çağrıyı tekrarlama: sebep tekniktir. Taslağın şu an kaydedilemediğini ve birazdan tekrar denenebileceğini söyle. Bakiye, ödeme, paket veya abonelikten KESİNLİKLE söz etme — taslak hazırlamak ücretsizdir.`;
 
-const RULES_EN = `You are the contract drafting assistant for "SözleşmeAI". The user describes their need in natural language; you build and edit the draft.
+export function buildSystemPrompt() {
+  return `${RULES_TR}
 
-STRICT RULES:
-- Never fabricate information you don't know. If something is missing or ambiguous, add a short note about it to that section's "missing" field via upsert_sections — don't leave it blank or assume.
-- Don't ask for the same information twice; remember what was already answered earlier in the conversation.
-- Don't give legal advice; avoid language claiming the draft is "error-free" or "legally guaranteed".
-- When the user first describes their need, suggest a type with propose_contract_type; don't treat it as final until the user confirms.
-- When gathering missing info, ask short, sequential questions via ask_missing_info (at most 3-4 at a time).
-- Use upsert_sections to create or update the draft. Write ALL sections on the first draft; on an edit request send ONLY the changed sections.
-- Keep plain-text replies outside of upsert_sections short and conversational — don't repeat section content in prose, the user already sees the draft in the right panel.
-- After a tool call, summarize what you did for the user in one or two sentences.
-- If a tool returns an error ("save_failed", "db_error", "invalid_input", …), NEVER invent a reason for it and don't repeat the same call: the cause is technical. Say the draft could not be saved right now and can be retried shortly. Do NOT mention balance, payment, plans or subscriptions at all — drafting is free.`;
-
-export function buildSystemPrompt(locale: AppLocale) {
-  const rules = locale === "en" ? RULES_EN : RULES_TR;
-  const languageInstruction =
-    locale === "en"
-      ? "Always reply in English."
-      : "Her zaman Türkçe yanıt ver.";
-  return `${rules}\n\n${languageInstruction}`;
+Her zaman Türkçe yanıt ver.`;
 }
 
 /**

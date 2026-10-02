@@ -39,8 +39,8 @@ npm run build # production build + TypeScript check
 npm run lint # ESLint (entire project)
 npm run start # run compiled application
 
-npm run check:i18n # tr/en message parity + ICU token parity
-npm run check:templates # şablon maddelerinin yapısı: ilk madde parties, son madde final_provisions, tr/en paralel, {{token}} → tanımlı alan, yasak ifade yok
+npm run check:i18n # tr message keys + ICU token consistency (single locale)
+npm run check:templates # şablon maddelerinin yapısı: ilk madde parties, son madde final_provisions, {{token}} → tanımlı alan, yasak ifade yok
 npm run check:pdf # Chromium bu makinede/sunucuda PDF basabiliyor mu (uygulamaya dokunmaz)
 npm run check:seo # canlı sitede robots/sitemap/canonical/hreflang/noindex/JSON-LD (yalnızca GET)
 npm run check:email # Resend anahtarı + alan adı doğrulaması (yalnızca GET, e-posta göndermez)
@@ -85,12 +85,12 @@ src/lib/ai/                          # interview-tool/-turn/-prompts, draft-tool
 src/lib/payments/                    # try-display (TRY approximation of the price label); no payment provider since 2026-10-02
 src/lib/email/                       # Resend
 supabase/templates/                  # auth email templates (pasted into dashboard by hand)
-messages/{tr,en}.json                # ALL visible text
+messages/tr.json                     # ALL visible text
 ```
 
 ### i18n
-- `tr` (default) and `en`, configured only in `src/i18n/routing.ts`.
-- **No visible string in a component** — all in `messages/*.json` (exception: `/style-guide`). Adding text means **both files**.
+- **Turkish only (`tr`), configured only in `src/i18n/routing.ts`.** The English version was removed 2026-10-02: `messages/en.json`, the language switcher, English template/AI/demo text and `/en` hreflang are gone; `src/proxy.ts` 308-redirects `/en/*` to `/tr/*`. Adding a language back = routing + a messages file + every `Record<AppLocale, …>` (tsc lists them) + templates + Resend `-en` templates.
+- **No visible string in a component** — all in `messages/*.json` (exception: `/style-guide`). Adding text means `messages/tr.json`.
 - In-app links: `Link`/`redirect`/`useRouter` from `@/i18n/navigation`, never `next/link`.
 - `tr.json` is the type schema (`global.d.ts`); `check:i18n` covers cross-locale key and `{arg}`/`<tag>` parity. Key-carrying values are typed in `src/lib/i18n-keys.ts`.
 - Store **full key paths** in arrays (`"plans.starter.features.f1"`), not leaves.
@@ -112,7 +112,7 @@ messages/{tr,en}.json                # ALL visible text
 - Adding an article = appending its key to `contract_types.section_keys` in a migration.
 - `renderTemplateSections()` stays pure; labels are passed in. Required-but-empty → `[<label> girilmedi]`, never invented.
 - `createFromTemplateAction` has no `can_afford` gate; a failed version write leaves the contract row.
-- Landing reads templates from the registry (`getActiveTemplates()`) — never hand-write the list; cards are not links. Retiring/adding a template is also a copy edit (`hero.description`, `faq.items.types.answer`, both locales).
+- Landing reads templates from the registry (`getActiveTemplates()`) — never hand-write the list; cards are not links. Retiring/adding a template is also a copy edit (`hero.description`, `faq.items.types.answer`).
 - Adding a landing section shifts design.md §6 numbering — move every `design.md §6.x` comment (and `globals.css`) with it.
 
 ### Landing demo (`demo-section.tsx`, design.md §6.5)
@@ -194,13 +194,13 @@ messages/{tr,en}.json                # ALL visible text
 - No legal-guarantee or "error-free contract" wording.
 - Finish a screen → walk **design.md §12** QA list.
 - **Dark surfaces are NOT dark mode:** `ink-950`/`ink-900` brand surfaces use plain utilities, never `dark:`. **Don't delete** `@custom-variant dark (&:is(.dark *))` in `globals.css`. `stone` palette is cleared on purpose.
-- **Brand:** `SözleşmeAI` in both locales via `nav.brand`. Hardcoded copies: `src/lib/ai/prompts.ts`, `buildContractFooterTemplate()`, `src/lib/email/layout.ts`, `supabase/templates/*.html` — a rename touches all plus `legal.entity.tradeName` and the artwork. Browser icons are generated (`export:icons`), never hand-edited; no `icons` metadata field. Read `docs/brand-assets.md` first.
+- **Brand:** `SözleşmeAI` via `nav.brand`. Hardcoded copies: `src/lib/ai/prompts.ts`, `buildContractFooterTemplate()`, `src/lib/email/layout.ts`, `supabase/templates/*.html` — a rename touches all plus `legal.entity.tradeName` and the artwork. Browser icons are generated (`export:icons`), never hand-edited; no `icons` metadata field. Read `docs/brand-assets.md` first.
 
 ## Billing model
 - No subscription, no credits, no balance (removed 2026-09-30, `20260930120000_remove_credits_paddle_payments.sql`). Drafting, editing, previewing and every AI operation are free; **a contract's first PDF is paid ($6.49)** — but **no payment provider is connected since 2026-10-02** (Paddle removed), so the first PDF of an unpaid contract is closed until a new provider is wired; later PDFs of an already-paid contract stay free.
 - "Paid" = a `contract_payments` row with `status = 'paid'` for the contract. The PDF route answers **402 `payment_required`** without one; nothing is charged inside the PDF route. A refund/chargeback turns the row `refunded` and the free-PDF right closes.
 - **The five AI routes have no payment gate.** Per-contract limits are data (`operation_limits.per_contract_limit`), gated by `contract_operation_quota` before provider calls; counted from `contract_operation_runs` (append-only, written only by `record_contract_operation`, and inside `create_contract_version`), not `llm_usage`. An unknown operation is refused.
-- Price lives in one place: `pricing.tier.price` (both locales). The TRY line derives from the label. A payment provider's price object (once one is connected) is the only other copy allowed. Token prices only in `src/lib/billing/rates.ts`.
+- Price lives in one place: `pricing.tier.price`. The TRY line derives from the label. A payment provider's price object (once one is connected) is the only other copy allowed. Token prices only in `src/lib/billing/rates.ts`.
 - `billing-exempt.ts` ≠ `isPlatformAdmin()`. Exemption covers **only the PDF** (no 402, no payment row); never exempt the quota counter rows.
 - `/admin` shows API cost only; revenue is never derived from our tables (`contract_payments` carries no amount). Nothing there throws (`—` on failure).
 

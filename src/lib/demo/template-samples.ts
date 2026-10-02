@@ -51,18 +51,16 @@ const SAMPLES: Readonly<Record<string, SampleBuilder>> = {
     startDate: nextMonthStart(today),
     durationMonths: "12",
     specialTerms:
-      locale === "en"
-        ? "The property is let unfurnished. Keeping pets requires the Landlord's written consent."
-        : "Taşınmaz eşyasız olarak kiralanmıştır. Evcil hayvan bulundurulması Kiraya Veren'in yazılı iznine bağlıdır.",
+      "Taşınmaz eşyasız olarak kiralanmıştır. Evcil hayvan bulundurulması Kiraya Veren'in yazılı iznine bağlıdır.",
   }),
 
   employment: (locale, today) => ({
     employerName:
-      locale === "en" ? "Meridyen Architecture Ltd." : "Meridyen Mimarlık Ltd. Şti.",
+      "Meridyen Mimarlık Ltd. Şti.",
     employerTaxNo: "1234567890",
     employeeName: "Selin Aydın",
     employeeId: "33333333333",
-    position: locale === "en" ? "Project Architect" : "Proje Mimarı",
+    position: "Proje Mimarı",
     workMode: "hybrid",
     workplaceAddress: "Kızılırmak Mah. 1443. Cad. No: 25, Çankaya / Ankara",
     salaryAmount: "68000",
@@ -70,25 +68,19 @@ const SAMPLES: Readonly<Record<string, SampleBuilder>> = {
     weeklyHours: "45",
     annualLeaveDays: "20",
     specialTerms:
-      locale === "en"
-        ? "Two days a week are worked remotely; the days are agreed with the team lead at the start of each month."
-        : "Haftanın iki günü uzaktan çalışılır; günler her ayın başında takım yöneticisiyle birlikte belirlenir.",
+      "Haftanın iki günü uzaktan çalışılır; günler her ayın başında takım yöneticisiyle birlikte belirlenir.",
   }),
 
   nda: (locale, today) => ({
     disclosingParty:
-      locale === "en" ? "Meridyen Architecture Ltd." : "Meridyen Mimarlık Ltd. Şti.",
+      "Meridyen Mimarlık Ltd. Şti.",
     disclosingPartyId: "1234567890",
     receivingParty: "Deniz Yılmaz",
     receivingPartyId: "44444444444",
     purpose:
-      locale === "en"
-        ? "Assessment of a possible collaboration on the digital infrastructure of a residential project."
-        : "Bir konut projesinin dijital altyapısı konusunda olası iş birliğinin değerlendirilmesi.",
+      "Bir konut projesinin dijital altyapısı konusunda olası iş birliğinin değerlendirilmesi.",
     confidentialScope:
-      locale === "en"
-        ? "Project drawings, cost tables, client lists and unpublished visual material."
-        : "Proje çizimleri, maliyet tabloları, müşteri listeleri ve yayımlanmamış görsel malzeme.",
+      "Proje çizimleri, maliyet tabloları, müşteri listeleri ve yayımlanmamış görsel malzeme.",
     effectiveDate: nextMonthStart(today),
     durationYears: "3",
   }),
@@ -96,12 +88,10 @@ const SAMPLES: Readonly<Record<string, SampleBuilder>> = {
   service: (locale, today) => ({
     providerName: "Deniz Yılmaz",
     providerId: "44444444444",
-    clientName: locale === "en" ? "Meridyen Architecture Ltd." : "Meridyen Mimarlık Ltd. Şti.",
+    clientName: "Meridyen Mimarlık Ltd. Şti.",
     clientId: "1234567890",
     serviceScope:
-      locale === "en"
-        ? "Maintenance of the corporate website, application of security updates, content updates and a monthly performance report."
-        : "Kurumsal web sitesinin bakımı, güvenlik güncellemelerinin uygulanması, içerik güncellemeleri ve aylık performans raporu.",
+      "Kurumsal web sitesinin bakımı, güvenlik güncellemelerinin uygulanması, içerik güncellemeleri ve aylık performans raporu.",
     feeAmount: "18000",
     paymentSchedule: "monthly",
     startDate: nextMonthStart(today),

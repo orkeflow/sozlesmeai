@@ -7,7 +7,6 @@ import { Menu, X } from "lucide-react";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/landing/container";
-import { LocaleSwitcher } from "@/components/landing/locale-switcher";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -138,7 +137,6 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-4 lg:flex">
-          <LocaleSwitcher />
           <Link
             href="/login"
             className="text-helper text-stone-400 transition-colors hover:text-paper-50"
@@ -198,8 +196,7 @@ export function SiteHeader() {
               {t(item.key)}
             </NavLink>
           ))}
-          <div className="mt-2 flex items-center justify-between gap-3 border-t border-ink-800 pt-4">
-            <LocaleSwitcher />
+          <div className="mt-2 flex items-center justify-end gap-3 border-t border-ink-800 pt-4">
             <div className="flex items-center gap-4">
               <Link
                 href="/login"

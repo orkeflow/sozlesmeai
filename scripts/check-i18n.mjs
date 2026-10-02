@@ -1,5 +1,5 @@
 /**
- * messages/tr.json ile messages/en.json arasındaki tutarlılığı denetler.
+ * messages/tr.json içindeki anahtar ve yer tutucu tutarlılığını denetler (tek dil; İngilizce sürüm 2026-10-02'de kaldırıldı).
  *
  * Bu, tipli mesajların (global.d.ts) GÖREMEDİĞİ boşluk: `Messages` tipi
  * `tr.json`'dan türetildiği için kaynakta kullanılan anahtarlar `tsc` ile
@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const LOCALES = ["tr", "en"];
+const LOCALES = ["tr"];
 
 const load = (locale) =>
   JSON.parse(readFileSync(join(root, "messages", `${locale}.json`), "utf8"));

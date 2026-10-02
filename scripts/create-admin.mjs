@@ -53,7 +53,7 @@ if (!email) fail("--email zorunlu. Örnek: --email demo-admin@sozlesmeai.com");
 
 const fullName = args.name ?? "Demo Admin";
 const locale = args.locale ?? "tr";
-if (locale !== "tr" && locale !== "en") fail("--locale yalnızca 'tr' veya 'en' olabilir.");
+if (locale !== "tr") fail("--locale yalnızca 'tr' olabilir (İngilizce sürüm kaldırıldı).");
 
 const password = args.password ?? generatePassword(20);
 if (password.length < 8) fail("Parola en az 8 karakter olmalı (src/lib/validation.ts).");

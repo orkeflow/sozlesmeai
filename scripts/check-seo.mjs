@@ -43,7 +43,7 @@ const INDEXABLE_ROUTES = [
 /** Dizine GİRMEMESİ gereken, oturum istemeden açılabilen örnek rotalar. */
 const NOINDEX_ROUTES = ["/login", "/signup", "/s/gecersiz-token-denemesi"];
 
-const LOCALES = ["tr", "en"];
+const LOCALES = ["tr"];
 const DEFAULT_LOCALE = "tr";
 
 /** Arama sonucunda kırpılmadan görünen aralıklar; uçlarda biraz tolerans. */

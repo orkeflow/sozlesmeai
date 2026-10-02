@@ -1,7 +1,7 @@
 import { defineRouting } from "next-intl/routing";
 
 export const routing = defineRouting({
-  locales: ["tr", "en"],
+  locales: ["tr"],
   // Ürünün ana pazarı Türkiye; design.md'deki tüm arayüz metinleri Türkçe yazıldı.
   defaultLocale: "tr",
   // next-intl'in NEXT_LOCALE çerezi varsayılanda oturum çerezi: tarayıcı

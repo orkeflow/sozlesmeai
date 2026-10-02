@@ -14,15 +14,12 @@ import { request } from "@playwright/test";
  */
 const ROUTES = [
   "/tr",
-  "/en",
   "/tr/about",
-  "/en/about",
   "/tr/contact",
   "/tr/terms",
   "/tr/privacy",
   "/tr/acceptable-use",
   "/tr/refunds",
-  "/en/refunds",
   "/tr/login",
   "/tr/signup",
   "/tr/dashboard",

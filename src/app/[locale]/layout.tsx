@@ -35,7 +35,7 @@ export function generateStaticParams() {
 }
 
 /** OpenGraph `og:locale` BCP47 değil, Facebook'un `dil_ÜLKE` biçimini ister. */
-const OG_LOCALE: Record<string, string> = { tr: "tr_TR", en: "en_US" };
+const OG_LOCALE: Record<string, string> = { tr: "tr_TR" };
 
 export async function generateMetadata({
   params,

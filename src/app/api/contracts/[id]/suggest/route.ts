@@ -72,7 +72,6 @@ export const POST = withApiErrors("contracts/suggest", async function POST(
   if (!parsedBody.success) {
     return Response.json({ error: "invalid_input" }, { status: 400 });
   }
-  const { locale } = parsedBody.data;
 
   const supabase = await createClient();
 
@@ -153,7 +152,7 @@ export const POST = withApiErrors("contracts/suggest", async function POST(
   let suggestions: SuggestionInput[] = [];
   try {
     const result = await getLlmProvider("suggest").createMessage({
-      system: [{ text: buildSuggestSystemPrompt(locale, contract.contract_type, standardSectionKeys) }],
+      system: [{ text: buildSuggestSystemPrompt(contract.contract_type, standardSectionKeys) }],
       tools: [SUGGEST_TOOL],
       // Aracın çağrılma garantisi sistem promptundan geliyor ("HER ZAMAN
       // propose_suggestions çağır", bkz. buildSuggestSystemPrompt) + aşağıdaki

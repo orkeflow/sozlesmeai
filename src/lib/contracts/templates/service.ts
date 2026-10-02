@@ -154,54 +154,5 @@ Tarafların sözleşmeden doğan sorumluluğu, aksi kanunen öngörülmedikçe, 
         body: `İşbu sözleşme iki nüsha olarak düzenlenmiş, taraflarca okunarak imzalanmış ve her iki tarafa birer nüsha verilmiştir. Sözleşmeden doğan uyuşmazlıklarda Türk hukuku uygulanır.`,
       },
     ],
-    en: [
-      {
-        key: "parties",
-        titleKey: "items.service.articles.parties",
-        body: `Service Provider: {{providerName}}
-ID / Tax No: {{providerId}}
-
-Client: {{clientName}}
-ID / Tax No: {{clientId}}`,
-      },
-      {
-        key: "scope",
-        titleKey: "items.service.articles.scope",
-        body: `The Service Provider undertakes to provide the Client with the services described below.
-
-{{serviceScope}}
-
-Requests falling outside this scope are charged separately, subject to the written agreement of both parties.`,
-      },
-      {
-        key: "payment",
-        titleKey: "items.service.articles.payment",
-        body: `The service fee is agreed at TRY {{feeAmount}}. Payment schedule: {{paymentSchedule}}.
-
-For amounts unpaid within fifteen days of the invoice date, the Service Provider reserves the right to claim default interest and to suspend the services.`,
-      },
-      {
-        key: "term",
-        titleKey: "items.service.articles.term",
-        body: `This agreement begins on {{startDate}} and ends on {{endDate}}. The term may be extended by written agreement of the parties.`,
-      },
-      {
-        key: "termination",
-        titleKey: "items.service.articles.termination",
-        body: `Either party may terminate this agreement on thirty days' written notice. Services rendered up to the termination date are payable to the Service Provider. No notice period applies where the other party breaches its obligations and fails to remedy the breach within a reasonable period given to it.`,
-      },
-      {
-        key: "liability",
-        titleKey: "items.service.articles.liability",
-        body: `The Service Provider shall perform the services with professional care. The Client shall provide the information, documents and access needed to perform the services in good time; the Service Provider is not responsible for delays caused by their absence.
-
-Unless the law provides otherwise, each party's liability under this agreement is limited to the total fees paid under it.`,
-      },
-      {
-        key: "final_provisions",
-        titleKey: "items.service.articles.final_provisions",
-        body: `This agreement has been drawn up in two counterparts, read and signed by the parties, and one counterpart has been delivered to each party. Turkish law applies to disputes arising from this agreement.`,
-      },
-    ],
   },
 };

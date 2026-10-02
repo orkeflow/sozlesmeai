@@ -17,7 +17,6 @@ import {
   type FieldErrors,
 } from "@/lib/validation";
 import { logAppError } from "@/lib/dev/error-log";
-import { readUserLocale, saveUserLocale } from "@/lib/locale-preference";
 
 export type AuthFormState =
   | { fieldErrors?: FieldErrors; formError?: AuthErrorKey; success?: boolean }
@@ -98,7 +97,7 @@ export async function loginAction(
   if (fieldErrors) return { fieldErrors };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
     // Kullanıcı sayımı hijyeni: yanlış parola ile bilinmeyen e-posta için
@@ -106,18 +105,8 @@ export async function loginAction(
     return { formError: authErrorKey(error) };
   }
 
-  // Panonun dili: /en üzerinden giriş İngilizceyi seçmektir ve profile yazılır.
-  // /tr (varsayılan dil — önekli olmayan her ziyaret buraya düşebilir) ise bir
-  // seçim sayılmaz; kayıtlı dil açılır, okunamazsa sayfanın dili.
-  let dashboardLocale: AppLocale = locale;
-  if (locale === "en") {
-    await saveUserLocale(supabase, data.user.id, "en");
-  } else {
-    dashboardLocale = (await readUserLocale(supabase, data.user.id)) ?? locale;
-  }
-
   revalidatePath("/", "layout");
-  redirect({ href: "/dashboard", locale: dashboardLocale });
+  redirect({ href: "/dashboard", locale });
 }
 
 export async function requestPasswordResetAction(

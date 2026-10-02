@@ -47,6 +47,15 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // İngilizce sürüm 2026-10-02'de kaldırıldı: eski /en adresleri (arama
+  // sonuçları, paylaşılmış bağlantılar) aynı yolun Türkçesine kalıcı gider.
+  const { pathname } = request.nextUrl;
+  if (pathname === "/en" || pathname.startsWith("/en/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${routing.defaultLocale}${pathname.slice(3)}`;
+    return NextResponse.redirect(url, 308);
+  }
+
   // 1) Supabase: isteği güncelle + yazılacak çerezleri topla.
   const { claims, cookiesToSet } = await refreshSession(request);
 

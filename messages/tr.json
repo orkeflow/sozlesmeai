@@ -15,11 +15,6 @@
     "openMenu": "Menüyü aç",
     "closeMenu": "Menüyü kapat"
   },
-  "localeSwitcher": {
-    "label": "Dil",
-    "tr": "Türkçe",
-    "en": "İngilizce"
-  },
   "hero": {
     "titleLead": "Şablon seç ya da anlat,",
     "titleHighlight": "yapay zekâ belgeni oluştursun",

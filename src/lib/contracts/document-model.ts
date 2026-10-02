@@ -172,7 +172,8 @@ export function splitBodyParagraphs(body: string): string[] {
  * boru hattı — oradan buraya bağımlılık kurmak iki modülü birbirine bağlardı.
  */
 export function documentIntlLocale(locale: string): string {
-  return locale === "en" ? "en-GB" : "tr-TR";
+  void locale;
+  return "tr-TR";
 }
 
 export function formatDocumentDate(date: Date, locale: string): string {

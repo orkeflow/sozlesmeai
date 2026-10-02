@@ -22,7 +22,7 @@ import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TEMPLATE_DIR = join(root, "src", "lib", "contracts", "templates");
-const LOCALES = ["tr", "en"];
+const LOCALES = ["tr"];
 
 /** Şablon olmayan modüller — `export-templates.mjs` ile aynı liste. */
 const NOT_A_TEMPLATE = new Set(["index.ts", "types.ts", "render.ts", "labels.ts"]);
