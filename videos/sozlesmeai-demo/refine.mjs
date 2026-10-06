@@ -1,0 +1,23 @@
+import { readFile, writeFile } from 'node:fs/promises';
+const file = new URL('build.mjs', import.meta.url);
+let s = await readFile(file, 'utf8');
+s = s.replace('mkdir, cp, unlink', 'mkdir, cp, unlink, readFile');
+s = s.replace('id="${id}-ground"', 'id="ground-${id}"');
+s = s.replaceAll('<div class="screen ', '<div data-layout-allow-overflow class="screen ');
+s = s.replace('width:620px;background:#faf9f7;', 'width:720px;background:#151518;');
+s = s.replace("{...phases[5],at:14,d:5}", "{...phases[5],at:14,d:6}");
+s = s.replace("id:'reset',at:19,d:1", "id:'reset',at:18,d:2");
+s = s.replace("duration:.95,ease:'none'},19", "duration:1.95,ease:'none'},18");
+s = s.replace('class="clip ground" data-start="0" data-duration="20"', 'id="hero-ground" class="clip ground" data-start="0" data-duration="20"');
+s = s.replace('<div class="clip" data-start="0" data-duration="20" data-track-index="2">', '<div id="hero-brand-layer" class="clip" data-start="0" data-duration="20" data-track-index="9">');
+s = s.replace('${p.hint}</p></div>${body}`);', '${p.hint}</p></div>${body}`, Number(p.n));');
+s = s.replace("await mkdir(path.join(root,'renders')", `// Mount the full hero sequence as a sub-composition so Studio has a scene layer.
+const heroFile = path.join(root,'hero/index.html');
+const heroSource = await readFile(heroFile,'utf8');
+const heroStyle = heroSource.match(/<style>([\\s\\S]*?)<\\/style>/)[1];
+const heroBody = heroSource.match(/<body>([\\s\\S]*?)<\\/body>/)[1].replaceAll('data-composition-id="hero"','data-composition-id="hero-film"').replace("window.__timelines['hero']", "window.__timelines['hero-film']");
+await mkdir(path.join(root,'hero/compositions'),{recursive:true});
+await writeFile(path.join(root,'hero/compositions/hero-film.html'), '<template><style>'+heroStyle+'</style>'+heroBody+'</template>');
+await writeFile(heroFile, '<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>SözleşmeAI hero</title><script src="assets/gsap.min.js"></script><style>body{margin:0;background:#0d0d0f}#root{width:100%;height:100%;position:relative;overflow:hidden}#hero-slot{position:absolute;inset:0}</style></head><body><div id="root" data-composition-id="hero" data-width="1920" data-height="1080" data-duration="20"><div id="hero-slot" data-composition-id="hero-film" data-composition-src="compositions/hero-film.html" data-start="0" data-duration="20" data-width="1920" data-height="1080" data-track-index="1"></div></div><script>const tl=gsap.timeline({paused:true});tl.to({}, {duration:20});window.__timelines["hero"]=tl;</script></body></html>');
+await mkdir(path.join(root,'renders')`);
+await writeFile(file,s);

@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/landing/container";
-import { HeroPanel } from "@/components/landing/hero-panel";
+import { HeroVideo } from "@/components/landing/hero-video";
 import { Link } from "@/i18n/navigation";
 
 /**
@@ -43,7 +43,7 @@ export function Hero() {
           </div>
         </div>
 
-        <HeroPanel />
+        <HeroVideo />
       </Container>
     </section>
   );

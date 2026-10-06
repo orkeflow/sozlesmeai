@@ -1,0 +1,45 @@
+import { chromium } from '@playwright/test';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+const root = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const out = path.join(root, 'capture');
+await mkdir(out, { recursive: true });
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1100 }, deviceScaleFactor: 2, locale: 'tr-TR', reducedMotion: 'reduce', recordVideo: { dir: path.join(out, 'recording'), size: { width: 1440, height: 1100 } } });
+const page = await context.newPage();
+await page.goto(process.env.DEMO_CAPTURE_URL || 'http://localhost:3001/tr', { waitUntil: 'networkidle' });
+await page.evaluate(() => document.fonts.ready);
+const demo = page.locator('#demo');
+await demo.getByRole('tab', { name: 'Anlatarak' }).click();
+await demo.getByRole('button', { name: 'Hizmet anlaşması' }).click();
+const panel = demo.getByRole('tabpanel');
+const left = panel.locator(':scope > div > div').first();
+await left.screenshot({ path: path.join(out, '01-prompt.png') });
+await page.waitForTimeout(800);
+await demo.getByRole('button', { name: 'Başla', exact: true }).click();
+const questions = ['Aylık 15.000 TL', '15 gün içinde havale', '12 ay'];
+const log = [];
+for (let i = 0; i < questions.length; i++) {
+  const input = demo.locator('input').first();
+  await input.waitFor();
+  log.push({ question: await input.getAttribute('aria-label'), answer: questions[i] });
+  await demo.getByText(await input.getAttribute('aria-label'), { exact: true }).last().screenshot({ path: path.join(out, `0${i+2}-question.png`) });
+  await input.pressSequentially(questions[i], { delay: 30 });
+  await left.screenshot({ path: path.join(out, `0${i+2}-answer.png`) });
+  await left.locator(':scope > div').last().screenshot({ path: path.join(out, `0${i+2}-footer.png`) });
+  await page.waitForTimeout(500);
+  await input.press('Enter');
+}
+await demo.getByRole('button', { name: 'Taslağı oluştur' }).waitFor();
+await left.screenshot({ path: path.join(out, '05-ready.png') });
+await demo.getByRole('button', { name: 'Taslağı oluştur' }).click();
+await demo.getByRole('button', { name: 'Baştan dene' }).waitFor();
+const desk = demo.locator('.contract-desk');
+await desk.screenshot({ path: path.join(out, '06-document.png') });
+await panel.screenshot({ path: path.join(out, '07-complete.png') });
+await writeFile(path.join(out, 'capture-log.json'), JSON.stringify({ source: page.url(), kind: 'Real anonymous UI; scripted demo draft, no live LLM', answers: log, panel: await panel.boundingBox(), left: await left.boundingBox(), desk: await desk.boundingBox() }, null, 2));
+await page.waitForTimeout(1800);
+await context.close();
+await browser.close();
+console.log('Captured actual service demo:', log);

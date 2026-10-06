@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored animation runtimes are distributed minified, not authored here.
+    "**/assets/**/*.min.js",
   ]),
   {
     // 2. sütun (SQL Injection Önleme): projede ORM yok, gerçek enjeksiyon

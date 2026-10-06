@@ -23,9 +23,6 @@
     "secondaryCta": "Nasıl çalıştığını gör",
     "video": {
       "label": "SözleşmeAI hizmet sözleşmesi oluşturma demosu",
-      "description": "Örnek demo · Anlat, bilgileri tamamla, taslağını gör.",
-      "play": "Demo videosunu oynat",
-      "pause": "Demo videosunu duraklat",
       "fallback": "Demo: İhtiyacını anlat, soruları cevapla ve hizmet sözleşmesi taslağını gör.",
       "unavailable": "Video yüklenemedi."
     },

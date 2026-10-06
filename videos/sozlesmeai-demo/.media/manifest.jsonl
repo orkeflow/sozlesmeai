@@ -1,0 +1,2 @@
+{"id":"image_001","type":"image","path":"assets/logo.png","source":"existing","description":"logo","width":1403,"height":287,"provenance":{"provider":"local","adopted":true}}
+{"id":"bgm_001","type":"bgm","path":"assets/music/bed.mp3","source":"existing","description":"bed","duration":117.4,"provenance":{"provider":"local","adopted":true}}
