@@ -43,6 +43,17 @@ any change to the master:
 node -e "const s=require('sharp');(async()=>{const {data,info}=await s('brand/sozlesmeai-logo.png').trim({background:'#000000',threshold:30}).toBuffer({resolveWithObject:true});const l=await s(data).composite([{input:{create:{width:info.width,height:info.height,channels:3,background:'#0d0d0f'}},blend:'lighten'}]).toBuffer();const o=await s(l).resize(440,90,{fit:'contain',background:'#0d0d0f'}).removeAlpha().png().toBuffer();await s(o).png({compressionLevel:9,palette:true,colours:64}).toFile('public/brand/email-logo.png')})()"
 ```
 
+## The Instagram profile picture
+
+`brand/sozlesmeai-instagram.png` (**1080 × 1080**, opaque, square corners — Instagram
+crops it to a circle itself) is the **emblem alone**, rendered from the vector path in
+`logo-mark.tsx`, not cropped from the master raster (the master's emblem is ~315 px wide and
+would blur at 1080). Same colours as the browser icons: `#0d0d0f` ground, `#faf9f7` mark,
+no red. The emblem spans **55 %** of the canvas width, centred, so its corners stay well
+inside the circle crop. It lives next to the master, not under `public/` — the site never
+serves it. It was rendered once (2026-10-06) with puppeteer, using the same parsing as
+`export:icons`; re-render with those values if `logo-mark.tsx` changes.
+
 ## The three browser icons are generated
 
 `npm run export:icons` (`scripts/export-brand-icons.mjs`) parses the single `viewBox` + `d`
