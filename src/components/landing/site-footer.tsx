@@ -1,8 +1,14 @@
 import { useTranslations } from "next-intl";
 
 import { BrandLockup } from "@/components/brand/brand-lockup";
+import { InstagramIcon } from "@/components/brand/instagram-icon";
 import { Container } from "@/components/landing/container";
 import { Link } from "@/i18n/navigation";
+import { SOCIAL_PROFILES, type SocialProfileKey } from "@/lib/social";
+
+const SOCIAL_ICONS: Record<SocialProfileKey, typeof InstagramIcon> = {
+  instagram: InstagramIcon,
+};
 
 const COLUMNS = [
   { title: "productTitle", links: ["how", "pricing", "faq"] },
@@ -60,6 +66,29 @@ export function SiteFooter() {
             <p className="mt-3 max-w-xs text-helper leading-relaxed text-stone-400">
               {t("tagline")}
             </p>
+            {/*
+              Profil bağlantıları `src/lib/social.ts`ten — JSON-LD `sameAs` da
+              aynı listeyi okur. Harici adres: `@/i18n/navigation` değil düz
+              `<a>`. `rel="me"` profil sahipliğini bildirir.
+            */}
+            <ul className="mt-5 flex items-center gap-4">
+              {SOCIAL_PROFILES.map((profile) => {
+                const Icon = SOCIAL_ICONS[profile.key];
+                return (
+                  <li key={profile.key}>
+                    <a
+                      href={profile.href}
+                      target="_blank"
+                      rel="noopener noreferrer me"
+                      aria-label={t(`social.${profile.key}`)}
+                      className="-m-1 inline-flex rounded-md p-1 text-stone-400 transition-colors hover:text-paper-50"
+                    >
+                      <Icon className="size-5" />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
 
           {COLUMNS.map((column) => (

@@ -5,6 +5,7 @@ import { FAQ_ITEMS } from "@/components/landing/faq-section";
 import { PRICE_PDF_TRY } from "@/lib/billing/price";
 import { localeUrl, type IndexableRoute } from "@/lib/seo/alternates";
 import { siteOrigin } from "@/lib/site-url";
+import { SOCIAL_PROFILES } from "@/lib/social";
 
 /**
  * schema.org yapısal verisi — AEO'nun (Answer Engine Optimization) taşıyıcısı.
@@ -56,6 +57,8 @@ export async function SiteStructuredData({ locale }: { locale: string }) {
           url: origin,
           logo: `${origin}/brand/sozlesmeai-logo.png`,
           ...(email ? { email } : {}),
+          // Footer'daki ikonlarla aynı liste — ekranda olmayan hesap iddia edilmez.
+          sameAs: SOCIAL_PROFILES.map((profile) => profile.href),
         },
         {
           "@context": "https://schema.org",

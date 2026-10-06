@@ -54,6 +54,11 @@ inside the circle crop. It lives next to the master, not under `public/` — the
 serves it. It was rendered once (2026-10-06) with puppeteer, using the same parsing as
 `export:icons`; re-render with those values if `logo-mark.tsx` changes.
 
+The profile is `https://www.instagram.com/sozlesmeai/`, listed once in `src/lib/social.ts`.
+The footer prints it as a line icon (`src/components/brand/instagram-icon.tsx` — lucide 1.x
+dropped brand icons, so the old lucide glyph is inlined, stroke 2, `currentColor`, no
+Instagram gradient) and the `Organization` JSON-LD reads the same list as `sameAs`.
+
 ## The three browser icons are generated
 
 `npm run export:icons` (`scripts/export-brand-icons.mjs`) parses the single `viewBox` + `d`

@@ -21,6 +21,14 @@
     "description": "Kira, iş ve gizlilik gibi hazır şablonlardan birini doldur ya da ne istediğini kendi cümlelerinle yaz; yapay zekâ destekli editör eksikleri sorar ve belgeyi oluşturur. Düzenle, PDF olarak indir.",
     "primaryCta": "Ücretsiz başla",
     "secondaryCta": "Nasıl çalıştığını gör",
+    "video": {
+      "label": "SözleşmeAI hizmet sözleşmesi oluşturma demosu",
+      "description": "Örnek demo · Anlat, bilgileri tamamla, taslağını gör.",
+      "play": "Demo videosunu oynat",
+      "pause": "Demo videosunu duraklat",
+      "fallback": "Demo: İhtiyacını anlat, soruları cevapla ve hizmet sözleşmesi taslağını gör.",
+      "unavailable": "Video yüklenemedi."
+    },
     "panel": {
       "title": "Yeni sözleşme",
       "stepLabel": "Adım 2 / 5",
@@ -251,6 +259,9 @@
       "terms": "Kullanım koşulları",
       "acceptableUse": "Kabul edilebilir kullanım",
       "refunds": "İade politikası"
+    },
+    "social": {
+      "instagram": "Instagram'da SözleşmeAI"
     },
     "rights": "Tüm hakları saklıdır.",
     "disclaimer": "Hukuki danışmanlık değildir."
