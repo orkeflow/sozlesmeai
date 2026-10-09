@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { routing } from "@/i18n/routing";
 import { siteOrigin } from "@/lib/site-url";
+import { getActiveProductGuides, PRODUCT_GUIDES } from "@/lib/seo/product-guides";
 
 /**
  * Canonical + hreflang üretimi — ARAMA MOTORUNA AÇIK rotalar için.
@@ -31,16 +32,19 @@ const STATIC_ROUTES = [
   "/privacy",
   "/acceptable-use",
   "/refunds",
+  "/guides",
 ] as const;
 
 /**
- * Burada olmayan her şey `robots.ts`te kapalı ve ilgili layout'ta `noindex`.
- * Rehber, blog ve ticari niyet sayfası 2026-10-01'de kaldırıldı (sahibin
- * kararı: sitede hukuki bilgi veren içerik kalmayacak).
+ * Public preparation guides were authorized on 2026-10-09. Private application
+ * surfaces remain excluded; guides only describe preparation and product use.
  */
-export type IndexableRoute = (typeof STATIC_ROUTES)[number];
+export type IndexableRoute = (typeof STATIC_ROUTES)[number] | (typeof PRODUCT_GUIDES)[number]["path"];
 
-export const INDEXABLE_ROUTES: readonly IndexableRoute[] = STATIC_ROUTES;
+export const INDEXABLE_ROUTES: readonly IndexableRoute[] = [
+  ...STATIC_ROUTES,
+  ...getActiveProductGuides().map((guide) => guide.path),
+];
 
 /**
  * `https://site/tr/about` — tek bir dilin mutlak adresi.

@@ -28,7 +28,7 @@ function body(origin: string): string {
 
 > Şablon tabanlı, yapay zekâ destekli bir belge editörü; Türkçe ve İngilizce
 > çalışan bir web uygulaması. Kullanıcı hazır bir şablonu doldurur ya da
-> ihtiyacını kendi cümleleriyle anlatır; eksik bilgiler sorulur, düzenlenebilir
+> amacını seçip kısa soruları cevaplar; bilgiler kontrol edilerek düzenlenebilir
 > bir belge oluşturulur ve PDF olarak indirilir.
 
 Bağımsız bir üründür; yapay zekâ özellikleri Anthropic'in Claude dil modelleri
@@ -73,9 +73,9 @@ Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
 
 ## Nasıl çalışır
 
-1. Kullanıcı ya hazır bir şablon seçer ya da ihtiyacını serbest metinle anlatır.
-2. Serbest metin yolunda yapılandırılmış bir görüşme eksik bilgileri toplar.
-3. Gerekli bilgiler tamamlandığında düzenlenebilir bir belge oluşturulur.
+1. Kullanıcı hazır bir şablon seçer veya yapay zekâ ile amacını belirler.
+2. Önerilen sözleşme türünü onaylar; tarafları ve koşulları tek tek cevaplar.
+3. Son kontrolde bilgileri ve başlığı düzenleyip taslak oluşturmayı onaylar.
 4. Kullanıcı belgeyi düzenler, isterse tutarlılık kontrolü ve madde önerisi alır.
 5. Onaylanan belge PDF olarak indirilir ve arşivlenir.
 `;

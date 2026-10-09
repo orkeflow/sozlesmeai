@@ -10,6 +10,10 @@ import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { CheckboxField } from "@/components/ui/checkbox-field";
+import { Link } from "@/i18n/navigation";
+import { PRICE_PDF_TRY } from "@/lib/billing/price";
 import { ContractDocument } from "@/components/contracts/contract-document";
 import { SuggestionPanel, type SuggestState } from "@/components/contracts/suggestion-panel";
 import { A4 } from "@/lib/contracts/document-model";
@@ -17,9 +21,11 @@ import { requiresExternalForm, type FormRequirement } from "@/lib/contracts/form
 import type { ContractSection } from "@/lib/contracts/schema";
 
 /** PDF üretiminin ayrı başarısızlık sebepleri — bkz. aşağıdaki render.
- *  `paymentUnavailable` = PDF ödeme gerektiriyor (402) ama ödeme sağlayıcısı
- *  yok (2026-10-02'de kaldırıldı); tekrar denemek işe yaramaz. */
-export type PdfErrorKind = "paymentUnavailable" | "busy" | "generic" | null;
+ *  `paymentUnavailable` = ödeme sayfası açılamadı (Lemon Squeezy
+ *  yapılandırılmamış ya da API'si cevap vermedi); tekrar denemek çoğu zaman
+ *  işe yaramaz. `paymentPending` = ödeme sayfasından dönüldü ama webhook
+ *  henüz gelmedi; PDF birazdan hazır olur. */
+export type PdfErrorKind = "paymentUnavailable" | "paymentPending" | "busy" | "generic" | null;
 
 export type VersionEntry = {
   id: string;
@@ -35,6 +41,30 @@ export type Finding = {
   sectionKey: string | null;
   detail: string;
 };
+
+/**
+ * Bulgu başına "AI ile onar" — `SuggestState` gibi TEK prop. Üretilen
+ * düzeltme öneri panelinde normal bir kart olarak görünür.
+ */
+export type FixState = {
+  /** O an düzeltmesi istenen bulgu — yalnızca onun düğmesi "hazırlanıyor" der. */
+  fixingId: number | null;
+  /** `stale` = 409 stale_findings (taslak kontrolden sonra değişti). */
+  error: "limit" | "stale" | "empty" | "generic" | null;
+  /** Düzeltmesi taslağa yazılmış bulgular. */
+  fixedIds: number[];
+  /** Öneri akışı çalışırken/yazarken onar düğmeleri kilitli. */
+  locked: boolean;
+  onFix: (findingId: number) => void;
+};
+
+/**
+ * `empty_critical_field` onarılmaz: o boşluğu yalnızca kullanıcının vereceği
+ * bilgi doldurur, AI ancak yer tutucu yazabilir (FR-04).
+ */
+function isFixable(f: Finding) {
+  return f.sectionKey !== null && f.code !== "empty_critical_field";
+}
 
 const FINDING_CODES = [
   "party_name_mismatch",
@@ -72,6 +102,7 @@ function DraftPanel({
   onRunReview,
   reviewing,
   reviewError,
+  fix,
   suggest,
   onApprove,
   approving,
@@ -79,6 +110,10 @@ function DraftPanel({
   onDownloadPdf,
   downloadingPdf,
   pdfError,
+  pdfFree,
+  paymentConsentOpen,
+  onProceedToPayment,
+  verifyingPayment,
   formRequirement,
 }: {
   status: "draft" | "review" | "ready" | "shared" | "error";
@@ -96,6 +131,7 @@ function DraftPanel({
   onRunReview: () => void;
   reviewing: boolean;
   reviewError: "limit" | "generic" | null;
+  fix: FixState;
   /**
    * Öneri akışının yedi alanı TEK prop olarak geliyor. Bu imza zaten 20 düz
    * prop taşıyor; yedi tane daha eklemek okunmaz hale getirirdi (bkz.
@@ -108,6 +144,14 @@ function DraftPanel({
   onDownloadPdf: () => void;
   downloadingPdf: boolean;
   pdfError: PdfErrorKind;
+  /** Bu sözleşmenin PDF'i ücretsiz mi; değilse onay diyaloğu ücret cümlesini ekler. */
+  pdfFree: boolean;
+  /** PDF ödeme gerektirdi (402): ödeme sayfasından önceki onay adımı açık. */
+  paymentConsentOpen: boolean;
+  /** Yalnızca onay kutusu işaretliyken çağrılır; ödeme akışını başlatır. */
+  onProceedToPayment: () => void;
+  /** Ödeme sayfasından dönüldü, webhook/PDF yoklanıyor — düğme metni "Hazırlanıyor"dan ayrışır. */
+  verifyingPayment: boolean;
   /** `contract_types.form_requirement` — null: tür yok ya da sözlükte değil. */
   formRequirement: FormRequirement | null;
 }) {
@@ -115,6 +159,12 @@ function DraftPanel({
   const tStatus = useTranslations("dashboard.status");
   const tVersions = useTranslations("dashboard.contractScreen.versions.sourceLabels");
   const tFindings = useTranslations("dashboard.contractScreen.review.findings");
+
+  const pdfButtonLabel = downloadingPdf
+    ? verifyingPayment
+      ? t("pdf.verifyingPayment")
+      : t("pdf.preparing")
+    : t("pdf.download");
 
   const [editMode, setEditMode] = React.useState(false);
   const [draft, setDraft] = React.useState<ContractSection[]>(sections);
@@ -393,15 +443,44 @@ function DraftPanel({
                     )}
                     aria-hidden="true"
                   />
-                  <span>
+                  <span className="min-w-0 flex-1">
                     <span className="font-medium">
                       {tFindings(FINDING_CODES.includes(f.code as (typeof FINDING_CODES)[number]) ? (f.code as (typeof FINDING_CODES)[number]) : "other")}
                     </span>
                     {f.detail && <span className="text-stone-600"> — {f.detail}</span>}
+                    {fix.fixedIds.includes(f.id) && (
+                      <span className="mt-1 block text-helper text-stone-600">{t("review.fixRecheck")}</span>
+                    )}
                   </span>
+                  {/* Ghost, asla primary: ekranın tek birincil aksiyonu alt
+                      çubukta (design.md §1/§3). */}
+                  {canEdit && isFixable(f) && !fix.fixedIds.includes(f.id) && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="shrink-0"
+                      onClick={() => fix.onFix(f.id)}
+                      disabled={fix.fixingId !== null || fix.locked || reviewing}
+                    >
+                      {fix.fixingId === f.id ? t("review.fixing") : t("review.fix")}
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>
+            {fix.error && (
+              <p className={cn("mt-3 text-helper", fix.error === "empty" ? "text-stone-600" : "text-state-error")}>
+                {t(
+                  fix.error === "limit"
+                    ? "suggest.limitReached"
+                    : fix.error === "stale"
+                      ? "review.fixStale"
+                      : fix.error === "empty"
+                        ? "review.fixEmpty"
+                        : "review.fixError",
+                )}
+              </p>
+            )}
           </div>
         )}
         {reviewError && (
@@ -439,7 +518,7 @@ function DraftPanel({
                 variant="secondary"
                 size="sm"
                 onClick={suggest.onRun}
-                disabled={suggest.running || suggest.applyingId !== null}
+                disabled={suggest.running || suggest.applyingId !== null || fix.fixingId !== null}
               >
                 {suggest.running
                   ? t("suggest.running")
@@ -478,11 +557,15 @@ function DraftPanel({
                     <ConfirmDialog
                       trigger={
                         <Button size="sm" disabled={downloadingPdf}>
-                          {downloadingPdf ? t("pdf.preparing") : t("pdf.download")}
+                          {pdfButtonLabel}
                         </Button>
                       }
                       title={t("formRequirement.confirm.title")}
-                      description={t(`formRequirement.kinds.${formRequirement}`)}
+                      description={
+                        pdfFree
+                          ? t(`formRequirement.kinds.${formRequirement}`)
+                          : `${t(`formRequirement.kinds.${formRequirement}`)} ${t("formRequirement.confirm.charge")}`
+                      }
                       confirmLabel={t("formRequirement.confirm.action")}
                       cancelLabel={t("formRequirement.confirm.cancel")}
                       confirmVariant="primary"
@@ -491,7 +574,7 @@ function DraftPanel({
                     />
                   ) : (
                     <Button size="sm" onClick={onDownloadPdf} disabled={downloadingPdf}>
-                      {downloadingPdf ? t("pdf.preparing") : t("pdf.download")}
+                      {pdfButtonLabel}
                     </Button>
                   )}
                   {shareSlot}
@@ -499,11 +582,17 @@ function DraftPanel({
               )}
             </div>
           )}
+          {status === "ready" && paymentConsentOpen && (
+            <PaymentConsent onProceed={onProceedToPayment} pending={downloadingPdf} />
+          )}
           {/* Ayrı sebep, ayrı mesaj: "tekrar deneyin" ödemesi kapalı bir
               ortamda ASLA işe yaramaz; 503 ise sunucunun o anki kapasitesi —
               beklemek işe yarar. */}
           {status === "ready" && pdfError === "paymentUnavailable" && (
             <p className="w-full text-helper text-state-error">{t("pdf.errorPaymentUnavailable")}</p>
+          )}
+          {status === "ready" && pdfError === "paymentPending" && (
+            <p className="w-full text-helper text-stone-600">{t("pdf.paymentPending")}</p>
           )}
           {status === "ready" && pdfError === "busy" && (
             <p className="w-full text-helper text-state-error">{t("pdf.errorBusy")}</p>
@@ -513,6 +602,63 @@ function DraftPanel({
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Ödeme sayfasından ÖNCE zorunlu cayma hakkı onayı: kutu işaretlenmeden
+ * ödeme düğmesi kapalı kalır. Kutu, düğmenin HEMEN ÜSTÜNDE. Düğme `secondary` —
+ * ekranın tek birincil eylemi hâlâ "PDF indir" (design.md §3).
+ *
+ * Ayrı bileşen, çünkü kutunun durumu adımla birlikte doğup ölmeli: adım her
+ * açıldığında kutu BOŞ başlar, onay önceki bir ödeme denemesinden devralınmaz.
+ *
+ * Onay yalnızca burada değil: checkout rotası `consent: true` ve politika
+ * sürümü gelmeden ödeme sayfasını açmaz ve onayı kaydeder
+ * (`pdf_payment_consents`). Metin değişirse `PDF_CONSENT_POLICY_VERSION` da
+ * değişir (src/lib/payments/consent.ts).
+ *
+ * Fiyat `PRICE_PDF_TRY`den — Lemon Squeezy'deki varyant aynı tutarda açılır
+ * (bkz. src/lib/billing/price.ts); ödeme sayfası yine kendi tutarını gösterir.
+ */
+function PaymentConsent({ onProceed, pending }: { onProceed: () => void; pending: boolean }) {
+  const t = useTranslations("dashboard.contractScreen");
+  const [consent, setConsent] = React.useState(false);
+
+  return (
+    <div className="w-full space-y-3 rounded-[var(--radius)] border border-stone-200 bg-paper-50 p-3">
+      <div>
+        <p className="font-heading text-card-title text-ink-950" data-numeric>
+          {t("pdf.price", { price: PRICE_PDF_TRY })}
+        </p>
+        <p className="text-helper text-stone-600">{t("pdf.priceNote")}</p>
+      </div>
+      <CheckboxField
+        id="pdf-withdrawal-consent"
+        required
+        label={t.rich("pdf.consentLabel", {
+          link: (chunks) => (
+            <Link
+              href="/refunds"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-brand-red-600 hover:text-brand-red-700"
+            >
+              {chunks}
+              <span className="sr-only"> {t("pdf.opensInNewTab")}</span>
+            </Link>
+          ),
+        })}
+      >
+        <Checkbox checked={consent} onCheckedChange={(checked) => setConsent(checked === true)} />
+      </CheckboxField>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Button variant="secondary" size="sm" onClick={onProceed} disabled={!consent || pending}>
+          {t("pdf.proceedToPayment")}
+        </Button>
+        <p className="text-helper text-stone-600">{t("pdf.redirectNote")}</p>
+      </div>
     </div>
   );
 }

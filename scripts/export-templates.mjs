@@ -276,6 +276,11 @@ function buildMarkdown({ template, file, locale, proposals }) {
       lines.push(t.omit(`**${name}**`), "");
     }
     lines.push(fillTokens(article.body, template, locale), "");
+    if (article.bodyWhenEmpty) {
+      const field = template.fields.find((candidate) => candidate.name === article.bodyWhenEmpty.field);
+      lines.push(`**${field ? label(locale, field.labelKey) : article.bodyWhenEmpty.field} boşsa:**`, "");
+      lines.push(fillTokens(article.bodyWhenEmpty.body, template, locale), "");
+    }
 
     const entry = proposals.get(article.key);
     if (entry) {

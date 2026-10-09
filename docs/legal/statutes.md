@@ -70,14 +70,15 @@ Citation style follows the surface, not this file: `TBK m.237` on Turkish surfac
 ## Lease — the mandatory core
 
 These are the provisions the pending `_oneriler/rental.*.md` proposals turn on.
-**None is verified yet, and the proposals are not applied.** See `state.json`.
+The 2026-10-06 review applied selected corrections directly to the templates.
+See `2026-10-06-template-review.md` for primary sources and consolidation limits.
 
 | Provision | Effect | Mandatory? | Used by | Status |
 | --- | --- | --- | --- | --- |
 | TBK 339 ff. | The provisions on residential and roofed-workplace leases; they apply only to those categories, which is why the property's nature has to be recorded. | yes | `_oneriler/rental.tr.md` → `subject` proposal (new `propertyType` / `usagePurpose` fields); already a required interview fact (`property_type`) | `repo-asserted` |
-| TBK 342 | The deposit is capped at three months' rent and must go into a blocked time-deposit account, not to the landlord directly; the bank releases it on the terms in 342/3. | yes | `_oneriler/rental.tr.md` → `deposit` proposal. **The shipped `deposit` article contradicts this** — open finding. | `repo-asserted` |
-| TBK 344 | Rent increase on renewal is capped by the twelve-month average CPI change; an agreement above it has no effect for the excess. 344/3 sends leases beyond five years to the judge. | yes | `_oneriler/rental.tr.md` → proposed **new** `increase` article. Requires a `section_keys` migration. | `repo-asserted` |
-| TBK 347/1 | In residential and roofed-workplace leases the **landlord** cannot end the contract by relying on the expiry of the term; the tenant's notice floor is fifteen days. | yes | `_oneriler/rental.tr.md` → `term` proposal. **The shipped `term` article contradicts this** (says "either party", sets thirty days) — open finding. | `repo-asserted` |
+| TBK 342 | The deposit is capped at three months' rent and must go into a protected time-deposit account; bank release follows the statutory conditions. | yes | Rental `deposit`, demo and AI instructions corrected. | `verified 2026-10-06` — TBMM original enactment, all paragraphs read; consolidation limits in review note |
+| TBK 344 | Twelve-month average CPI ceiling on renewal agreements; five-year judicial determination and foreign-currency distinctions remain. | yes | Existing rental `rent` section and AI instructions; no new section key. | `verified 2026-10-06` — TBMM 6098 plus 7161 article 56, read together |
+| TBK 347/1 | Landlord cannot terminate solely on expiry; tenant's expiry notice is at least fifteen days; ten-extension-year exception follows its own notice conditions. | yes | Rental `term`, demo and AI instructions corrected. | `verified 2026-10-06` — TBMM original enactment; consolidation limits in review note |
 | TBK 352 | Tahliye taahhüdü and the other statutory eviction grounds. | yes | Cited in `20260914100000_contract_type_form_requirement.sql` | `repo-asserted` |
 
 ## Contract classification and IP — the freelance guide

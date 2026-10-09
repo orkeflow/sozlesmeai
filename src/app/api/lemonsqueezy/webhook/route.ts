@@ -1,0 +1,209 @@
+/* Webhook'u Lemon Squeezy çağırır: ortada kullanıcı oturumu YOKTUR, dolayısıyla
+   RLS'li istemciyle ödeme yazılamaz. Yazma yüzeyi SECURITY DEFINER RPC'lerle
+   sınırlı (`record_contract_payment`, `record_contract_refund` — ikisi de
+   yalnızca service_role'e grant edilmiş); service role burada "her şeyi
+   yapabilen istemci" değil, "o fonksiyonları çağırabilen kimlik" olarak
+   kullanılıyor. İkinci gerekçeli çağrı yeri; birincisi s/[token]. */
+// eslint-disable-next-line no-restricted-imports -- gerekçe yukarıda
+import { createAdminClient } from "@/lib/supabase/admin";
+import { hasLocale } from "next-intl";
+
+import { routing } from "@/i18n/routing";
+import { EmailConfigError } from "@/lib/email/config";
+import { sendEmail } from "@/lib/email/send";
+import { buildPdfReadyEmail } from "@/lib/email/templates";
+import { logAppError } from "@/lib/dev/error-log";
+import {
+  LemonSqueezyConfigError,
+  lemonSqueezyVariantId,
+  lemonSqueezyWebhookSecret,
+} from "@/lib/payments/lemonsqueezy/config";
+import {
+  lemonSqueezyCustomDataSchema,
+  parseLemonSqueezyEvent,
+  refundRevokesPayment,
+  verifyLemonSqueezySignature,
+  type LemonSqueezyCustomData,
+  type LemonSqueezyOrder,
+} from "@/lib/payments/lemonsqueezy/webhook";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+/**
+ * `contract_payments.paddle_transaction_id`e yazılan değer (kolon adı
+ * Paddle'dan kaldı). Önek, sipariş numarasını eski Paddle (`txn_…`) ve taşınan
+ * (`legacy:…`) kimliklerinden ayırır; iade aynı değerle eşleşir.
+ */
+function paymentRef(order: LemonSqueezyOrder): string {
+  return `ls:${order.id}`;
+}
+
+/**
+ * POST /api/lemonsqueezy/webhook — Lemon Squeezy olay alıcısı. Bir sözleşmenin
+ * ödemesini yazan ve kaldıran TEK yer (kullanıcının ödeme sayfasından geri
+ * dönmesi hiçbir hak açmaz; ekran yalnızca PDF'i yeniden dener).
+ *
+ * Panelde abone olunacak olaylar: `order_created`, `order_refunded`.
+ *
+ * Yanıt kodları Lemon Squeezy'nin yeniden deneme davranışına göre seçilir
+ * (2xx dışı her yanıt birkaç kez tekrar denenir):
+ *   401 — imza yok ya da tutmadı. Hiçbir şey yazılmaz.
+ *   400 — imza geçerli ama gövde bozuk. Hiçbir şey yazılmaz.
+ *   200 — ilgilenmediğimiz olay, başka bir ürünün siparişi, ya da işlendi.
+ *   500 — para alındı ama sözleşmeye yazılamadı. Tekrar denemesini
+ *         İSTİYORUZ; eksik bir env eklenip dağıtılırsa ödeme kendini tamamlar.
+ *   503 — webhook sırrı tanımlı değil (kurulum eksiği).
+ *
+ * İdempotency sipariş düzeyinde (Lemon Squeezy olay kimliği göndermiyor):
+ * `contract_payments.paddle_transaction_id` unique ve iki RPC de ona göre
+ * idempotent; tekrar teslim ne ikinci satır yazar ne de e-postayı yeniden atar.
+ */
+export async function POST(request: Request) {
+  let secret: string;
+  try {
+    secret = lemonSqueezyWebhookSecret();
+  } catch (error) {
+    if (error instanceof LemonSqueezyConfigError) {
+      logAppError("lemonsqueezy/webhook", "LEMONSQUEEZY_WEBHOOK_SECRET tanımlı değil");
+      return Response.json({ error: "unavailable" }, { status: 503 });
+    }
+    throw error;
+  }
+
+  const rawBody = await request.text();
+  if (!verifyLemonSqueezySignature(rawBody, request.headers.get("x-signature"), secret)) {
+    logAppError("lemonsqueezy/webhook", "imza doğrulanamadı");
+    return Response.json({ error: "invalid_signature" }, { status: 401 });
+  }
+
+  const event = parseLemonSqueezyEvent(rawBody);
+  if (event.kind === "invalid") {
+    logAppError("lemonsqueezy/webhook", "gövde beklenen şekilde değil");
+    return Response.json({ error: "invalid_body" }, { status: 400 });
+  }
+  if (event.kind === "ignored") {
+    return Response.json({ ok: true, ignored: event.eventName });
+  }
+
+  /* Ödemeyi sözleşmeye bağlayan kanıt: siparişin kalemi BİZİM varyantımız
+     olmalı. Test modunun varyant kimliği canlıdakinden farklı olduğu için bu
+     kontrol, canlıya düşen bir test siparişinin hak açmasını da engeller. */
+  let variantId: string;
+  try {
+    variantId = lemonSqueezyVariantId();
+  } catch (error) {
+    if (error instanceof LemonSqueezyConfigError) {
+      // Para alınmış olabilir: 500 → Lemon Squeezy tekrar dener, env eklenince tamamlanır.
+      logAppError("lemonsqueezy/webhook", "LEMONSQUEEZY_VARIANT_ID tanımlı değil", { order_id: event.order.id });
+      return Response.json({ error: "unavailable" }, { status: 500 });
+    }
+    throw error;
+  }
+  if (event.order.attributes.first_order_item.variant_id !== variantId) {
+    console.info("[lemonsqueezy/webhook] bu ürünün siparişi değil", {
+      order_id: event.order.id,
+      test_mode: event.testMode,
+    });
+    return Response.json({ ok: true, ignored: "other_variant" });
+  }
+
+  const supabase = createAdminClient();
+
+  if (event.kind === "order_refunded") {
+    if (!refundRevokesPayment(event.order)) {
+      console.info("[lemonsqueezy/webhook] kısmi iade, hak değişmiyor", {
+        order_id: event.order.id,
+        status: event.order.attributes.status,
+      });
+      return Response.json({ ok: true });
+    }
+    /* Tam iade: ödeme 'refunded' olur ve sözleşmenin ücretsiz sonraki PDF
+       hakkı kapanır — yeni bir PDF yeni bir ödeme ister. Bilinmeyen bir
+       sipariş (bizim olmayan) false döner; o da 200. */
+    const { error } = await supabase.rpc("record_contract_refund", {
+      p_transaction_id: paymentRef(event.order),
+    });
+    if (error) {
+      logAppError("lemonsqueezy/webhook: record_contract_refund", {
+        code: error.code,
+        message: error.message,
+        order_id: event.order.id,
+      });
+      return Response.json({ error: "refund_failed" }, { status: 500 });
+    }
+    return Response.json({ ok: true });
+  }
+
+  const { order } = event;
+  if (order.attributes.status !== "paid") {
+    // `pending` / `failed` hak açmaz. Ödeme sonradan tamamlanırsa Lemon Squeezy
+    // `order_created`ı yeniden göndermez; bu durum log'dan izlenir.
+    console.warn("[lemonsqueezy/webhook] sipariş ödenmiş değil", { order_id: order.id, status: order.attributes.status });
+    return Response.json({ ok: true, ignored: "not_paid" });
+  }
+
+  const customData = lemonSqueezyCustomDataSchema.safeParse(event.customData);
+  if (!customData.success) {
+    // Bizim ürünümüz ama bizim yazmadığımız veri: para alındı, sözleşme bilinmiyor.
+    logAppError("lemonsqueezy/webhook: custom_data eksik ya da bozuk", { order_id: order.id });
+    return Response.json({ error: "unknown_contract" }, { status: 500 });
+  }
+
+  const { data: inserted, error } = await supabase.rpc("record_contract_payment", {
+    p_contract_id: customData.data.contract_id,
+    p_transaction_id: paymentRef(order),
+    p_consent_id: customData.data.consent_id,
+  });
+  if (error) {
+    logAppError("lemonsqueezy/webhook: record_contract_payment", {
+      code: error.code,
+      message: error.message,
+      order_id: order.id,
+      contract_id: customData.data.contract_id,
+    });
+    return Response.json({ error: "payment_write_failed" }, { status: 500 });
+  }
+
+  // Tekrar teslimde (inserted = false) e-posta yeniden denenmez.
+  if (inserted === true) {
+    await sendPdfReadyEmail(supabase, customData.data, paymentRef(order));
+  }
+  return Response.json({ ok: true });
+}
+
+/**
+ * "Ödemen alındı" e-postası (Resend). Ödeme YAZILDIKTAN sonra çalışır ve HİÇBİR
+ * KOŞULDA fırlatmaz: e-posta bir bildirim, ödemenin parçası değil. Resend
+ * `Idempotency-Key` aynı sipariş için ikinci gönderimi yutar.
+ *
+ * Alıcı, checkout'ta sunucunun yazdığı `user_id`nin profil e-postası — ödeme
+ * formunda girilen e-posta değil: bildirim hesabın sahibine gider (makbuzu
+ * Lemon Squeezy ayrıca gönderir).
+ */
+async function sendPdfReadyEmail(
+  supabase: ReturnType<typeof createAdminClient>,
+  data: LemonSqueezyCustomData,
+  ref: string,
+): Promise<void> {
+  try {
+    const [{ data: profile }, { data: contract }] = await Promise.all([
+      supabase.from("profiles").select("email").eq("id", data.user_id).maybeSingle(),
+      supabase.from("contracts").select("title").eq("id", data.contract_id).maybeSingle(),
+    ]);
+    if (!profile?.email || !contract) return;
+
+    const locale = hasLocale(routing.locales, data.locale) ? data.locale : routing.defaultLocale;
+    const email = await buildPdfReadyEmail({ locale, contractId: data.contract_id, contractTitle: contract.title });
+    await sendEmail({ to: profile.email, ...email, idempotencyKey: `pdf-ready:${ref}` });
+  } catch (error) {
+    if (error instanceof EmailConfigError) {
+      console.info("[lemonsqueezy/webhook] e-posta yapılandırılmamış, bildirim atlandı");
+      return;
+    }
+    logAppError("lemonsqueezy/webhook: ödeme e-postası gönderilemedi", {
+      ref,
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
+}

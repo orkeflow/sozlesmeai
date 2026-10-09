@@ -24,6 +24,7 @@ import {
   type InterviewState,
   type JsonValue,
 } from "@/lib/contracts/interview";
+import { guidedFields, nextGuidedField } from "@/lib/contracts/interview/guided";
 import { contractOperationQuotaResultSchema, voidRpcResultSchema } from "@/lib/db/schemas";
 import { dbRpc } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
@@ -71,6 +72,7 @@ export const interviewAnswerSchema = z.string().trim().min(1).max(MAX_ANSWER_LEN
  *   görünmeleri gerekiyor.
  */
 export type InterviewTurnData = {
+  state: InterviewState;
   revision: number;
   status: InterviewState["status"];
   contractType: string | null;
@@ -99,11 +101,13 @@ export async function runInterviewTurn({
   answer,
   locale,
   revision,
+  resetPurpose = false,
 }: {
   contractId: string;
   answer: string;
   locale: AppLocale;
   revision: number;
+  resetPurpose?: boolean;
 }): Promise<InterviewTurnResult> {
   const supabase = await createClient();
 
@@ -152,7 +156,16 @@ export async function runInterviewTurn({
     // yapabileceği bir şey var (baştan başlamak) ve arayüz bunu ayırt etmeli.
     return { ok: false, error: "state_unreadable", status: 409 };
   }
-  const state: InterviewState = parsedState.data;
+  const previous = parsedState.data;
+  if (previous.status === "draft_ready") return { ok: false, error: "invalid_input", status: 400 };
+  if (previous.guided?.draftLockUntil && previous.guided.draftLockUntil > Date.now()) return { ok: false, error: "stale_state", status: 409 };
+  if (previous.guided && previous.guided.confirmed && !resetPurpose) return { ok: false, error: "invalid_input", status: 400 };
+  const state: InterviewState = resetPurpose && previous.guided ? {
+    ...previous, contractType: null, contractTypeConfidence: 0,
+    parties: [], facts: {}, assumptions: [], ambiguities: [], transcript: [],
+    interview: { questionCount: 0, askedFields: [], lastQuestion: null, lastQuestionField: null },
+    guided: { ...previous.guided, purpose: answer, confirmed: false, deferred: [], history: [], currentField: null },
+  } : previous;
 
   /* Sözleşme başına çalıştırma sınırı — gerekçe için bkz. review/route.ts.
      Buradaki sınır (14) MAX_INTERVIEW_QUESTIONS'tan (12) farklı ve olması
@@ -262,6 +275,20 @@ export async function runInterviewTurn({
     ...nextState,
     status: nextDecision.kind === "ready" ? "ready_for_draft" : "interviewing",
   };
+  if (nextState.guided) {
+    const tTypes = await getTranslations({ locale, namespace: "dashboard.newContract.types" });
+    const title = nextCode ? tTypes(nextCode) : "Yeni sözleşme";
+    const valid = new Set(guidedFields(nextState).map(f => f.id));
+    // Retain compatible user answers when the purpose changes, never old model-derived assumptions.
+    if (resetPurpose) {
+      for (const [id, fact] of Object.entries(previous.facts)) {
+        if (valid.has(id) && fact.source === "user" && !nextState.facts[id]) nextState.facts[id] = fact;
+      }
+    }
+    nextState.guided = { ...nextState.guided, title, currentField: nextGuidedField(nextState) };
+    nextState.parties = [];
+    nextState.status = "interviewing";
+  }
 
   const { data: updated, error: updateError } = await supabase
     .from("contract_interviews")
@@ -281,11 +308,12 @@ export async function runInterviewTurn({
 
   // Tür kesinleştiyse sözleşmeye de yazılır: `/suggest` ve taslak motoru
   // `contracts.contract_type` üzerinden `section_keys` okuyor.
-  if (nextState.contractType && nextState.contractType !== contract.contract_type) {
-    await supabase
+  if (nextState.guided || (nextState.contractType && nextState.contractType !== contract.contract_type)) {
+    const { error: contractError } = await supabase
       .from("contracts")
-      .update({ contract_type: nextState.contractType })
+      .update({ contract_type: nextState.contractType, ...(nextState.guided ? { title: nextState.guided.title } : {}) })
       .eq("id", contractId);
+    if (contractError) return { ok: false, error: "generic", status: 500 };
   }
 
   // Sayaç satırı LLM BAŞARILI olduktan sonra. `/review`un tersine önce state
@@ -307,6 +335,7 @@ export async function runInterviewTurn({
   return {
     ok: true,
     data: {
+      state: nextState,
       revision: updated.revision,
       status: nextState.status,
       contractType: nextState.contractType,

@@ -1,0 +1,64 @@
+/**
+ * Lemon Squeezy env tutarlılık kontrolü (2026-10-09) — FAIL FAST.
+ *
+ * `next.config.ts` bunu en üstte çağırır; Next `.env*` dosyalarını config'ten
+ * ÖNCE yükler. Böylece `next dev`, `next build` ve `next start` YARIM bir
+ * yapılandırmada hiç başlamaz; Vercel'de build düşer, hatalı deployment
+ * canlıya çıkmaz.
+ *
+ * Paddle'dan farkı: HİÇBİRİ tanımlı değilse uygulama açılır ve ödeme adımı
+ * "ödeme alınamıyor" der (402 kapısı yerinde). Anahtarlar sahibinden gelene
+ * kadar dev/build çalışabilsin diye; yakalanan şey "dördünden bazıları var,
+ * bazıları yok" ya da biçimi bozuk değer — yani kopyala-yapıştır hatası.
+ *
+ * Lemon Squeezy anahtarlarında sandbox/canlı öneki YOK (API anahtarı bir JWT;
+ * test modunda üretilen anahtar yalnızca test verisini görür). Test/canlı
+ * karışması bu yüzden önekle yakalanamaz: test modunun mağaza/ürün kimlikleri
+ * canlıdakinden farklıdır ve checkout oluşturma 404 ile düşer (rota 503 döner).
+ *
+ * HATA METNİ YALNIZCA DEĞİŞKEN ADINI İÇERİR — değerin kendisi asla yazılmaz.
+ *
+ * `server-only` YOK: config bağlamında `server-only` importu fırlatır. Modül
+ * saf; yalnızca kendisine verilen env nesnesini okur.
+ */
+
+export const LEMONSQUEEZY_ENV_VARS = [
+  "LEMONSQUEEZY_API_KEY",
+  "LEMONSQUEEZY_STORE_ID",
+  "LEMONSQUEEZY_VARIANT_ID",
+  "LEMONSQUEEZY_WEBHOOK_SECRET",
+] as const;
+
+/** Mağaza ve varyant kimlikleri panelde düz sayıdır. */
+const NUMERIC_VARS = ["LEMONSQUEEZY_STORE_ID", "LEMONSQUEEZY_VARIANT_ID"] as const;
+
+/** Sorunları ad düzeyinde listeler; boş dizi = tutarlı (hepsi var ya da hiçbiri yok). */
+export function lemonSqueezyEnvProblems(env: Record<string, string | undefined> = process.env): string[] {
+  const read = (name: string) => env[name]?.trim() ?? "";
+  const problems: string[] = [];
+
+  for (const name of LEMONSQUEEZY_ENV_VARS) {
+    if (read(`NEXT_PUBLIC_${name}`)) {
+      problems.push(`NEXT_PUBLIC_${name} tanımlı — bu değer istemci paketine sızar; NEXT_PUBLIC_ önekini kaldır`);
+    }
+  }
+
+  const missing = LEMONSQUEEZY_ENV_VARS.filter((name) => !read(name));
+  if (missing.length === LEMONSQUEEZY_ENV_VARS.length) return problems;
+
+  problems.push(...missing.map((name) => `${name} tanımlı değil`));
+  for (const name of NUMERIC_VARS) {
+    const value = read(name);
+    if (value && !/^\d+$/.test(value)) problems.push(`${name} yalnızca rakamdan oluşmalı`);
+  }
+  return problems;
+}
+
+export function assertLemonSqueezyEnv(env: Record<string, string | undefined> = process.env): void {
+  const problems = lemonSqueezyEnvProblems(env);
+  if (problems.length === 0) return;
+  throw new Error(
+    `Lemon Squeezy yapılandırması tutarsız, uygulama başlatılmadı:\n- ${problems.join("\n- ")}\n` +
+      `(bkz. .env.example → "Ödeme: Lemon Squeezy")`,
+  );
+}

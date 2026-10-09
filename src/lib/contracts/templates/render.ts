@@ -107,7 +107,10 @@ export function renderTemplateSections(
 
     const missing: string[] = [];
 
-    const body = article.body.replace(TOKEN, (_match, name: string) => {
+    const source = article.bodyWhenEmpty && !isFilled(values, article.bodyWhenEmpty.field)
+      ? article.bodyWhenEmpty.body
+      : article.body;
+    const body = source.replace(TOKEN, (_match, name: string) => {
       const field = fieldsByName.get(name);
       const label = labels.fieldLabels[name] ?? name;
       // Şablonda var olmayan bir alana atıf: tokeni olduğu gibi bırakmaktansa

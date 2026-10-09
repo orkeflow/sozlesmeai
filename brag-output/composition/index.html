@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>SözleşmeAI — lansman</title>
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/data/audio-data.js"></script>
+    <style>
+      /* Fonts: the project's own @fontsource files (latin + latin-ext, so ı ş ğ İ are covered) */
+      @font-face { font-family: "Inter Tight"; font-weight: 500; src: url("assets/fonts/inter-tight-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+      @font-face { font-family: "Inter Tight"; font-weight: 500; src: url("assets/fonts/inter-tight-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+      @font-face { font-family: "Inter Tight"; font-weight: 600; src: url("assets/fonts/inter-tight-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+      @font-face { font-family: "Inter Tight"; font-weight: 600; src: url("assets/fonts/inter-tight-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+      @font-face { font-family: "Inter Tight"; font-weight: 700; src: url("assets/fonts/inter-tight-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+      @font-face { font-family: "Inter Tight"; font-weight: 700; src: url("assets/fonts/inter-tight-latin-ext-700-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+      @font-face { font-family: "Source Serif 4"; font-weight: 400; src: url("assets/fonts/source-serif-4-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+      @font-face { font-family: "Source Serif 4"; font-weight: 400; src: url("assets/fonts/source-serif-4-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+      @font-face { font-family: "Source Serif 4"; font-weight: 600; src: url("assets/fonts/source-serif-4-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+      @font-face { font-family: "Source Serif 4"; font-weight: 600; src: url("assets/fonts/source-serif-4-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+
+      /* Brand tokens — src/app/globals.css */
+      :root {
+        --ink-950: #0d0d0f; --ink-900: #151518; --ink-800: #222226;
+        --paper-50: #faf9f7; --paper-100: #f3f1ee;
+        --stone-200: #e5e1dc; --stone-400: #aaa49d; --stone-600: #6d6862; --stone-800: #393633;
+        --red-600: #c62828; --red-700: #a61b1b; --red-100: #fdeae8;
+        --warn-bg: #fff4d6; --warn-tx: #8a5a00;
+        --ok-bg: #e8f3ed; --ok-tx: #21623f;
+        --ai-changed: #fff1f0;
+        --sans: "Inter Tight", sans-serif;
+        --serif: "Source Serif 4", serif;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--paper-50); font-family: var(--sans); color: var(--ink-950); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--paper-50); }
+      .scene { position: absolute; inset: 0; overflow: hidden; }
+      .inner { position: absolute; inset: 0; }
+      p, h1, h2 { margin: 0; }
+
+      /* ── Scene 1 — hook ───────────────────────────── */
+      #s1 { background: var(--ink-950); z-index: 1; }
+      #s1-wall { position: absolute; left: 120px; top: 0; width: 1680px; display: block; column-count: 2; column-gap: 96px; }
+      #s1-wall p { font-family: var(--serif); font-size: 30px; line-height: 1.55; color: var(--paper-50); margin-bottom: 26px; }
+      #s1-wall-wrap { position: absolute; inset: 0; opacity: 0.12; }
+      #s1-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 560px; background: var(--ink-950); opacity: 0.93; }
+      #s1-copy { position: absolute; left: 160px; bottom: 150px; width: 1500px; }
+      #s1-l1 { display: block; font-size: 112px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.08; color: var(--paper-50); }
+      #s1-l2 { display: block; margin-top: 18px; font-size: 64px; font-weight: 500; letter-spacing: -0.01em; color: var(--stone-400); }
+      #s1-rule { display: block; margin-top: 44px; width: 160px; height: 6px; background: var(--red-600); border-radius: 3px; transform-origin: left center; }
+
+      /* ── Scene 2 — reveal ─────────────────────────── */
+      #s2 { background: var(--paper-50); z-index: 2; }
+      .lockup { display: flex; align-items: center; gap: 18px; }
+      .lockup svg { display: block; fill: var(--ink-950); }
+      .lockup span { font-weight: 700; letter-spacing: -0.02em; color: var(--ink-950); }
+      #s2-brand { position: absolute; left: 160px; top: 110px; }
+      #s2-brand svg { height: 46px; width: 54px; }
+      #s2-brand span { font-size: 40px; }
+      #s2-copy { position: absolute; left: 160px; top: 340px; width: 1640px; }
+      #s2-l1, #s2-l2 { display: block; font-size: 112px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
+      #s2-l1 { color: var(--ink-950); }
+      #s2-l2 { color: var(--red-600); }
+      #s2-rule { display: block; margin-top: 64px; width: 1600px; height: 3px; background: var(--stone-200); transform-origin: left center; }
+      #s2-sub { display: block; margin-top: 36px; font-size: 40px; font-weight: 500; color: var(--stone-600); }
+
+      /* ── Scene 3 — flow ───────────────────────────── */
+      #s3 { z-index: 3; }
+      #s3 .inner { background: var(--paper-100); }
+      #chat { position: absolute; left: 120px; top: 150px; width: 800px; height: 780px; background: var(--ink-900); border: 2px solid var(--ink-800); border-radius: 20px; overflow: hidden; }
+      #chat-head { display: flex; justify-content: space-between; align-items: center; padding: 34px 40px; border-bottom: 2px solid var(--ink-800); }
+      #chat-title { font-size: 32px; font-weight: 600; color: var(--paper-50); }
+      #chat-step { margin-top: 6px; font-size: 24px; font-weight: 500; color: var(--stone-400); }
+      .badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 20px; border-radius: 999px; font-size: 24px; font-weight: 600; white-space: nowrap; }
+      .badge-draft { background: var(--paper-100); color: var(--stone-800); }
+      .badge-ai { background: var(--ai-changed); color: var(--red-700); border: 2px solid var(--red-100); }
+      .badge-ok { background: var(--ok-bg); color: var(--ok-tx); }
+      #chat-body { padding: 40px; }
+      .who { font-size: 22px; font-weight: 500; color: var(--stone-400); margin-bottom: 12px; }
+      .bubble { font-size: 31px; font-weight: 500; line-height: 1.4; color: var(--paper-50); padding: 22px 28px; border-radius: 14px; }
+      #q { width: 600px; }
+      #q .bubble { background: var(--ink-800); }
+      #a { width: 600px; margin-left: 120px; margin-top: 40px; }
+      #a .who { text-align: right; }
+      #a .bubble { background: var(--red-700); min-height: 130px; }
+      #caret { display: inline-block; width: 3px; height: 34px; background: var(--paper-50); vertical-align: -5px; margin-left: 3px; }
+      #chip { display: flex; gap: 16px; align-items: flex-start; margin-top: 44px; background: var(--warn-bg); color: var(--warn-tx); border-radius: 14px; padding: 22px 26px; font-size: 27px; line-height: 1.4; }
+      #chip svg { flex: none; width: 32px; height: 32px; margin-top: 2px; stroke: var(--warn-tx); }
+      #chip b { font-weight: 700; }
+      #sheet { position: absolute; left: 1040px; top: 70px; width: 700px; height: 940px; background: var(--paper-50); border: 2px solid var(--stone-200); border-radius: 12px; padding: 64px 60px; box-shadow: 0 18px 40px rgba(13, 13, 15, 0.08); }
+      #sheet-title { font-size: 40px; font-weight: 700; letter-spacing: -0.015em; color: var(--ink-950); }
+      .sk { height: 14px; border-radius: 7px; background: var(--stone-200); margin-top: 18px; }
+      .sk-head { height: 18px; width: 38%; background: #d9d4ce; margin-top: 34px; }
+      #sec4 { margin-top: 40px; }
+      #sec4-label { font-size: 24px; font-weight: 600; color: var(--stone-600); }
+      #sec4-body { margin-top: 16px; padding: 20px 22px; border-radius: 8px; background: var(--ai-changed); font-family: var(--serif); font-size: 29px; line-height: 1.5; color: var(--stone-800); }
+      #sec4-body .w { display: inline-block; }
+      #sheet-badges { margin-top: 24px; display: flex; gap: 14px; }
+
+      /* ── Scene 4 — consistency ────────────────────── */
+      #s4 { z-index: 4; }
+      #s4 .inner { background: var(--paper-50); }
+      #s4-left { position: absolute; left: 140px; top: 130px; width: 820px; }
+      #s4-kicker { font-size: 26px; font-weight: 600; color: var(--red-600); letter-spacing: 0.06em; text-transform: uppercase; }
+      #s4-title { margin-top: 18px; font-size: 92px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; color: var(--ink-950); }
+      #flags { margin-top: 56px; }
+      .flag { display: flex; align-items: center; gap: 20px; margin-bottom: 22px; padding: 22px 28px; background: var(--warn-bg); color: var(--warn-tx); border-radius: 14px; font-size: 34px; font-weight: 600; width: 760px; }
+      .flag svg { flex: none; width: 36px; height: 36px; stroke: var(--warn-tx); }
+      #s4-trust { position: absolute; left: 140px; bottom: 120px; width: 860px; }
+      #s4-trust-l1 { display: block; font-size: 60px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink-950); }
+      #s4-trust-l2 { display: block; margin-top: 12px; font-size: 32px; font-weight: 500; color: var(--stone-600); }
+      #page { position: absolute; left: 1100px; top: 80px; width: 660px; height: 920px; background: #ffffff; border: 2px solid var(--stone-200); border-radius: 12px; padding: 60px 56px; box-shadow: 0 18px 40px rgba(13, 13, 15, 0.08); font-family: var(--serif); font-size: 30px; line-height: 1.6; color: var(--stone-800); }
+      #page h2 { font-family: var(--sans); font-size: 34px; font-weight: 700; color: var(--ink-950); margin-bottom: 26px; }
+      #page p { margin-bottom: 22px; }
+      .mark { padding: 0 2px; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; background-color: rgba(255, 244, 214, 0); box-shadow: inset 0 -4px 0 rgba(224, 164, 0, 0); }
+      #page-in { position: relative; z-index: 0; }
+
+      /* ── Scene 5 — outro ──────────────────────────── */
+      #s5 { z-index: 5; }
+      #s5 .inner { background: var(--paper-50); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      #s5-brand svg { height: 112px; width: 131px; }
+      #s5-brand span { font-size: 118px; }
+      #s5-brand { gap: 32px; }
+      #s5-title { margin-top: 56px; font-size: 56px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink-950); }
+      #s5-cta { margin-top: 48px; display: flex; align-items: center; gap: 40px; }
+      #s5-btn { padding: 26px 56px; border-radius: 12px; background: var(--red-600); color: var(--paper-50); font-size: 38px; font-weight: 600; }
+      #s5-url { font-size: 38px; font-weight: 500; color: var(--stone-800); }
+      #s5-disc { position: absolute; bottom: 64px; left: 0; right: 0; text-align: center; font-size: 24px; font-weight: 500; color: var(--stone-600); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="23.5">
+      <!-- Scene 1 — hook -->
+      <section id="s1" class="scene clip" data-start="0" data-duration="3.82" data-track-index="0">
+        <div id="s1-wall-wrap" data-layout-allow-overflow data-layout-allow-occlusion><div id="s1-wall"></div></div>
+        <div id="s1-shade"></div>
+        <div id="s1-copy">
+          <span id="s1-l1">Saatlerce sözleşme okumak.</span>
+          <span id="s1-l2">Satır satır eksik aramak.</span>
+          <span id="s1-rule"></span>
+        </div>
+      </section>
+
+      <!-- Scene 2 — reveal (hero line, messages/tr.json hero.titleLead / titleHighlight) -->
+      <section id="s2" data-layout-allow-overlap class="scene clip" data-start="3.82" data-duration="3.83" data-track-index="1">
+        <div class="inner">
+          <div id="s2-brand" class="lockup">
+            <svg viewBox="0 0 315 269"><path d="M139 90L196 90L261 137L315 179L191 269L0 269L66 218L193 218L240 182L126 100L139 90Z M135 0L299 0L237 48L150 48L81 99L194 178L179 190L123 189L0 100L135 0Z" /></svg>
+            <span>SözleşmeAI</span>
+          </div>
+          <div id="s2-copy">
+            <span id="s2-l1">Şablon seç ya da anlat,</span>
+            <span id="s2-l2">yapay zekâ belgeni oluştursun</span>
+            <span id="s2-rule"></span>
+            <span id="s2-sub">Şablon tabanlı, yapay zekâ destekli belge editörü.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 3 — flow (hero-panel.tsx) -->
+      <section id="s3" class="scene clip" data-start="7.1" data-duration="6.5" data-track-index="2">
+        <div class="inner" id="s3-inner" data-layout-allow-overlap>
+          <div id="chat">
+            <div id="chat-head">
+              <div>
+                <p id="chat-title">Yeni sözleşme</p>
+                <p id="chat-step">Adım 2 / 5 · Eksik bilgiler</p>
+              </div>
+              <span class="badge badge-draft">Taslak</span>
+            </div>
+            <div id="chat-body">
+              <div id="q">
+                <p class="who">Asistan</p>
+                <p class="bubble">Hizmet bedelini ve ödeme takvimini yazar mısın?</p>
+              </div>
+              <div id="a">
+                <p class="who">Sen</p>
+                <p class="bubble"><span id="typed"></span><span id="caret"></span></p>
+              </div>
+              <div id="chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                <p><b>Eksik alan:</b> Teslim tarihi henüz belirtilmedi.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="sheet">
+            <p id="sheet-title">Serbest Çalışma Sözleşmesi</p>
+            <div class="sk sk-head"></div>
+            <div class="sk" style="width: 96%"></div>
+            <div class="sk" style="width: 88%"></div>
+            <div class="sk sk-head"></div>
+            <div class="sk" style="width: 92%"></div>
+            <div class="sk" style="width: 70%"></div>
+            <div class="sk sk-head"></div>
+            <div class="sk" style="width: 94%"></div>
+            <div class="sk" style="width: 81%"></div>
+            <div id="sec4">
+              <p id="sec4-label">Bölüm 4 · Ödeme koşulları</p>
+              <p id="sec4-body"></p>
+              <div id="sheet-badges">
+                <span class="badge badge-ai" id="badge-ai">Az önce güncellendi</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 4 — consistency check (features.riskCheck, trust.items.approval) -->
+      <section id="s4" class="scene clip" data-start="13.1" data-duration="5.6" data-track-index="3">
+        <div class="inner" id="s4-inner" data-layout-allow-overlap>
+          <div id="s4-left">
+            <p id="s4-kicker">Taslağı sen yönetirsin</p>
+            <h1 id="s4-title">Tutarlılık kontrolü</h1>
+            <div id="flags">
+              <div class="flag" id="f1"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>Taraf adlarındaki farklılıklar</div>
+              <div class="flag" id="f2"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>Çelişen tarihler</div>
+              <div class="flag" id="f3"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>Tutmayan ödeme takvimi</div>
+            </div>
+          </div>
+          <div id="s4-trust">
+            <span id="s4-trust-l1">Kontrol sende kalır.</span>
+            <span id="s4-trust-l2">Hiçbir çıktı otomatik olarak nihai sayılmaz.</span>
+          </div>
+          <div id="page">
+            <div id="page-in">
+              <h2>Hizmet Sözleşmesi</h2>
+              <p>Hizmet alan: Meridyen Mimarlık Ltd. Şti.</p>
+              <p>Hizmet veren, aylık bakım ve raporlama hizmetini sözleşme süresince yürütür.</p>
+              <p>Başlangıç: 1 Kasım 2026. Teslim: <span class="mark" id="m2">15 Ekim 2026</span>.</p>
+              <p>Bedelin <span class="mark" id="m3">%50'si başlangıçta, %40'ı teslimde</span> ödenir.</p>
+              <p>İşbu sözleşme, <span class="mark" id="m1">Meridyen Mimarlık A.Ş.</span> ile hizmet veren arasında imzalanmıştır.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 5 — outro (finalCta, footer.disclaimer) -->
+      <section id="s5" class="scene clip" data-start="18.2" data-duration="5.3" data-track-index="4">
+        <div class="inner" id="s5-inner" data-layout-allow-overlap>
+          <div id="s5-brand" class="lockup">
+            <svg viewBox="0 0 315 269"><path d="M139 90L196 90L261 137L315 179L191 269L0 269L66 218L193 218L240 182L126 100L139 90Z M135 0L299 0L237 48L150 48L81 99L194 178L179 190L123 189L0 100L135 0Z" /></svg>
+            <span>SözleşmeAI</span>
+          </div>
+          <p id="s5-title">İlk belgeni bugün oluştur</p>
+          <div id="s5-cta">
+            <span id="s5-btn">Ücretsiz başla</span>
+            <span id="s5-url">sozlesmeai.com</span>
+          </div>
+          <p id="s5-disc">Hukuki danışmanlık değildir.</p>
+        </div>
+      </section>
+
+      <!-- Audio: music bed + sparse SFX (brag-plan.md "Audio direction") -->
+      <audio id="music" src="assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3" data-start="0" data-duration="23.5" data-track-index="10" data-volume="0.3"
+        data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":0},{"t":0.4,"v":0.3},{"t":21.9,"v":0.3},{"t":23.5,"v":0}]}]}'></audio>
+      <audio id="sfx-reveal" src="assets/sfx/impact/impactSoft_medium_001.ogg" data-start="3.8" data-duration="0.18" data-track-index="11" data-volume="0.65"></audio>
+      <audio id="sfx-k1" src="assets/sfx/keyboard/keypress-003.wav" data-start="8.62" data-duration="0.2" data-track-index="12" data-volume="0.45"></audio>
+      <audio id="sfx-k2" src="assets/sfx/keyboard/keypress-007.wav" data-start="8.86" data-duration="0.2" data-track-index="13" data-volume="0.4"></audio>
+      <audio id="sfx-k3" src="assets/sfx/keyboard/keypress-012.wav" data-start="9.1" data-duration="0.2" data-track-index="12" data-volume="0.45"></audio>
+      <audio id="sfx-k4" src="assets/sfx/keyboard/keypress-018.wav" data-start="9.34" data-duration="0.2" data-track-index="13" data-volume="0.4"></audio>
+      <audio id="sfx-k5" src="assets/sfx/keyboard/keypress-024.wav" data-start="9.58" data-duration="0.2" data-track-index="12" data-volume="0.45"></audio>
+      <audio id="sfx-k6" src="assets/sfx/keyboard/keypress-029.wav" data-start="9.82" data-duration="0.2" data-track-index="13" data-volume="0.4"></audio>
+      <audio id="sfx-chip" src="assets/sfx/interface/drop_001.ogg" data-start="10.18" data-duration="0.11" data-track-index="14" data-volume="0.6"></audio>
+      <audio id="sfx-flag1" src="assets/sfx/casino/card-slide-1.ogg" data-start="13.08" data-duration="0.6" data-track-index="15" data-volume="0.55"></audio>
+      <audio id="sfx-flag3" src="assets/sfx/casino/card-slide-1.ogg" data-start="15.26" data-duration="0.6" data-track-index="16" data-volume="0.55"></audio>
+      <audio id="sfx-logo" src="assets/sfx/impact/impactBell_heavy_000.ogg" data-start="18.52" data-duration="1.48" data-track-index="17" data-volume="0.5"></audio>
+    </div>
+
+    <script>
+      // Hook wall: generic, fictional clause text — texture only (rendered at 12% opacity).
+      (function () {
+        var clauses = [
+          "Madde 7 — Taraflardan biri, işbu sözleşmeden doğan yükümlülüklerini yerine getirmediği takdirde, karşı taraf yazılı bildirimde bulunarak makul bir süre tanır.",
+          "Madde 8 — Sözleşme konusu hizmetin kapsamı, ekte yer alan iş tanımı ile sınırlıdır; kapsam dışı talepler ayrıca kararlaştırılır.",
+          "Madde 9 — Ödemeler, fatura tarihinden itibaren on beş gün içinde, taraflarca bildirilen banka hesabına yapılır.",
+          "Madde 10 — Taraflar, sözleşmenin ifası sırasında edindikleri ticari bilgileri gizli tutar ve üçüncü kişilerle paylaşmaz.",
+          "Madde 11 — Bildirimler, sözleşmede yazılı adreslere yapılır; adres değişikliği karşı tarafa yazılı olarak bildirilir.",
+          "Madde 12 — Teslim tarihinde yapılacak değişiklikler, ancak tarafların yazılı mutabakatı ile geçerlilik kazanır.",
+          "Madde 13 — Sözleşmenin herhangi bir hükmünün geçersiz sayılması, diğer hükümlerin geçerliliğini etkilemez.",
+          "Madde 14 — Taraflardan her biri, sözleşmeyi otuz gün önceden yazılı bildirimde bulunmak kaydıyla feshedebilir.",
+          "Madde 15 — Ekler, işbu sözleşmenin ayrılmaz bir parçasıdır ve sözleşme ile birlikte yorumlanır.",
+          "Madde 16 — Hizmet veren, işin yürütülmesi için gerekli bilgi ve belgelerin zamanında iletilmesini talep edebilir.",
+        ];
+        var html = "";
+        for (var r = 0; r < 3; r++) for (var i = 0; i < clauses.length; i++) html += "<p>" + clauses[i] + "</p>";
+        document.getElementById("s1-wall").innerHTML = html;
+
+        // Draft body (hero.panel.draftBody) split into words for the write-in.
+        var body = "Hizmet bedeli toplam 45.000 TL'dir. Bedelin %50'si işin başlangıcında, kalan %50'si teslimde ödenir.";
+        document.getElementById("sec4-body").innerHTML = body
+          .split(" ")
+          .map(function (w) { return '<span class="w">' + w + "</span>"; })
+          .join(" ");
+      })();
+
+      var tl = gsap.timeline({ paused: true });
+
+      // ── Scene 1 — hook (0–3.82)
+      tl.fromTo("#s1-wall", { y: 0 }, { y: -360, duration: 3.82, ease: "none" }, 0);
+      tl.fromTo("#s1-l1", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.3);
+      tl.fromTo("#s1-l2", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power2.out" }, 1.64); // beat-grid: 1.64s
+      tl.fromTo("#s1-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "expo.out" }, 2.19);
+
+      // ── Scene 2 — reveal (hard cut to paper at 3.82 — beat-grid: 3.82s)
+      tl.fromTo("#s2-brand", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, 3.9);
+      tl.fromTo("#s2-l1", { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 3.86);
+      tl.fromTo("#s2-l2", { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 4.39); // beat-grid: 4.39s
+      tl.fromTo("#s2-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, 4.9);
+      tl.fromTo("#s2-sub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 5.34);
+
+      // ── Scene 3 — flow (slides up over scene 2 at 7.1)
+      tl.fromTo("#s3-inner", { yPercent: 100 }, { yPercent: 0, duration: 0.6, ease: "power3.inOut" }, 7.1);
+      tl.fromTo("#q", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 7.64);
+      tl.fromTo("#a", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 8.3);
+      var answer = "Toplam 45.000 TL, işe başlarken %50, teslimde %50.";
+      var typedEl = document.getElementById("typed");
+      var typeStart = 8.6, typeDur = 1.35;
+      for (var c = 0; c <= answer.length; c++) {
+        tl.call((function (n) { return function () { typedEl.textContent = answer.slice(0, n); }; })(c), [], typeStart + (typeDur * c) / answer.length);
+      }
+      tl.set("#caret", { opacity: 0 }, 10.05);
+      tl.fromTo("#chip", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 10.2);
+      tl.fromTo("#sheet", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 7.5);
+      // beat-locked: 10.93s — the draft clause writes in on the strong cue
+      tl.fromTo("#sec4-body", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 10.93);
+      tl.fromTo("#sec4-body .w", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.25, stagger: 0.045, ease: "power1.out" }, 10.93);
+      tl.fromTo("#badge-ai", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.8)" }, 11.9);
+
+      // ── Scene 4 — consistency (crossfade at 13.1)
+      tl.fromTo("#s4-inner", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.inOut" }, 13.1);
+      tl.fromTo("#s4-kicker", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 13.2);
+      tl.fromTo("#s4-title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 13.2);
+      tl.fromTo("#page", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 13.25);
+      // beat-grid: flag 1 at 13.11+, flag 2 at 14.20, flag 3 at 15.29 (every other beat, readable text)
+      [["#f1", "#m1", 13.6], ["#f2", "#m2", 14.2], ["#f3", "#m3", 15.29]].forEach(function (s) {
+        tl.fromTo(s[0], { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, s[2]);
+        tl.fromTo(s[1], { backgroundColor: "rgba(255, 244, 214, 0)", boxShadow: "inset 0 -4px 0 rgba(224, 164, 0, 0)" }, { backgroundColor: "rgba(255, 244, 214, 1)", boxShadow: "inset 0 -4px 0 rgba(224, 164, 0, 1)", duration: 0.4, ease: "power2.out" }, s[2] + 0.05);
+      });
+      tl.fromTo("#s4-trust-l1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 16.38); // beat-grid: 16.38s
+      tl.fromTo("#s4-trust-l2", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 16.75);
+
+      // ── Scene 5 — outro (crossfade 18.2, logo beat-locked to 18.56)
+      tl.fromTo("#s5-inner", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power1.inOut" }, 18.2);
+      tl.fromTo("#s5-brand", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.7, ease: "expo.out" }, 18.56); // beat-locked: 18.56s
+      tl.fromTo("#s5-title", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 19.1);
+      tl.fromTo("#s5-cta", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 19.66); // beat-grid: 19.66s
+      tl.fromTo("#s5-disc", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 20.2);
+
+      // Audio-reactive (subtle, no glow — brand rule): music RMS breathes the hook's text wall
+      // and the paper sheets' shadow depth. Data pre-extracted by extract-audio-data.py.
+      var AD = window.AUDIO_DATA;
+      var wallWrap = document.getElementById("s1-wall-wrap");
+      var sheet = document.getElementById("sheet");
+      var page = document.getElementById("page");
+      var lastFrame = Math.min(AD.frames.length, Math.round(23.5 * AD.fps));
+      for (var f = 0; f < lastFrame; f++) {
+        tl.call(
+          (function (fr, t) {
+            return function () {
+              var rms = fr[1];
+              if (t < 3.9) wallWrap.style.opacity = (0.1 + rms * 0.06).toFixed(3);
+              else {
+                var sh = "0 " + (16 + rms * 12).toFixed(1) + "px " + (38 + rms * 26).toFixed(1) + "px rgba(13,13,15," + (0.07 + rms * 0.05).toFixed(3) + ")";
+                if (t < 13.7) sheet.style.boxShadow = sh;
+                else page.style.boxShadow = sh;
+              }
+            };
+          })(AD.frames[f], f / AD.fps),
+          [],
+          f / AD.fps,
+        );
+      }
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

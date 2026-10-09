@@ -11,8 +11,12 @@ import { SectionHeading } from "@/components/landing/section-heading";
  * olmayan bir soru göstermek Google'ın yapısal veri politikasına da aykırı.
  */
 export const FAQ_ITEMS = [
-  "signature",
+  "definition",
   "types",
+  "preparation",
+  "process",
+  "demo",
+  "signature",
   "payment",
 ] as const;
 

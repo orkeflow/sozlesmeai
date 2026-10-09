@@ -236,6 +236,36 @@ export const getContractFormRequirement = cache(async (code: string | null) => {
   return isFormRequirement(data.form_requirement) ? data.form_requirement : null;
 });
 
+/**
+ * Sözleşmenin PDF'i ödenmiş mi — `contract_payments`.
+ *
+ * Ödenmiş (iade edilmemiş) bir satır varsa sonraki PDF'ler ücretsizdir;
+ * yoksa PDF isteği 402 alır ve ekran onay + ödeme adımını açar. Bu okuma
+ * yalnızca ekrandaki ücret cümlesini seçmek için: kapı PDF rotasında.
+ *
+ * FIRLATMIYOR (bkz. getContractInterview). Hata olursa `false`: en kötü
+ * ihtimalle ödenmiş bir sözleşmede "ücret bir sonraki adımda alınır" cümlesi
+ * görünür; kapı yine doğru karar verir.
+ */
+export const getContractPaid = cache(async (contractId: string) => {
+  await verifySession();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("contract_payments")
+    .select("id")
+    .eq("contract_id", contractId)
+    .eq("status", "paid")
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    logAppError("dal: getContractPaid", error.code, error.message);
+    return false;
+  }
+  return data !== null;
+});
+
 export const getArchivedContracts = cache(async (workspaceId: string, limit = 50) => {
   await verifySession();
   const supabase = await createClient();

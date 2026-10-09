@@ -161,24 +161,37 @@ export const POST = withApiErrors("contracts/review", async function POST(
     return Response.json({ error: "generic" }, { status: 500 });
   }
 
+  // Satır id'leri istemciye döner: "AI ile onar" bulguyu `/suggest`e id ile
+  // gösterir ve rota satırı sunucudan yeniden okur.
+  let saved: { id: number; code: string; severity: string; sectionKey: string | null; detail: string }[] = [];
   if (findings.length > 0) {
-    const { error: insertError } = await supabase.from("contract_findings").insert(
-      findings.map((f) => ({
-        contract_id: contractId,
-        version_id: latestVersion.id,
-        code: f.code,
-        severity: f.severity as "info" | "warning" | "error",
-        section_key: f.sectionKey,
-        detail: f.detail,
-      })),
-    );
-    if (insertError) {
+    const { data: inserted, error: insertError } = await supabase
+      .from("contract_findings")
+      .insert(
+        findings.map((f) => ({
+          contract_id: contractId,
+          version_id: latestVersion.id,
+          code: f.code,
+          severity: f.severity as "info" | "warning" | "error",
+          section_key: f.sectionKey,
+          detail: f.detail,
+        })),
+      )
+      .select("id, code, severity, section_key, detail");
+    if (insertError || !inserted) {
       // `status` bilerek "review"a çevrilmez: kullanıcı hiçbir güncel bulgu görmez.
       return Response.json({ error: "generic" }, { status: 500 });
     }
+    saved = inserted.map((f) => ({
+      id: f.id,
+      code: f.code,
+      severity: f.severity,
+      sectionKey: f.section_key,
+      detail: f.detail,
+    }));
   }
 
   await supabase.from("contracts").update({ status: "review" }).eq("id", contractId);
 
-  return Response.json({ findings });
+  return Response.json({ findings: saved });
 });

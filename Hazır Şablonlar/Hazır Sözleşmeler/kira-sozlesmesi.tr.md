@@ -1,10 +1,10 @@
 # Kira sözleşmesi
 
-Konut veya iş yeri kiralaması için taraflar, bedel, süre ve ödeme koşullarını içeren sözleşme.
+Konut ve çatılı iş yeri kiralaması için taraflar, bedel, süre ve ödeme koşullarını içeren sözleşme.
 
 > Bu dosya ÜRETİLİR — elle düzenlemeyin. Yenilemek için: `npm run export:templates`
 > Kaynak: `src/lib/contracts/templates/rental.ts`
-> `rental` · `rental` · v1 · Kira
+> `rental` · `rental` · v2 · Kira
 
 ## Doldurulacak bilgiler
 
@@ -18,7 +18,7 @@ Konut veya iş yeri kiralaması için taraflar, bedel, süre ve ödeme koşullar
 | `rentAmount` | Aylık kira bedeli (TL) | number | Bedel ve ödeme | evet | — |
 | `depositAmount` | Depozito (TL) | number | Bedel ve ödeme | hayır | — |
 | `paymentDay` | Ödeme günü (ayın kaçı) | number | Bedel ve ödeme | evet | — |
-| `paymentMethod` | Ödeme yöntemi (seçenekler: banka havalesi / EFT, elden ödeme) | select | Bedel ve ödeme | evet | `bank` |
+| `paymentMethod` | Ödeme yöntemi (seçenekler: banka havalesi / EFT, PTT aracılığıyla ödeme) | select | Bedel ve ödeme | evet | `bank` |
 | `startDate` | Kira başlangıç tarihi | date | Süre ve tarihler | evet | — |
 | `durationMonths` | Sözleşme süresi (ay) | number | Süre ve tarihler | evet | `12` |
 | `specialTerms` | Özel şartlar | textarea | Ek bilgiler | hayır | — |
@@ -55,7 +55,9 @@ Kiracı, taşınmazı sözleşmede öngörülen kullanım amacı dışında kull
 
 ### 3. Kira Bedeli
 
-Aylık kira bedeli [Aylık kira bedeli (TL)] TL olarak kararlaştırılmıştır. Kira bedeli, tarafların yazılı mutabakatı olmaksızın sözleşme süresi içinde değiştirilemez.
+Aylık kira bedeli [Aylık kira bedeli (TL)] TL olarak kararlaştırılmıştır. Bu sözleşme konut ve çatılı işyeri kiraları için düzenlenmiştir.
+
+Yenilenen kira dönemlerinin bedeli hakkında yapılacak anlaşmalar, bir önceki kira yılının tüketici fiyat endeksindeki on iki aylık ortalamalara göre değişim oranı sınırına tabidir. Bu oran kendiliğinden uygulanacak bir artış taahhüdü değildir. Artış konusunda anlaşma yoksa bedelin belirlenmesinde kanuni hükümler uygulanır. Beş yılı aşan veya beş yıldan sonra yenilenen kiralarda hâkim tarafından bedel belirlenmesine ilişkin hükümler saklıdır.
 
 **Önerilen değişiklik**
 
@@ -67,7 +69,9 @@ Aylık kira bedeli [Aylık kira bedeli (TL)] TL olarak kararlaştırılmıştır
 
 _**Depozito (TL)** boş bırakılırsa bu madde belgeye hiç girmez._
 
-Kiracı, sözleşmenin imzalanmasıyla birlikte Kiraya Veren'e [Depozito (TL)] TL tutarında depozito öder. Depozito, sözleşmenin sona ermesi ve taşınmazın teslim edilmesinden sonra, varsa hasar bedelleri ve ödenmemiş borçlar mahsup edilerek Kiracı'ya iade edilir.
+Kararlaştırılan güvence tutarı [Depozito (TL)] TL'dir ve üç aylık kira bedelini aşamaz. Kiracı bu parayı, Kiraya Veren'in onayı olmadan çekilemeyecek şekilde bankada vadeli bir tasarruf hesabına yatırır.
+
+Banka güvenceyi ancak tarafların birlikte rızası, kesinleşmiş icra takibi veya kesinleşmiş mahkeme kararı üzerine geri verir. Kiraya Veren, sözleşmenin sona ermesini izleyen üç ay içinde sözleşmeyle ilgili dava açtığını veya icra ya da iflas takibine başladığını bankaya yazılı bildirmemişse banka Kiracı'nın talebi üzerine güvenceyi iade eder. Kiraya Veren güvenceyi tek taraflı olarak mahsup edemez.
 
 **Önerilen değişiklik**
 
@@ -81,7 +85,9 @@ Kiracı, sözleşmenin imzalanmasıyla birlikte Kiraya Veren'e [Depozito (TL)] T
 
 ### 5. Süre
 
-Kira süresi [Kira başlangıç tarihi] tarihinde başlar ve [Sözleşme süresi (ay)] ay devam eder. Sürenin bitiminden en az otuz gün önce taraflardan biri yazılı bildirimde bulunmazsa sözleşme aynı koşullarla bir yıl uzamış sayılır.
+Kira süresi [Kira başlangıç tarihi] tarihinde başlar ve [Sözleşme süresi (ay)] ay devam eder. Kiracı, sürenin bitiminden en az on beş gün önce yazılı fesih bildiriminde bulunmazsa sözleşme aynı koşullarla bir yıl uzar; kira bedelinin belirlenmesine ilişkin kanuni hükümler saklıdır.
+
+Kiraya Veren yalnızca sözleşme süresinin dolmasına dayanarak sözleşmeyi sona erdiremez. On yıllık uzama süresinden sonra, bu süreyi izleyen her uzama yılının bitiminden en az üç ay önce bildirimde bulunarak sona erdirme hakkı ve kanunda öngörülen diğer fesih ve tahliye sebepleri saklıdır.
 
 **Önerilen değişiklik**
 
@@ -95,7 +101,9 @@ Kira süresi [Kira başlangıç tarihi] tarihinde başlar ve [Sözleşme süresi
 
 ### 6. Ödeme
 
-Kira bedeli her ayın [Ödeme günü (ayın kaçı)]. günü [Ödeme yöntemi] yoluyla Kiraya Veren'e ödenir. Ödemenin gecikmesi hâlinde Kiraya Veren'in gecikme faizi talep etme hakkı saklıdır.
+Kira bedeli her ayın [Ödeme günü (ayın kaçı)]. günü [Ödeme yöntemi] yoluyla Kiraya Veren'e ödenir. Kira ödemeleri banka veya PTT tarafından düzenlenen belgelerle tevsik edilir; ödeme açıklamasında kiralanan taşınmaz ve ilgili kira dönemi belirtilir.
+
+Gecikme hâlinde kanunen uygulanabilecek temerrüt faizi talep edilebilir. Geç ödeme nedeniyle ceza koşulu uygulanmaz ve sonraki dönemlerin kira bedelleri kendiliğinden muaccel olmaz.
 
 **Önerilen değişiklik**
 
@@ -111,7 +119,7 @@ Kira bedeli her ayın [Ödeme günü (ayın kaçı)]. günü [Ödeme yöntemi] y
 
 Kiracı, taşınmazı özenle kullanmak ve kendi kusurundan doğan hasarları gidermekle yükümlüdür. Kiraya Veren, taşınmazı sözleşmede öngörülen kullanıma elverişli hâlde teslim etmek ve süre boyunca bu hâlde bulundurmakla yükümlüdür.
 
-Kiracı, Kiraya Veren'in yazılı izni olmaksızın taşınmazda kalıcı değişiklik yapamaz, taşınmazı başkasına devredemez veya alt kiraya veremez.
+Kiracı, Kiraya Veren'in yazılı izni olmaksızın taşınmazda kalıcı değişiklik yapamaz veya alt kiraya veremez. Kira ilişkisinin devri Kiraya Veren'in yazılı rızasına bağlıdır; işyeri kiralarında Kiraya Veren haklı bir sebep olmadıkça bu rızayı vermekten kaçınamaz.
 
 ### 8. Aidat ve Abonelikler
 
@@ -119,7 +127,9 @@ Elektrik, su, doğal gaz ve internet gibi abonelik bedelleri ile kullanımdan do
 
 ### 9. Fesih
 
-Taraflardan her biri, diğerinin sözleşmeden doğan yükümlülüklerini ihlal etmesi ve kendisine verilen uygun sürede ihlali gidermemesi hâlinde sözleşmeyi feshedebilir. Fesih hâlinde Kiracı, taşınmazı teslim aldığı hâliyle boşaltarak Kiraya Veren'e teslim eder.
+Fesih ve tahliye, kanunda öngörülen sebep, şekil ve sürelere tabidir. Kira bedeli veya yan giderin ödenmemesi hâlinde Kiraya Veren, Kiracı'ya yazılı bildirimle en az otuz gün süre verir ve bu sürede ödeme yapılmazsa sözleşmeyi feshedeceğini bildirir. Süre, bildirimin yapıldığı günü izleyen gün işlemeye başlar.
+
+Kiraya Veren, tahliye için kanuni başvuru yollarını kullanır; taşınmazı kendiliğinden boşaltamaz. Sözleşme sona erdiğinde Kiracı taşınmazı geri teslim eder. Sözleşmeye uygun olağan kullanımdan doğan eskime ve bozulmalar Kiracı'ya yüklenemez.
 
 ### 10. Özel Şartlar
 

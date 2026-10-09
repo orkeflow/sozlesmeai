@@ -1,5 +1,12 @@
 import createNextIntlPlugin from "next-intl/plugin";
 import type { NextConfig } from "next";
+import { assertLemonSqueezyEnv } from "./src/lib/payments/lemonsqueezy/env-check";
+
+// Fail fast: Lemon Squeezy env'i YARIM tanımlıysa (bazısı var, bazısı yok) ya
+// da biçimi bozuksa dev, build ve start hiç başlamaz (bkz. env-check.ts).
+// Hiçbiri tanımlı değilse uygulama açılır, ödeme adımı "alınamıyor" der.
+// Hata yalnızca değişken adı yazar.
+assertLemonSqueezyEnv();
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 

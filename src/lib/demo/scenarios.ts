@@ -35,7 +35,7 @@ import type { ContractTypeCode } from "@/lib/contracts/interview";
  */
 export type DemoMessageKey = Parameters<ReturnType<typeof useTranslations<"demo">>>[0];
 
-export type DemoScenarioId = "service" | "rental";
+export type DemoScenarioId = "service" | "rental" | "employment" | "nda";
 
 /** Görüşme state'ine yazılacak olgu. Değer belgeye girdiği için locale başına. */
 export type DemoFact = { field: string; value: string };
@@ -123,7 +123,7 @@ const SERVICE: DemoScenario = {
         title: "Bedel ve Ödeme",
         body:
           "Hizmet bedeli {{price}} olarak kararlaştırılmıştır. Ödeme şartları: {{payment_terms}}.\n\n" +
-          "Fatura tarihinden itibaren on beş gün içinde ödenmeyen tutarlar için Hizmet Veren'in gecikme faizi talep etme ve hizmeti askıya alma hakkı saklıdır.",
+          "Temerrüt hâlinde uygulanabilir kanuni bildirim ve süre verme koşulları yerine getirilir. Vergi ve vade ayrıntıları taraflarca ayrıca netleştirilir.",
       },
       {
         key: "term",
@@ -136,15 +136,15 @@ const SERVICE: DemoScenario = {
         key: "termination",
         title: "Fesih",
         body:
-          "Taraflardan her biri, {{termination_notice}} önceden yazılı bildirimde bulunmak kaydıyla sözleşmeyi feshedebilir. Fesih tarihine kadar sunulmuş hizmetlerin bedeli Hizmet Veren'e ödenir.\n\n" +
-          "Diğer tarafın yükümlülüklerini ihlal etmesi ve kendisine verilen uygun sürede ihlali gidermemesi hâlinde bildirim süresi aranmaz.",
+          "Kararlaştırılan olağan fesih bildirimi: {{termination_notice}}. İlişkinin niteliğine göre kanuni sona erdirme ve hesaplaşma hükümleri saklıdır. Eser tamamlanmadan fesihte yapılan kısmın karşılığı ve yüklenicinin zararları; vekâlette uygun olmayan zamanda sona erdirmenin zararları dikkate alınır.\n\n" +
+          "İhlal hâlinde uygulanabilir kanuni bildirim ve süre verme koşulları yerine getirilir.",
       },
       {
         key: "liability",
         title: "Sorumluluk",
         body:
-          "Hizmet Alan, hizmetin yürütülmesi için gerekli bilgi, belge ve erişimleri zamanında sağlamakla yükümlüdür; bunların eksikliğinden doğan gecikmelerden Hizmet Veren sorumlu tutulamaz.\n\n" +
-          "Tarafların sözleşmeden doğan sorumluluğu, aksi kanunen öngörülmedikçe, {{liability_cap}} ile sınırlıdır.",
+          "Hizmet Alan gerekli bilgi, belge ve erişimleri sağlar. Sorumluluk kusur, nedensellik bağı ve kanuni hükümler dikkate alınarak belirlenir.\n\n" +
+          "Kararlaştırılan sorumluluk tavanı: {{liability_cap}}. Bu sınır kast veya ağır kusurdan doğan sorumluluğa ve kanunen sınırlandırılamayan sorumluluklara uygulanmaz. Bir eser üretilirse bedelin ödenmesi tek başına mali hak devri değildir; devir veya kullanım izni yazılı olarak ve haklar ayrı ayrı belirtilerek düzenlenir.",
       },
       {
         key: "confidentiality",
@@ -197,7 +197,7 @@ const RENTAL: DemoScenario = {
         field: "maintenance_responsibility",
         value: "Olağan bakım Kiracı'ya, yapısal onarımlar Kiraya Veren'e aittir.",
       },
-      { field: "termination_notice", value: "30 gün" },
+      { field: "termination_notice", value: "Kanuni fesih ve tahliye koşulları uygulanır" },
     ],
   },
   questionKeys: {
@@ -231,14 +231,14 @@ const RENTAL: DemoScenario = {
         key: "deposit",
         title: "Depozito",
         body:
-          "Kiracı, sözleşmenin imzalanmasıyla birlikte {{deposit_amount}} tutarında depozito öder.\n\n" +
-          "Depozito, sözleşmenin sona ermesi ve taşınmazın teslim alınmasının ardından, varsa ödenmemiş kira borcu ile olağan kullanımdan doğmayan hasar bedelleri mahsup edilerek Kiracı'ya iade edilir.",
+          "Güvence tutarı {{deposit_amount}} olarak kararlaştırılmıştır ve üç aylık kirayı aşamaz. Para, Kiraya Veren'in onayı olmadan çekilemeyecek vadeli tasarruf hesabına yatırılır.\n\n" +
+          "Banka güvenceyi tarafların birlikte rızası, kesinleşmiş icra takibi veya kesinleşmiş mahkeme kararı üzerine geri verir. Kiraya Veren, sona ermeden sonraki üç ay içinde dava veya takip başlattığını bankaya yazılı bildirmezse banka Kiracı'nın talebiyle güvenceyi iade eder. Tek taraflı mahsup yapılamaz.",
       },
       {
         key: "term",
         title: "Kira Süresi",
         body:
-          "Kira süresi {{lease_start}} tarihinde başlar ve {{lease_duration}} sürelidir. Sürenin sonunda sözleşme tarafların yazılı mutabakatıyla yenilenebilir; yenilemeye ilişkin kanuni hükümler saklıdır.",
+          "Kira süresi {{lease_start}} tarihinde başlar ve {{lease_duration}} sürelidir. Kiracı sürenin bitiminden en az on beş gün önce yazılı bildirimde bulunmazsa sözleşme bir yıl uzar. Kiraya Veren yalnız süre dolduğu için sözleşmeyi sona erdiremez; kanuni istisnalar saklıdır.",
       },
       {
         key: "obligations",
@@ -258,7 +258,7 @@ const RENTAL: DemoScenario = {
         key: "termination",
         title: "Fesih ve Teslim",
         body:
-          "Taraflardan her biri, {{termination_notice}} önceden yazılı bildirimde bulunmak kaydıyla sözleşmeyi feshedebilir. Kiracının kira bedelini ödememesi hâlinde Türk Borçlar Kanunu'nun temerrüde ilişkin hükümleri uygulanır.\n\n" +
+          "{{termination_notice}}. Kira veya yan gider temerrüdünde yazılı bildirimle en az otuz gün süre ve fesih ihtarı verilir. Süre bildirimi izleyen gün başlar. Tahliye kanuni başvuru yollarıyla gerçekleştirilir.\n\n" +
           "Sözleşmenin sona ermesi hâlinde taşınmaz, teslim alındığı durumda Kiraya Veren'e geri verilir; olağan kullanımdan doğan eskime Kiracı'dan istenemez.",
       },
       {
@@ -271,7 +271,38 @@ const RENTAL: DemoScenario = {
   },
 };
 
-export const DEMO_SCENARIOS: readonly DemoScenario[] = [SERVICE, RENTAL];
+const EMPLOYMENT: DemoScenario = {
+  id: "employment", contractTypeCode: "employment", labelKey: "ai.examples.employment.label", promptKey: "ai.examples.employment.text",
+  title: { tr: "İş Sözleşmesi" }, extracted: { tr: [] }, questionKeys: {},
+  defaults: { tr: [
+    { field: "workplace_address", value: "Çankaya / Ankara" }, { field: "probation_period", value: "Deneme süresi kararlaştırılmamıştır" },
+    { field: "annual_leave", value: "Kanuni süreler uygulanır" }, { field: "confidentiality", value: "Evet" },
+    { field: "termination_notice", value: "Kanuni bildirim süreleri" },
+  ] },
+  articles: { tr: [
+    { key: "parties", title: "Taraflar", body: "İşveren: {{employer}}\nÇalışan: {{employee}}" },
+    { key: "position", title: "Görev ve Çalışma Yeri", body: "Çalışan, {{position_title}} görevinde {{workplace_address}} adresinde çalışacaktır. Çalışma düzeni: {{working_hours}}. Kanuni süre, dinlenme ve fazla çalışma sınırları korunur; fazla çalışma yüzde elli, fazla sürelerle çalışma yüzde yirmi beş zamlı ödenir. Serbest zaman Çalışan'ın talebine bağlıdır. Esaslı çalışma koşulu değişikliği yazılı bildirilir; altı iş günü içinde yazılı kabul edilmeyen değişiklik Çalışan'ı bağlamaz." },
+    { key: "term", title: "Başlangıç ve Süre", body: "İşe başlama tarihi {{start_date}} olarak belirlenmiştir. Sözleşmenin süresi: {{employment_duration}}. Deneme süresi: {{probation_period}}." },
+    { key: "salary", title: "Ücret", body: "Aylık brüt ücret {{salary}} olarak belirlenmiştir. Ödeme ve kesintiler yürürlükteki mevzuata göre uygulanır." },
+    { key: "leave", title: "İzin ve Fesih", body: "Yıllık izin: {{annual_leave}}. Kıdem, yaş ve işin niteliğine göre kanuni asgari süreler korunur. Fesih bildirim süresi: {{termination_notice}}. Haklı fesih ve uygulanabilir iş güvencesi koşulları saklıdır." },
+  ] },
+};
+const NDA: DemoScenario = {
+  id: "nda", contractTypeCode: "nda", labelKey: "ai.examples.nda.label", promptKey: "ai.examples.nda.text",
+  title: { tr: "Gizlilik Sözleşmesi" }, extracted: { tr: [] }, questionKeys: {},
+  defaults: { tr: [
+    { field: "mutual", value: "Hayır" }, { field: "exceptions", value: "Kamuya açık ve bağımsız olarak geliştirilen bilgiler" },
+    { field: "remedies", value: "Kanuni haklar saklıdır" }, { field: "governing_law", value: "Türk hukuku" },
+  ] },
+  articles: { tr: [
+    { key: "parties", title: "Taraflar", body: "Bilgiyi açıklayan: {{disclosing_party}}\nBilgiyi alan: {{receiving_party}}" },
+    { key: "purpose", title: "Amaç ve Kapsam", body: "Bilgi paylaşımının amacı: {{purpose}}. Gizli bilgi kapsamı: {{confidential_scope}}." },
+    { key: "confidentiality", title: "Gizliliğin Korunması", body: "Bilgiyi alan, gizli bilgileri yalnızca belirtilen amaç için kullanır ve hukuki gerekçe olmadan üçüncü kişilerle paylaşmaz. İstisnalar: {{exceptions}}; önceden hukuka uygun bilinen ve üçüncü kişiden hukuka uygun edinilen bilgiler. Kanuni açıklamalar gerekli kapsamla sınırlı tutulur; bildirim hukuken yasaksa ön bildirim aranmaz. Bu sözleşme kişisel veri işleme rızası, aydınlatma veya yurt dışı aktarım güvencesi yerine geçmez. Amaç sona erdiğinde bilgiler iade edilir veya güvenli biçimde silinir; kanunen saklanması gerekli kayıtlar sınırlı erişimle korunur." },
+    { key: "term", title: "Süre", body: "Gizlilik yükümlülüğü {{term_duration}} boyunca devam eder." },
+    { key: "final_provisions", title: "Son Hükümler", body: "Uygulanacak hukuk: {{governing_law}}. İhlal durumunda {{remedies}}." },
+  ] },
+};
+export const DEMO_SCENARIOS: readonly DemoScenario[] = [SERVICE, RENTAL, EMPLOYMENT, NDA];
 
 /**
  * SERBEST METİNDEN senaryo seçimi. Örnek çipiyle gelindiğinde bu hiç
@@ -306,5 +337,5 @@ export function matchScenario(text: string): DemoScenario {
 }
 
 export function getScenario(id: DemoScenarioId): DemoScenario {
-  return id === "rental" ? RENTAL : SERVICE;
+  return DEMO_SCENARIOS.find(s => s.id === id) ?? SERVICE;
 }

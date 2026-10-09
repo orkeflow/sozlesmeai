@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { ContractSections } from "@/lib/contracts/schema";
+import { contractDraftingRules } from "./contract-rules";
 
 /**
  * Sabit kurallar önbelleğe alınır (cache_control) — değişken taslak durumu
@@ -41,9 +42,10 @@ export function buildDynamicStateBlock(params: {
   const typeLine = contractType
     ? `Sözleşme türü zaten "${contractType}" olarak belirlendi — tekrar sorma veya önerme.`
     : "Sözleşme türü henüz belirlenmedi.";
+  const rules = contractDraftingRules(contractType);
 
   if (sections.length === 0) {
-    return `${typeLine}\nHenüz hiçbir bölüm yazılmadı.`;
+    return `${typeLine}\n${rules}\nHenüz hiçbir bölüm yazılmadı.`;
   }
 
   const sectionLines = sections
@@ -53,5 +55,5 @@ export function buildDynamicStateBlock(params: {
     })
     .join("\n");
 
-  return `${typeLine}\nMevcut taslak bölümleri:\n${sectionLines}`;
+  return `${typeLine}\n${rules}\nMevcut taslak bölümleri:\n${sectionLines}`;
 }

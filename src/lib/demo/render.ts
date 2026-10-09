@@ -77,6 +77,9 @@ export function factText(value: Fact["value"]): string {
   if (value === null || value === undefined) return "";
   if (typeof value === "string") return value;
   if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (value && typeof value === "object" && !Array.isArray(value) && typeof value.amount === "number") {
+    return `${value.amount.toLocaleString("tr-TR")} ${value.currency === "TRY" ? "TL" : value.currency ?? ""}`.trim();
+  }
   return "";
 }
 

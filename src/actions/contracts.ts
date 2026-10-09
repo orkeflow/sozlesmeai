@@ -60,7 +60,8 @@ export async function createContractAction(
   _prev: ContractFormState,
   formData: FormData,
 ): Promise<ContractFormState> {
-  const title = String(formData.get("title") ?? "");
+  const guided = formData.get("guided") === "true";
+  const title = guided ? "Yeni sözleşme" : String(formData.get("title") ?? "");
   const firstMessage = String(formData.get("firstMessage") ?? "").trim();
   const locale = (await getLocale()) as AppLocale;
 
@@ -76,6 +77,8 @@ export async function createContractAction(
   const { userId } = await verifySession();
   const { workspace } = await getWorkspaceContext();
   const supabase = await createClient();
+  const interviewState = emptyInterviewState(locale);
+  if (guided) interviewState.guided = { purpose: firstMessage, confirmed: false, title, currentField: null, deferred: [], history: [] };
 
   /**
    * Önceki denemeden kalan sözleşme varsa yeniden kullanılır. Kimliğe
@@ -95,10 +98,13 @@ export async function createContractAction(
     if (existing) {
       const { data: interviewRow } = await supabase
         .from("contract_interviews")
-        .select("revision")
+        .select("revision, state")
         .eq("contract_id", existing.id)
         .maybeSingle();
       if (interviewRow) {
+        if (guided && interviewRow.revision > 0) {
+          redirect({ href: `/contracts/${existing.id}`, locale });
+        }
         return startInterview({
           contractId: existing.id,
           firstMessage,
@@ -106,6 +112,10 @@ export async function createContractAction(
           revision: interviewRow.revision,
         });
       }
+      const { error: recoveryError } = await supabase.from("contract_interviews")
+        .insert({ contract_id: existing.id, state: interviewState, revision: 0 });
+      if (recoveryError) return { startError: "generic", contractId: existing.id };
+      return startInterview({ contractId: existing.id, firstMessage, locale, revision: 0 });
     }
   }
 
@@ -153,14 +163,13 @@ export async function createContractAction(
    */
   const { error: interviewError } = await supabase
     .from("contract_interviews")
-    .insert({ contract_id: data.id, state: emptyInterviewState(locale), revision: 0 });
+    .insert({ contract_id: data.id, state: interviewState, revision: 0 });
   if (interviewError) {
     // Görüşme satırı yazılamadıysa ilk tur da koşamaz (rota bu satırın
     // yokluğunda 404 veriyor). Sözleşme BIRAKILIYOR ve kullanıcı klasik
     // sohbet yoluna düşüyor — yukarıdaki gerekçenin aynısı.
     logAppError("contracts: interview row", interviewError.code, interviewError.message);
-    revalidatePath("/", "layout");
-    redirect({ href: `/contracts/${data.id}`, locale });
+    return { startError: "generic", contractId: data.id };
   }
 
   return startInterview({ contractId: data.id, firstMessage, locale, revision: 0 });

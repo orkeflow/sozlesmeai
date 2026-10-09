@@ -4,7 +4,7 @@ Belirsiz süreli iş ilişkisi için pozisyon, ücret, çalışma süresi ve izi
 
 > Bu dosya ÜRETİLİR — elle düzenlemeyin. Yenilemek için: `npm run export:templates`
 > Kaynak: `src/lib/contracts/templates/employment.ts`
-> `employment` · `employment` · v1 · İstihdam
+> `employment` · `employment` · v2 · İstihdam
 
 ## Doldurulacak bilgiler
 
@@ -20,7 +20,7 @@ Belirsiz süreli iş ilişkisi için pozisyon, ücret, çalışma süresi ve izi
 | `salaryAmount` | Aylık brüt ücret (TL) | number | Bedel ve ödeme | evet | — |
 | `startDate` | İşe başlama tarihi | date | Süre ve tarihler | evet | — |
 | `weeklyHours` | Haftalık çalışma süresi (saat) | number | Süre ve tarihler | evet | `45` |
-| `annualLeaveDays` | Yıllık izin (gün) | number | Süre ve tarihler | hayır | — |
+| `annualLeaveDays` | Yıllık toplam izin (gün, isteğe bağlı) | number | Süre ve tarihler | hayır | — |
 | `specialTerms` | Özel şartlar | textarea | Ek bilgiler | hayır | — |
 
 ## Sözleşme metni
@@ -39,7 +39,7 @@ T.C. Kimlik No: [Çalışan T.C. kimlik no]
 
 ### 3. İşe Başlama
 
-İş ilişkisi [İşe başlama tarihi] tarihinde başlar. Sözleşme belirsiz sürelidir. Yasal deneme süresi içinde taraflar sözleşmeyi bildirim süresine uymaksızın feshedebilir.
+İş ilişkisi [İşe başlama tarihi] tarihinde başlar. Sözleşme belirsiz sürelidir. Bu sözleşmeyle kendiliğinden bir deneme süresi kurulmaz. Deneme kaydı ayrıca açıkça kararlaştırılırsa süre en çok iki ay olabilir; toplu iş sözleşmesiyle dört aya kadar uzatılabilmesine ilişkin hüküm saklıdır. Kararlaştırılan deneme süresinde fesih hâlinde çalışılan günlerin ücret ve diğer hakları korunur.
 
 **Önerilen değişiklik**
 
@@ -53,7 +53,7 @@ T.C. Kimlik No: [Çalışan T.C. kimlik no]
 
 ### 4. Ücret
 
-Çalışan'a aylık [Aylık brüt ücret (TL)] TL brüt ücret ödenir. Ücret, yasal kesintiler yapıldıktan sonra her ay Çalışan'ın banka hesabına yatırılır.
+Çalışan'a aylık [Aylık brüt ücret (TL)] TL brüt ücret ödenir. Ücret, yasal kesintiler yapıldıktan sonra en geç ayda bir Çalışan'ın banka hesabına yatırılır ve ücret hesap pusulası verilir. Ücret, uygulanması gereken asgari ücretin altında olamaz. Fazla çalışma ve diğer kanuni alacaklar bu tutara kendiliğinden dâhil sayılmaz.
 
 **Önerilen değişiklik**
 
@@ -65,7 +65,9 @@ T.C. Kimlik No: [Çalışan T.C. kimlik no]
 
 ### 5. Çalışma Süresi
 
-Haftalık çalışma süresi [Haftalık çalışma süresi (saat)] saattir. Çalışma süresinin günlere dağılımı İşveren tarafından, yürürlükteki iş mevzuatının sınırları içinde belirlenir. Fazla çalışma yapılması hâlinde mevzuatın öngördüğü ücret veya serbest zaman uygulanır.
+Haftalık normal çalışma süresi [Haftalık çalışma süresi (saat)] saattir; kanuni üst sınır olan kırk beş saati ve işin niteliğine göre uygulanabilecek daha düşük sınırları aşamaz. Günlük süreler, ara dinlenmeleri, hafta tatili ve gece çalışması mevzuata uygun düzenlenir.
+
+Kanuni denkleştirme hükümleri saklı kalmak üzere, haftalık kırk beş saati aşan fazla çalışmanın saat ücreti yüzde elli zamlı ödenir. Kararlaştırılan haftalık süre kırk beş saatin altındaysa bu süreyi aşan ve kırk beş saate kadar olan fazla sürelerle çalışma yüzde yirmi beş zamlı ödenir. Zamlı ücret yerine serbest zaman kullanımı Çalışan'ın talebine bağlıdır. Fazla çalışmada kanunen gerekli onay alınır ve yıllık iki yüz yetmiş saat sınırına uyulur.
 
 **Önerilen değişiklik**
 
@@ -81,7 +83,7 @@ Haftalık çalışma süresi [Haftalık çalışma süresi (saat)] saattir. Çal
 
 Çalışma adresi: [Çalışma adresi]
 
-İşin niteliğinin gerektirdiği hâllerde İşveren, Çalışan'ın görev yerini iş mevzuatının izin verdiği ölçüde değiştirebilir.
+Çalışma koşullarında esaslı değişiklikler İşveren tarafından yazılı olarak bildirilir. Çalışan'ın altı iş günü içinde yazılı kabul etmediği esaslı değişiklik kendisini bağlamaz. Bu hüküm işyeri, görev ve ücret değişikliklerinde de uygulanır. Uzaktan veya hibrit çalışma varsa çalışma yeri, araçlar, giderler, iletişim ve iş sağlığı ve güvenliği koşulları ayrıca yazılı olarak belirlenir.
 
 **Önerilen değişiklik**
 
@@ -95,7 +97,11 @@ Haftalık çalışma süresi [Haftalık çalışma süresi (saat)] saattir. Çal
 
 ### 7. Yıllık İzin
 
-Çalışan, yürürlükteki mevzuatın öngördüğü yıllık ücretli izne hak kazanır. Taraflar, mevzuattaki asgari süreye ek olarak yılda [Yıllık izin (gün)] gün izin uygulanmasında anlaşmıştır. İznin kullanılacağı dönem, işin gereklerine göre taraflarca birlikte belirlenir.
+Taraflar yıllık ücretli izin süresini [Yıllık toplam izin (gün, isteğe bağlı)] gün olarak kararlaştırmıştır. Bu süre, Çalışan'ın kıdemi, yaşı ve yaptığı işe göre uygulanması gereken kanuni asgari süreden az olamaz; kanuni asgari süre daha yüksekse o süre uygulanır. Yıllık ücretli izin hakkından vazgeçilemez. İznin kullanımı kanuni usullere göre planlanır.
+
+**Yıllık toplam izin (gün, isteğe bağlı) boşsa:**
+
+Çalışan, yıllık ücretli izne kanuni hak kazanma koşulları gerçekleştiğinde hak kazanır. İzin süresi, kıdem, yaş ve işin niteliğine göre uygulanması gereken kanuni asgari süreden az olamaz. Yıllık ücretli izin hakkından vazgeçilemez. İznin kullanımı kanuni usullere göre planlanır.
 
 **Önerilen değişiklik**
 
@@ -111,11 +117,13 @@ Alan ayrıca zorunlu yapılmalı, varsayılanı 14 olmalı (İş K. m.53'ün bir
 
 ### 8. Gizlilik
 
-Çalışan, iş ilişkisi süresince öğrendiği ticari sır niteliğindeki bilgileri, müşteri bilgilerini ve İşveren'in iş süreçlerine ilişkin verileri üçüncü kişilerle paylaşamaz. Bu yükümlülük iş ilişkisinin sona ermesinden sonra da devam eder.
+Çalışan, görevi sırasında öğrendiği ve korunmaya değer gizli bilgileri işin gereği dışında kullanmaz veya açıklamaz. İş ilişkisi sonrasında sır saklama yükümlülüğü, İşveren'in haklı menfaatinin korunması için gerekli olduğu ölçüde devam eder.
+
+Kanuni bildirimler, yetkili mercilere hukuka uygun açıklamalar ve Çalışan'ın haklarını kullanması bu yükümlülükle engellenemez. Kişisel verilerin işlenmesi ve korunmasında ilgili mevzuata uyulur; bu hüküm tek başına açık rıza veya rekabet yasağı oluşturmaz.
 
 ### 9. Fesih
 
-Sözleşme, yürürlükteki iş mevzuatında öngörülen bildirim sürelerine uyularak taraflardan her biri tarafından feshedilebilir. Haklı nedenle derhal fesih hakları saklıdır.
+Belirsiz süreli sözleşmenin olağan feshinde kıdeme göre kanuni asgari bildirim süreleri uygulanır. Haklı nedenle derhal fesih hakları saklıdır. İşveren'in feshi, uygulanabilir iş güvencesi hükümleri ile kanuni sebep ve usul koşullarına tabidir; yalnızca bildirim süresine uymak bu koşulları ortadan kaldırmaz. Doğmuş ücret, izin ve tazminat hakları kanuni koşullarına göre ödenir.
 
 ### 10. Özel Şartlar
 

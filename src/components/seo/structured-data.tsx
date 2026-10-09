@@ -8,12 +8,8 @@ import { siteOrigin } from "@/lib/site-url";
 import { SOCIAL_PROFILES } from "@/lib/social";
 
 /**
- * schema.org yapısal verisi — AEO'nun (Answer Engine Optimization) taşıyıcısı.
- *
- * NE İŞE YARIYOR: Google'ın AI Overview kutusu, sesli asistanlar ve üretken
- * arama motorları bir sayfayı "okuyup anlamak" yerine önce makine tarafından
- * okunabilir bir özet arıyor. `FAQPage` bu ürünün elindeki en hazır kaldıraç:
- * sorular ve cevaplar iki dilde zaten yazılmış durumda.
+ * Structured data describes visible content and entity relationships.
+ * It is neither required for AI search nor a guarantee of citations or rich results.
  *
  * ⚠️ İKİ KURAL:
  *
@@ -77,7 +73,7 @@ export async function SiteStructuredData({ locale }: { locale: string }) {
 /** Landing: ürünün kendisi + SSS. */
 export async function LandingStructuredData({ locale }: { locale: string }) {
   const tNav = await getTranslations({ locale, namespace: "nav" });
-  const tMeta = await getTranslations({ locale, namespace: "meta" });
+  const tHero = await getTranslations({ locale, namespace: "hero" });
   const tPricing = await getTranslations({ locale, namespace: "pricing.tier" });
   const tFaq = await getTranslations({ locale, namespace: "faq" });
 
@@ -92,7 +88,7 @@ export async function LandingStructuredData({ locale }: { locale: string }) {
           applicationCategory: "BusinessApplication",
           operatingSystem: "Web",
           url: localeUrl(locale, ""),
-          description: tMeta("description"),
+          description: tHero("description"),
           inLanguage: locale,
           publisher: { "@id": ORGANIZATION_ID },
           // Kartla aynı kaynak: PRICE_PDF_TRY (TRY, KDV dahil).

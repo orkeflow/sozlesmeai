@@ -13,6 +13,8 @@ export type Suggestion = {
   body: string;
   missing: string[];
   rationale: string;
+  /** "AI ile onar"dan geldiyse ilgili `contract_findings.id` — sunucuya gitmez. */
+  findingId?: number;
 };
 
 /**

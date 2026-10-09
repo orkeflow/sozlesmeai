@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 2026-10-06 — four-template corrections applied at the owner's request
+
+Scope and primary sources: `2026-10-06-template-review.md`. All four templates are
+version 2; existing article keys retained, no database migration or saved-contract
+rewrite. Rental security/expiry and automatic employment probation defects are
+resolved in source and demo. Empty optional end date/leave/NDA scope select complete
+alternative clauses. Shared AI safeguards added to draft, edit and suggestion paths.
+Historical proposals remain for context; they do not override the revised source.
+
+Verification: `check:templates` (four templates), `check:i18n` (1141 keys), ESLint
+and production build passed. 22 local Playwright tests passed (7.3s), covering
+template alternatives, guided flow, four demos and input/auth gates. Template
+Markdown exports regenerated. No authenticated live model call made.
+
+
 ## 2026-09-30 (fifth run) — review: owner's Paddle texts, credit system removed
 
 Mode: `review`, read-only; the caller applied the edits. Proposal file:

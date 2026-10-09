@@ -14,8 +14,10 @@ import {
   getContractMessages,
   getContractShares,
   getContractVersions,
+  getContractPaid,
   getMembershipRole,
 } from "@/lib/dal";
+import { isBillingExempt } from "@/lib/billing/billing-exempt";
 import { sectionsSchema } from "@/lib/contracts/schema";
 import { interviewStateSchema } from "@/lib/contracts/interview";
 import type { AppLocale } from "@/i18n/routing";
@@ -68,7 +70,7 @@ export default async function ContractDetailPage({ params }: PageProps<"/[locale
     return (
       <div>
         <h1 className="mb-4 text-page-title font-heading text-ink-950">
-          {contract.title || t("untitled")}
+          {interviewState.data.guided?.title || contract.title || t("untitled")}
         </h1>
         <InterviewWorkspace
           contractId={id}
@@ -81,6 +83,17 @@ export default async function ContractDetailPage({ params }: PageProps<"/[locale
       </div>
     );
   }
+
+  /**
+   * Bu sözleşmenin PDF'i ücretsiz mi — ödenmiş bir sözleşme ya da ücret
+   * alınmayan bir hesap. Yalnızca onay diyaloğundaki ücret cümlesini seçer;
+   * kapının kendisi PDF rotasında.
+   *
+   * Yukarıdaki Promise.all'a katılmıyor çünkü görüşme dalı bu noktaya hiç
+   * gelmiyor — orada PDF düğmesi yok, yani okuma da boşa giderdi.
+   */
+  const [paid, exempt] = await Promise.all([getContractPaid(id), isBillingExempt()]);
+  const pdfFree = paid || exempt;
 
   const messages: ChatMessage[] = rawMessages.map((m) => ({
     id: String(m.id),
@@ -121,6 +134,7 @@ export default async function ContractDetailPage({ params }: PageProps<"/[locale
         initialFindings={findings}
         initialShares={shares}
         initialFormRequirement={formRequirement}
+        pdfFree={pdfFree}
       />
     </div>
   );

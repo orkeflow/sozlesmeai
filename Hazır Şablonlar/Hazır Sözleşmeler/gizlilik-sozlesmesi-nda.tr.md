@@ -4,7 +4,7 @@ Paylaşılan ticari bilginin kapsamını, saklama yükümlülüğünü ve süres
 
 > Bu dosya ÜRETİLİR — elle düzenlemeyin. Yenilemek için: `npm run export:templates`
 > Kaynak: `src/lib/contracts/templates/nda.ts`
-> `nda` · `nda` · v1 · Gizlilik
+> `nda` · `nda` · v2 · Gizlilik
 
 ## Doldurulacak bilgiler
 
@@ -37,6 +37,10 @@ Kapsam: [Gizli bilginin kapsamı]
 
 Bilginin gizli olduğunun ayrıca işaretlenmemiş olması, onu bu sözleşmenin kapsamı dışına çıkarmaz.
 
+**Gizli bilginin kapsamı boşsa:**
+
+Gizli bilgi, belirtilen paylaşım amacı kapsamında Açıklayan Taraf tarafından aktarılan, niteliği veya paylaşım koşulları gereği gizli olduğu makul olarak anlaşılabilen, kamuya açık olmayan ticari, teknik veya mali bilgidir. Sırf bir bilginin paylaşılmış olması, onu bu tanımın ve istisnaların dışında da gizli hâle getirmez.
+
 **Önerilen değişiklik**
 
 > Gizli bilgi, Açıklayan Taraf'ın Alan Taraf'a yazılı, sözlü veya elektronik olarak aktardığı, kamuya açık olmayan her türlü bilgidir. Bu sözleşme kapsamındaki gizli bilgi özellikle şunlardır:
@@ -53,7 +57,9 @@ Bilginin gizli olduğunun ayrıca işaretlenmemiş olması, onu bu sözleşmenin
 
 Alan Taraf, gizli bilgiyi yalnızca şu amaçla kullanır: [Paylaşım amacı]
 
-Alan Taraf gizli bilgiyi üçüncü kişilerle paylaşamaz; yalnızca bu amaç için bilmesi gereken çalışanlarına ve danışmanlarına, onları aynı gizlilik yükümlülüğüne bağlamak kaydıyla aktarabilir. Alan Taraf, gizli bilgiyi kendi gizli bilgilerine gösterdiği özenden az olmamak üzere korur.
+Alan Taraf gizli bilgiyi üçüncü kişilerle paylaşamaz; yalnızca bu amaç için bilmesi gereken çalışanlarına ve danışmanlarına uygun gizlilik yükümlülüğü altında aktarabilir. Alan Taraf bilgiyi, makul güvenlik tedbirleri ve kendi benzer gizli bilgilerine gösterdiği özenden az olmayan bir özenle korur. Yetkisiz erişim veya açıklamayı öğrendiğinde diğer tarafı gecikmeksizin bilgilendirir ve zararın azaltılması için gerekli tedbirleri alır.
+
+Kişisel veri paylaşımı varsa taraflar ilgili işleme ve aktarım şartlarını ayrıca sağlar. Bu sözleşmenin imzalanması, ilgili kişinin açık rızası, aydınlatma metni veya yurt dışına aktarım güvencesi yerine geçmez.
 
 ### 4. Süre
 
@@ -69,13 +75,17 @@ Sözleşme [Yürürlük tarihi] tarihinde yürürlüğe girer. Gizlilik yüküml
 
 ### 5. İstisnalar
 
-Aşağıdaki bilgiler gizli bilgi sayılmaz: paylaşıldığı anda kamuya açık olan bilgiler; Alan Taraf'ın kusuru olmaksızın kamuya açık hâle gelen bilgiler; Alan Taraf'ın gizlilik yükümlülüğü altında olmayan üçüncü bir kişiden hukuka uygun biçimde edindiği bilgiler; Alan Taraf'ın gizli bilgiden bağımsız olarak kendi ürettiği bilgiler.
+Aşağıdaki bilgiler gizli bilgi sayılmaz: paylaşım öncesinde Alan Taraf'ın hukuka uygun biçimde bildiği ve gizlilik yükümlülüğü taşımadığı bilgiler; paylaşıldığı anda kamuya açık olan bilgiler; Alan Taraf'ın kusuru olmaksızın kamuya açık hâle gelen bilgiler; gizlilik yükümlülüğü altında olmayan üçüncü kişiden hukuka uygun edinilen bilgiler; gizli bilgiden bağımsız geliştirilen bilgiler. Alan Taraf dayandığı istisnayı gösteren kayıtları saklar.
 
-Yetkili bir merci tarafından hukuken zorunlu kılınan açıklamalar bu maddeye aykırılık oluşturmaz; Alan Taraf mümkün olan en kısa sürede Açıklayan Taraf'ı bilgilendirir.
+Hukuken zorunlu açıklamalar veya hakların kullanılması için kanunen izin verilen açıklamalar ihlal sayılmaz. Alan Taraf, bildirim hukuken yasaklanmamışsa Açıklayan Taraf'ı mümkünse önceden bilgilendirir ve açıklamayı hukuken gerekli kapsamla sınırlar.
 
 ### 6. Aykırılık ve Sonuçları
 
-Gizlilik yükümlülüğünün ihlali hâlinde Açıklayan Taraf, ihlalin durdurulmasını ve doğan zararının giderilmesini talep edebilir. Bu sözleşme, taraflar arasında ayrıca bir ticari ilişki kurulduğu anlamına gelmez ve hiçbir tarafa lisans veya kullanım hakkı vermez.
+Gizlilik yükümlülüğünün ihlali hâlinde Açıklayan Taraf, kanuni koşullar çerçevesinde ihlalin durdurulmasını, uygun geçici hukuki korumayı ve zararının giderilmesini talep edebilir. Bu sözleşme kendiliğinden cezai şart veya götürü tazminat oluşturmaz.
+
+Paylaşım amacı sona erdiğinde veya Açıklayan Taraf yazılı olarak istediğinde, Alan Taraf gizli bilgileri makul sürede iade eder veya güvenli biçimde siler ve yapılan işlemi yazılı olarak bildirir. Kanuni saklama yükümlülüğü veya bir hakkın korunması için gerekli kayıtlar, yalnızca bu gerekçeyle sınırlı erişim altında tutulur. Olağan yedeklerdeki kopyalar normal silme döngüsüne kadar kullanıma kapalı tutulur; bu istisna kişisel veriler için kanuni silme sürelerini uzatmaz. Elde kalan kayıtların gizliliği kararlaştırılan süre boyunca korunur; kanuni yükümlülükler ayrıca devam eder.
+
+Bu sözleşme ayrıca bir ticari ilişki veya fikrî hak devri kurmaz. Yalnızca belirtilen amaç için izin verilen bilgi kullanımını düzenler; bunun dışında lisans veya kullanım hakkı vermez.
 
 **Önerilen değişiklik**
 
