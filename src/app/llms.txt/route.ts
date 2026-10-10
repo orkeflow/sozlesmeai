@@ -1,3 +1,6 @@
+import { getTranslations } from "next-intl/server";
+
+import { getActiveProductGuides } from "@/lib/seo/product-guides";
 import { siteOrigin } from "@/lib/site-url";
 
 /**
@@ -23,11 +26,18 @@ import { siteOrigin } from "@/lib/site-url";
 
 export const dynamic = "force-static";
 
-function body(origin: string): string {
+async function body(origin: string): Promise<string> {
+  // Rehber listesi elle yazılmaz: adresler sitemap'in de okuduğu kayıttan,
+  // başlıklar rehber sayfasının kendi başlığından gelir.
+  const t = await getTranslations({ locale: "tr", namespace: "productGuides" });
+  const guides = getActiveProductGuides()
+    .map((guide) => `- [${t(`items.${guide.id}.title`)}](${origin}/tr${guide.path})`)
+    .join("\n");
+
   return `# SözleşmeAI
 
-> Şablon tabanlı, yapay zekâ destekli bir belge editörü; Türkçe ve İngilizce
-> çalışan bir web uygulaması. Kullanıcı hazır bir şablonu doldurur ya da
+> Şablon tabanlı, yapay zekâ destekli bir belge editörü; Türkçe çalışan bir
+> web uygulaması. Kullanıcı hazır bir şablonu doldurur ya da
 > amacını seçip kısa soruları cevaplar; bilgiler kontrol edilerek düzenlenebilir
 > bir belge oluşturulur ve PDF olarak indirilir.
 
@@ -59,8 +69,9 @@ Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
 
 ## Sayfalar
 
-- [Ana sayfa (TR)](${origin}/tr): ürün tanıtımı, hesap açmadan denenebilen
-  canlı demo, sık sorulan sorular.
+- [Ana sayfa](${origin}/tr): ürün tanıtımı, hesap açmadan denenebilen temsilî
+  demo (örnek verilerle çalışır, canlı yapay zekâ çağrısı yapmaz), sık sorulan
+  sorular.
 - [Hakkında](${origin}/tr/about): ürünün hangi yaklaşımı seçtiği ve neyi
   bilerek yapmadığı.
 - [Fiyatlandırma](${origin}/tr#pricing): güncel fiyat yalnızca burada yazar.
@@ -70,6 +81,13 @@ Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
   kullanımlar.
 - [Gizlilik](${origin}/tr/privacy)
 - [İletişim](${origin}/tr/contact)
+
+## Hazırlık rehberleri
+
+Her hazır şablon için hangi bilgilerin hazırlanacağını anlatır; hukuki
+danışmanlık değildir.
+
+${guides}
 
 ## Nasıl çalışır
 
@@ -81,8 +99,8 @@ Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
 `;
 }
 
-export function GET() {
-  return new Response(body(siteOrigin()), {
+export async function GET() {
+  return new Response(await body(siteOrigin()), {
     headers: { "content-type": "text/plain; charset=utf-8" },
   });
 }
