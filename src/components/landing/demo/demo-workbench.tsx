@@ -48,9 +48,8 @@ type Mode = (typeof MODES)[number]["id"];
 
 export function DemoWorkbench({ locale }: { locale: AppLocale }) {
   const t = useTranslations("demo");
-  // Şablon yolu varsayılan: anında dolu bir belge gösterir, YZ yolu ise önce
-  // kullanıcıdan bir cümle ister.
-  const [mode, setMode] = React.useState<Mode>("template");
+  // Soru akışı varsayılan; hazır şablonlar diğer sekmede erişilebilir.
+  const [mode, setMode] = React.useState<Mode>("ai");
 
   return (
     <div className="overflow-hidden rounded-[var(--radius)] border border-stone-200 bg-paper-50">

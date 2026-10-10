@@ -118,6 +118,16 @@ export const interviewStateSchema = z.object({
   assumptions: z.array(assumptionSchema),
   /** Soruların yazılacağı dil — belgeye giriyor, arayüz diliyle aynı olmak zorunda değil. */
   language: z.enum(routing.locales),
+  /** Absent on legacy interviews. Kept in the existing JSON record. */
+  guided: z.object({
+    purpose: z.string().max(4000),
+    confirmed: z.boolean().default(false),
+    title: z.string().max(200).default("Yeni sözleşme"),
+    currentField: z.string().max(120).nullable().default(null),
+    deferred: z.array(z.string().max(120)).default([]),
+    history: z.array(z.string().max(120)).default([]),
+    draftLockUntil: z.number().optional(),
+  }).optional(),
   interview: z.object({
     questionCount: z.number().int().min(0),
     lastQuestion: z.string().max(2000).nullable(),

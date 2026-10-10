@@ -8,6 +8,7 @@ import { ChatPanel, type ChatErrorKind, type ChatMessage } from "@/components/co
 import {
   DraftPanel,
   type Finding,
+  type FixState,
   type PdfErrorKind,
   type VersionEntry,
 } from "@/components/contracts/draft-panel";
@@ -16,8 +17,15 @@ import type { Suggestion } from "@/components/contracts/suggestion-panel";
 import type { ContractSection } from "@/lib/contracts/schema";
 import type { AppLocale } from "@/i18n/routing";
 import type { FormRequirement } from "@/lib/contracts/form-requirement";
+import { PDF_CONSENT_POLICY_VERSION } from "@/lib/payments/consent";
 
 type ContractStatus = "draft" | "review" | "ready" | "shared" | "error";
+
+/** Ödeme sayfasından dönünce webhook'u bekleme: 10 × 2 sn. */
+const PAYMENT_CONFIRM_ATTEMPTS = 10;
+const PAYMENT_CONFIRM_DELAY_MS = 2000;
+/** Checkout rotasının `redirect_url`ine eklediği işaret (bkz. checkout/route.ts). */
+const PAYMENT_RETURN_PARAM = "payment";
 
 type TurnEvent =
   | { type: "text"; text: string }
@@ -78,6 +86,7 @@ function ContractWorkspace({
   initialFindings,
   initialShares,
   initialFormRequirement,
+  pdfFree,
 }: {
   contractId: string;
   contractTitle: string;
@@ -90,6 +99,11 @@ function ContractWorkspace({
   initialShares: ShareEntry[];
   /** `contract_types.form_requirement`; tür yoksa veya sözlükte değilse null. */
   initialFormRequirement: FormRequirement | null;
+  /**
+   * Bu sözleşmenin PDF'i ücretsiz mi (ödenmiş sözleşme ya da ücret alınmayan
+   * hesap). Yalnızca onay diyaloğundaki ücret cümlesini seçer; kapı sunucuda.
+   */
+  pdfFree: boolean;
 }) {
   const tChat = useTranslations("dashboard.contractScreen.chat");
   const tDraft = useTranslations("dashboard.contractScreen.draft");
@@ -135,6 +149,10 @@ function ContractWorkspace({
   const [suggestError, setSuggestError] = React.useState<OperationError>(null);
   const [suggestApplyError, setSuggestApplyError] = React.useState(false);
   const [applyingSuggestionId, setApplyingSuggestionId] = React.useState<string | null>(null);
+  const [fixingFindingId, setFixingFindingId] = React.useState<number | null>(null);
+  const [fixError, setFixError] = React.useState<FixState["error"]>(null);
+  /** Düzeltmesi taslağa yazılmış bulgular — yanlarında "yeniden kontrol et" notu. */
+  const [fixedFindingIds, setFixedFindingIds] = React.useState<number[]>([]);
 
   /**
    * Sunucudan gelen değer BAŞLANGIÇ değeri: `propose_contract_type` sohbetin
@@ -146,6 +164,10 @@ function ContractWorkspace({
 
   const [downloadingPdf, setDownloadingPdf] = React.useState(false);
   const [pdfError, setPdfError] = React.useState<PdfErrorKind>(null);
+  /** 402'den sonra açılan ödeme öncesi onay adımı (bkz. handleDownloadPdf). */
+  const [paymentConsentOpen, setPaymentConsentOpen] = React.useState(false);
+  /** Ödeme sayfasından dönüldü, webhook/PDF yoklanıyor — ayrı metin için. */
+  const [verifyingPayment, setVerifyingPayment] = React.useState(false);
 
   const latestSections = versions[0]?.sections ?? [];
   const viewingVersion = versions.find((v) => v.id === viewingVersionId) ?? null;
@@ -270,11 +292,12 @@ function ContractWorkspace({
       const res = await fetch(`/api/contracts/${contractId}/review`, { method: "POST" });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error ?? "generic");
-      setFindings(
-        (data.findings as { code: string; severity: "info" | "warning" | "error"; sectionKey: string | null; detail: string }[]).map(
-          (f, i) => ({ id: i, code: f.code, severity: f.severity, sectionKey: f.sectionKey, detail: f.detail }),
-        ),
-      );
+      // `id` = `contract_findings.id` — "AI ile onar" bulguyu bununla gösterir.
+      setFindings(data.findings as Finding[]);
+      setFixedFindingIds([]);
+      setFixError(null);
+      // Eski bulgulara bağlı, kabul edilmemiş düzeltmeler artık bayat.
+      setSuggestions((prev) => prev.filter((s) => s.findingId === undefined));
       setStatus("review");
     } catch (error) {
       setReviewError(toOperationError(error));
@@ -297,12 +320,14 @@ function ContractWorkspace({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error ?? "generic");
-      setSuggestions(
-        (data.suggestions as Omit<Suggestion, "id">[]).map((s, i) => ({
+      // Bekleyen bulgu düzeltmeleri genel öneri turunda kaybolmaz.
+      setSuggestions((prev) => [
+        ...prev.filter((s) => s.findingId !== undefined),
+        ...(data.suggestions as Omit<Suggestion, "id" | "findingId">[]).map((s, i) => ({
           ...s,
           id: `${Date.now()}-${i}`,
         })),
-      );
+      ]);
     } catch (error) {
       setSuggestError(toOperationError(error));
     } finally {
@@ -339,6 +364,46 @@ function ContractWorkspace({
       ...prev,
     ]);
     setSuggestions((prev) => prev.filter((s) => s.id !== suggestion.id));
+    // Bulgu listeden SİLİNMEZ: giderildiğini ancak yeni bir kontrol söyler.
+    if (suggestion.findingId !== undefined) {
+      const fixedId = suggestion.findingId;
+      setFixedFindingIds((prev) => (prev.includes(fixedId) ? prev : [...prev, fixedId]));
+    }
+  };
+
+  /**
+   * "AI ile onar" — tek bulgu için `/suggest` (`findingId`). Dönen öneri
+   * listenin BAŞINA eklenir, var olan genel öneriler korunur; kabulü aynı
+   * `handleApplySuggestion` yolundan geçer. Kota `ai_suggest` ile ortak.
+   */
+  const handleFixFinding = async (findingId: number) => {
+    setFixingFindingId(findingId);
+    setFixError(null);
+    setSuggestApplyError(false);
+    try {
+      const res = await fetch(`/api/contracts/${contractId}/suggest`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ locale, findingId }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error ?? "generic");
+      const items = data.suggestions as Omit<Suggestion, "id" | "findingId">[];
+      if (items.length === 0) {
+        setFixError("empty");
+        return;
+      }
+      setSuggestions((prev) => [
+        ...items.map((s, i) => ({ ...s, id: `fix-${findingId}-${Date.now()}-${i}`, findingId })),
+        ...prev.filter((s) => s.findingId !== findingId),
+      ]);
+    } catch (error) {
+      setFixError(
+        error instanceof Error && error.message === "stale_findings" ? "stale" : toOperationError(error),
+      );
+    } finally {
+      setFixingFindingId(null);
+    }
   };
 
   const handleDismissSuggestion = (id: string) => {
@@ -366,7 +431,7 @@ function ContractWorkspace({
       });
       const data = await res.json();
       /* Sunucu KODU değil, HTTP DURUMU okunuyor: 402 → bu sözleşmenin ilk
-         PDF'i için ödeme gerekiyor (şu an ödeme sağlayıcısı yok); 503 geçici
+         PDF'i için ödeme gerekiyor (onay + ödeme adımı açılır); 503 geçici
          kapasite. */
       if (!res.ok || !data.url) {
         return res.status === 402 ? "payment" : res.status === 503 ? "busy" : "generic";
@@ -396,21 +461,24 @@ function ContractWorkspace({
    * TEK ADIM: istek at, dönen imzalı URL ile dosyayı indir. Ara bir "oluştur"
    * adımı yok — kullanıcının istediği şey dosyanın inmesi.
    *
-   * 402 (bu sözleşmenin ilk PDF'i ödenmedi): ödeme sağlayıcısı kaldırıldığı
-   * için (2026-10-02) ödeme adımı yok; kullanıcıya PDF'in şu an
-   * indirilemediği söylenir. Ücretsiz geçen yollar (ödenmiş sözleşmenin
-   * sonraki PDF'i, muaf hesap) 402 almaz.
+   * 402 (bu sözleşmenin ilk PDF'i ödenmedi) ödeme gerektiği anlamına gelir:
+   * ödeme sayfasından ÖNCE zorunlu onay adımı açılır (bkz.
+   * handleProceedToPayment). Ücretsiz geçen yollar (ödenmiş sözleşmenin
+   * sonraki PDF'i, muaf hesap) 402 almadığı için onayı hiç görmez.
    *
-   * URL BİLEREK ÖNBELLEĞE ALINMIYOR: imzalı URL 300 sn sonra ölüyor ve süresi
-   * dolmuş bir bağlantı PDF yerine Supabase'in hata gövdesini indirirdi.
+   * URL BİLEREK ÖNBELLEĞE ALINMIYOR. İkinci tıklama rotaya yeniden gider;
+   * ücret açısından güvenli, çünkü rota ödenmiş sözleşmede ikinci kez ödeme
+   * istemiyor. İmzalı URL 300 sn sonra ölüyor ve süresi dolmuş bir bağlantı
+   * PDF yerine Supabase'in hata gövdesini indirirdi.
    */
   const handleDownloadPdf = async () => {
     setDownloadingPdf(true);
     setPdfError(null);
+    setPaymentConsentOpen(false);
     try {
       const result = await requestPdf();
       if (result === "payment") {
-        setPdfError("paymentUnavailable");
+        setPaymentConsentOpen(true);
       } else if (result !== "ok") {
         setPdfError(result);
       }
@@ -418,6 +486,92 @@ function ContractWorkspace({
       setDownloadingPdf(false);
     }
   };
+
+  /**
+   * Ödeme sayfasının açılacağı TEK yer — yalnızca onay kutusu işaretlendikten
+   * sonra çağrılır (düğme o zamana kadar kapalı, bkz. draft-panel.tsx).
+   *
+   * Checkout rotası onayı KAYDEDER ve Lemon Squeezy'de ödeme sayfasını
+   * oluşturur (onay `consent: true` + politika sürümü olmadan sunucu reddeder);
+   * tarayıcı o sayfaya yönlenir. Dönüş `?payment=return` ile bu ekrana olur
+   * (bkz. aşağıdaki efekt).
+   */
+  const handleProceedToPayment = async () => {
+    setPdfError(null);
+    setDownloadingPdf(true);
+    let leaving = false;
+    try {
+      const res = await fetch(`/api/contracts/${contractId}/checkout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ consent: true, policyVersion: PDF_CONSENT_POLICY_VERSION, locale }),
+      });
+
+      if (res.status === 409) {
+        // Başka bir sekmede ödenmiş: doğrudan indir.
+        setPaymentConsentOpen(false);
+        const result = await requestPdf();
+        if (result !== "ok") setPdfError(result === "payment" ? "generic" : result);
+        return;
+      }
+      const data = (await res.json().catch(() => null)) as { checkoutUrl?: string } | null;
+      if (!res.ok || !data?.checkoutUrl) {
+        setPaymentConsentOpen(false);
+        setPdfError(res.status === 503 ? "paymentUnavailable" : "generic");
+        return;
+      }
+      leaving = true;
+      window.location.assign(data.checkoutUrl);
+    } catch {
+      setPdfError("generic");
+    } finally {
+      // Sayfadan ayrılırken düğme "Hazırlanıyor"da kalsın; çift tıklama yeni bir checkout açmasın.
+      if (!leaving) setDownloadingPdf(false);
+    }
+  };
+
+  /**
+   * Ödeme sayfasından dönüş. Ödemeyi sözleşmeye yazan şey Lemon Squeezy'nin
+   * webhook'u ve kullanıcının geri dönüşünden birkaç saniye sonra gelebilir;
+   * o yüzden 402 kısa bir süre tekrar denenir. Süre dolarsa kullanıcıya PDF'in
+   * birazdan hazır olacağı söylenir — "ödeme alınamadı" demek yanlış olurdu
+   * (ödeme sayfası kapatılıp dönülmüşse de aynı cümle doğru kalır).
+   *
+   * Dönüş işareti ilk iş adresten silinir: yenileme ya da geri tuşu yoklamayı
+   * tekrarlatmaz. Ref, StrictMode'un çift efektini tek çalıştırmaya indirir.
+   */
+  const paymentReturnHandled = React.useRef(false);
+  React.useEffect(() => {
+    if (paymentReturnHandled.current) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get(PAYMENT_RETURN_PARAM) !== "return") return;
+    paymentReturnHandled.current = true;
+    url.searchParams.delete(PAYMENT_RETURN_PARAM);
+    window.history.replaceState(window.history.state, "", url.toString());
+    if (initialStatus !== "ready") return;
+
+    void (async () => {
+      setDownloadingPdf(true);
+      setVerifyingPayment(true);
+      try {
+        for (let attempt = 0; attempt < PAYMENT_CONFIRM_ATTEMPTS; attempt++) {
+          const result = await requestPdf();
+          if (result === "ok") return;
+          if (result !== "payment") {
+            setPdfError(result);
+            return;
+          }
+          await new Promise((resolve) => setTimeout(resolve, PAYMENT_CONFIRM_DELAY_MS));
+        }
+        setPdfError("paymentPending");
+      } finally {
+        setDownloadingPdf(false);
+        setVerifyingPayment(false);
+      }
+    })();
+    // Yalnızca ilk yüklemede: dönüş işareti bir kez okunur.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="flex h-[70dvh] min-h-[520px] flex-col overflow-hidden rounded-[var(--radius)] border border-stone-200 lg:h-[78dvh] lg:flex-row">
@@ -468,6 +622,13 @@ function ContractWorkspace({
           onRunReview={handleRunReview}
           reviewing={reviewing}
           reviewError={reviewError}
+          fix={{
+            fixingId: fixingFindingId,
+            error: fixError,
+            fixedIds: fixedFindingIds,
+            locked: suggesting || applyingSuggestionId !== null,
+            onFix: handleFixFinding,
+          }}
           suggest={{
             items: suggestions,
             running: suggesting,
@@ -493,6 +654,10 @@ function ContractWorkspace({
           downloadingPdf={downloadingPdf}
           formRequirement={formRequirement}
           pdfError={pdfError}
+          pdfFree={pdfFree}
+          paymentConsentOpen={paymentConsentOpen}
+          onProceedToPayment={handleProceedToPayment}
+          verifyingPayment={verifyingPayment}
         />
       </div>
     </div>

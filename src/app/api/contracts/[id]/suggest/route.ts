@@ -6,8 +6,11 @@ import { recordLlmUsage } from "@/lib/ai/usage";
 import {
   MAX_SUGGESTIONS,
   SUGGEST_TOOL,
+  buildFixSystemPrompt,
+  buildFixUserMessage,
   buildSuggestSystemPrompt,
   suggestionsInputSchema,
+  type FixFinding,
   type SuggestionInput,
 } from "@/lib/ai/suggest-tool";
 import { sectionsSchema } from "@/lib/contracts/schema";
@@ -15,7 +18,6 @@ import { routing } from "@/i18n/routing";
 import {
   uuidSchema,
   contractOperationQuotaResultSchema,
-  voidRpcResultSchema,
 } from "@/lib/db/schemas";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
@@ -32,6 +34,8 @@ export const maxDuration = 60;
 
 const suggestRequestSchema = z.object({
   locale: z.enum(routing.locales).default(routing.defaultLocale),
+  /** "AI ile onar": tek bir tutarlılık bulgusu (`contract_findings.id`). */
+  findingId: z.number().int().positive().optional(),
 });
 
 /**
@@ -45,8 +49,7 @@ const suggestRequestSchema = z.object({
  *     isimlendirme icat etmez (bkz. 20260912100000_template_contract_types).
  *   - İstek gövdesi locale taşır: öneri metni BELGEYE girecek, sözleşmenin
  *     dilinde olmak zorunda.
- *   - Sayaç satırından sonra başarısız olabilecek bir yazma adımı YOK
- *     (öneriler kalıcılaşmıyor).
+ *   - Öneriler kalıcılaşmıyor; sayaç satırı çağrıdan önce ayrılıyor.
  *
  * Öneriyi taslağa yazan yol burası değil: kullanıcı kartta "ekle" dediğinde
  * `applySuggestionAction` (src/actions/contracts.ts) çalışır.
@@ -113,6 +116,31 @@ export const POST = withApiErrors("contracts/suggest", async function POST(
     return Response.json({ error: "no_draft" }, { status: 400 });
   }
 
+  /* "AI ile onar": bulgu satırı SUNUCUDAN okunur (istemcinin metni prompta
+     girmez) ve en son sürüme ait olmalı — taslak kontrolden sonra
+     değiştiyse bulgu bayattır, önce kontrol yeniden çalıştırılır. Kotadan
+     ÖNCE: reddedilen istek sayaçtan düşmez. */
+  let fixFinding: FixFinding | null = null;
+  const findingId = parsedBody.data.findingId;
+  if (findingId !== undefined) {
+    const { data: finding } = await supabase
+      .from("contract_findings")
+      .select("code, section_key, detail, version_id")
+      .eq("id", findingId)
+      .eq("contract_id", contractId)
+      .maybeSingle();
+    if (!finding) {
+      return Response.json({ error: "not_found" }, { status: 404 });
+    }
+    if (finding.version_id !== latestVersion.id) {
+      return Response.json({ error: "stale_findings" }, { status: 409 });
+    }
+    if (!finding.section_key || !sections.some((s) => s.key === finding.section_key)) {
+      return Response.json({ error: "invalid_input" }, { status: 400 });
+    }
+    fixFinding = { code: finding.code, sectionKey: finding.section_key, detail: finding.detail };
+  }
+
   // `section_keys`in ilk uygulama tüketicisi. Kolon zaten "AI'a önerilen bölüm
   // iskeleti ve sistem promptuna girdi" gerekçesiyle doldurulmuştu; tür null
   // ise (sıfırdan açılıp henüz tür önerilmemiş sözleşme) liste boş kalır ve
@@ -127,13 +155,15 @@ export const POST = withApiErrors("contracts/suggest", async function POST(
     standardSectionKeys = contractType?.section_keys ?? [];
   }
 
-  /* Sözleşme başına çalıştırma sınırı — gerekçe için bkz. review/route.ts. */
+  /* Sözleşme başına çalıştırma sınırı — gerekçe için bkz. review/route.ts.
+     Atomik ayırma: sayaç satırı burada, sağlayıcı çağrısından ÖNCE yazılır. */
   const quotaResult = await dbRpc(
-    "contracts/suggest:quota",
+    "contracts/suggest:reserve",
     () =>
-      supabase.rpc("contract_operation_quota", {
+      supabase.rpc("reserve_contract_operation", {
         p_contract_id: contractId,
         p_operation: "ai_suggest",
+        p_idempotency_key: crypto.randomUUID(),
       }),
     contractOperationQuotaResultSchema,
   );
@@ -152,14 +182,25 @@ export const POST = withApiErrors("contracts/suggest", async function POST(
   let suggestions: SuggestionInput[] = [];
   try {
     const result = await getLlmProvider("suggest").createMessage({
-      system: [{ text: buildSuggestSystemPrompt(contract.contract_type, standardSectionKeys) }],
+      system: [
+        {
+          text: fixFinding
+            ? buildFixSystemPrompt(contract.contract_type, fixFinding)
+            : buildSuggestSystemPrompt(contract.contract_type, standardSectionKeys),
+        },
+      ],
       tools: [SUGGEST_TOOL],
       // Aracın çağrılma garantisi sistem promptundan geliyor ("HER ZAMAN
       // propose_suggestions çağır", bkz. buildSuggestSystemPrompt) + aşağıdaki
       // toolCalls[0] kontrolünden.
       maxTokens: 16000,
       messages: [
-        { role: "user", content: `Sözleşme bölümleri (JSON):\n${JSON.stringify(sections, null, 2)}` },
+        {
+          role: "user",
+          content: fixFinding
+            ? buildFixUserMessage(fixFinding, JSON.stringify(sections, null, 2))
+            : `Sözleşme bölümleri (JSON):\n${JSON.stringify(sections, null, 2)}`,
+        },
       ],
     });
 
@@ -179,24 +220,18 @@ export const POST = withApiErrors("contracts/suggest", async function POST(
     }
     // Sınır burada uygulanır: şemaya `maxItems` yazılamıyor (OpenAI strict
     // alt kümesi reddediyor), araç açıklamasındaki "en fazla 5" bağlayıcı değil.
-    suggestions = parsed.data.suggestions.slice(0, MAX_SUGGESTIONS);
+    // Onarma tek bölüme yazar: model başka bir şey dönse bile yalnızca o
+    // bölümün revizyonu geçer.
+    const fixKey = fixFinding?.sectionKey;
+    suggestions = fixKey
+      ? parsed.data.suggestions
+          .filter((s) => s.kind === "revise_clause" && s.sectionKey === fixKey)
+          .slice(0, 1)
+      : parsed.data.suggestions.slice(0, MAX_SUGGESTIONS);
   } catch (error) {
     logAppError("contracts/suggest", error);
     return Response.json({ error: "generic" }, { status: 500 });
   }
-
-  // LLM BAŞARILI oldu — kota sayacının satırı yazılır (CLAUDE.md "Billing model").
-  const runResult = await dbRpc(
-    "contracts/suggest:record_contract_operation",
-    () =>
-      supabase.rpc("record_contract_operation", {
-        p_contract_id: contractId,
-        p_operation: "ai_suggest",
-        p_idempotency_key: crypto.randomUUID(),
-      }),
-    voidRpcResultSchema,
-  );
-  if (!runResult.ok) return dbResultToResponse(runResult);
 
   return Response.json({ suggestions });
 });

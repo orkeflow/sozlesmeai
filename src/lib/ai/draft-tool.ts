@@ -1,6 +1,7 @@
 import "server-only";
 
 import { z } from "zod";
+import { contractDraftingRules } from "./contract-rules";
 
 import type { LlmToolDef, LlmSystemBlock } from "@/lib/ai/provider";
 import type { AppLocale } from "@/i18n/routing";
@@ -127,6 +128,7 @@ export function buildDraftSystemBlocks(args: {
   const { locale, code, sectionKeys, state, missingRequired } = args;
   const tr = locale === "tr";
   const blocks: LlmSystemBlock[] = [{ text: tr ? RULES_TR : RULES_EN }];
+  blocks.push({ text: contractDraftingRules(code) });
 
   const context: string[] = [];
   context.push(tr ? "=== SÖZLEŞME BİLGİLERİ ===" : "=== CONTRACT INFORMATION ===");

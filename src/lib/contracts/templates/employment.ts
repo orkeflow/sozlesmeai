@@ -7,7 +7,7 @@ export const employmentTemplate: ContractTemplate = {
   category: "employment",
   nameKey: "items.employment.name",
   descriptionKey: "items.employment.description",
-  version: 1,
+  version: 2,
   status: "active",
   titleField: "employeeName",
   fields: [
@@ -133,17 +133,19 @@ T.C. Kimlik No: {{employeeId}}`,
       {
         key: "start_date",
         titleKey: "items.employment.articles.start_date",
-        body: `İş ilişkisi {{startDate}} tarihinde başlar. Sözleşme belirsiz sürelidir. Yasal deneme süresi içinde taraflar sözleşmeyi bildirim süresine uymaksızın feshedebilir.`,
+        body: `İş ilişkisi {{startDate}} tarihinde başlar. Sözleşme belirsiz sürelidir. Bu sözleşmeyle kendiliğinden bir deneme süresi kurulmaz. Deneme kaydı ayrıca açıkça kararlaştırılırsa süre en çok iki ay olabilir; toplu iş sözleşmesiyle dört aya kadar uzatılabilmesine ilişkin hüküm saklıdır. Kararlaştırılan deneme süresinde fesih hâlinde çalışılan günlerin ücret ve diğer hakları korunur.`,
       },
       {
         key: "salary",
         titleKey: "items.employment.articles.salary",
-        body: `Çalışan'a aylık {{salaryAmount}} TL brüt ücret ödenir. Ücret, yasal kesintiler yapıldıktan sonra her ay Çalışan'ın banka hesabına yatırılır.`,
+        body: `Çalışan'a aylık {{salaryAmount}} TL brüt ücret ödenir. Ücret, yasal kesintiler yapıldıktan sonra en geç ayda bir Çalışan'ın banka hesabına yatırılır ve ücret hesap pusulası verilir. Ücret, uygulanması gereken asgari ücretin altında olamaz. Fazla çalışma ve diğer kanuni alacaklar bu tutara kendiliğinden dâhil sayılmaz.`,
       },
       {
         key: "working_hours",
         titleKey: "items.employment.articles.working_hours",
-        body: `Haftalık çalışma süresi {{weeklyHours}} saattir. Çalışma süresinin günlere dağılımı İşveren tarafından, yürürlükteki iş mevzuatının sınırları içinde belirlenir. Fazla çalışma yapılması hâlinde mevzuatın öngördüğü ücret veya serbest zaman uygulanır.`,
+        body: `Haftalık normal çalışma süresi {{weeklyHours}} saattir; kanuni üst sınır olan kırk beş saati ve işin niteliğine göre uygulanabilecek daha düşük sınırları aşamaz. Günlük süreler, ara dinlenmeleri, hafta tatili ve gece çalışması mevzuata uygun düzenlenir.
+
+Kanuni denkleştirme hükümleri saklı kalmak üzere, haftalık kırk beş saati aşan fazla çalışmanın saat ücreti yüzde elli zamlı ödenir. Kararlaştırılan haftalık süre kırk beş saatin altındaysa bu süreyi aşan ve kırk beş saate kadar olan fazla sürelerle çalışma yüzde yirmi beş zamlı ödenir. Zamlı ücret yerine serbest zaman kullanımı Çalışan'ın talebine bağlıdır. Fazla çalışmada kanunen gerekli onay alınır ve yıllık iki yüz yetmiş saat sınırına uyulur.`,
       },
       {
         key: "workplace",
@@ -152,22 +154,28 @@ T.C. Kimlik No: {{employeeId}}`,
 
 Çalışma adresi: {{workplaceAddress}}
 
-İşin niteliğinin gerektirdiği hâllerde İşveren, Çalışan'ın görev yerini iş mevzuatının izin verdiği ölçüde değiştirebilir.`,
+Çalışma koşullarında esaslı değişiklikler İşveren tarafından yazılı olarak bildirilir. Çalışan'ın altı iş günü içinde yazılı kabul etmediği esaslı değişiklik kendisini bağlamaz. Bu hüküm işyeri, görev ve ücret değişikliklerinde de uygulanır. Uzaktan veya hibrit çalışma varsa çalışma yeri, araçlar, giderler, iletişim ve iş sağlığı ve güvenliği koşulları ayrıca yazılı olarak belirlenir.`,
       },
       {
         key: "leave",
         titleKey: "items.employment.articles.leave",
-        body: `Çalışan, yürürlükteki mevzuatın öngördüğü yıllık ücretli izne hak kazanır. Taraflar, mevzuattaki asgari süreye ek olarak yılda {{annualLeaveDays}} gün izin uygulanmasında anlaşmıştır. İznin kullanılacağı dönem, işin gereklerine göre taraflarca birlikte belirlenir.`,
+        body: `Taraflar yıllık ücretli izin süresini {{annualLeaveDays}} gün olarak kararlaştırmıştır. Bu süre, Çalışan'ın kıdemi, yaşı ve yaptığı işe göre uygulanması gereken kanuni asgari süreden az olamaz; kanuni asgari süre daha yüksekse o süre uygulanır. Yıllık ücretli izin hakkından vazgeçilemez. İznin kullanımı kanuni usullere göre planlanır.`,
+        bodyWhenEmpty: {
+          field: "annualLeaveDays",
+          body: `Çalışan, yıllık ücretli izne kanuni hak kazanma koşulları gerçekleştiğinde hak kazanır. İzin süresi, kıdem, yaş ve işin niteliğine göre uygulanması gereken kanuni asgari süreden az olamaz. Yıllık ücretli izin hakkından vazgeçilemez. İznin kullanımı kanuni usullere göre planlanır.`,
+        },
       },
       {
         key: "confidentiality",
         titleKey: "items.employment.articles.confidentiality",
-        body: `Çalışan, iş ilişkisi süresince öğrendiği ticari sır niteliğindeki bilgileri, müşteri bilgilerini ve İşveren'in iş süreçlerine ilişkin verileri üçüncü kişilerle paylaşamaz. Bu yükümlülük iş ilişkisinin sona ermesinden sonra da devam eder.`,
+        body: `Çalışan, görevi sırasında öğrendiği ve korunmaya değer gizli bilgileri işin gereği dışında kullanmaz veya açıklamaz. İş ilişkisi sonrasında sır saklama yükümlülüğü, İşveren'in haklı menfaatinin korunması için gerekli olduğu ölçüde devam eder.
+
+Kanuni bildirimler, yetkili mercilere hukuka uygun açıklamalar ve Çalışan'ın haklarını kullanması bu yükümlülükle engellenemez. Kişisel verilerin işlenmesi ve korunmasında ilgili mevzuata uyulur; bu hüküm tek başına açık rıza veya rekabet yasağı oluşturmaz.`,
       },
       {
         key: "termination",
         titleKey: "items.employment.articles.termination",
-        body: `Sözleşme, yürürlükteki iş mevzuatında öngörülen bildirim sürelerine uyularak taraflardan her biri tarafından feshedilebilir. Haklı nedenle derhal fesih hakları saklıdır.`,
+        body: `Belirsiz süreli sözleşmenin olağan feshinde kıdeme göre kanuni asgari bildirim süreleri uygulanır. Haklı nedenle derhal fesih hakları saklıdır. İşveren'in feshi, uygulanabilir iş güvencesi hükümleri ile kanuni sebep ve usul koşullarına tabidir; yalnızca bildirim süresine uymak bu koşulları ortadan kaldırmaz. Doğmuş ücret, izin ve tazminat hakları kanuni koşullarına göre ödenir.`,
       },
       {
         key: "special_terms",

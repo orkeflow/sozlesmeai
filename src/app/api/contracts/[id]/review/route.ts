@@ -7,7 +7,7 @@ import { sectionsSchema } from "@/lib/contracts/schema";
 import {
   uuidSchema,
   contractOperationQuotaResultSchema,
-  voidRpcResultSchema,
+  replaceContractFindingsResultSchema,
 } from "@/lib/db/schemas";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
@@ -83,13 +83,16 @@ export const POST = withApiErrors("contracts/review", async function POST(
   }
 
   /* Sözleşme başına çalıştırma sınırı (20260913170000). Sağlayıcı
-     token'ı yanmadan ÖNCE. Bu kapı bir ön kontrol değil, sınırın KENDİSİ. */
+     token'ı yanmadan ÖNCE. Bu kapı bir ön kontrol değil, sınırın KENDİSİ.
+     Atomik ayırma (20261009120000): sayaç satırı burada yazılır, eşzamanlı
+     istekler sınırı aşamaz; başarısız çağrı da hakkı tüketir. */
   const quotaResult = await dbRpc(
-    "contracts/review:quota",
+    "contracts/review:reserve",
     () =>
-      supabase.rpc("contract_operation_quota", {
+      supabase.rpc("reserve_contract_operation", {
         p_contract_id: contractId,
         p_operation: "risk_check",
+        p_idempotency_key: crypto.randomUUID(),
       }),
     contractOperationQuotaResultSchema,
   );
@@ -142,43 +145,39 @@ export const POST = withApiErrors("contracts/review", async function POST(
     return Response.json({ error: "generic" }, { status: 500 });
   }
 
-  // LLM BAŞARILI oldu — kota sayacı burada yazılır (anahtar bu isteğe özgü).
-  const runResult = await dbRpc(
-    "contracts/review:record_contract_operation",
+  /* Önceki bulgular silinir ve yenileri yazılır — TEK RPC'de (20261010120000),
+     contract_findings'in tek yazma yolu. RPC sürümün hâlâ en son sürüm
+     olduğunu doğrular, sectionKey'i o sürümün bölümleriyle eşleştirir
+     (yoksa null) ve detail'i 2000 karakterle sınırlar — /suggest "AI ile onar"
+     bu metni prompta taşıyor, istemci doğrudan bulgu yazamaz.
+     Satır id'leri istemciye döner: "AI ile onar" bulguyu `/suggest`e id ile
+     gösterir ve rota satırı sunucudan yeniden okur. Başarısızlıkta `status`
+     bilerek "review"a çevrilmez: kullanıcı hiçbir güncel bulgu görmez. */
+  const replaced = await dbRpc(
+    "contracts/review:replace_contract_findings",
     () =>
-      supabase.rpc("record_contract_operation", {
+      supabase.rpc("replace_contract_findings", {
         p_contract_id: contractId,
-        p_operation: "risk_check",
-        p_idempotency_key: crypto.randomUUID(),
+        p_version_id: latestVersion.id,
+        p_findings: findings.map((f) => ({
+          code: f.code,
+          severity: f.severity,
+          section_key: f.sectionKey,
+          detail: f.detail,
+        })),
       }),
-    voidRpcResultSchema,
+    replaceContractFindingsResultSchema,
   );
-  if (!runResult.ok) return dbResultToResponse(runResult);
-
-  // Önceki bulgular temizlenir — yeniden kontrol her zaman GÜNCEL durumu yansıtır.
-  const { error: deleteError } = await supabase.from("contract_findings").delete().eq("contract_id", contractId);
-  if (deleteError) {
-    return Response.json({ error: "generic" }, { status: 500 });
-  }
-
-  if (findings.length > 0) {
-    const { error: insertError } = await supabase.from("contract_findings").insert(
-      findings.map((f) => ({
-        contract_id: contractId,
-        version_id: latestVersion.id,
-        code: f.code,
-        severity: f.severity as "info" | "warning" | "error",
-        section_key: f.sectionKey,
-        detail: f.detail,
-      })),
-    );
-    if (insertError) {
-      // `status` bilerek "review"a çevrilmez: kullanıcı hiçbir güncel bulgu görmez.
-      return Response.json({ error: "generic" }, { status: 500 });
-    }
-  }
+  if (!replaced.ok) return dbResultToResponse(replaced);
+  const saved = replaced.data.map((f) => ({
+    id: f.id,
+    code: f.code,
+    severity: f.severity,
+    sectionKey: f.section_key,
+    detail: f.detail,
+  }));
 
   await supabase.from("contracts").update({ status: "review" }).eq("id", contractId);
 
-  return Response.json({ findings });
+  return Response.json({ findings: saved });
 });

@@ -798,13 +798,34 @@ export type Database = {
         }[]
       }
       // 20260930120000: ödeme / iade yazımı — yalnızca service_role.
+      // 20261009120000: ödeme onaya (p_user_id) bağlı; iade satır yoksa iz bırakır.
       record_contract_payment: {
-        Args: { p_consent_id: string; p_contract_id: string; p_transaction_id: string }
+        Args: { p_consent_id: string; p_contract_id: string; p_transaction_id: string; p_user_id: string }
         Returns: boolean
       }
       record_contract_refund: {
-        Args: { p_transaction_id: string }
+        Args: { p_transaction_id: string; p_contract_id?: string | null }
         Returns: boolean
+      }
+      // 20261010120000: contract_findings'in tek yazma yolu (doğrudan INSERT/DELETE kapalı).
+      replace_contract_findings: {
+        Args: { p_contract_id: string; p_findings: Json; p_version_id: string }
+        Returns: {
+          id: number
+          code: string
+          severity: Database["public"]["Enums"]["finding_severity"]
+          section_key: string | null
+          detail: string
+        }[]
+      }
+      // 20261009120000: kota ayırma — sayar ve satırı sağlayıcı çağrısından ÖNCE yazar.
+      reserve_contract_operation: {
+        Args: { p_contract_id: string; p_idempotency_key: string; p_operation: string }
+        Returns: {
+          used: number
+          quota: number | null
+          allowed: boolean
+        }[]
       }
       // 20260930120000: AI işlem sayacının tek yazma yolu.
       record_contract_operation: {

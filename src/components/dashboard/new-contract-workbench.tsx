@@ -37,7 +37,7 @@ type Mode = (typeof MODES)[number]["id"];
 function NewContractWorkbench({ templateSlot }: { templateSlot: React.ReactNode }) {
   const t = useTranslations("dashboard.describe");
   const tNew = useTranslations("dashboard.newContract");
-  const [mode, setMode] = React.useState<Mode>("template");
+  const [mode, setMode] = React.useState<Mode>("describe");
 
   return (
     <div className="overflow-hidden rounded-[var(--radius)] border border-stone-200 bg-paper-50">

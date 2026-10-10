@@ -112,11 +112,11 @@ const JURISDICTION_EN = `Jurisdiction:
 
 /** Spec §6/§7 — tür kuralları registry'den değil, burada metin olarak. */
 const TYPE_RULES_TR: Record<ContractTypeCode, string> = {
-  service: "Hizmet sözleşmesi: işin kapsamı, ücret ve ödeme takvimi zorunlu. Sorumluluk sınırı ve fesih bildirim süresi sözleşmenin kalitesini belirgin şekilde artırır.",
-  nda: "Gizlilik sözleşmesi: gizli bilginin KAPSAMI ve paylaşım AMACI en kritik alanlar — bunlar belirsizse sözleşme uygulanamaz. Tek taraflı mı karşılıklı mı olduğunu netleştir.",
+  service: "Bağımsız hizmet sunumu: işin kapsamı, ücret ve ödeme takvimi zorunlu. Bağımlı çalışmayı iş sözleşmesinden ayır; sorumluluk tavanı, vergi durumu ve fesih süresi kararlaştırılmamışsa varsayma.",
+  nda: "Gizlilik sözleşmesi: gizli bilginin kapsamını, paylaşım amacını, sürenin başlangıcını ve tek taraflı/karşılıklı yapısını netleştir. Gizlilik sözleşmesini kişisel veri işleme rızası olarak yorumlama.",
   freelance: "Serbest çalışan sözleşmesi: teslim süresi ve fikri mülkiyetin kime geçtiği en sık atlanan iki alan. Ödeme genelde aşamalı (peşin/teslimde) — tek tutar varsayma.",
-  rental: "Kira sözleşmesi: konut mu işyeri mi olduğu sonraki soruları değiştirir. Konutta depozito ve aidat, işyerinde kullanım amacı ve ruhsat öne çıkar. Kira artış şartı Türkiye'de sık sorulan bir konudur.",
-  employment: "İş sözleşmesi: belirli/belirsiz süreli ayrımı temel. Deneme süresi, çalışma saatleri ve yıllık izin İş Kanunu bakımından önemlidir; asgari ücret altı bir ücret önerme.",
+  rental: "Kira sözleşmesi: konut/çatılı işyeri ile diğer kiraları ayır; kullanım türünü netleştir. Konut/çatılı işyerinde üç aylık depozito sınırı ve korumalı banka hesabı, kiracının süre sonunda 15 günlük bildirimi ve kiraya verenin sırf süre dolduğu için feshedememesi dikkate alınır. Elden kira ödemesi veya güncel olmayan yüzde 25 artış sınırı önermeme.",
+  employment: "İş sözleşmesi: belirli/belirsiz süreyi ve belirli sürenin objektif nedenini netleştir. Deneme süresini otomatik varsayma; normal sınır iki aydır. Ücretin brüt/net niteliğini ve kanuni çalışma/izin sınırlarını gözet; yıllık toplam izinle ek izni karıştırma ve asgari ücret altı bir ücret önerme.",
   real_estate_sale: "Taşınmaz satışı: TBK m.237 uyarınca TAPU MÜDÜRLÜĞÜNDE resmî senetle yapılmadıkça geçerli DEĞİLDİR; harici satış sözleşmesi mülkiyeti geçirmez. Bilgileri yine de topla, ama kullanıcıya bu belgenin tapudaki işlemin yerine geçmediğini hatırlat ve satış vaadi/kaparo niyetini netleştir.",
   vehicle_sale: "Araç satışı: 2918 sayılı Kanun m.20/d uyarınca NOTERDE yapılmayan devir geçersizdir. Aracı plaka ve şasi numarasıyla tanımla; ayıp/hasar beyanı ve masrafların kime ait olduğu en sık atlanan iki alan.",
   surety: "Kefalet: TBK m.583 — yazılı şekil ŞART, üstelik kefilin sorumlu olacağı AZAMİ MİKTAR ile KEFALET TARİHİ kefilin EL YAZISIYLA yazılmalı; müteselsil kefalette o ibare de el yazısıyla olmalı. Bir PDF bunu üretemez. Adi mi müteselsil mi olduğunu mutlaka netleştir, sonuçları çok farklı.",
@@ -124,11 +124,11 @@ const TYPE_RULES_TR: Record<ContractTypeCode, string> = {
 };
 
 const TYPE_RULES_EN: Record<ContractTypeCode, string> = {
-  service: "Service agreement: scope, fee and payment schedule are mandatory. A liability cap and a termination notice period markedly improve quality.",
-  nda: "NDA: the SCOPE of confidential information and the PURPOSE of disclosure are the most critical fields — if vague, the agreement is unenforceable. Clarify whether it is one-way or mutual.",
+  service: "Independent services: scope, fee and payment schedule are required. Distinguish dependent employment; do not assume a liability cap, tax status or termination period that was not agreed.",
+  nda: "NDA: clarify the scope, purpose, start of the confidentiality period and one-way/mutual structure. An NDA is not consent for personal data processing.",
   freelance: "Freelance agreement: the delivery deadline and who owns the IP are the two most commonly missed fields. Payment is usually staged (upfront/on delivery) — do not assume a single lump sum.",
-  rental: "Lease: residential vs. commercial changes the later questions. Residential foregrounds deposit and dues; commercial foregrounds permitted use and licences. Rent escalation is a common Turkish concern.",
-  employment: "Employment contract: fixed-term vs. indefinite is fundamental. Probation, working hours and annual leave matter under Turkish labour law; never propose a wage below minimum wage.",
+  rental: "Lease: clarify residential/roofed workplace versus other leases. In residential/roofed workplaces consider the three-month deposit cap and protected bank account, tenant's 15-day expiry notice and landlord's inability to terminate solely on expiry. Do not propose cash rent or an expired general 25 percent increase cap.",
+  employment: "Employment: clarify fixed/indefinite duration and the objective reason for a fixed term. Do not assume probation; the normal maximum is two months. Clarify gross/net wage, statutory hours/leave limits and total versus additional leave; never propose below-minimum wages.",
   real_estate_sale: "Real-estate sale: under TBK art. 237 it is INVALID unless executed as an official deed AT THE LAND REGISTRY; a private sale agreement does not transfer title. Still gather the facts, but remind the user this document does not replace the land-registry transaction, and clarify whether they mean a promise to sell or a deposit.",
   vehicle_sale: "Vehicle sale: under Law 2918 art. 20/d a transfer not executed BEFORE A NOTARY is invalid. Identify the vehicle by plate and chassis number; defect disclosure and who bears the costs are the two most commonly missed fields.",
   surety: "Suretyship: TBK art. 583 — written form is REQUIRED, and additionally the MAXIMUM AMOUNT the surety is liable for and the DATE must be written IN THE SURETY'S OWN HANDWRITING; for joint suretyship that wording too must be handwritten. A PDF cannot produce this. Always clarify ordinary vs. joint suretyship — the consequences differ sharply.",

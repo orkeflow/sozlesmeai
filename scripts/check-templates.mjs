@@ -176,7 +176,11 @@ function checkArticles(template, fieldNames) {
 
       // 3) Her `{{token}}` tanımlı bir alana denk düşmeli — aksi hâlde belgeye
       //    ham `[tokenAdı]` basılır ve kullanıcı bunu hiçbir formdan düzeltemez.
-      for (const [, name] of article.body.matchAll(TOKEN)) {
+      const bodies = [article.body, article.bodyWhenEmpty?.body].filter((body) => body !== undefined);
+      if (article.bodyWhenEmpty && (!fieldNames.has(article.bodyWhenEmpty.field) || !article.bodyWhenEmpty.body?.trim())) {
+        fail(`${where}.${article.key}: bodyWhenEmpty alanı tanımsız veya alternatif metni boş`);
+      }
+      for (const [, name] of bodies.join("\n").matchAll(TOKEN)) {
         if (!fieldNames.has(name)) {
           fail(`${where}.${article.key}: {{${name}}} tanımlı bir alan değil`);
         }
@@ -189,7 +193,7 @@ function checkArticles(template, fieldNames) {
       }
 
       for (const { pattern, why } of FORBIDDEN) {
-        if (pattern.test(article.body)) {
+        if (bodies.some((body) => pattern.test(body))) {
           fail(`${where}.${article.key}: yasak ifade (${why}) — /${pattern.source}/`);
         }
       }

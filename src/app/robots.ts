@@ -53,10 +53,10 @@ const PRIVATE_PATHS = [
  * `disallow` listesi ayrıca veriliyor — aksi hâlde `/s/` altındaki sözleşme
  * metinleri bu botlara açık kalırdı.
  *
- * ÜRÜN KARARI: eğitim tarayıcıları (GPTBot, CCBot, Google-Extended) da açık.
- * Gerekçe, ürünün bilinirliğe ihtiyacı olması — modelin ürünü tanıması ve
- * cevapta kaynak göstermesi aynı madalyonun iki yüzü. Kapatmak istenirse
- * tek yer burası.
+ * Existing training-crawler permissions are retained as a separate product
+ * choice. GPTBot training permission does not control OAI-SearchBot search
+ * access, and Google-Extended does not control Google Search inclusion.
+ * Crawling permission alone does not guarantee indexing or citation.
  */
 const AI_CRAWLERS = [
   "GPTBot",

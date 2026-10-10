@@ -7,7 +7,7 @@ export const serviceTemplate: ContractTemplate = {
   category: "services",
   nameKey: "items.service.name",
   descriptionKey: "items.service.description",
-  version: 1,
+  version: 2,
   status: "active",
   titleField: "clientName",
   fields: [
@@ -106,31 +106,41 @@ T.C. Kimlik / Vergi No: {{clientId}}`,
 
 {{serviceScope}}
 
-Kapsam dışındaki talepler, tarafların yazılı olarak mutabık kalması hâlinde ayrıca ücretlendirilir.`,
+Kapsam dışındaki taleplerin kapsamı, bedeli ve süreye etkisi tarafların yazılı mutabakatıyla belirlenir.
+
+Bu şablon bağımsız hizmet sunumu için hazırlanmıştır. İlişkinin hukuki niteliği, bu adlandırmadan değil fiilî çalışma koşullarından belirlenir; işçi-işveren ilişkisi varsa iş mevzuatının emredici hükümleri uygulanır.`,
       },
       {
         key: "payment",
         titleKey: "items.service.articles.payment",
         body: `Hizmet bedeli {{feeAmount}} TL olarak kararlaştırılmıştır. Ödeme planı: {{paymentSchedule}}.
 
-Fatura tarihinden itibaren on beş gün içinde ödenmeyen tutarlar için Hizmet Veren'in gecikme faizi talep etme ve hizmeti askıya alma hakkı saklıdır.`,
+Ödeme vadesi kararlaştırılan plana göre belirlenir. Planın açıklamadığı vade, vergi ve gider koşulları ayrıca yazılı olarak netleştirilir. Temerrüt hâlinde kanuni koşullara göre faiz ve diğer haklar talep edilebilir. Hizmeti askıya alma veya sona erdirme, uygulanabilir bildirim ve süre verme koşullarına tabidir; faturanın düzenlenmesi tek başına otomatik askıya alma hakkı doğurmaz.`,
       },
       {
         key: "term",
         titleKey: "items.service.articles.term",
         body: `Sözleşme {{startDate}} tarihinde başlar ve {{endDate}} tarihinde sona erer. Tarafların yazılı mutabakatı ile süre uzatılabilir.`,
+        bodyWhenEmpty: {
+          field: "endDate",
+          body: `Sözleşme {{startDate}} tarihinde başlar. Bitiş tarihi kararlaştırılmadığından ilişki belirsiz süreli olarak düzenlenmiştir. Sona erdirme koşulları fesih maddesine ve ilişkinin niteliğine göre uygulanacak kanuni hükümlere tabidir.`,
+        },
       },
       {
         key: "termination",
         titleKey: "items.service.articles.termination",
-        body: `Taraflardan her biri, otuz gün önceden yazılı bildirimde bulunmak kaydıyla sözleşmeyi feshedebilir. Fesih tarihine kadar sunulmuş hizmetlerin bedeli Hizmet Veren'e ödenir. Diğer tarafın yükümlülüklerini ihlal etmesi ve verilen uygun sürede ihlali gidermemesi hâlinde bildirim süresi aranmaz.`,
+        body: `Sözleşmenin sona erdirilmesinde ilişkinin niteliğine göre uygulanacak kanuni hükümler esas alınır. İhlal hâlinde kanunen gerekli bildirim ve süre verme koşulları yerine getirilir.
+
+Sona erme tarihinde yapılan iş, teslimler, ödenen avanslar ve doğmuş alacaklar hesaplaşmaya konu edilir. İlişki eser sözleşmesi niteliğindeyse, iş sahibinin eser tamamlanmadan feshi hâlinde yapılan kısmın karşılığı ve yüklenicinin zararlarının giderilmesine ilişkin hükümler; vekâlet niteliğindeyse uygun olmayan zamanda sona erdirmenin sonuçları saklıdır.`,
       },
       {
         key: "liability",
         titleKey: "items.service.articles.liability",
-        body: `Hizmet Veren, hizmeti mesleki özen yükümlülüğüne uygun biçimde sunar. Hizmet Alan, hizmetin yürütülmesi için gerekli bilgi, belge ve erişimleri zamanında sağlamakla yükümlüdür; bunların eksikliğinden doğan gecikmelerden Hizmet Veren sorumlu tutulamaz.
+        body: `Hizmet Veren, hizmeti mesleki özenle sunar. Hizmet Alan gerekli bilgi, belge ve erişimleri zamanında sağlar. Eksiklikler ve bunların işe etkisi yazılı olarak bildirilir; sorumluluk tarafların kusuru, zararla nedensellik bağı ve uygulanacak kanuni hükümler dikkate alınarak belirlenir.
 
-Tarafların sözleşmeden doğan sorumluluğu, aksi kanunen öngörülmedikçe, sözleşme kapsamında ödenen toplam bedelle sınırlıdır.`,
+Bu sözleşme kendiliğinden bir sorumluluk tavanı oluşturmaz. Ayrıca kararlaştırılacak bir sınır, kast veya ağır kusurdan doğan sorumluluğu ve kanunen sınırlandırılması yasaklanan sorumlulukları kapsayamaz.
+
+Hizmet sırasında öğrenilen korunmaya değer gizli bilgiler amaç dışında kullanılmaz veya hukuki bir gerekçe olmadan açıklanmaz. Kişisel veriler yalnızca uygulanabilir işleme şartları ve güvenlik tedbirleri çerçevesinde işlenir. Bir eser ortaya çıkarsa bedelin ödenmesi tek başına tüm fikrî hakların devri sayılmaz; mali hak devri veya kullanım izni yazılı olarak ve konu olan haklar ayrı ayrı belirtilerek düzenlenir.`,
       },
       /**
        * Kapanış maddesi (2026-09-14). Nüsha sayısı ve teslim, ispat gücü

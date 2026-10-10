@@ -14,7 +14,7 @@ export const rentalTemplate: ContractTemplate = {
   category: "lease",
   nameKey: "items.rental.name",
   descriptionKey: "items.rental.description",
-  version: 1,
+  version: 2,
   status: "active",
   titleField: "tenantName",
   fields: [
@@ -94,7 +94,7 @@ export const rentalTemplate: ContractTemplate = {
       defaultValue: "bank",
       options: [
         { value: "bank", labelKey: "items.rental.fields.paymentMethod.options.bank" },
-        { value: "cash", labelKey: "items.rental.fields.paymentMethod.options.cash" },
+        { value: "ptt", labelKey: "items.rental.fields.paymentMethod.options.ptt" },
       ],
     },
     {
@@ -146,30 +146,38 @@ Kiracı, taşınmazı sözleşmede öngörülen kullanım amacı dışında kull
       {
         key: "rent",
         titleKey: "items.rental.articles.rent",
-        body: `Aylık kira bedeli {{rentAmount}} TL olarak kararlaştırılmıştır. Kira bedeli, tarafların yazılı mutabakatı olmaksızın sözleşme süresi içinde değiştirilemez.`,
+        body: `Aylık kira bedeli {{rentAmount}} TL olarak kararlaştırılmıştır. Bu sözleşme konut ve çatılı işyeri kiraları için düzenlenmiştir.
+
+Yenilenen kira dönemlerinin bedeli hakkında yapılacak anlaşmalar, bir önceki kira yılının tüketici fiyat endeksindeki on iki aylık ortalamalara göre değişim oranı sınırına tabidir. Bu oran kendiliğinden uygulanacak bir artış taahhüdü değildir. Artış konusunda anlaşma yoksa bedelin belirlenmesinde kanuni hükümler uygulanır. Beş yılı aşan veya beş yıldan sonra yenilenen kiralarda hâkim tarafından bedel belirlenmesine ilişkin hükümler saklıdır.`,
       },
       {
         key: "deposit",
         titleKey: "items.rental.articles.deposit",
         omitWhenEmpty: "depositAmount",
-        body: `Kiracı, sözleşmenin imzalanmasıyla birlikte Kiraya Veren'e {{depositAmount}} TL tutarında depozito öder. Depozito, sözleşmenin sona ermesi ve taşınmazın teslim edilmesinden sonra, varsa hasar bedelleri ve ödenmemiş borçlar mahsup edilerek Kiracı'ya iade edilir.`,
+        body: `Kararlaştırılan güvence tutarı {{depositAmount}} TL'dir ve üç aylık kira bedelini aşamaz. Kiracı bu parayı, Kiraya Veren'in onayı olmadan çekilemeyecek şekilde bankada vadeli bir tasarruf hesabına yatırır.
+
+Banka güvenceyi ancak tarafların birlikte rızası, kesinleşmiş icra takibi veya kesinleşmiş mahkeme kararı üzerine geri verir. Kiraya Veren, sözleşmenin sona ermesini izleyen üç ay içinde sözleşmeyle ilgili dava açtığını veya icra ya da iflas takibine başladığını bankaya yazılı bildirmemişse banka Kiracı'nın talebi üzerine güvenceyi iade eder. Kiraya Veren güvenceyi tek taraflı olarak mahsup edemez.`,
       },
       {
         key: "term",
         titleKey: "items.rental.articles.term",
-        body: `Kira süresi {{startDate}} tarihinde başlar ve {{durationMonths}} ay devam eder. Sürenin bitiminden en az otuz gün önce taraflardan biri yazılı bildirimde bulunmazsa sözleşme aynı koşullarla bir yıl uzamış sayılır.`,
+        body: `Kira süresi {{startDate}} tarihinde başlar ve {{durationMonths}} ay devam eder. Kiracı, sürenin bitiminden en az on beş gün önce yazılı fesih bildiriminde bulunmazsa sözleşme aynı koşullarla bir yıl uzar; kira bedelinin belirlenmesine ilişkin kanuni hükümler saklıdır.
+
+Kiraya Veren yalnızca sözleşme süresinin dolmasına dayanarak sözleşmeyi sona erdiremez. On yıllık uzama süresinden sonra, bu süreyi izleyen her uzama yılının bitiminden en az üç ay önce bildirimde bulunarak sona erdirme hakkı ve kanunda öngörülen diğer fesih ve tahliye sebepleri saklıdır.`,
       },
       {
         key: "payment",
         titleKey: "items.rental.articles.payment",
-        body: `Kira bedeli her ayın {{paymentDay}}. günü {{paymentMethod}} yoluyla Kiraya Veren'e ödenir. Ödemenin gecikmesi hâlinde Kiraya Veren'in gecikme faizi talep etme hakkı saklıdır.`,
+        body: `Kira bedeli her ayın {{paymentDay}}. günü {{paymentMethod}} yoluyla Kiraya Veren'e ödenir. Kira ödemeleri banka veya PTT tarafından düzenlenen belgelerle tevsik edilir; ödeme açıklamasında kiralanan taşınmaz ve ilgili kira dönemi belirtilir.
+
+Gecikme hâlinde kanunen uygulanabilecek temerrüt faizi talep edilebilir. Geç ödeme nedeniyle ceza koşulu uygulanmaz ve sonraki dönemlerin kira bedelleri kendiliğinden muaccel olmaz.`,
       },
       {
         key: "obligations",
         titleKey: "items.rental.articles.obligations",
         body: `Kiracı, taşınmazı özenle kullanmak ve kendi kusurundan doğan hasarları gidermekle yükümlüdür. Kiraya Veren, taşınmazı sözleşmede öngörülen kullanıma elverişli hâlde teslim etmek ve süre boyunca bu hâlde bulundurmakla yükümlüdür.
 
-Kiracı, Kiraya Veren'in yazılı izni olmaksızın taşınmazda kalıcı değişiklik yapamaz, taşınmazı başkasına devredemez veya alt kiraya veremez.`,
+Kiracı, Kiraya Veren'in yazılı izni olmaksızın taşınmazda kalıcı değişiklik yapamaz veya alt kiraya veremez. Kira ilişkisinin devri Kiraya Veren'in yazılı rızasına bağlıdır; işyeri kiralarında Kiraya Veren haklı bir sebep olmadıkça bu rızayı vermekten kaçınamaz.`,
       },
       {
         key: "utilities",
@@ -179,7 +187,9 @@ Kiracı, Kiraya Veren'in yazılı izni olmaksızın taşınmazda kalıcı deği�
       {
         key: "termination",
         titleKey: "items.rental.articles.termination",
-        body: `Taraflardan her biri, diğerinin sözleşmeden doğan yükümlülüklerini ihlal etmesi ve kendisine verilen uygun sürede ihlali gidermemesi hâlinde sözleşmeyi feshedebilir. Fesih hâlinde Kiracı, taşınmazı teslim aldığı hâliyle boşaltarak Kiraya Veren'e teslim eder.`,
+        body: `Fesih ve tahliye, kanunda öngörülen sebep, şekil ve sürelere tabidir. Kira bedeli veya yan giderin ödenmemesi hâlinde Kiraya Veren, Kiracı'ya yazılı bildirimle en az otuz gün süre verir ve bu sürede ödeme yapılmazsa sözleşmeyi feshedeceğini bildirir. Süre, bildirimin yapıldığı günü izleyen gün işlemeye başlar.
+
+Kiraya Veren, tahliye için kanuni başvuru yollarını kullanır; taşınmazı kendiliğinden boşaltamaz. Sözleşme sona erdiğinde Kiracı taşınmazı geri teslim eder. Sözleşmeye uygun olağan kullanımdan doğan eskime ve bozulmalar Kiracı'ya yüklenemez.`,
       },
       {
         key: "special_terms",

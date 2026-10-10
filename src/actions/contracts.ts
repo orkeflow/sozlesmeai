@@ -1,12 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+// Kontrol-akışı yardımcısı; @/i18n/navigation kuralı yalnızca Link/redirect/router için.
+import { unstable_rethrow } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
 import { redirect } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
-import { getWorkspaceContext, verifySession } from "@/lib/dal";
+import { getWorkspaceContext, requireWorkspaceRole, verifySession } from "@/lib/dal";
 import { validateContractTitle, type FieldErrors } from "@/lib/validation";
 import type { AppErrorKey } from "@/lib/i18n-keys";
 import {
@@ -60,7 +62,8 @@ export async function createContractAction(
   _prev: ContractFormState,
   formData: FormData,
 ): Promise<ContractFormState> {
-  const title = String(formData.get("title") ?? "");
+  const guided = formData.get("guided") === "true";
+  const title = guided ? "Yeni sözleşme" : String(formData.get("title") ?? "");
   const firstMessage = String(formData.get("firstMessage") ?? "").trim();
   const locale = (await getLocale()) as AppLocale;
 
@@ -76,6 +79,8 @@ export async function createContractAction(
   const { userId } = await verifySession();
   const { workspace } = await getWorkspaceContext();
   const supabase = await createClient();
+  const interviewState = emptyInterviewState(locale);
+  if (guided) interviewState.guided = { purpose: firstMessage, confirmed: false, title, currentField: null, deferred: [], history: [] };
 
   /**
    * Önceki denemeden kalan sözleşme varsa yeniden kullanılır. Kimliğe
@@ -95,10 +100,13 @@ export async function createContractAction(
     if (existing) {
       const { data: interviewRow } = await supabase
         .from("contract_interviews")
-        .select("revision")
+        .select("revision, state")
         .eq("contract_id", existing.id)
         .maybeSingle();
       if (interviewRow) {
+        if (guided && interviewRow.revision > 0) {
+          redirect({ href: `/contracts/${existing.id}`, locale });
+        }
         return startInterview({
           contractId: existing.id,
           firstMessage,
@@ -106,6 +114,10 @@ export async function createContractAction(
           revision: interviewRow.revision,
         });
       }
+      const { error: recoveryError } = await supabase.from("contract_interviews")
+        .insert({ contract_id: existing.id, state: interviewState, revision: 0 });
+      if (recoveryError) return { startError: "generic", contractId: existing.id };
+      return startInterview({ contractId: existing.id, firstMessage, locale, revision: 0 });
     }
   }
 
@@ -153,14 +165,13 @@ export async function createContractAction(
    */
   const { error: interviewError } = await supabase
     .from("contract_interviews")
-    .insert({ contract_id: data.id, state: emptyInterviewState(locale), revision: 0 });
+    .insert({ contract_id: data.id, state: interviewState, revision: 0 });
   if (interviewError) {
     // Görüşme satırı yazılamadıysa ilk tur da koşamaz (rota bu satırın
     // yokluğunda 404 veriyor). Sözleşme BIRAKILIYOR ve kullanıcı klasik
     // sohbet yoluna düşüyor — yukarıdaki gerekçenin aynısı.
     logAppError("contracts: interview row", interviewError.code, interviewError.message);
-    revalidatePath("/", "layout");
-    redirect({ href: `/contracts/${data.id}`, locale });
+    return { startError: "generic", contractId: data.id };
   }
 
   return startInterview({ contractId: data.id, firstMessage, locale, revision: 0 });
@@ -242,7 +253,18 @@ export async function restoreContractAction(formData: FormData): Promise<void> {
   revalidatePath("/", "layout");
 }
 
-const manualSectionsInputSchema = z.array(sectionToolInputSchema).min(1);
+/* Boyut tavanı: bu sürüm /review (opus) ve /suggest prompt'una OLDUĞU GİBİ
+   giriyor. Tavan yokken tek bir kayıt server-action gövde sınırına (1 MB)
+   kadar büyüyebiliyor ve sözleşme başına çağrı kotası maliyeti
+   sınırlamıyordu. En uzun hazır şablon bunun çok altında. */
+const MAX_MANUAL_SECTIONS = 60;
+const MAX_MANUAL_SECTION_BODY = 20000;
+const MAX_MANUAL_TOTAL_CHARS = 150000;
+const manualSectionsInputSchema = z
+  .array(sectionToolInputSchema.extend({ body: z.string().max(MAX_MANUAL_SECTION_BODY) }))
+  .min(1)
+  .max(MAX_MANUAL_SECTIONS)
+  .refine((sections) => sections.reduce((n, s) => n + s.title.length + s.body.length, 0) <= MAX_MANUAL_TOTAL_CHARS);
 
 /**
  * FR-06 — elle düzenleme. İstemci TÜM bölüm dizisini (ekleme/silme/sıra
@@ -266,6 +288,23 @@ export async function saveManualSectionsAction(
 
   await verifySession();
   const supabase = await createClient();
+
+  /* Rol kontrolü RPC'den ÖNCE de (savunma derinliği). RPC'nin kendi guard'ı
+     üye olmayanı 20261009120000'e kadar NULL yüzünden geçiriyordu ve bu action
+     yalnızca oturuma bakıyordu (güvenlik denetimi 2026-10-09). */
+  const { data: contract } = await supabase
+    .from("contracts")
+    .select("workspace_id")
+    .eq("id", parsedId.data)
+    .maybeSingle();
+  if (!contract) return { error: "not_found" };
+  try {
+    await requireWorkspaceRole(contract.workspace_id, ["admin", "editor"]);
+  } catch (err) {
+    // NEXT_REDIRECT gibi framework sinyalleri geçer — bkz. actions/sharing.ts.
+    unstable_rethrow(err);
+    return { error: "unauthorized" };
+  }
 
   // İstemci TÜM bölüm dizisini (ekleme/silme/sıra dahil) tek seferde
   // gönderir — mevcut sürümle BİRLEŞTİRİLMEZ, olduğu gibi yeni sürüm olur.

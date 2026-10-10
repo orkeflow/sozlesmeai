@@ -82,7 +82,7 @@ export default async function SharedContractPage({ params }: PageProps<"/[locale
     const admin = createAdminClient();
     const { data: signed } = await admin.storage
       .from("contracts")
-      .createSignedUrl(row.storage_path, SIGNED_URL_TTL_SECONDS);
+      .createSignedUrl(row.storage_path, SIGNED_URL_TTL_SECONDS, { download: true });
     pdfUrl = signed?.signedUrl ?? null;
   }
 

@@ -56,6 +56,8 @@ export type TemplateArticle = {
   titleKey: MessageKey;
   /** `{{fieldName}}` yer tutucuları taşıyan düz metin. Fonksiyon değil VERİ. */
   body: string;
+  /** Alan doldurulmadığında eksik bir hüküm yerine bu tam metni kullan. */
+  bodyWhenEmpty?: { field: string; body: string };
   /** Bu alan boşsa madde belgeye hiç girmez (ör. "Özel Şartlar"). */
   omitWhenEmpty?: string;
 };

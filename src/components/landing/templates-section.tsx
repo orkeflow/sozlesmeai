@@ -6,6 +6,7 @@ import { CATEGORY_ICONS } from "@/components/templates/template-icons";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getActiveTemplates } from "@/lib/contracts/templates";
+import { getActiveProductGuides } from "@/lib/seo/product-guides";
 
 /**
  * design.md §6.6 — paper-50 zemin, paper-100 kartlar, stone-200 kenarlık,
@@ -20,14 +21,14 @@ import { getActiveTemplates } from "@/lib/contracts/templates";
  * dashboard metnine uzanması bilinçli bedel, şablon adının tek kaynağı kalsın
  * diye. Bölümün kendi metni (`readyTemplates`) ayrı durur.
  *
- * Kartlar LİNK DEĞİL: `/templates/[id]` oturum ister, misafire kırık bir vaat
- * olurdu. Beş kart aksiyonu ayrıca design.md §3/§5'in "aynı anda tek aksiyon"
- * kuralına girerdi; bölümün tek aksiyonu aşağıdaki ikincil buton.
+ * The template form requires a session. The preparation-guide links below
+ * are public and explain what to prepare before opening the application.
  */
 export function TemplatesSection() {
   const t = useTranslations("readyTemplates");
   const tTemplates = useTranslations("dashboard.templates");
   const templates = getActiveTemplates();
+  const guides = getActiveProductGuides();
 
   // Her şablon yayından kaldırılmışsa bölüm hiç çizilmez: başlığın altında boş
   // bir ızgara, olmayan bir özelliği vadeden bir bölümden daha kötüdür.
@@ -48,6 +49,7 @@ export function TemplatesSection() {
         <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {templates.map((template) => {
             const Icon = CATEGORY_ICONS[template.category];
+            const guide = guides.find((item) => item.templateId === template.id);
             return (
               <li
                 key={template.id}
@@ -66,6 +68,11 @@ export function TemplatesSection() {
                 <p className="mt-2 text-body leading-relaxed text-stone-600">
                   {tTemplates(template.descriptionKey)}
                 </p>
+                {guide ? (
+                  <Link href={guide.path} className="mt-4 inline-block text-helper text-ink-900 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red-600">
+                    {t("guideLink", { name: tTemplates(template.nameKey) })}
+                  </Link>
+                ) : null}
               </li>
             );
           })}
@@ -78,6 +85,9 @@ export function TemplatesSection() {
           <p className="max-w-md text-helper leading-relaxed text-stone-600">
             {t("note")}
           </p>
+          <Link href="/guides" className="text-helper text-ink-900 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red-600">
+            {t("allGuides")}
+          </Link>
         </div>
       </Container>
     </section>

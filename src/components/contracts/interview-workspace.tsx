@@ -17,6 +17,7 @@ import {
   type ReadinessField,
 } from "@/components/contracts/interview-panel";
 import { DocumentPreview } from "@/components/templates/document-preview";
+import { GuidedWorkspace } from "./guided-workspace";
 import {
   computeReadiness,
   decideNextStep,
@@ -77,7 +78,7 @@ type TurnResponse = {
   maxQuestions: number;
 };
 
-function InterviewWorkspace({
+function LegacyInterviewWorkspace({
   contractId,
   contractTitle,
   locale,
@@ -437,4 +438,7 @@ function InterviewWorkspace({
   );
 }
 
+function InterviewWorkspace(props: React.ComponentProps<typeof LegacyInterviewWorkspace>) {
+  return props.initialState.guided ? <GuidedWorkspace {...props} /> : <LegacyInterviewWorkspace {...props} />;
+}
 export { InterviewWorkspace };

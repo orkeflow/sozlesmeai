@@ -22,6 +22,7 @@ Denetim: `npm run check:seo` (`scripts/check-seo.mjs`)
 | `src/lib/seo/noindex.ts` | Oturum arkası yüzeyler için `noindex` |
 | `src/components/seo/structured-data.tsx` | Organization / WebSite / SoftwareApplication / FAQPage / Breadcrumb |
 | `src/app/[locale]/opengraph-image.tsx` | Sosyal paylaşım görseli |
+| `src/lib/social.ts` | Sosyal profiller: footer ikonları + `Organization.sameAs` (tek liste) |
 
 **Yeni genel bir sayfa eklenirse** `INDEXABLE_ROUTES` güncellenir — sitemap,
 hreflang ve denetim scripti o tek listeden besleniyor.

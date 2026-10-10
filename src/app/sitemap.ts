@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { routing } from "@/i18n/routing";
+import { GUIDE_MODIFIED_AT } from "@/lib/seo/product-guides";
 import {
   INDEXABLE_ROUTES,
   localeLanguages,
@@ -27,7 +28,7 @@ import {
  */
 
 /** Tarayıcıya "bu sayfa ne kadar önemli" sinyali; landing 1, yasal metinler en düşük. */
-const PRIORITY: Record<IndexableRoute, number> = {
+const PRIORITY: Partial<Record<IndexableRoute, number>> = {
   "": 1,
   "/about": 0.6,
   "/contact": 0.5,
@@ -35,9 +36,10 @@ const PRIORITY: Record<IndexableRoute, number> = {
   "/privacy": 0.3,
   "/acceptable-use": 0.3,
   "/refunds": 0.3,
+  "/guides": 0.7,
 };
 
-const CHANGE_FREQUENCY: Record<IndexableRoute, MetadataRoute.Sitemap[number]["changeFrequency"]> = {
+const CHANGE_FREQUENCY: Partial<Record<IndexableRoute, MetadataRoute.Sitemap[number]["changeFrequency"]>> = {
   "": "weekly",
   "/about": "monthly",
   "/contact": "yearly",
@@ -45,14 +47,16 @@ const CHANGE_FREQUENCY: Record<IndexableRoute, MetadataRoute.Sitemap[number]["ch
   "/privacy": "yearly",
   "/acceptable-use": "yearly",
   "/refunds": "yearly",
+  "/guides": "monthly",
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return INDEXABLE_ROUTES.flatMap((path) =>
     routing.locales.map((locale) => ({
       url: localeUrl(locale, path),
-      changeFrequency: CHANGE_FREQUENCY[path],
-      priority: PRIORITY[path],
+      changeFrequency: CHANGE_FREQUENCY[path] ?? "monthly",
+      priority: PRIORITY[path] ?? 0.7,
+      ...(path.startsWith("/guides/") ? { lastModified: GUIDE_MODIFIED_AT } : {}),
       alternates: { languages: localeLanguages(path) },
     })),
   );

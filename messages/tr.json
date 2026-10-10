@@ -1,7 +1,135 @@
 {
+  "productGuides": {
+    "index": {
+      "title": "Sözleşme hazırlık rehberleri",
+      "metaTitle": "Türkçe sözleşme hazırlık rehberleri",
+      "description": "Kira, iş, bağımsız hizmet ve gizlilik sözleşmeleri için bilgilerini hazırla. SözleşmeAI şablon alanlarını, örnekleri ve taslak oluşturma adımlarını incele."
+    },
+    "breadcrumbLabel": "Sayfa yolu",
+    "publisher": "Yayıncı: {name}",
+    "published": "Yayın:",
+    "updated": "Güncelleme:",
+    "dateLabel": "9 Ekim 2026",
+    "checklistTitle": "Başlamadan önce hazırla",
+    "fieldsTitle": "Hazır şablonda hangi bilgiler istenir?",
+    "fieldsNote": "Bu liste SözleşmeAI'nin aktif şablon alanlarından gelir. Zorunlu ve isteğe bağlı işaretleri ürünün formunu anlatır; bir belgenin geçerlilik şartlarını belirlemez. Yapay zekâ ile hazırlama yolunda sorular ihtiyacına göre değişebilir.",
+    "fieldLabel": "Bilgi",
+    "fieldStatus": "Şablondaki durum",
+    "required": "Zorunlu alan",
+    "optional": "İsteğe bağlı alan",
+    "examplesTitle": "Bilgiyi açık yazma örnekleri",
+    "examplesNote": "Aşağıdaki ifadeler temsilî bilgi girişleridir; hazır sözleşme maddesi veya belirli bir işlem için öneri değildir. Tarihleri, kapsamı ve koşulları kendi bilgilerinle değiştir.",
+    "exampleLabel": "Örnek ifade",
+    "explanationLabel": "Neyi açıklar?",
+    "adaptLabel": "Neyi uyarlamalı?",
+    "workflowTitle": "SözleşmeAI ile taslağa nasıl geçilir?",
+    "workflowNote": "Hazır şablonu doldurabilir veya yapay zekâ ile aşağıdaki görüşme aşamalarını izleyebilirsin. Ana sayfadaki demo örnek verilerle çalışır; gerçek uygulama taslağını verdiğin bilgilerden oluşturur.",
+    "steps": {
+      "purpose": "Amaç: neyi düzenlemek istediğini anlat, önerilen sözleşme türünü onayla.",
+      "parties": "Taraflar: taraf adlarını ve istenen diğer bilgileri gir.",
+      "conditions": "Koşullar: tarih, bedel, ödeme, kapsam ve türüne özgü soruları cevapla.",
+      "review": "Son kontrol: cevaplarını ve başlığı gözden geçir, gerekenleri değiştir ve taslak oluşturmayı onayla."
+    },
+    "cta": "Bu bilgilerle taslak hazırlamaya başla",
+    "demoLink": "Örnek demoyu dene",
+    "faqTitle": "Sık sorulan sorular",
+    "methodTitle": "Bu rehber nasıl hazırlandı?",
+    "methodBody": "Bu rehber, SözleşmeAI'nin aktif şablon alanları ve uygulamadaki hazırlama akışı esas alınarak yapay zekâ desteğiyle hazırlanmıştır. Alan tablosu doğrudan güncel şablondan okunur. Örnekler temsilîdir. Bir avukat incelemesi veya onayı iddia edilmez.",
+    "disclaimer": "Bu sayfa ürün kullanımı ve bilgi hazırlığı içindir; hukuki danışmanlık değildir. Taslağın somut durumuna uygunluğu ayrıca değerlendirilmelidir.",
+    "aboutLink": "Ürün ve işletmeci hakkında",
+    "contactLink": "Düzeltme veya soru ilet",
+    "privacyLink": "Veri işleme ve gizlilik",
+    "relatedTitle": "Diğer hazırlık rehberleri",
+    "items": {
+      "rental": {
+        "title": "Kira sözleşmesi hazırlamak için hangi bilgiler gerekir?",
+        "metaTitle": "Kira sözleşmesi hazırlama rehberi",
+        "summary": "Kira sözleşmesi taslağı için tarafları, kiralananın adresini, bedeli ve tarihleri hazırla. SözleşmeAI şablonundaki alanları ve kontrol adımlarını incele.",
+        "intro": "SözleşmeAI'nin kira şablonu, kiraya veren ve kiracı bilgilerini kiralanan adresi, kira bedeli, ödeme bilgileri ve tarihlerle bir araya getirir. Hazırlığa tarafların üzerinde anlaştığı bilgileri toplayarak başla; belirsiz koşulları kesinleşmiş gibi yazma.",
+        "checklist": {
+          "parties": "Kiraya verenin ve kiracının adlarını ve şablonda istenen kimlik veya vergi bilgilerini hazırla.",
+          "subject": "Kiralananın açık adresini ve hangi amaçla kullanılacağını netleştir.",
+          "conditions": "Kira bedeli, ödeme günü ve yöntemi, başlangıç tarihi, süre ve varsa depozito bilgisini bir araya getir.",
+          "review": "Son kontrolde adres, tutar ve tarihlerin cevap özetiyle aynı olduğunu doğrula. Kararlaştırılmamış bir bilgiyi tahmin ederek doldurma."
+        },
+        "examples": {
+          "scope": { "text": "Ankara, Çankaya'daki belirtilen adreste bulunan daire konut olarak kullanılacak.", "meaning": "Yer ve kullanım amacını birlikte açıklar.", "adapt": "Tam adresi ve gerçek kullanım amacını yaz." },
+          "conditions": { "text": "Kira ödemesi her ayın beşinde banka üzerinden yapılacak.", "meaning": "Ödeme zamanını ve yöntemini ayırmadan belirtir.", "adapt": "Tarafların kararlaştırdığı günü ve ödeme bilgisini kontrol et." }
+        },
+        "faq": {
+          "prepare": { "question": "Kira sözleşmesi taslağı için hangi bilgileri önceden hazırlamalıyım?", "answer": "Taraf adlarını, istenen kimlik veya vergi bilgilerini, kiralanan adresini, kira bedelini, ödeme bilgilerini, başlangıç tarihini ve süreyi hazırla. Depozito ve özel koşullar varsa onları da belirt. Hazır şablonun alan listesi bu sayfada gösterilir." },
+          "adapt": { "question": "Hazır kira şablonunu kendi bilgilerimle nasıl uyarlayabilirim?", "answer": "Şablonun alanlarını gerçek bilgilerle doldur, önizlemede tarafları, adresi, tutarları ve tarihleri kontrol et. Oluşturduğun taslağın bölümlerini daha sonra düzenleyebilirsin. Örneklerdeki ad ve tarihleri kendi belgene taşımadan önce değiştir." },
+          "specific": { "question": "Şablondaki zorunlu alanlar belgenin geçerliliğini garanti eder mi?", "answer": "Hayır. Zorunlu alan işareti, SözleşmeAI formunda istenen bilgiyi gösterir. Bir taslağın belirli bir kiralama ilişkisine uygunluğu bu işaretlerden çıkarılamaz; koşullar ayrıca değerlendirilmelidir." }
+        }
+      },
+      "employment": {
+        "title": "İş sözleşmesi taslağı için hangi koşulları hazırlamalıyım?",
+        "metaTitle": "İş sözleşmesi hazırlama rehberi",
+        "summary": "İş sözleşmesi taslağı için işveren ve çalışan bilgileri, görev, çalışma düzeni, ücret ve başlangıç tarihini hazırla. SözleşmeAI şablon alanlarını incele.",
+        "intro": "SözleşmeAI'nin iş şablonu, işveren ve çalışan bilgilerini görev, çalışma şekli, iş yeri, ücret ve tarihlerle toplar. Bu bilgiler taslak hazırlığının başlangıcıdır; her çalışma ilişkisi için aynı koşulların uygun olduğunu göstermez.",
+        "checklist": {
+          "parties": "İşverenin ve çalışanın adlarını, istenen vergi ve kimlik bilgilerini hazırla.",
+          "subject": "Görev adını, iş yerini ve yerinde, hibrit veya uzaktan çalışma düzenini belirt.",
+          "conditions": "Brüt ücret, başlangıç tarihi, haftalık çalışma süresi ve varsa bitiş tarihi ile ek izin bilgisini netleştir.",
+          "review": "Özetteki görev, ücret ve tarihleri kontrol et. Süre ve çalışma koşulları konusunda belirsizlik varsa taslağı kullanmadan önce değerlendirme al."
+        },
+        "examples": {
+          "scope": { "text": "Çalışanın görevi müşteri destek uzmanlığı; çalışma düzeni hibrit olacak.", "meaning": "Görev ile çalışma düzenini ayrı bilgiler olarak verir.", "adapt": "Gerçek görev tanımını ve çalışma yerlerini belirt." },
+          "conditions": { "text": "İşe başlangıç tarihi 1 Kasım 2026 olarak kararlaştırıldı.", "meaning": "Başlangıcı açık bir takvim tarihiyle belirtir.", "adapt": "Kararlaştırılan tarihi yaz; varsa bitiş tarihini ayrıca kontrol et." }
+        },
+        "faq": {
+          "prepare": { "question": "İş sözleşmesi taslağı için hangi bilgileri hazırlamalıyım?", "answer": "İşveren ve çalışan bilgileri, görev, iş yeri, çalışma şekli, brüt ücret, başlangıç tarihi ve haftalık çalışma süresini hazırla. Varsa bitiş tarihi ve ek izin bilgilerini de belirt. Şablon formundaki alanların tamamı bu sayfada listelenir." },
+          "adapt": { "question": "İş şablonunda bitiş tarihi boş bırakılırsa ne olur?", "answer": "Mevcut SözleşmeAI iş şablonu, bitiş tarihi girilmediğinde belirsiz süreli çalışma metnini kullanır; tarih girildiğinde farklı bir süre metni oluşturur. Bu, ürünün şablon davranışıdır. Tarih girilmesi tek başına süreli ilişkinin koşullarının sağlandığını göstermez." },
+          "specific": { "question": "Belirli ve belirsiz süreli iş sözleşmesi için üründe nasıl ilerlemeliyim?", "answer": "Önce çalışma ilişkisinin koşullarını netleştir. Hazır şablonda başlangıç ve isteğe bağlı bitiş tarihi alanları vardır; yapay zekâ yolunda koşulları sorularla açıklayabilirsin. Süre tercihinin somut ilişkiye uygunluğunu ürün alanlarından bağımsız değerlendirmelisin." }
+        }
+      },
+      "service": {
+        "title": "Bağımsız hizmet sözleşmesinde kapsam ve ödeme nasıl açıklanır?",
+        "metaTitle": "Bağımsız hizmet sözleşmesi hazırlama rehberi",
+        "summary": "Freelancer veya bağımsız hizmet taslağı için kapsam, teslimler, bedel ve ödeme planını netleştir. SözleşmeAI şablon alanlarını ve hazırlık örneklerini incele.",
+        "intro": "SözleşmeAI'nin hizmet şablonu, bağımsız hizmet sağlayıcı ile müşteri arasındaki işin kapsamını ve ödeme bilgilerini toplar. Bir ilişkiyi yalnızca freelancer diye adlandırmak niteliğini belirlemez; iş sözleşmesi gerekip gerekmediği ayrıca değerlendirilmelidir.",
+        "checklist": {
+          "parties": "Hizmet sağlayıcının ve müşterinin adlarını, istenen kimlik veya vergi bilgilerini hazırla.",
+          "subject": "Yapılacak işleri, teslim edilecek çıktıları ve kapsama dahil olmayan talepleri açıkla.",
+          "conditions": "Bedeli, ödeme planını, başlangıç ve varsa bitiş tarihini belirle. Revizyon ve kabul beklentilerini ayrıca not et.",
+          "review": "Taslakta kapsam, teslim, ödeme ve revizyon açıklamalarının birbirini tamamladığını kontrol et. Kararlaştırılmamış süre veya bedel ekleme."
+        },
+        "examples": {
+          "scope": { "text": "Beş sayfalık web sitesi tasarımı teslim edilecek; iki revizyon turu kapsamda olacak.", "meaning": "Çıktıyı ve revizyon kapsamını ölçülebilir şekilde açıklar.", "adapt": "Sayfa sayısını, dosya biçimini, revizyon kapsamını ve teslim tarihini belirle." },
+          "conditions": { "text": "Ödeme, kararlaştırılan proje aşamalarında yapılacak; her aşamanın teslimi ayrıca açıklanacak.", "meaning": "Ödeme ile teslim aşamalarının birlikte tanımlanmasını sağlar.", "adapt": "Aşamaları, tutarları, kabul sürecini ve ödeme zamanını açıkça yaz." }
+        },
+        "faq": {
+          "prepare": { "question": "Freelancer sözleşmesi için hangi bilgileri hazırlamalıyım?", "answer": "Hizmet sağlayıcı ve müşteri bilgilerini, iş kapsamını, bedeli, ödeme planını ve tarihleri hazırla. Teslim edilecek çıktılar, kabul beklentileri ve revizyon sınırları üzerinde anlaşılmışsa bunları da açıkla." },
+          "adapt": { "question": "Teslim, ödeme ve revizyon kapsamını SözleşmeAI'de nasıl açıklayabilirim?", "answer": "Hizmet kapsamını sonuçlarıyla birlikte yaz; ödeme planını ayrı belirt. Hazır şablonda ayrı revizyon veya kabul alanı yoktur: kapsam açıklamasında belirtip oluşturulan taslakta ilgili bölümü düzenleyebilirsin. Yapay zekâ yolunda da bu koşulları cevaplarına ekleyebilirsin." },
+          "specific": { "question": "Bağımsız hizmet şablonu ile iş sözleşmesi şablonu aynı mı?", "answer": "Hayır. SözleşmeAI'de bağımsız hizmet şablonu sağlayıcı, müşteri, hizmet kapsamı ve ödeme planını; iş şablonu işveren, çalışan, görev ve çalışma düzenini toplar. Şablon seçimi, ilişkinin hukuki niteliğini tek başına belirlemez." }
+        }
+      },
+      "nda": {
+        "title": "Gizlilik sözleşmesi (NDA) hazırlamak için hangi bilgiler gerekir?",
+        "metaTitle": "Gizlilik sözleşmesi (NDA) hazırlama rehberi",
+        "summary": "Gizlilik sözleşmesi taslağı için açıklayan ve alan tarafı, paylaşım amacını, bilgi kapsamını ve süreyi hazırla. SözleşmeAI NDA şablon alanlarını incele.",
+        "intro": "SözleşmeAI'nin gizlilik şablonu, bilgiyi açıklayan taraf ile alan tarafı, paylaşım amacını ve gizli bilgi kapsamını ayrı alanlarda toplar. NDA, gizlilik sözleşmesi için kullanılan kısaltmadır. Bilgi paylaşımının yönünü ve amacını netleştirerek başla.",
+        "checklist": {
+          "parties": "Bilgiyi açıklayan ve alan tarafın adlarını, istenen kimlik veya vergi bilgilerini hazırla.",
+          "subject": "Paylaşım amacını ve hangi ticari, teknik veya mali bilgilerin kapsamda olduğunu açıkla.",
+          "conditions": "Yürürlük tarihini, kararlaştırılan gizlilik süresini ve bilgi paylaşımının tek yönlü mü karşılıklı mı olduğunu netleştir.",
+          "review": "Taraf rollerini, kapsamı ve süreyi kontrol et. Kişisel veri paylaşımı varsa gerekli değerlendirmeyi yalnızca NDA metnine dayandırma."
+        },
+        "examples": {
+          "scope": { "text": "Ürün prototipinin teknik çizimleri, iş birliği değerlendirmesi amacıyla paylaşılacak.", "meaning": "Bilginin türünü ve kullanım amacını birlikte sınırlar.", "adapt": "Gerçek bilgi türlerini ve paylaşım amacını açıkla." },
+          "conditions": { "text": "A şirketi bilgiyi açıklayan, B şirketi bilgiyi alan taraf olarak belirtilecek.", "meaning": "Bilgi paylaşımının yönünü açıkça gösterir.", "adapt": "Her iki taraf bilgi paylaşacaksa rolleri ve karşılıklı yükümlülükleri ayrıca değerlendir." }
+        },
+        "faq": {
+          "prepare": { "question": "Gizlilik sözleşmesi taslağı için hangi bilgileri hazırlamalıyım?", "answer": "Açıklayan ve alan taraf bilgilerini, paylaşım amacını, gizli bilgi kapsamını, yürürlük tarihini ve gizlilik süresini hazırla. Şablondaki ayrı alanlar bu bilgileri birbirinden ayırmanı sağlar." },
+          "adapt": { "question": "SözleşmeAI NDA şablonu tek taraflı mı, karşılıklı mı?", "answer": "Mevcut hazır NDA şablonu, Açıklayan Taraf ve Alan Taraf rolleriyle tek yönlü bilgi paylaşımı üzerine kuruludur. İki tarafın da bilgi açıklayacağı bir durumda karşılıklı kapsam ve yükümlülükler ayrıca ele alınmalıdır; hazır şablonun otomatik olarak bu duruma uygun olduğunu varsayma." },
+          "specific": { "question": "Gizli bilgi kapsamını nasıl açıklayabilirim?", "answer": "Paylaşılacak bilginin türünü, hangi amaçla paylaşılacağını ve ilgili proje veya görüşmeyi belirt. Teknik çizimler, fiyatlandırma planları veya müşteri listeleri gibi somut örnekler kullanabilirsin. Gerçekte paylaşılmayacak bilgi türlerini sırf geniş görünmesi için ekleme." }
+        }
+      }
+    }
+  },
   "meta": {
     "title": "Kira, iş, NDA, hizmet şablonları — belge editörü · SözleşmeAI",
-    "description": "Şablon tabanlı, yapay zekâ destekli belge editörü. Kira, iş, gizlilik ya da hizmet şablonunu doldur veya ihtiyacını anlat; belgeni düzenle, PDF olarak indir."
+    "description": "SözleşmeAI ile Türkçe sözleşme taslağı hazırla. Kira, iş, bağımsız hizmet ve gizlilik şablonlarıyla başla; bilgilerini kontrol et, düzenle ve PDF indir."
   },
   "nav": {
     "skipToContent": "İçeriğe geç",
@@ -16,11 +144,16 @@
     "closeMenu": "Menüyü kapat"
   },
   "hero": {
-    "titleLead": "Şablon seç ya da anlat,",
+    "titleLead": "Şablon seç ya da soruları cevapla,",
     "titleHighlight": "yapay zekâ belgeni oluştursun",
-    "description": "Kira, iş ve gizlilik gibi hazır şablonlardan birini doldur ya da ne istediğini kendi cümlelerinle yaz; yapay zekâ destekli editör eksikleri sorar ve belgeyi oluşturur. Düzenle, PDF olarak indir.",
+    "description": "SözleşmeAI, bireylerin ve işletmelerin Türkçe sözleşme taslakları hazırlamasına yardımcı olan şablon tabanlı, yapay zekâ destekli bir belge editörüdür. Bilgilerini kontrol et, taslağını düzenle ve PDF olarak indir.",
     "primaryCta": "Ücretsiz başla",
     "secondaryCta": "Nasıl çalıştığını gör",
+    "video": {
+      "label": "SözleşmeAI hizmet sözleşmesi oluşturma demosu",
+      "fallback": "Demo: İhtiyacını anlat, soruları cevapla ve hizmet sözleşmesi taslağını gör.",
+      "unavailable": "Video yüklenemedi."
+    },
     "panel": {
       "title": "Yeni sözleşme",
       "stepLabel": "Adım 2 / 5",
@@ -61,11 +194,11 @@
   },
   "flow": {
     "title": "Beş adımda kullanılabilir bir belge",
-    "description": "Şablonla da başlasan, ihtiyacını kendi cümlelerinle de anlatsan adımlar aynı. Her adımda ne olduğunu görürsün; sistem senin yerine karar vermez.",
+    "description": "Şablonla veya yapay zekânın sorularıyla başla. Her adımda ne olduğunu görür, taslağı oluşturmadan önce bilgileri kontrol edersin.",
     "steps": {
       "describe": {
-        "title": "İhtiyacını anlat",
-        "body": "Ne tür bir iş yaptığını ve karşı tarafla neyi kararlaştırdığını kendi cümlelerinle yaz."
+        "title": "Amacını seç",
+        "body": "Neyi düzenlemek istediğini seç; yapay zekâ uygun sözleşme türünü önersin. Onayla ve sorularla ilerle."
       },
       "complete": {
         "title": "Eksik bilgileri tamamla",
@@ -87,11 +220,11 @@
   },
   "demo": {
     "title": "Ürünü burada dene",
-    "description": "İki yol da açık: hazır bir şablonu doldur ya da ihtiyacını kendi cümlelerinle anlat, birkaç soruyu cevapla. Belge sağ tarafta gerçek A4 ölçüsünde şekillenir; kaydolman gerekmez.",
+    "description": "Hazır bir şablon doldur veya amacını seçip soruları cevapla. Cevaplarını kontrol ederek taslağı oluştur; kaydolman gerekmez.",
     "note": "Bu bölüm temsilî bir örnektir: taslak metni önceden yazılmıştır, canlı bir yapay zekâ çağrısı yapılmaz. Gerçek üründe her sözleşme, verdiğin bilgilerden baştan yazılır. Örnek çıktıların arkasındaki logo da bunu işaret eder.",
     "modes": {
       "template": "Hazır şablonla",
-      "ai": "Anlatarak"
+      "ai": "Yapay zekâ ile"
     },
     "template": {
       "pick": "Şablon seç",
@@ -117,6 +250,14 @@
         "rental": {
           "label": "Kira sözleşmesi",
           "text": "Çankaya'daki daireyi Mert Şahin'e kiraya veriyorum. Taşınmaz konut olarak kullanılacak."
+        },
+        "employment": {
+          "label": "İş sözleşmesi",
+          "text": "Bir çalışanı işe almak istiyorum."
+        },
+        "nda": {
+          "label": "Gizlilik sözleşmesi",
+          "text": "Gizli bilgilerin paylaşılmasını düzenlemek istiyorum."
         }
       },
       "questions": {
@@ -139,8 +280,10 @@
   "readyTemplates": {
     "title": "Hazır şablonlarla başla",
     "description": "Sık kullanılan sözleşmeler hazır duruyor: alanları doldur, belge anında yazılsın. Sonrasında elle düzenleyebilir, sürümleri karşılaştırabilir ve PDF'e dönüştürebilirsin.",
-    "note": "Uygun bir şablon yoksa ihtiyacını kendi cümlelerinle anlat; sonraki adımlar aynı.",
-    "cta": "Hesap oluştur"
+    "note": "Yapay zekâ ile başla, amacını seç ve kısa sorularla ilerle.",
+    "cta": "Hesap oluştur",
+    "guideLink": "{name}: hazırlık rehberini oku",
+    "allGuides": "Tüm hazırlık rehberleri"
   },
   "features": {
     "title": "Taslağı sen yönetirsin",
@@ -182,7 +325,7 @@
       "price": "{price} ₺",
       "tagline": "KDV dahil. Taslak ve düzenleme ücretsiz, yalnızca PDF indirirken ödersin. Aynı belgenin sonraki PDF'leri ücretsiz.",
       "features": {
-        "f1": "Şablondan veya anlatarak oluştur",
+        "f1": "Şablondan veya sorularla oluştur",
         "f2": "Eksik bilgiler işaretlenir",
         "f3": "AI ile düzenleme ve tutarlılık kontrolü",
         "f4": "PDF, arşiv ve bağlantıyla paylaşım"
@@ -216,13 +359,29 @@
   "faq": {
     "title": "Sık sorulan sorular",
     "items": {
+      "definition": {
+        "question": "SözleşmeAI nedir?",
+        "answer": "SözleşmeAI, bireylerin ve işletmelerin Türkçe sözleşme taslakları hazırlamasına yardımcı olan şablon tabanlı, yapay zekâ destekli bir belge editörüdür. Hazır şablon doldurabilir veya soruları cevaplayarak başlayabilir; taslağı düzenleyip PDF olarak indirebilirsin."
+      },
+      "preparation": {
+        "question": "Sözleşme hazırlamaya başlamak için hangi bilgiler gerekir?",
+        "answer": "Önce neyi düzenlemek istediğini belirt. Ardından taraf bilgilerini, sözleşmenin konusunu, tarihleri ve varsa bedel, ödeme veya teslim koşullarını hazırla. Gereken alanlar seçtiğin türe göre değişir; dört şablonun alanlarını hazırlık rehberlerinde görebilirsin."
+      },
+      "process": {
+        "question": "Taslak oluşturmadan önce cevaplarımı değiştirebilir miyim?",
+        "answer": "Evet. Yapay zekâ ile hazırlama akışı Amaç → Taraflar → Koşullar → Son kontrol aşamalarından oluşur. Son kontrolde cevaplarını ve başlığı gözden geçirip düzenleyebilir, ardından taslak oluşturmayı onaylayabilirsin. Oluşturulan taslağı da düzenleyebilirsin."
+      },
+      "demo": {
+        "question": "Ana sayfadaki demo gerçek bir yapay zekâ çağrısı yapıyor mu?",
+        "answer": "Hayır. Ana sayfadaki demo, hesap açmadan süreci görmek için örnek veriler ve önceden yazılmış taslaklarla çalışır. Gerçek uygulamada taslak, verdiğin bilgilerle yapay zekâ tarafından oluşturulur."
+      },
       "signature": {
         "question": "Elektronik imza var mı?",
         "answer": "Hayır, yok ve planlanmıyor. Ürün sözleşmeyi hazırlar, düzenlemene izin verir, PDF'ini üretir ve arşivler. Belgeyi ıslak imzayla ya da kendi e-imza aracınla imzalamak sana kalır."
       },
       "types": {
         "question": "Hangi şablonlar var?",
-        "answer": "Hazır şablonlar: kira, iş, gizlilik (NDA) ve hizmet. Alanları doldurup belgeyi oluşturabilirsin. Uygun bir şablon yoksa ihtiyacını anlatarak başla: sistem uygun türü önerir, kabul edebilir ya da değiştirebilirsin. İki yol da aynı ücrete tabidir ve ikisinde de AI özellikleri açıktır."
+        "answer": "Hazır şablonlar: kira, iş, gizlilik (NDA) ve hizmet. Alanları doldurup belgeyi oluşturabilirsin. Yapay zekâ ile başlarsan amacını seçersin; sistem uygun türü önerir ve kısa sorularla ilerler. Taslağı oluşturmadan önce cevaplarını kontrol edip değiştirebilirsin. İki yol da aynı ücrete tabidir ve ikisinde de AI özellikleri açıktır."
       },
       "payment": {
         "question": "Ücret ne zaman alınır?",
@@ -251,6 +410,9 @@
       "terms": "Kullanım koşulları",
       "acceptableUse": "Kabul edilebilir kullanım",
       "refunds": "İade politikası"
+    },
+    "social": {
+      "instagram": "Instagram'da SözleşmeAI"
     },
     "rights": "Tüm hakları saklıdır.",
     "disclaimer": "Hukuki danışmanlık değildir."
@@ -1045,7 +1207,7 @@
       "items": {
         "rental": {
           "name": "Kira sözleşmesi",
-          "description": "Konut veya iş yeri kiralaması için taraflar, bedel, süre ve ödeme koşullarını içeren sözleşme.",
+          "description": "Konut ve çatılı iş yeri kiralaması için taraflar, bedel, süre ve ödeme koşullarını içeren sözleşme.",
           "fields": {
             "landlordName": {
               "label": "Kiraya veren ad soyad / unvan",
@@ -1088,7 +1250,8 @@
               "label": "Ödeme yöntemi",
               "options": {
                 "bank": "banka havalesi / EFT",
-                "cash": "elden ödeme"
+                "cash": "elden ödeme",
+                "ptt": "PTT aracılığıyla ödeme"
               }
             },
             "specialTerms": {
@@ -1153,7 +1316,7 @@
               "placeholder": "45"
             },
             "annualLeaveDays": {
-              "label": "Yıllık izin (gün)",
+              "label": "Yıllık toplam izin (gün, isteğe bağlı)",
               "placeholder": "14"
             },
             "specialTerms": {
@@ -1218,7 +1381,7 @@
         },
         "service": {
           "name": "Hizmet sözleşmesi",
-          "description": "Bir hizmetin kapsamını, bedelini, ödeme planını ve tarafların sorumluluğunu düzenler.",
+          "description": "Bağımsız hizmet sunumunun kapsamını, bedelini, ödeme planını ve tarafların sorumluluğunu düzenler.",
           "fields": {
             "providerName": {
               "label": "Hizmet veren ad soyad / unvan"
@@ -1270,7 +1433,7 @@
     "describe": {
       "tabs": {
         "template": "Hazır şablonla",
-        "describe": "Anlatarak"
+        "describe": "Yapay zekâ ile"
       },
       "intro": "İhtiyacını birkaç cümleyle anlat; eksik kalan bilgileri sorularla tamamlayalım.",
       "titleLabel": "Sözleşme adı",
@@ -1348,6 +1511,7 @@
         },
         "confirm": {
           "title": "PDF indirilsin mi?",
+          "charge": "Bu sözleşmenin ilk PDF'i ücretlidir; ödeme bir sonraki adımda alınır. Aynı sözleşmenin sonraki PDF'leri ücretsizdir.",
           "action": "Yine de indir",
           "cancel": "Vazgeç"
         }
@@ -1361,6 +1525,12 @@
         "disclaimer": "Bu kontrol hukuki görüş veya geçerlilik garantisi değildir.",
         "error": "Kontrol tamamlanamadı. Lütfen tekrar dene.",
         "limitReached": "Bu sözleşme için tutarlılık kontrolü hakkın doldu (sözleşme başına 5). Yeni bir sözleşmede tekrar kullanabilirsin.",
+        "fix": "AI ile onar",
+        "fixing": "Düzeltme hazırlanıyor…",
+        "fixError": "Düzeltme önerisi hazırlanamadı. Lütfen tekrar dene.",
+        "fixStale": "Taslak bu kontrolden sonra değişti. Önce tutarlılık kontrolünü yeniden çalıştır.",
+        "fixEmpty": "Bu bulgu için madde metninde önerilecek bir düzeltme bulunamadı; maddeyi elle gözden geçirebilirsin.",
+        "fixRecheck": "Düzeltme taslağa eklendi. Sonucu görmek için kontrolü yeniden çalıştır.",
         "findings": {
           "party_name_mismatch": "Taraf isimlerinde tutarsızlık",
           "date_inconsistency": "Tarih/süre uyuşmazlığı",
@@ -1430,7 +1600,15 @@
         "preparing": "Hazırlanıyor…",
         "error": "PDF hazırlanamadı. Lütfen tekrar dene.",
         "errorBusy": "Sunucu şu anda başka bir PDF üretiyor. Birkaç saniye sonra tekrar dene; ücret alınmadı.",
-        "errorPaymentUnavailable": "Şu anda ödeme alınamıyor, bu yüzden PDF indirilemiyor. Sözleşmen olduğu gibi duruyor; senden ücret alınmadı."
+        "errorPaymentUnavailable": "Şu anda ödeme alınamıyor, bu yüzden PDF indirilemiyor. Sözleşmen olduğu gibi duruyor; senden ücret alınmadı.",
+        "paymentPending": "Ödemen alındıysa PDF birkaç saniye içinde hazır olacak; birazdan \"PDF indir\"e yeniden bas.",
+        "verifyingPayment": "Ödemen doğrulanıyor…",
+        "price": "{price} ₺",
+        "priceNote": "KDV dahil. Bu sözleşmenin sonraki PDF'leri ücretsizdir.",
+        "consentLabel": "PDF belgesinin ödemeden hemen sonra oluşturulup teslim edilmesini onaylıyorum. Dijital içerik teslim edildiği için cayma hakkımı kaybedeceğimi biliyorum. <link>İade Politikası</link>",
+        "proceedToPayment": "Ödemeye geç",
+        "redirectNote": "Ödeme, Lemon Squeezy'nin güvenli ödeme sayfasında alınır; ardından bu ekrana dönersin.",
+        "opensInNewTab": "(yeni sekmede açılır)"
       }
     },
     "interview": {
@@ -1647,6 +1825,63 @@
     },
     "contact": {
       "subject": "İletişim formu: {name}"
+    }
+  },
+  "guided": {
+    "purposeQuestion": "Bu sözleşmeyle neyi düzenlemek istiyorsunuz?",
+    "purposeHint": "Amacınızı seçin; uygun sözleşmeyi birlikte hazırlayalım.",
+    "purposes": {
+      "service": "Bir hizmet vermek veya almak",
+      "rental": "Bir taşınmaz kiralamak",
+      "employment": "Bir çalışanı işe almak",
+      "nda": "Gizli bilgi paylaşmak",
+      "other": "Başka bir amaç"
+    },
+    "purposeDetails": "Neyi düzenlemek istiyorsunuz?",
+    "continue": "Devam et",
+    "back": "Geri",
+    "defer": "Bilmiyorum / Sonra tamamlayacağım",
+    "confirmType": "Size {type} uygun görünüyor.",
+    "confirm": "Evet, devam et",
+    "changePurpose": "Amacımı değiştir",
+    "changeType": "Sözleşme türü",
+    "summary": "Cevap özeti",
+    "emptySummary": "Cevaplarınız burada birikecek.",
+    "reviewTitle": "Bilgileri kontrol edin",
+    "reviewHint": "Cevapları ve başlığı düzenleyebilir, ardından taslağı oluşturabilirsiniz.",
+    "edit": "Düzenle",
+    "missing": "Henüz cevaplanmadı",
+    "required": "Zorunlu",
+    "title": "Sözleşme başlığı",
+    "saveTitle": "Başlığı kaydet",
+    "generate": "Taslağı oluştur",
+    "generating": "Taslak oluşturuluyor…",
+    "done": "Taslağınız hazır",
+    "open": "Düzenlemeye geç",
+    "yes": "Evet",
+    "no": "Hayır",
+    "select": "Seçin",
+    "question": "{label} bilgisi nedir?",
+    "currencyHint": "Tutarı ve para birimini belirtin.",
+    "currency": "Para birimi",
+    "requiredMissing": "Zorunlu eksikleri ve çelişkileri tamamlayın.",
+    "assumption": "Bu varsayımı onaylayın: {label} — {value}",
+    "confirmAssumption": "Onayla",
+    "clarify": "Hangi bilgi geçerli?",
+    "suggested": "Önerilen değer",
+    "example": "Örnek bilgi",
+    "saved": "Gönderdiğiniz cevaplar kaydedilir. Daha sonra devam edebilirsiniz.",
+    "demoNote": "Örnek verilerle çalışan demo. Gerçek sözleşmeniz uygulamada hazırlanır.",
+    "demoOther": "Bu demoda hizmet, kira, iş ve gizlilik örnekleri bulunur.",
+    "goToApp": "Kendi sözleşmeni oluştur",
+    "reset": "Yeniden başla",
+    "errors": {
+      "generic": "İşlem tamamlanamadı. Cevabınız korunuyor; tekrar deneyin.",
+      "stale": "Bu görüşme başka bir sekmede güncellendi. Güncel kaydı yükleyin.",
+      "limit": "Yapay zekâ işlem sınırına ulaşıldı. Mevcut cevapları düzenleyebilirsiniz.",
+      "invalid": "Geçerli bir cevap girin.",
+      "notReady": "Taslak için zorunlu bilgileri tamamlayın.",
+      "reload": "Güncel kaydı yükle"
     }
   }
 }
