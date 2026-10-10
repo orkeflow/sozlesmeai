@@ -21,8 +21,13 @@ export function HeroVideo() {
       if (inView.current && !document.hidden && autoplayAllowed.current) {
         void video.play().then(() => {
           if (disposed || !inView.current || document.hidden || !autoplayAllowed.current) video.pause();
-        }).catch(() => {
-          autoplayAllowed.current = false;
+        }).catch((error: unknown) => {
+          // Yalnızca tarayıcının otomatik oynatma reddi kalıcıdır. Yükleme sürerken
+          // ekrandan çıkılınca pause() bekleyen play()'i AbortError ile keser;
+          // onu ret saymak videoyu o sayfada bir daha başlatmıyordu.
+          if (error instanceof DOMException && error.name === "NotAllowedError") {
+            autoplayAllowed.current = false;
+          }
         });
       } else video.pause();
     };
