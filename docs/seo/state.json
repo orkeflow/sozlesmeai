@@ -5,7 +5,7 @@
   "openItems": [
     "2. parti (5 yeni rehber + 1 ticari sayfa) kodda hazir ama CANLIYA DAGITILMADI -- ana oturumda gate'ler (tsc/lint/check:i18n/check:templates/build/test:e2e) tekrar dogrulanip vercel deploy --prod + production check:seo + E2E_BASE_URL=https://sozlesmeai.com npm run test:e2e ile onaylanmali.",
     "contract-lawyer (/lawyer) ajaninin 2. parti rehber + ticari sayfa metinlerini (tr+en) denetlemesi bekleniyor. Kullanilan atiflar: yalnizca zaten verified satirlar (TBK m.12, HMK m.200, FSEK m.52) kullanildi; tasinmaz satis vaadi (TBK m.237 civari), deneme suresi (Is K. m.15) ve cezai sart (TBK m.179 vd.) icin BILEREK sayi verilmedi -- lawyer bu maddeleri statutes.md'ye ekleyip verified yapabilirse sayfalar sonradan atif kazanabilir, ama bu ajanin isi degildi.",
-    "Google Search Console ve Bing Webmaster dogrulamasi hala yapilmadi (GOOGLE_SITE_VERIFICATION / BING_SITE_VERIFICATION bos) -- 2. parti deploy sonrasi yeni 12 URL'nin gonderimi de bu ise bagli. Adimlar rapor sonunda yazili.",
+    "Google Search Console 2026-10-10'da dogrulandi (URL oneki, HTML etiketi, GOOGLE_SITE_VERIFICATION proje env'inde) ve sitemap.xml gonderildi. Bing Webmaster dogrulamasi hala yapilmadi (BING_SITE_VERIFICATION bos).",
     "Eski GoDaddy park sayfasinin indeksten temizlenmesi -- ayri oturuma birakildi",
     "docs/legal/state.json -> liveDefects: rental sablonunun deposit VE term maddesi (TBK m.342, TBK m.347/1) duzeltilene kadar depozito ve kira suresi/fesih konulari hicbir partide hedeflenmiyor",
     "'online sozlesme hazirlama' kelimesi SERP'te e-imza platformlariyla kirli (docs/seo/keywords.md C grubu) -- ticari sayfa bu kelimeyi ikincil olarak tasiyor, birincil degil; donusum dusuk kalirsa bu kelime SERP hedefinden cikarilabilir",
