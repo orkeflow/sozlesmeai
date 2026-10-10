@@ -17,7 +17,6 @@ import {
   uuidSchema,
   createContractVersionResultSchema,
   contractOperationQuotaResultSchema,
-  voidRpcResultSchema,
 } from "@/lib/db/schemas";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
@@ -35,6 +34,11 @@ export const maxDuration = 60;
 
 const MAX_MESSAGE_LENGTH = 4000;
 const MAX_TOOL_ITERATIONS = 4;
+/** Kaydedilen asistan metninin tavanı — contract_messages_content_length (20000) ile aynı. */
+const MAX_PERSISTED_ASSISTANT_LENGTH = 20000;
+/** Modele geri verilen geçmiş: en yeni mesajlardan geriye, bu iki sınırdan önce dolan. */
+const MAX_HISTORY_MESSAGES = 40;
+const MAX_HISTORY_CHARS = 60000;
 
 const turnRequestSchema = z.object({
   message: z.string().trim().min(1).max(MAX_MESSAGE_LENGTH),
@@ -123,11 +127,27 @@ export const POST = withApiErrors("contracts/turn", async function POST(
   }
   const { message } = parsedBody.data;
 
-  const { data: history } = await supabase
+  // Geçmiş SINIRLI: en yeni MAX_HISTORY_MESSAGES satır, toplamı MAX_HISTORY_CHARS'ı
+  // aşmadan. Satırlar istemciden de eklenebildiği için (contract_messages_insert)
+  // sınır yoksa her tur bağlam penceresine kadar şişebiliyordu — çağrı sayısı
+  // kotası maliyeti sınırlamıyordu.
+  const { data: recentHistory } = await supabase
     .from("contract_messages")
     .select("role, content")
     .eq("contract_id", contractId)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: false })
+    .limit(MAX_HISTORY_MESSAGES);
+  const history: { role: string; content: string }[] = [];
+  let historyChars = 0;
+  for (const row of recentHistory ?? []) {
+    historyChars += row.content.length;
+    if (historyChars > MAX_HISTORY_CHARS) break;
+    history.unshift(row);
+  }
+  // Pencere kesildiyse bir asistan mesajıyla başlamasın.
+  if (history.length < (recentHistory?.length ?? 0) || history.length === MAX_HISTORY_MESSAGES) {
+    while (history.length > 0 && history[0].role !== "user") history.shift();
+  }
 
   const { data: latestVersion } = await supabase
     .from("contract_versions")
@@ -146,14 +166,25 @@ export const POST = withApiErrors("contracts/turn", async function POST(
   /* Sözleşme başına tur sınırı (20260919120000). /interview, /draft, /review ve
      /suggest bu kapıdan geçiyordu; /turn geçmiyordu ve beş rotanın en pahalı
      şekline sahip olan oydu. Bakiye kapısı kalktığından beri (2026-09-26)
-     sağlayıcı harcamasının tek sınırı bu. Sayaç contract_operation_runs — aşağıdaki
-     'ai_turn' satırı o sayacın kendisi. */
+     sağlayıcı harcamasının tek sınırı bu.
+
+     AYIRMA sağlayıcı çağrısından ÖNCE ve atomik (reserve_contract_operation,
+     20261009120000): sayaç satırı burada yazılır. Eskiden kilitsiz bir sayım +
+     başarıdan sonra kayıttı; eşzamanlı istekler sınırı aşıyor, hata yolları hiç
+     sayılmıyordu. Başarısız tur da hakkı tüketir (token'lar yanmıştır).
+
+     Anahtar HER ZAMAN sunucuda üretilir. İstemcinin X-Idempotency-Key başlığı
+     eskiden buraya giriyordu; idempotency_key tablo genelinde unique olduğu için
+     sabit bir başlık her turdan sonraki sayaç satırını yutuyor, kota hiç
+     dolmuyordu (güvenlik denetimi 2026-10-09). */
+  const idemBase = crypto.randomUUID();
   const quotaResult = await dbRpc(
-    "contracts/turn:quota",
+    "contracts/turn:reserve",
     () =>
-      supabase.rpc("contract_operation_quota", {
+      supabase.rpc("reserve_contract_operation", {
         p_contract_id: contractId,
         p_operation: "ai_turn",
+        p_idempotency_key: `${idemBase}:ai_turn`,
       }),
     contractOperationQuotaResultSchema,
   );
@@ -193,12 +224,6 @@ export const POST = withApiErrors("contracts/turn", async function POST(
    * ve aynı şeyi yapıyor.
    */
   messages.push({ role: "user", content: message });
-  // Bu POST çağrısının kendi mantıksal kimliği — istemci ileride
-  // X-Idempotency-Key göndermeye başlarsa aynı retry aynı anahtarı taşır;
-  // göndermiyorsa (bugünkü durum) burada üretilir ve YALNIZCA bu çağrı
-  // için geçerlidir (gerçek ağ-seviyesi retry koruması istemci desteği
-  // gerektirir — bkz. plan notu).
-  const idemBase = request.headers.get("x-idempotency-key")?.slice(0, 128) || crypto.randomUUID();
 
   // Bu yol sonnet'te çalışır (provider/index.ts → TASK_MODELS.turn). Seçim
   // akış BAŞLAMADAN yapılır: yanlış yapılandırılmış bir env, ReadableStream
@@ -291,33 +316,15 @@ export const POST = withApiErrors("contracts/turn", async function POST(
           messages.push({ role: "tool_results", results: toolResults });
         }
 
-        const persistedText = [finalText, ...narrativeParts].filter(Boolean).join("\n\n") ||
-          "Tamamlandı.";
+        const persistedText = ([finalText, ...narrativeParts].filter(Boolean).join("\n\n") ||
+          "Tamamlandı.").slice(0, MAX_PERSISTED_ASSISTANT_LENGTH);
 
         await supabase
           .from("contract_messages")
           .insert({ contract_id: contractId, role: "assistant", content: persistedText });
 
-        /* Kota sayacının satırı — LLM BAŞARILI olduktan sonra, /interview ile
-           aynı sıra. contract_operation_quota'nın saydığı satırı yazıyor.
-           MUAFİYET UYGULANMAZ (lib/billing/billing-exempt.ts başlığındaki kural):
-           muaf hesabı buradan geçirmek sayacı körleştirir ve sınırı kaldırırdı. */
-        const runResult = await dbRpc(
-          "contracts/turn:record_contract_operation",
-          () =>
-            supabase.rpc("record_contract_operation", {
-              p_contract_id: contractId,
-              p_operation: "ai_turn",
-              p_idempotency_key: `${idemBase}:ai_turn`,
-            }),
-          voidRpcResultSchema,
-        );
-        /* Sayaç satırı yazılamazsa tur DÜŞÜRÜLMEZ: metin zaten üretildi ve
-           kullanıcıya akıtıldı, kaydedildi. recordLlmUsage ile aynı disiplin —
-           sayaç, ürettiği çıktıyı geri alamaz. Kaydı hata günlüğüne düşer. */
-        if (!runResult.ok) {
-          logAppError("contracts/turn: ai_turn run", `${runResult.code} (${runResult.reference})`);
-        }
+        // Kota sayacının satırı yukarıda, akış başlamadan ayrıldı (reserve).
+        // MUAFİYET UYGULANMAZ (lib/billing/billing-exempt.ts başlığındaki kural).
 
         emit({ type: "done" });
       } catch (error) {
@@ -396,7 +403,12 @@ async function executeTool(params: {
 
       // Birleştirilmiş TAM diziyi create_contract_version'a göndeririz,
       // kısmi diziyi değil — RPC her sürümü sıfırdan yazar.
-      const merged = upsertSections(currentSections, parsed.data.sections, "ai");
+      // Model bir bölümü "approved" işaretleyemez: AI çıktısı asla nihai değil.
+      const merged = upsertSections(
+        currentSections,
+        parsed.data.sections.map((s) => ({ ...s, status: "draft" as const })),
+        "ai",
+      );
 
       // Sayaç satırı + sürüm yazımı AYNI transaction'da (B6): biri olmadan
       // diğeri olmaz. version_no de RPC içinde kilitli hesaplanır (B5/yarış).

@@ -44,6 +44,17 @@ export const contractOperationQuotaResultSchema = z
  *  PostgREST gövdesi boş, supabase-js `null` döndürür. */
 export const voidRpcResultSchema = z.null().or(z.literal("")).or(z.undefined());
 
+/** `replace_contract_findings` (20261010120000) — yazılan bulgu satırları. */
+export const replaceContractFindingsResultSchema = z.array(
+  z.object({
+    id: z.number().int(),
+    code: z.string(),
+    severity: z.enum(["info", "warning", "error"]),
+    section_key: z.string().nullable(),
+    detail: z.string(),
+  }),
+);
+
 /** `record_pdf_consent` — yeni onay satırının kimliği. */
 export const recordPdfConsentResultSchema = z.uuid();
 

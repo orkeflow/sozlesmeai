@@ -7,6 +7,7 @@ import {
   MAX_SUGGESTIONS,
   SUGGEST_TOOL,
   buildFixSystemPrompt,
+  buildFixUserMessage,
   buildSuggestSystemPrompt,
   suggestionsInputSchema,
   type FixFinding,
@@ -17,7 +18,6 @@ import { routing } from "@/i18n/routing";
 import {
   uuidSchema,
   contractOperationQuotaResultSchema,
-  voidRpcResultSchema,
 } from "@/lib/db/schemas";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
@@ -49,8 +49,7 @@ const suggestRequestSchema = z.object({
  *     isimlendirme icat etmez (bkz. 20260912100000_template_contract_types).
  *   - İstek gövdesi locale taşır: öneri metni BELGEYE girecek, sözleşmenin
  *     dilinde olmak zorunda.
- *   - Sayaç satırından sonra başarısız olabilecek bir yazma adımı YOK
- *     (öneriler kalıcılaşmıyor).
+ *   - Öneriler kalıcılaşmıyor; sayaç satırı çağrıdan önce ayrılıyor.
  *
  * Öneriyi taslağa yazan yol burası değil: kullanıcı kartta "ekle" dediğinde
  * `applySuggestionAction` (src/actions/contracts.ts) çalışır.
@@ -156,13 +155,15 @@ export const POST = withApiErrors("contracts/suggest", async function POST(
     standardSectionKeys = contractType?.section_keys ?? [];
   }
 
-  /* Sözleşme başına çalıştırma sınırı — gerekçe için bkz. review/route.ts. */
+  /* Sözleşme başına çalıştırma sınırı — gerekçe için bkz. review/route.ts.
+     Atomik ayırma: sayaç satırı burada, sağlayıcı çağrısından ÖNCE yazılır. */
   const quotaResult = await dbRpc(
-    "contracts/suggest:quota",
+    "contracts/suggest:reserve",
     () =>
-      supabase.rpc("contract_operation_quota", {
+      supabase.rpc("reserve_contract_operation", {
         p_contract_id: contractId,
         p_operation: "ai_suggest",
+        p_idempotency_key: crypto.randomUUID(),
       }),
     contractOperationQuotaResultSchema,
   );
@@ -194,7 +195,12 @@ export const POST = withApiErrors("contracts/suggest", async function POST(
       // toolCalls[0] kontrolünden.
       maxTokens: 16000,
       messages: [
-        { role: "user", content: `Sözleşme bölümleri (JSON):\n${JSON.stringify(sections, null, 2)}` },
+        {
+          role: "user",
+          content: fixFinding
+            ? buildFixUserMessage(fixFinding, JSON.stringify(sections, null, 2))
+            : `Sözleşme bölümleri (JSON):\n${JSON.stringify(sections, null, 2)}`,
+        },
       ],
     });
 
@@ -226,19 +232,6 @@ export const POST = withApiErrors("contracts/suggest", async function POST(
     logAppError("contracts/suggest", error);
     return Response.json({ error: "generic" }, { status: 500 });
   }
-
-  // LLM BAŞARILI oldu — kota sayacının satırı yazılır (CLAUDE.md "Billing model").
-  const runResult = await dbRpc(
-    "contracts/suggest:record_contract_operation",
-    () =>
-      supabase.rpc("record_contract_operation", {
-        p_contract_id: contractId,
-        p_operation: "ai_suggest",
-        p_idempotency_key: crypto.randomUUID(),
-      }),
-    voidRpcResultSchema,
-  );
-  if (!runResult.ok) return dbResultToResponse(runResult);
 
   return Response.json({ suggestions });
 });

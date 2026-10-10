@@ -172,5 +172,98 @@ begin
     raise exception 'İDDİA BAŞARISIZ: authenticated profiles''ta full_name/locale güncelleyemiyor (% kolon)', v_count;
   end if;
 
+  -- 12) Rol kontrolü fail-closed (20261009120000). `current_workspace_role(...)
+  --     not in (...)` üye olmayan için NULL'dır ve plpgsql IF NULL'ı false sayar:
+  --     raise atlanır, kayıtlı her kullanıcı başkasının sözleşmesine yazar. Doğru
+  --     biçim `coalesce(... in (...), false) is not true`. Davranışsal karşılığı
+  --     dosyanın sonundaki 13. blok.
+  select count(*) into v_count
+  from pg_proc p
+  where p.pronamespace = 'public'::regnamespace
+    and p.prosrc ~* 'current_workspace_role\([^)]*\)\s+not\s+in';
+  if v_count > 0 then
+    raise exception 'İDDİA BAŞARISIZ: % public fonksiyonu rolü NULL''a açık "not in" ile denetliyor', v_count;
+  end if;
+
+  -- 14) contracts / workspaces kolon yetkileri (20261010120000). Politikalar
+  --     satırı süzer, kolonu değil: tablo düzeyi bir UPDATE grant'i geri
+  --     gelirse bir editor created_by/workspace_id/current_version_id, bir
+  --     workspace admin'i owner_id/is_personal yazabilir.
+  select count(*) into v_count
+  from (values ('contracts', 'id'), ('contracts', 'workspace_id'), ('contracts', 'created_by'),
+               ('contracts', 'current_version_id'), ('contracts', 'origin'), ('contracts', 'created_at'),
+               ('workspaces', 'id'), ('workspaces', 'owner_id'), ('workspaces', 'is_personal'),
+               ('workspaces', 'slug'), ('workspaces', 'created_at')) as c(tbl, col)
+  where has_column_privilege('authenticated', 'public.' || c.tbl, c.col, 'UPDATE');
+  if v_count > 0 then
+    raise exception 'İDDİA BAŞARISIZ: authenticated contracts/workspaces''ta % korumalı kolonu güncelleyebiliyor', v_count;
+  end if;
+
+  -- 15) contract_findings yalnızca replace_contract_findings ile yazılır
+  --     (20261010120000): /suggest "AI ile onar" bulgu metnini prompta taşıyor.
+  select count(*) into v_count
+  from unnest(array['INSERT', 'UPDATE', 'DELETE']) as p(priv)
+  where has_table_privilege('authenticated', 'public.contract_findings', p.priv);
+  if v_count > 0 then
+    raise exception 'İDDİA BAŞARISIZ: authenticated contract_findings''e doğrudan % yazma yetkisine sahip', v_count;
+  end if;
+
   raise notice 'Tüm güvenlik iddiaları geçti.';
 end $$;
+
+-- 13) DAVRANIŞSAL: üye olmayan bir kullanıcı ve (varsa) bir viewer, sözleşme
+--     yazan beş RPC'nin her birinde 42501 almalı. Kendi transaction'ında koşar
+--     ve ROLLBACK ile biter — hiçbir satır kalmaz. Sözleşme yoksa atlanır.
+begin;
+select set_config('assert.cid', coalesce((select id::text from public.contracts order by created_at desc limit 1), ''), true);
+select set_config('assert.viewer', coalesce((
+  select m.user_id::text from public.workspace_members m
+  join public.contracts c on c.workspace_id = m.workspace_id
+  where m.role = 'viewer' limit 1), ''), true);
+select set_config('assert.viewer_cid', coalesce((
+  select c.id::text from public.workspace_members m
+  join public.contracts c on c.workspace_id = m.workspace_id
+  where m.user_id::text = current_setting('assert.viewer') and m.role = 'viewer' limit 1), ''), true);
+set local role authenticated;
+do $$
+declare
+  v_probe record;
+  v_fn text;
+  v_state text;
+begin
+  for v_probe in
+    select 'yabancı' as who, gen_random_uuid()::text as uid, current_setting('assert.cid') as cid
+    union all
+    select 'viewer', current_setting('assert.viewer'), current_setting('assert.viewer_cid')
+  loop
+    continue when v_probe.uid = '' or v_probe.cid = '';
+    perform set_config('request.jwt.claims',
+      json_build_object('sub', v_probe.uid, 'role', 'authenticated')::text, true);
+    foreach v_fn in array array['create_contract_version', 'record_contract_operation',
+                                'reserve_contract_operation', 'record_pdf_consent', 'mark_pdf_delivered']
+    loop
+      v_state := 'ok';
+      begin
+        case v_fn
+          when 'create_contract_version' then
+            perform public.create_contract_version(v_probe.cid::uuid, '[]'::jsonb, 'manual', 'assert-' || gen_random_uuid());
+          when 'record_contract_operation' then
+            perform public.record_contract_operation(v_probe.cid::uuid, 'ai_turn', 'assert-' || gen_random_uuid());
+          when 'reserve_contract_operation' then
+            perform public.reserve_contract_operation(v_probe.cid::uuid, 'ai_turn', 'assert-' || gen_random_uuid());
+          when 'record_pdf_consent' then
+            perform public.record_pdf_consent(v_probe.cid::uuid, 'assert');
+          when 'mark_pdf_delivered' then
+            perform public.mark_pdf_delivered(v_probe.cid::uuid);
+        end case;
+      exception when others then
+        v_state := sqlstate;
+      end;
+      if v_state <> '42501' then
+        raise exception 'İDDİA BAŞARISIZ: % kullanıcı %(…) çağrısında 42501 yerine % aldı', v_probe.who, v_fn, v_state;
+      end if;
+    end loop;
+  end loop;
+  raise notice 'Davranışsal rol iddiası geçti.';
+end $$;
+rollback;

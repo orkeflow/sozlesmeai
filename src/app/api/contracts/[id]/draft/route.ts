@@ -51,17 +51,18 @@ const draftRequestSchema = z.object({
  *    olurdu: model eksik zorunlu alanla taslağa geçebilirdi. Tek istisna
  *    motorun kendi kararı: sorulacak bir şey kalmadıysa (`capped`) ya da tur
  *    kotası bittiyse eksikler yer tutucuyla yazılır — aşağıda gerekçesi.
- * 2. `draft_generate` sözleşme başına 1 (20260913190000). Sınır tam oturuyor
- *    çünkü `create_contract_version` `version_no = 1`i zaten `draft_generate`e
- *    eşliyor. Bu olmadan bir "yeniden üret" düğmesi sınırsız opus harcaması
- *    olurdu.
+ * 2. Taslak yalnızca HİÇ SÜRÜMÜ OLMAYAN sözleşmede üretilir (aksi 409), ve
+ *    `draft_generate` atomik olarak ayrılır — sözleşme başına 3 DENEME
+ *    (20261009120000; önceden 1 başarı). Eski kapı sayacın `version_no = 1`
+ *    eşlemesine dayanıyordu ve ilk sürümü elle yazılmış bir sözleşmede hiç
+ *    işlemiyordu. Bu olmadan bir "yeniden üret" düğmesi sınırsız opus
+ *    harcaması olurdu.
  * 3. `maxTokens: 16000` — 64000 DEĞİL. Opus'ta bu, çağrı başına sert bir
  *    çıktı maliyeti tavanı; 16k'ya sığmayan bir sözleşmeyi bu ürünün tek
  *    seferde üretmemesi gerekiyor.
  *
- * Sayaç satırı AYRI yazılmıyor: `create_contract_version` RPC'si
- * `record_contract_operation`ı kendi transaction'ı içinde çağırıyor, yani
- * "sayıldı ama sürüm yazılamadı" boşluğu yapısal olarak yok.
+ * Sayaç satırı opus çağrısından ÖNCE `reserve_contract_operation` ile yazılır;
+ * başarısız bir üretim de bir denemeyi tüketir.
  */
 export const POST = withApiErrors("contracts/draft", async function POST(
   request: Request,
@@ -121,6 +122,22 @@ export const POST = withApiErrors("contracts/draft", async function POST(
   if (!row) {
     return Response.json({ error: "not_found" }, { status: 404 });
   }
+
+  /* Taslak sözleşmenin İLK sürümüdür. Sürüm zaten varsa (taslak üretildi, elle
+     ya da şablonla yazıldı) bu rota bir şey üretmez: ekran zaten düzenleme
+     modunda. Bu kapı olmadan ilk sürümü elle yazılmış bir sözleşmede /draft
+     tekrar tekrar opus çağırabiliyordu (güvenlik denetimi 2026-10-09). */
+  const { count: versionCount, error: versionCountError } = await supabase
+    .from("contract_versions")
+    .select("id", { count: "exact", head: true })
+    .eq("contract_id", contractId);
+  if (versionCountError) {
+    return Response.json({ error: "generic" }, { status: 500 });
+  }
+  if ((versionCount ?? 0) > 0) {
+    return Response.json({ error: "stale_state" }, { status: 409 });
+  }
+
   const parsedState = interviewStateSchema.safeParse(row.state);
   if (!parsedState.success) {
     return Response.json({ error: "state_unreadable" }, { status: 409 });
@@ -142,7 +159,7 @@ export const POST = withApiErrors("contracts/draft", async function POST(
      "yine de taslağı oluşturabilirsin" diyordu ve bu kapı onu reddediyordu.
      Eksikler taslakta köşeli parantezli yer tutucu olur (PRD FR-04; taslak
      prompt'u eksik listesini ayrıca alıyor). Karar hâlâ SUNUCUDA ve motordan,
-     modelin görüşünden değil; opus çağrısı `draft_generate` = 1 ile sınırlı. */
+     modelin görüşünden değil; opus çağrısı `draft_generate` (3 deneme) ile sınırlı. */
   let draftable = readiness.requiredComplete || decideNextStep(code, state).kind === "capped";
   if (!draftable) {
     const turnQuota = await dbRpc(
@@ -167,12 +184,18 @@ export const POST = withApiErrors("contracts/draft", async function POST(
     );
   }
 
+  /* Atomik ayırma (20261009120000): draft_generate satırı opus çağrısından
+     ÖNCE yazılır, yani sınır (3) DENEMELERİ sayar — başarısız bir üretim
+     yeniden denenebilir, eşzamanlı istekler sınırı aşamaz. Aynı anahtar
+     create_contract_version'a geçer; oradaki kayıt bu satıra çarpıp no-op olur. */
+  const draftRunKey = crypto.randomUUID();
   const quotaResult = await dbRpc(
-    "contracts/draft:quota",
+    "contracts/draft:reserve",
     () =>
-      supabase.rpc("contract_operation_quota", {
+      supabase.rpc("reserve_contract_operation", {
         p_contract_id: contractId,
         p_operation: "draft_generate",
+        p_idempotency_key: draftRunKey,
       }),
     contractOperationQuotaResultSchema,
   );
@@ -260,7 +283,9 @@ export const POST = withApiErrors("contracts/draft", async function POST(
       }
       // `lastEditedBy` istemciden/modelden GELMEZ, sunucu "ai" damgalar —
       // design.md §8: AI çıktısı asla "nihai" gösterilmez.
-      sections = upsertSections([], parsed.data.sections, "ai");
+      // `status` da sunucuda "draft"a sabitlenir: sunucu şeması "approved"u kabul
+      // ediyor, model bir bölümü onaylı işaretleyememeli.
+      sections = upsertSections([], parsed.data.sections.map((s) => ({ ...s, status: "draft" as const })), "ai");
     } catch (error) {
       logAppError("contracts/draft", error);
       return draftFailure("generic");
@@ -271,9 +296,7 @@ export const POST = withApiErrors("contracts/draft", async function POST(
       return draftFailure("generic");
     }
 
-    // Sayaç satırı bu RPC'nin İÇİNDE, aynı transaction'da. `version_no = 1`
-    // olduğu için işlem `draft_generate`e eşleniyor — enum ya da RPC
-    // değişikliği gerekmiyor.
+    // Sayaç satırı yukarıda ayrıldı; aynı anahtar burada no-op olur.
     const versionResult = await dbRpc(
       "contracts/draft:create_contract_version",
       () =>
@@ -281,7 +304,7 @@ export const POST = withApiErrors("contracts/draft", async function POST(
           p_contract_id: contractId,
           p_sections: validSections.data,
           p_source: "ai_draft",
-          p_idempotency_key: crypto.randomUUID(),
+          p_idempotency_key: draftRunKey,
         }),
       createContractVersionResultSchema,
     );

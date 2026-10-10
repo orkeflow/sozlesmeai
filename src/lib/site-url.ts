@@ -43,11 +43,15 @@ export async function getBaseUrl() {
   const configured = configuredOrigin();
   if (configured) return configured;
 
+  // Üretimde Host başlığına güvenilmez: istemcinin yazdığı bir Host e-posta
+  // dönüş adreslerine girerdi. Env yoksa sabit köke düş (fail-closed).
+  if (process.env.NODE_ENV === "production") return FALLBACK_ORIGIN;
+
   const h = await headers();
   const host = h.get("host");
   if (!host) return "http://localhost:3000";
 
-  const proto = h.get("x-forwarded-proto") ?? (process.env.NODE_ENV === "production" ? "https" : "http");
+  const proto = h.get("x-forwarded-proto") ?? "http";
   return `${proto}://${host}`;
 }
 

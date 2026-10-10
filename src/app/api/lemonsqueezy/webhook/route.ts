@@ -120,9 +120,16 @@ export async function POST(request: Request) {
     }
     /* Tam iade: ödeme 'refunded' olur ve sözleşmenin ücretsiz sonraki PDF
        hakkı kapanır — yeni bir PDF yeni bir ödeme ister. Bilinmeyen bir
-       sipariş (bizim olmayan) false döner; o da 200. */
+       sipariş (bizim olmayan) false döner; o da 200.
+
+       Ödeme satırı henüz yoksa (ilk order_created 5xx aldı, tekrar denenecek)
+       RPC custom_data'daki sözleşme için 'refunded' bir iz bırakır: sonradan
+       gelen order_created unique ref'e çarpar ve iade edilmiş siparişe hak
+       açmaz (güvenlik denetimi 2026-10-09). */
+    const refundCustomData = lemonSqueezyCustomDataSchema.safeParse(event.customData);
     const { error } = await supabase.rpc("record_contract_refund", {
       p_transaction_id: paymentRef(event.order),
+      p_contract_id: refundCustomData.success ? refundCustomData.data.contract_id : undefined,
     });
     if (error) {
       logAppError("lemonsqueezy/webhook: record_contract_refund", {
@@ -136,6 +143,11 @@ export async function POST(request: Request) {
   }
 
   const { order } = event;
+  if (order.attributes.refunded === true) {
+    // Tekrar teslim edilen bir order_created, sipariş bu arada iade edildiyse hak açmaz.
+    console.info("[lemonsqueezy/webhook] sipariş iade edilmiş, hak açılmaz", { order_id: order.id });
+    return Response.json({ ok: true, ignored: "refunded" });
+  }
   if (order.attributes.status !== "paid") {
     // `pending` / `failed` hak açmaz. Ödeme sonradan tamamlanırsa Lemon Squeezy
     // `order_created`ı yeniden göndermez; bu durum log'dan izlenir.
@@ -150,11 +162,26 @@ export async function POST(request: Request) {
     return Response.json({ error: "unknown_contract" }, { status: 500 });
   }
 
+  /* Ödeme custom_data'ya değil, checkout rotasının yazdığı ONAY satırına
+     bağlanır: RPC onayın bu sözleşmeye VE bu kullanıcıya ait olmasını, başka
+     bir siparişe bağlanmamış olmasını şart koşar ('consent_mismatch' aksi
+     hâlde). Uymayan custom_data (ör. alıcının kendisinin eklediği) hak açmaz
+     (güvenlik denetimi 2026-10-09). Bu KALICI bir hata — yeniden deneme sonucu
+     değiştirmez — o yüzden 200 + hata günlüğü; para alındı ama hak açılmadı,
+     sipariş elle incelenir (sahip kararı 2026-10-10). */
   const { data: inserted, error } = await supabase.rpc("record_contract_payment", {
     p_contract_id: customData.data.contract_id,
     p_transaction_id: paymentRef(order),
     p_consent_id: customData.data.consent_id,
+    p_user_id: customData.data.user_id,
   });
+  if (error?.message.includes("consent_mismatch")) {
+    logAppError("lemonsqueezy/webhook: onay eşleşmedi, hak açılmadı", {
+      order_id: order.id,
+      contract_id: customData.data.contract_id,
+    });
+    return Response.json({ ok: true, ignored: "consent_mismatch" });
+  }
   if (error) {
     logAppError("lemonsqueezy/webhook: record_contract_payment", {
       code: error.code,
@@ -179,7 +206,10 @@ export async function POST(request: Request) {
  *
  * Alıcı, checkout'ta sunucunun yazdığı `user_id`nin profil e-postası — ödeme
  * formunda girilen e-posta değil: bildirim hesabın sahibine gider (makbuzu
- * Lemon Squeezy ayrıca gönderir).
+ * Lemon Squeezy ayrıca gönderir). `user_id` custom_data'dan okunur ama buraya
+ * yalnızca `record_contract_payment` onu onay satırının `user_id`siyle
+ * eşleştirdikten sonra gelinir (20261009120000) — sahte bir user_id e-postayı
+ * başkasına yönlendiremez.
  */
 async function sendPdfReadyEmail(
   supabase: ReturnType<typeof createAdminClient>,

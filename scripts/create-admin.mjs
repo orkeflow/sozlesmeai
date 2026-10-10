@@ -18,16 +18,20 @@
  * içeriyor ve `@/` alias'ı Node script'inde çözülmüyor. Bu yüzden düz `fetch`.
  *
  * Kullanım:
- *   npm run create:admin -- --email demo-admin@sozlesmeai.com --name "Demo Admin"
+ *   npm run create:admin -- --email <tahmin-edilemez-adres> --name "Ad Soyad"
  *
- * Argümanlar: --email (zorunlu), --name, --locale (tr|en), --password
- * (verilmezse üretilir), --out (kimlik bilgilerinin yazılacağı txt yolu).
+ * Argümanlar: --email (zorunlu), --name, --locale (tr), --password
+ * (verilmezse üretilir), --out (kimlik bilgilerinin yazılacağı txt yolu),
+ * --promote-existing (e-posta zaten kayıtlıysa zorunlu).
  *
- * İdempotent: ikinci çalıştırma kullanıcıyı yeniden oluşturmaz, parolasını
- * sıfırlar ve admin satırını olduğu gibi bırakır.
+ * E-posta zaten kayıtlıysa --promote-existing olmadan DURUR. Bayrakla: hesabın
+ * oluşturulma/doğrulama/son giriş bilgisi yazdırılır, e-postası hiç
+ * doğrulanmamışsa reddedilir, "evet" onayı istenir; parola sıfırlanır, admin
+ * satırı yazılır ve hesabın tüm önceki oturumları kapatılır.
  */
 import { randomInt } from "node:crypto";
 import { writeFileSync } from "node:fs";
+import { createInterface } from "node:readline/promises";
 
 try {
   process.loadEnvFile();
@@ -49,7 +53,7 @@ for (const [name, value] of [
 
 const args = parseArgs(process.argv.slice(2));
 const email = args.email;
-if (!email) fail("--email zorunlu. Örnek: --email demo-admin@sozlesmeai.com");
+if (!email) fail("--email zorunlu. Tahmin edilemez bir adres kullanın (ör. ad.soyad+rastgele@alan).");
 
 const fullName = args.name ?? "Demo Admin";
 const locale = args.locale ?? "tr";
@@ -84,8 +88,28 @@ let createdNow = false;
     if (!existing) {
       fail(`Kullanıcı oluşturulamadı (HTTP ${res.status}): ${describe(body)}`);
     }
+    /* Var olan bir hesabı terfi ettirmek AÇIK bir karar olmalı: e-posta
+       doğrulaması kapalıyken herkes tahmin edilebilir bir adresi önceden
+       kaydedip bu script çalıştığında kendi oturumuyla admin olabilirdi
+       (güvenlik denetimi 2026-10-09). */
+    if (args["promote-existing"] !== "true") {
+      fail(
+        `${email} zaten kayıtlı (${existing.id}). Bu hesabı admin yapmak için ` +
+          "--promote-existing ile yeniden çalıştırın; önce hesabı sizin açtığınızı doğrulayın.",
+      );
+    }
+    log(`= auth.users zaten var: ${existing.id}`);
+    log(`  oluşturulma       : ${existing.created_at ?? "-"}`);
+    log(`  e-posta doğrulama : ${existing.email_confirmed_at ?? "YOK"}`);
+    log(`  son giriş         : ${existing.last_sign_in_at ?? "-"}`);
+    if (!existing.email_confirmed_at) {
+      fail("Bu hesabın e-postası hiç doğrulanmamış; sahipliği kanıtlanmamış bir hesap admin yapılmaz.");
+    }
+    if ((await ask('Bu hesabı SİZ mi açtınız? Devam için "evet" yazın: ')).trim().toLowerCase() !== "evet") {
+      fail("İptal edildi.");
+    }
     userId = existing.id;
-    log(`= auth.users zaten var: ${userId} - parola sıfırlanıyor.`);
+    log("  parola sıfırlanıyor; giriş doğrulandıktan sonra tüm oturumları kapatılacak.");
     const upd = await call(`/auth/v1/admin/users/${userId}`, {
       method: "PUT",
       headers: serviceHeaders(),
@@ -143,6 +167,21 @@ let createdNow = false;
     fail(`Giriş doğrulanamadı (HTTP ${res.status}): ${describe(body)}`);
   }
   log("+ giriş doğrulandı (access_token alındı).");
+
+  /* Terfi edilen hesabın ÖNCEDEN açık oturumları (refresh token'ları) kapatılır:
+     hesabı başkası açtıysa elindeki oturum admin olmuş olmasın. Halihazırda
+     verilmiş access token'lar süreleri dolana kadar (JWT ömrü, ≤ 1 saat)
+     geçerli kalır — GoTrue bunları geri çağıramaz. */
+  if (!createdNow) {
+    const out = await call("/auth/v1/logout?scope=global", {
+      method: "POST",
+      headers: { apikey: ANON_KEY, Authorization: `Bearer ${body.access_token}` },
+    });
+    if (!out.res.ok) {
+      fail(`Oturumlar kapatılamadı (HTTP ${out.res.status}): ${describe(out.body)}`);
+    }
+    log("+ hesabın tüm oturumları kapatıldı (scope=global).");
+  }
 }
 
 /* 5) Çıktı. Service-role anahtarı hiçbir yere yazılmaz. */
@@ -245,6 +284,15 @@ async function findUserByEmail(target) {
     if (users.length < 200) return null;
   }
   return null;
+}
+
+async function ask(question) {
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    return await rl.question(question);
+  } finally {
+    rl.close();
+  }
 }
 
 function describe(body) {

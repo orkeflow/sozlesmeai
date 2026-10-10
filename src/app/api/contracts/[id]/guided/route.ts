@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { uuidSchema, contractOperationQuotaResultSchema } from "@/lib/db/schemas";
-import { withApiErrors, dbRpc, dbResultToResponse } from "@/lib/db/safe";
+import { uuidSchema } from "@/lib/db/schemas";
+import { withApiErrors } from "@/lib/db/safe";
 import { interviewStateSchema } from "@/lib/contracts/interview";
 import { applyGuidedOperation, guidedOperationSchema } from "@/lib/contracts/interview/guided";
 import { runInterviewTurn } from "@/lib/ai/interview-turn";
@@ -33,11 +33,11 @@ export const POST = withApiErrors("contracts/guided", async (request: Request, c
   if (parsed.data.status === "draft_ready") return Response.json({ error: "invalid_input" }, { status: 400 });
   if ((parsed.data.guided.draftLockUntil ?? 0) > Date.now()) return Response.json({ error: "stale_state" }, { status: 409 });
   // Structured edits share the draft's lock: never change facts while a saved draft exists.
-  const draftQuota = await dbRpc("contracts/guided:draft_quota", () => supabase.rpc("contract_operation_quota", {
-    p_contract_id: id.data, p_operation: "draft_generate",
-  }), contractOperationQuotaResultSchema);
-  if (!draftQuota.ok) return dbResultToResponse(draftQuota);
-  if (!draftQuota.data[0]?.allowed) return Response.json({ error: "invalid_input" }, { status: 409 });
+  // Checked on versions directly: draft_generate now counts attempts (limit 3), not saved drafts.
+  const { count: versionCount, error: versionError } = await supabase.from("contract_versions")
+    .select("id", { count: "exact", head: true }).eq("contract_id", id.data);
+  if (versionError) return Response.json({ error: "generic" }, { status: 500 });
+  if ((versionCount ?? 0) > 0) return Response.json({ error: "invalid_input" }, { status: 409 });
   if (operation.action === "purpose") {
     const result = await runInterviewTurn({ contractId: id.data, answer: operation.answer, revision, locale, resetPurpose: true });
     return result.ok ? Response.json({ state: result.data.state, revision: result.data.revision })

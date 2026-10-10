@@ -25,7 +25,7 @@ import {
   type JsonValue,
 } from "@/lib/contracts/interview";
 import { guidedFields, nextGuidedField } from "@/lib/contracts/interview/guided";
-import { contractOperationQuotaResultSchema, voidRpcResultSchema } from "@/lib/db/schemas";
+import { contractOperationQuotaResultSchema } from "@/lib/db/schemas";
 import { dbRpc } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
 import type { AppLocale } from "@/i18n/routing";
@@ -169,13 +169,17 @@ export async function runInterviewTurn({
 
   /* Sözleşme başına çalıştırma sınırı — gerekçe için bkz. review/route.ts.
      Buradaki sınır (14) MAX_INTERVIEW_QUESTIONS'tan (12) farklı ve olması
-     gerektiği gibi: defter TURLARI sayıyor, ürün sınırı SORULARI. */
+     gerektiği gibi: defter TURLARI sayıyor, ürün sınırı SORULARI.
+     Atomik ayırma (20261009120000): sayaç satırı sağlayıcı çağrısından ÖNCE
+     yazılır; aynı revizyonla gelen eşzamanlı turlar ve 409 kaybedenleri de
+     sayılır (token'ları yanmıştır). */
   const quotaResult = await dbRpc(
-    "contracts/interview:quota",
+    "contracts/interview:reserve",
     () =>
-      supabase.rpc("contract_operation_quota", {
+      supabase.rpc("reserve_contract_operation", {
         p_contract_id: contractId,
         p_operation: "interview_turn",
+        p_idempotency_key: crypto.randomUUID(),
       }),
     contractOperationQuotaResultSchema,
   );
@@ -212,7 +216,9 @@ export async function runInterviewTurn({
       // 8000 buna rağmen duran bir tavan.
       maxTokens: 8000,
       messages: [
-        ...state.transcript.map((t) =>
+        // Son MAX_TRANSCRIPT_REPLAY giriş: state istemciden de yazılabildiği için
+        // transcript sınırsız büyüyebilir; prompt büyümesin.
+        ...replayTranscript(state.transcript).map((t) =>
           t.role === "user"
             ? ({ role: "user" as const, content: t.text })
             : ({ role: "assistant" as const, text: t.text, toolCalls: [] }),
@@ -301,8 +307,8 @@ export async function runInterviewTurn({
     return { ok: false, error: "generic", status: 500 };
   }
   if (!updated) {
-    // Biz LLM'i beklerken başka bir tur yazmış. Token yandı, defter satırı
-    // aşağıda yine de yazılır.
+    // Biz LLM'i beklerken başka bir tur yazmış. Token yandı; defter satırı
+    // yukarıda, çağrıdan önce ayrıldı.
     return { ok: false, error: "stale_state", status: 409 };
   }
 
@@ -315,22 +321,6 @@ export async function runInterviewTurn({
       .eq("id", contractId);
     if (contractError) return { ok: false, error: "generic", status: 500 };
   }
-
-  // Sayaç satırı LLM BAŞARILI olduktan sonra. `/review`un tersine önce state
-  // yazılıyor, sonra sayaç: burada kalıcılaşan şey sayaç satırından daha
-  // değerli ve yazma adımının gerçekçi bir başarısızlık yolu yok (üyelik
-  // doğrulandı). Bunu `/review`a benzetmek için ters çevirmeyin.
-  const runResult = await dbRpc(
-    "contracts/interview:record_contract_operation",
-    () =>
-      supabase.rpc("record_contract_operation", {
-        p_contract_id: contractId,
-        p_operation: "interview_turn",
-        p_idempotency_key: crypto.randomUUID(),
-      }),
-    voidRpcResultSchema,
-  );
-  if (!runResult.ok) return dbFailure(runResult);
 
   return {
     ok: true,
@@ -368,6 +358,17 @@ export async function runInterviewTurn({
       maxQuestions: MAX_INTERVIEW_QUESTIONS,
     },
   };
+}
+
+/** Modele geri verilen transcript penceresi (12 soru × 2 rol için bol pay). */
+const MAX_TRANSCRIPT_REPLAY = 40;
+
+function replayTranscript(transcript: InterviewState["transcript"]): InterviewState["transcript"] {
+  if (transcript.length <= MAX_TRANSCRIPT_REPLAY) return transcript;
+  const tail = transcript.slice(-MAX_TRANSCRIPT_REPLAY);
+  // Kesilen pencere bir motor (asistan) satırıyla başlamasın.
+  while (tail.length > 0 && tail[0].role !== "user") tail.shift();
+  return tail;
 }
 
 /**

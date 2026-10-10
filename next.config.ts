@@ -50,6 +50,26 @@ const nextConfig: NextConfig = {
    * olanlar burada TEKRAR EDİLMİYOR — iki kaynağın ayrışma riski olurdu.
    */
   serverExternalPackages: ["@sparticuz/chromium"],
+
+  /**
+   * Temel güvenlik başlıkları (güvenlik denetimi 2026-10-09). Çerçeveleme
+   * kapalı (tıklama tuzağı); MIME tahmini kapalı; başka sitelere yalnızca
+   * origin gider — /s/[token] yolundaki paylaşım token'ı Referer'la sızmasın.
+   * CSP BİLEREK yok: Next'in satır içi script'leri yüzünden ayrıca, önce
+   * report-only olarak ele alınacak.
+   */
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
+  },
 };
 
 export default withNextIntl(nextConfig);

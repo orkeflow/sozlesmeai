@@ -63,7 +63,7 @@ export type ParsedLemonSqueezyEvent =
   | { kind: "invalid" }
   | { kind: "ignored"; eventName: string }
   | { kind: "order_created"; order: LemonSqueezyOrder; customData: unknown; testMode: boolean }
-  | { kind: "order_refunded"; order: LemonSqueezyOrder; testMode: boolean };
+  | { kind: "order_refunded"; order: LemonSqueezyOrder; customData: unknown; testMode: boolean };
 
 /**
  * `eventName` başlıktan (`X-Event-Name`) değil gövdeden (`meta.event_name`)
@@ -86,7 +86,7 @@ export function parseLemonSqueezyEvent(rawBody: string): ParsedLemonSqueezyEvent
     if (!order.success) return { kind: "invalid" };
     return meta.event_name === "order_created"
       ? { kind: "order_created", order: order.data, customData: meta.custom_data, testMode }
-      : { kind: "order_refunded", order: order.data, testMode };
+      : { kind: "order_refunded", order: order.data, customData: meta.custom_data, testMode };
   }
   return { kind: "ignored", eventName: meta.event_name };
 }

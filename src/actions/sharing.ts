@@ -1,6 +1,6 @@
 "use server";
 
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 // Locale'den bağımsız bir kontrol-akışı yardımcısı olduğu için `next/navigation`
 // doğrudan kullanılıyor; @/i18n/navigation kuralı yalnızca Link/redirect/router
@@ -103,16 +103,22 @@ export async function revokeShareAction(
     return { error: "unauthorized" };
   }
 
-  const { error } = await supabase
+  // Bağlantı BU sözleşmeye ait olmalı: rol yukarıda bu sözleşmenin
+  // workspace'i için doğrulandı, başka bir sözleşmenin paylaşım kimliği
+  // buradan iptal edilmesin.
+  const { data: revoked, error } = await supabase
     .from("contract_shares")
     .update({ revoked_at: new Date().toISOString() })
-    .eq("id", parsedShareId.data);
+    .eq("id", parsedShareId.data)
+    .eq("contract_id", parsedContractId.data)
+    .select("id");
 
   if (error) {
     logAppError("sharing: revokeShareAction", error.code, error.message);
     revalidatePath(`/contracts/${parsedContractId.data}`);
     return { error: "generic" };
   }
+  if (!revoked?.length) return { error: "not_found" };
   revalidatePath(`/contracts/${parsedContractId.data}`);
   return {};
 }
@@ -188,9 +194,11 @@ export async function sendShareEmailAction(input: {
     .maybeSingle();
   if (!profile?.email) return { error: "generic" };
 
+  // Anahtar alıcının özeti: kullanıcı başına sınırın yanında alıcı başına ve
+  // platform geneli tavan da RPC'de (20261010120000). Ham adres saklanmaz.
   const { data: allowed, error: quotaError } = await supabase.rpc("claim_email_send", {
     p_kind: "share",
-    p_key: "",
+    p_key: createHash("sha256").update(to.toLowerCase()).digest("hex"),
   });
   if (quotaError) {
     logAppError("sharing: claim_email_send", quotaError.code, quotaError.message);
