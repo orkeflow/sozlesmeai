@@ -53,6 +53,23 @@ export default async function proxy(request: NextRequest) {
   // İngilizce sürüm 2026-10-02'de kaldırıldı: eski /en adresleri (arama
   // sonuçları, paylaşılmış bağlantılar) aynı yolun Türkçesine kalıcı gider.
   const { pathname } = request.nextUrl;
+  // Rotaların hepsi küçük harf, ama `/tr/ABOUT` 200 dönüyordu (canonical doğru
+  // olsa da aynı sayfanın ikinci adresi). Kalıcı olarak küçük harfe — paylaşım
+  // sayfası HARİÇ: `/s/[token]`ta token'ın kendisi yetkidir ve büyük/küçük
+  // harfe duyarlıdır. `/api` ve dosyalar matcher dışında, `/auth/` yukarıda döndü.
+  if (pathname !== pathname.toLowerCase() && !/^\/[^/]+\/s\//i.test(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.toLowerCase();
+    return NextResponse.redirect(url, 308);
+  }
+  // Tek dil var: kök adresin gideceği yer değişmez. next-intl'in locale
+  // algılaması 307 (geçici) verir; arama motoru kökü aday canonical olarak
+  // tutmasın diye burada kalıcı (308) yönlendiriliyor (SEO denetimi 2026-10-11).
+  if (pathname === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${routing.defaultLocale}`;
+    return NextResponse.redirect(url, 308);
+  }
   if (pathname === "/en" || pathname.startsWith("/en/")) {
     const url = request.nextUrl.clone();
     url.pathname = `/${routing.defaultLocale}${pathname.slice(3)}`;

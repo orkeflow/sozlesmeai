@@ -5,11 +5,9 @@
       "metaTitle": "Türkçe sözleşme hazırlık rehberleri",
       "description": "Kira, iş, bağımsız hizmet ve gizlilik sözleşmeleri için bilgilerini hazırla. SözleşmeAI şablon alanlarını, örnekleri ve taslak oluşturma adımlarını incele."
     },
-    "breadcrumbLabel": "Sayfa yolu",
     "publisher": "Yayıncı: {name}",
     "published": "Yayın:",
     "updated": "Güncelleme:",
-    "dateLabel": "9 Ekim 2026",
     "checklistTitle": "Başlamadan önce hazırla",
     "fieldsTitle": "Hazır şablonda hangi bilgiler istenir?",
     "fieldsNote": "Bu liste SözleşmeAI'nin aktif şablon alanlarından gelir. Zorunlu ve isteğe bağlı işaretleri ürünün formunu anlatır; bir belgenin geçerlilik şartlarını belirlemez. Yapay zekâ ile hazırlama yolunda sorular ihtiyacına göre değişebilir.",
@@ -85,7 +83,7 @@
       },
       "service": {
         "title": "Bağımsız hizmet sözleşmesinde kapsam ve ödeme nasıl açıklanır?",
-        "metaTitle": "Bağımsız hizmet sözleşmesi hazırlama rehberi",
+        "metaTitle": "Freelance hizmet sözleşmesi hazırlama rehberi",
         "summary": "Freelancer veya bağımsız hizmet taslağı için kapsam, teslimler, bedel ve ödeme planını netleştir. SözleşmeAI şablon alanlarını ve hazırlık örneklerini incele.",
         "intro": "SözleşmeAI'nin hizmet şablonu, bağımsız hizmet sağlayıcı ile müşteri arasındaki işin kapsamını ve ödeme bilgilerini toplar. Bir ilişkiyi yalnızca freelancer diye adlandırmak niteliğini belirlemez; iş sözleşmesi gerekip gerekmediği ayrıca değerlendirilmelidir.",
         "checklist": {
@@ -128,10 +126,11 @@
     }
   },
   "meta": {
-    "title": "Kira, iş, NDA, hizmet şablonları — belge editörü · SözleşmeAI",
+    "title": "Sözleşme hazırla: kira, iş, NDA, hizmet şablonları · SözleşmeAI",
     "description": "SözleşmeAI ile Türkçe sözleşme taslağı hazırla. Kira, iş, bağımsız hizmet ve gizlilik şablonlarıyla başla; bilgilerini kontrol et, düzenle ve PDF indir."
   },
   "nav": {
+    "breadcrumbLabel": "Sayfa yolu",
     "skipToContent": "İçeriğe geç",
     "brand": "SözleşmeAI",
     "product": "Ürün",
@@ -365,7 +364,7 @@
       },
       "preparation": {
         "question": "Sözleşme hazırlamaya başlamak için hangi bilgiler gerekir?",
-        "answer": "Önce neyi düzenlemek istediğini belirt. Ardından taraf bilgilerini, sözleşmenin konusunu, tarihleri ve varsa bedel, ödeme veya teslim koşullarını hazırla. Gereken alanlar seçtiğin türe göre değişir; dört şablonun alanlarını hazırlık rehberlerinde görebilirsin."
+        "answer": "Önce neyi düzenlemek istediğini belirt. Ardından taraf bilgilerini, sözleşmenin konusunu, tarihleri ve varsa bedel, ödeme veya teslim koşullarını hazırla. Gereken alanlar seçtiğin türe göre değişir; dört şablonun alanlarını <link>hazırlık rehberlerinde</link> görebilirsin."
       },
       "process": {
         "question": "Taslak oluşturmadan önce cevaplarımı değiştirebilir miyim?",
@@ -404,6 +403,7 @@
       "how": "Nasıl çalışır",
       "pricing": "Fiyatlandırma",
       "faq": "SSS",
+      "guides": "Rehberler",
       "about": "Hakkımızda",
       "contact": "İletişim",
       "privacy": "Gizlilik",

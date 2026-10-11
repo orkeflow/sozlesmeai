@@ -4,6 +4,14 @@ The rules live in `CLAUDE.md` → "Brand". This file holds the detail behind the
 before touching `logo-mark.tsx`, `brand-lockup.tsx`, `auth-shell.tsx`, or anything under
 `src/app/{icon.svg,favicon.ico,apple-icon.png}`.
 
+## The apple icon is also the search logo
+
+`src/app/apple-icon.png` (180 × 180, mark on a dark square) is the `Organization.logo` in
+`src/components/seo/structured-data.tsx` since 2026-10-11. The raster lockup was used there
+before, but it is white on transparent and Google shows the logo on white — only the red
+"AI" would remain. Regenerating the icons changes the search logo too; keep it ≥ 112 px
+and readable on white.
+
 ## Vector vs. raster — two call sites, two treatments
 
 - The mark is vectorized into `src/components/brand/logo-mark.tsx`; `brand-lockup.tsx`

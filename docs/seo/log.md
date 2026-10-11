@@ -2,6 +2,105 @@
 
 En yeni en üstte.
 
+## 2026-10-11 — site yapısı ve iç bağlantı denetimi, DEPLOY EDİLMEDİ
+
+Bağlantılar bileşen kodundan sayıldı, canlı HTML taramasıyla doğrulandı (12
+dizine giren sayfa). Yetim sayfa yok; her sayfa ana sayfadan ≤ 2 tık.
+
+Bulgular ve yapılanlar (sahip onayladı):
+
+- **Footer'ın "Nasıl çalışır / Fiyatlandırma / SSS" bağlantıları 11 sayfada
+  ölüydü**: düz `#pricing` her sayfada basılıyordu → `/tr/about#pricing`.
+  Artık `Link href="/#…"`.
+- **Rehber dizini yalnızca 5 sayfadan bağlantı alıyordu** (ana sayfa + 4
+  rehber). Footer'a "Rehberler" eklendi → 11 (kendisi hariç hepsi). Tek tek
+  rehberler 5'te kaldı (ana sayfa, dizin, 3 kardeş).
+- Ana sayfa SSS'sindeki "hazırlık rehberlerinde" `/guides`a bağlandı
+  (`t.rich`); `FAQPage` aynı cevabı `t.markup` ile düz metin okuyor.
+- **Görünür kırıntı yolu**: rehber sayfasında son basamak eksikti, `/guides`ta
+  hiç yoktu. `src/components/seo/breadcrumbs.tsx` görünür yolu ve
+  `BreadcrumbList`i aynı props'tan basıyor; etiket `nav.breadcrumbLabel`.
+  Hakkımızda/iletişim/yasal sayfalarda yalnızca şema (2 basamak) — bilinçli.
+- **Büyük harfli yollar 200 dönüyordu** (`/tr/ABOUT`, canonical doğruydu).
+  `src/proxy.ts` küçük harfe 308 veriyor; `/[locale]/s/` (token büyük/küçük
+  harfe duyarlı) hariç.
+
+Bilerek değiştirilmedi: İngilizce slug'lar (`/about`, `/terms`…) ve `/tr`
+öneki — taşıma maliyeti etkisinden büyük; fiyat/SSS ana sayfa çapası olarak
+kalıyor (ayrı fiyat sayfası fiyat rakamını çoğaltırdı).
+
+Kapılar: `check:i18n`, `tsc`, `eslint`, `build`, `test:e2e` 57/57 yeşil;
+`next start` üzerinde tarama + yönlendirmeler doğrulandı.
+
+## 2026-10-11 — JSON-LD denetimi ve tamamlama, DEPLOY EDİLMEDİ
+
+Kural değişmedi: ekranda olmayan değer şemaya yazılmaz.
+
+Hatalar (düzeltildi):
+
+- **`Organization.logo` beyaz wordmark'tı** (`public/brand/sozlesmeai-logo.png`,
+  şeffaf zeminde beyaz). Google logoyu beyaz zeminde gösterir → yalnızca
+  kırmızı "AI" kalırdı. Artık `/apple-icon.png` (180×180, koyu kare zemin).
+  `docs/brand-assets.md`'ye not düşüldü.
+- **Rehberlerde görünen tarih elle yazılmıştı** (`productGuides.dateLabel`,
+  yayın ve güncelleme için aynı anahtar), şema ise `GUIDE_*_AT` sabitlerinden
+  okuyordu. Ekran artık aynı sabitlerden `getFormatter().dateTime` ile basıyor;
+  anahtar silindi.
+
+Eklenenler: `Organization.contactPoint` (destek e-postası, `/contact`ta
+görünüyor); Offer'a `url` (`#pricing`), `description` (kartın tagline'ı),
+`priceSpecification.valueAddedTaxIncluded: true` (kartta "KDV dahil");
+`/guides` → `CollectionPage` + `ItemList` (ekrandaki 4 rehber, aynı kaynak);
+`/about` → `AboutPage`, `/contact` → `ContactPage` (`WebPageStructuredData`).
+
+Bilerek eklenmedi: `VideoObject` (zorunlu `uploadDate` sayfada yok), `HowTo`
+(Google kaldırdı), `aggregateRating`/`Review` (sitede yok — `SoftwareApplication`
+bu yüzden zengin sonuç almaz), `SearchAction`, ücretsiz ikinci `Offer`,
+`Person`/`founder`.
+
+Kapılar: `check:i18n`, `tsc`, `eslint`, `build`, `test:e2e` 57/57 yeşil.
+Yerel `check:seo`'daki 35 sorunun hepsi derlemeye gömülü
+`NEXT_PUBLIC_SITE_URL=localhost:3000` kaynaklı host uyuşmazlığı; JSON-LD
+ayrıştırma/@type hatası yok. Deploy sonrası Rich Results Test'te
+`/tr`, `/tr/guides`, bir rehber ve `/tr/contact` denenecek.
+
+## 2026-10-11 — canlı denetim (www/https/yönlendirme) + üç küçük düzeltme, DEPLOY EDİLMEDİ
+
+Canlıda ölçüldü (`curl`/`openssl`): http→https 308 (apex+www), TLS geçerli
+(Let's Encrypt, 2026-12-21'e kadar, apex ve www ayrı sertifika), HSTS var,
+sitemap'teki 12 adres 200 ve canonical kendisi, eski rehber/blog/ticari
+adresler 404, `/tr/login`/`/tr/signup` `noindex`.
+
+Bulgular ve yapılanlar:
+
+- **`/` → `/tr` 307 idi** (next-intl locale algılaması). `src/proxy.ts`te
+  `/en` dalının yanına kalıcı (308) kök yönlendirmesi eklendi.
+- **Ana sayfa `<title>`'ında "sözleşme" kelimesi yoktu** ("Kira, iş, NDA,
+  hizmet şablonları — belge editörü"). Sahibin onayıyla `meta.title` →
+  "Sözleşme hazırla: kira, iş, NDA, hizmet şablonları · SözleşmeAI" (63 krk).
+- Hizmet rehberinin `metaTitle`ı "Freelance hizmet sözleşmesi hazırlama
+  rehberi" oldu (sahibin hedef araması "freelance hizmet sözleşmesi"). H1 ve
+  slug değişmedi.
+- Rehber `Article` JSON-LD'sine `author` (Organization) eklendi.
+
+Sahibe kalan (kodla yapılamaz):
+
+- **`www.sozlesmeai.com` apex'e yönlenmiyor**, 200 dönüyor (canonical apex'i
+  gösterdiği için kopya değil). Vercel → Domains → www → "Redirect to
+  sozlesmeai.com" (308).
+- GSC'ye DNS TXT ile **Alan adı mülkü**; Bing Webmaster (GSC'den içe aktar,
+  `BING_SITE_VERIFICATION`); GSC'de "Sayfalar" raporu + `/tr` ve dört rehber
+  için URL Denetimi. WebSearch `site:` sorgusunda site görünmedi — WebSearch
+  Google değil, indeks durumu GSC'den okunmalı.
+
+Ölçülemeyen / açık: PageSpeed API kotası doluydu (ana sayfa ≈960 KB JS
+açılmış, 6 font preload — Lighthouse ile ölçülmeden değiştirilmedi);
+`(site)` sayfaları `cache-control: private, no-store` ile her istekte
+render ediliyor (`/tr` statik), kök nedeni araştırılmadı.
+
+Kapılar: `check:i18n`, `tsc`, `eslint`, `build`, `test:e2e` 57/57 yeşil;
+`next start` üzerinde `/` → 308 `/tr` ve iki yeni `<title>` doğrulandı.
+
 ## 2026-09-28 — rehber 2. parti (5 sayfa) + ticari niyet sayfası, yerelde yeşil, DEPLOY EDİLMEDİ
 
 **Önce bayat durum düzeltildi.** `docs/seo/state.json` hâlâ "1. parti deploy

@@ -51,8 +51,23 @@ export async function SiteStructuredData({ locale }: { locale: string }) {
           "@id": ORGANIZATION_ID,
           name: tNav("brand"),
           url: origin,
-          logo: `${origin}/brand/sozlesmeai-logo.png`,
-          ...(email ? { email } : {}),
+          // `public/brand/sozlesmeai-logo.png` DEĞİL: o şeffaf zeminde BEYAZ
+          // wordmark, Google logoyu beyaz zeminde gösterir ve geriye yalnızca
+          // kırmızı "AI" kalırdı. Apple ikonu koyu kare zeminde amblem
+          // (180 × 180, Google'ın 112 px alt sınırının üstünde).
+          logo: `${origin}/apple-icon.png`,
+          ...(email
+            ? {
+                email,
+                // Adres `/contact`ta destek kanalı olarak görünüyor.
+                contactPoint: {
+                  "@type": "ContactPoint",
+                  contactType: "customer support",
+                  email,
+                  url: localeUrl(locale, "/contact"),
+                },
+              }
+            : {}),
           // Footer'daki ikonlarla aynı liste — ekranda olmayan hesap iddia edilmez.
           sameAs: SOCIAL_PROFILES.map((profile) => profile.href),
         },
@@ -95,9 +110,18 @@ export async function LandingStructuredData({ locale }: { locale: string }) {
           offers: {
             "@type": "Offer",
             name: tPricing("name"),
+            description: tPricing("tagline"),
+            url: `${localeUrl(locale, "")}#pricing`,
             price: PRICE_PDF_TRY.toFixed(2),
             priceCurrency: "TRY",
             category: "OneTimePayment",
+            // Kartın "KDV dahil" satırı (`pricing.tier.tagline`).
+            priceSpecification: {
+              "@type": "UnitPriceSpecification",
+              price: PRICE_PDF_TRY.toFixed(2),
+              priceCurrency: "TRY",
+              valueAddedTaxIncluded: true,
+            },
           },
         },
         {
@@ -110,10 +134,64 @@ export async function LandingStructuredData({ locale }: { locale: string }) {
           mainEntity: FAQ_ITEMS.map((key) => ({
             "@type": "Question",
             name: tFaq(`items.${key}.question`),
-            acceptedAnswer: { "@type": "Answer", text: tFaq(`items.${key}.answer`) },
+            // `t.markup` + etiketi içeriğine indirgemek: ekrandaki `<link>`
+            // şemada düz metin olur, cümle aynı kalır.
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: tFaq.markup(`items.${key}.answer`, { link: (chunks) => chunks }),
+            },
           })),
         },
       ]}
+    />
+  );
+}
+
+/**
+ * Sayfanın türü (Hakkımızda / İletişim / rehber dizini). `name` sayfanın
+ * görünür `<h1>`i; `items` verilirse ekrandaki liste `ItemList` olarak basılır
+ * — sıra ve başlıklar ekrandakiyle aynı kaynaktan gelmeli.
+ */
+export function WebPageStructuredData({
+  locale,
+  type,
+  path,
+  name,
+  items,
+}: {
+  locale: string;
+  type: "AboutPage" | "ContactPage" | "CollectionPage";
+  path: Exclude<IndexableRoute, "">;
+  name: string;
+  items?: { name: string; path: Exclude<IndexableRoute, ""> }[];
+}) {
+  const url = localeUrl(locale, path);
+
+  return (
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": type,
+        "@id": `${url}#webpage`,
+        url,
+        name,
+        inLanguage: locale,
+        isPartOf: { "@id": `${siteOrigin()}/#website` },
+        about: { "@id": ORGANIZATION_ID },
+        ...(items
+          ? {
+              mainEntity: {
+                "@type": "ItemList",
+                itemListElement: items.map((item, index) => ({
+                  "@type": "ListItem",
+                  position: index + 1,
+                  name: item.name,
+                  url: localeUrl(locale, item.path),
+                })),
+              },
+            }
+          : {}),
+      }}
     />
   );
 }

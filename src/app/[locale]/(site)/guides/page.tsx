@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { Container } from "@/components/landing/container";
-import { BreadcrumbStructuredData, SiteStructuredData } from "@/components/seo/structured-data";
+import { Breadcrumbs } from "@/components/seo/breadcrumbs";
+import { SiteStructuredData, WebPageStructuredData } from "@/components/seo/structured-data";
 import { Link } from "@/i18n/navigation";
 import { localeAlternates } from "@/lib/seo/alternates";
 import { getActiveProductGuides } from "@/lib/seo/product-guides";
@@ -21,9 +22,16 @@ export default async function GuidesPage({ params }: PageProps<"/[locale]/guides
   return (
     <>
       <SiteStructuredData locale={locale} />
-      <BreadcrumbStructuredData locale={locale} path="/guides" label={t("index.title")} />
+      <WebPageStructuredData
+        locale={locale}
+        type="CollectionPage"
+        path="/guides"
+        name={t("index.title")}
+        items={getActiveProductGuides().map((guide) => ({ name: t(`items.${guide.id}.title`), path: guide.path }))}
+      />
       <Container className="py-14 sm:py-20">
-        <h1 className="max-w-3xl font-heading text-4xl font-bold tracking-tight text-ink-950 sm:text-5xl">{t("index.title")}</h1>
+        <Breadcrumbs locale={locale} path="/guides" label={t("index.title")} />
+        <h1 className="mt-8 max-w-3xl font-heading text-4xl font-bold tracking-tight text-ink-950 sm:text-5xl">{t("index.title")}</h1>
         <p className="mt-6 max-w-2xl text-body leading-relaxed text-stone-600">{t("index.description")}</p>
         <ul className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2">
           {getActiveProductGuides().map((guide) => (

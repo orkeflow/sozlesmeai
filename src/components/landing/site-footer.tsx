@@ -11,15 +11,24 @@ const SOCIAL_ICONS: Record<SocialProfileKey, typeof InstagramIcon> = {
 };
 
 const COLUMNS = [
-  { title: "productTitle", links: ["how", "pricing", "faq"] },
+  { title: "productTitle", links: ["how", "pricing", "faq", "guides"] },
   { title: "companyTitle", links: ["about", "contact"] },
   { title: "legalTitle", links: ["privacy", "terms", "acceptableUse", "refunds"] },
 ] as const;
 
+/*
+  Landing bölümleri `/#…` olarak, yani her sayfadan ana sayfaya gider. Düz
+  `#pricing` yalnızca landing'de çalışıyordu; footer her sayfada basıldığı
+  için `/about`ta `/tr/about#pricing` gibi hiçbir yere gitmeyen bir bağlantı
+  oluyordu (site yapısı denetimi 2026-10-11). Header aynı ayrımı `NavLink`le
+  yapıyor; footer'da sayfayı bilmeye gerek yok — `Link` landing'de de aynı
+  sayfadaki bölüme kayar.
+*/
 const HREFS: Record<string, string> = {
-  how: "#how-it-works",
-  pricing: "#pricing",
-  faq: "#faq",
+  how: "/#how-it-works",
+  pricing: "/#pricing",
+  faq: "/#faq",
+  guides: "/guides",
   about: "/about",
   contact: "/contact",
   privacy: "/privacy",
@@ -31,18 +40,13 @@ const HREFS: Record<string, string> = {
   refunds: "/refunds",
 };
 
-/** `#...` sayfa içi çapa, geri kalanı locale önekli gerçek route. */
-function isAnchor(href: string) {
-  return href.startsWith("#");
-}
-
 /**
  * Footer design.md'de ayrıca tanımlanmadı; landing'i ink-950 ile açıp
  * ink-950 ile kapatmak için aynı koyu marka yüzeyi kullanıldı.
  *
- * Kurumsal ve yasal bağlantıların tamamı artık gerçek sayfalara gidiyor
- * (`/about`, `/contact`, `/privacy`, `/terms`, `/refunds`); sayfa içi çapa olarak kalanlar
- * yalnızca landing'in kendi bölümleri. Yeni bir bağlantı eklerken kural şu:
+ * Bağlantıların tamamı locale önekli `Link`: gerçek sayfalar (`/about`,
+ * `/contact`, `/guides`, yasal sayfalar) ve landing bölümleri (`/#…`).
+ * Yeni bir bağlantı eklerken kural şu:
  * arkasında sayfa yoksa `HREFS`e çapa yazılmaz, bağlantı hiç eklenmez.
  */
 export function SiteFooter() {
@@ -104,15 +108,9 @@ export function SiteFooter() {
 
                   return (
                     <li key={link}>
-                      {isAnchor(href) ? (
-                        <a href={href} className={className}>
-                          {t(`links.${link}`)}
-                        </a>
-                      ) : (
-                        <Link href={href} className={className}>
-                          {t(`links.${link}`)}
-                        </Link>
-                      )}
+                      <Link href={href} className={className}>
+                        {t(`links.${link}`)}
+                      </Link>
                     </li>
                   );
                 })}

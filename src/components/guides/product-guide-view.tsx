@@ -1,8 +1,9 @@
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 
 import { Container } from "@/components/landing/container";
 import { JsonLd } from "@/components/seo/json-ld";
-import { BreadcrumbStructuredData, SiteStructuredData } from "@/components/seo/structured-data";
+import { Breadcrumbs } from "@/components/seo/breadcrumbs";
+import { SiteStructuredData } from "@/components/seo/structured-data";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
@@ -17,11 +18,16 @@ const EXAMPLES = ["scope", "conditions"] as const;
 const STEPS = ["purpose", "parties", "conditions", "review"] as const;
 
 export async function ProductGuideView({ locale, guide }: { locale: string; guide: ProductGuide }) {
-  const [t, tTemplates, tNav] = await Promise.all([
+  const [t, tTemplates, tNav, format] = await Promise.all([
     getTranslations({ locale, namespace: "productGuides" }),
     getTranslations({ locale, namespace: "dashboard.templates" }),
     getTranslations({ locale, namespace: "nav" }),
+    getFormatter({ locale }),
   ]);
+  // Ekrandaki tarih, `Article.datePublished`/`dateModified` ile aynı sabitten:
+  // elle yazılmış bir tarih sabit değişince şemadan ayrılırdı. UTC, çünkü
+  // "2026-10-09" UTC gece yarısı olarak ayrıştırılıyor.
+  const formatDate = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "long", timeZone: "UTC" });
   const template = getTemplate(guide.templateId)!;
   const url = localeUrl(locale, guide.path);
   const title = t(`items.${guide.id}.title`);
@@ -37,12 +43,12 @@ export async function ProductGuideView({ locale, guide }: { locale: string; guid
   return (
     <>
       <SiteStructuredData locale={locale} />
-      <BreadcrumbStructuredData locale={locale} path={guide.path} label={title} parent={{ path: "/guides", label: t("index.title") }} />
       <JsonLd data={[
         {
           "@context": "https://schema.org", "@type": "Article", "@id": `${url}#article`,
           headline: title, description: summary, articleBody, url, inLanguage: locale,
           datePublished: GUIDE_PUBLISHED_AT, dateModified: GUIDE_MODIFIED_AT,
+          author: { "@id": `${siteOrigin()}/#organization` },
           publisher: { "@id": `${siteOrigin()}/#organization` },
           mainEntityOfPage: { "@type": "WebPage", "@id": url },
           about: { "@id": `${siteOrigin()}/#software` },
@@ -54,19 +60,15 @@ export async function ProductGuideView({ locale, guide }: { locale: string; guid
         },
       ]} />
       <Container className="py-12 sm:py-20">
-        <nav aria-label={t("breadcrumbLabel")} className="flex flex-wrap gap-2 text-helper text-stone-600">
-          <Link href="/" className="underline underline-offset-4">{tNav("brand")}</Link>
-          <span aria-hidden="true">/</span>
-          <Link href="/guides" className="underline underline-offset-4">{t("index.title")}</Link>
-        </nav>
+        <Breadcrumbs locale={locale} path={guide.path} label={title} parent={{ path: "/guides", label: t("index.title") }} />
         <article className="mt-8 max-w-3xl">
           <header>
             <h1 className="font-heading text-4xl font-bold leading-tight tracking-tight text-ink-950 sm:text-5xl">{title}</h1>
             <p className="mt-6 text-lg leading-relaxed text-stone-800">{summary}</p>
             <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-helper text-stone-600">
               <span>{t("publisher", { name: tNav("brand") })}</span>
-              <span>{t("published")} <time dateTime={GUIDE_PUBLISHED_AT}>{t("dateLabel")}</time></span>
-              <span>{t("updated")} <time dateTime={GUIDE_MODIFIED_AT}>{t("dateLabel")}</time></span>
+              <span>{t("published")} <time dateTime={GUIDE_PUBLISHED_AT}>{formatDate(GUIDE_PUBLISHED_AT)}</time></span>
+              <span>{t("updated")} <time dateTime={GUIDE_MODIFIED_AT}>{formatDate(GUIDE_MODIFIED_AT)}</time></span>
             </p>
             <p className="mt-6 text-body leading-relaxed text-stone-600">{t(`items.${guide.id}.intro`)}</p>
           </header>
