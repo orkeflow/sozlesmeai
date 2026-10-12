@@ -2,6 +2,27 @@
 
 En yeni en üstte.
 
+## 2026-10-12 — 2026-10-11'in üç kaydı canlıya çıktı, canlıda yeşil
+
+`feat/footer-instagram` `main`'e birleştirildi (`3987870`) ve `vercel deploy --prod`
+ile yayınlandı (`dpl_G99bW8oq5gQC1BgTs7tnGYrWU9w5`). Öncesinde dalda build, lint,
+`check:i18n`, `check:templates` ve `test:e2e` (57/57) yeşildi. Aşağıdaki üç
+"DEPLOY EDİLMEDİ" kaydı bu deploy'la yayına girdi. Canlıda: `check:seo` OK
+(sitemap 12 adres, hepsi 200), `E2E_BASE_URL=https://sozlesmeai.com npm run
+test:e2e` 57/57, `/` → `/tr` 308, rehber sayfasında `BreadcrumbList` ve
+Organization logosu `apple-icon.png` yayında.
+
+**www yönlendirmesi kapandı (sahip, Vercel paneli).** İlk denemede yön tersti:
+apex 307 ile www'ye gidiyordu (canonical döngüsü + Lemon Squeezy webhook'u
+yönlendirmeyi takip etmez); geri alındı. Ölçülen son durum: `sozlesmeai.com/tr`
+200; `www.sozlesmeai.com/*` **308** ile aynı yolun www'siz adresine.
+`sozlesmeai.vercel.app` bilerek Production'da kalıyor (canonical çözüyor).
+
+**Search Console alan adı mülkü (`sozlesmeai.com`) doğrulandı** (GoDaddy otomatik
+akışı, TXT `EJ38…`). Site haritası orada da görünüyor: Başarılı, 12 sayfa, canlı
+`sitemap.xml`'deki 12 adresle aynı. URL öneki mülkü (`https://sozlesmeai.com/`)
+ve onun TXT'si (`sN29…`) kalıyor. Açık kalan: Bing Webmaster.
+
 ## 2026-10-11 — site yapısı ve iç bağlantı denetimi, DEPLOY EDİLMEDİ
 
 Bağlantılar bileşen kodundan sayıldı, canlı HTML taramasıyla doğrulandı (12
