@@ -60,6 +60,8 @@ const store = await get(`/stores/${storeId}`);
 const storeAttrs = store.data.attributes;
 console.log(`Mağaza  : ${storeAttrs.name}  para birimi=${storeAttrs.currency}`);
 if (storeAttrs.currency !== "TRY") problems.push(`mağaza para birimi ${storeAttrs.currency}, TRY olmalı`);
+// Ödeme sayfası bu alan adında açılır (API'nin döndüğü checkout adresleri).
+console.log(`Alan adı: ${storeAttrs.url}`);
 
 const variant = await get(`/variants/${variantId}?include=product`);
 const v = variant.data.attributes;
