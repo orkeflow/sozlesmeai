@@ -21,7 +21,11 @@ yönlendirmeyi takip etmez); geri alındı. Ölçülen son durum: `sozlesmeai.co
 **Search Console alan adı mülkü (`sozlesmeai.com`) doğrulandı** (GoDaddy otomatik
 akışı, TXT `EJ38…`). Site haritası orada da görünüyor: Başarılı, 12 sayfa, canlı
 `sitemap.xml`'deki 12 adresle aynı. URL öneki mülkü (`https://sozlesmeai.com/`)
-ve onun TXT'si (`sN29…`) kalıyor. Açık kalan: Bing Webmaster.
+ve onun TXT'si (`sN29…`) kalıyor.
+
+**Bing Webmaster kuruldu** (sahip, "Import from Google Search Console" ile; doğrulama
+ve site haritası GSC'den geldi, DNS'e dokunulmadı). `robots.txt` bingbot'u
+engellemiyor, `Sitemap:` satırı var; bingbot UA ile `/tr` 200.
 
 ## 2026-10-11 — site yapısı ve iç bağlantı denetimi, DEPLOY EDİLMEDİ
 
