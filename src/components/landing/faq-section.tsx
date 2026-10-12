@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 
 import { Container } from "@/components/landing/container";
+import { Link } from "@/i18n/navigation";
 import { SectionHeading } from "@/components/landing/section-heading";
 
 /**
@@ -45,9 +46,20 @@ export function FaqSection() {
                   aria-hidden="true"
                 />
               </summary>
-              {/* `data-disclosure`: açılışta kısa bir yerleşme (globals.css). */}
+              {/*
+                `data-disclosure`: açılışta kısa bir yerleşme (globals.css).
+                Cevaplar `t.rich`: `<link>` rehber dizinine gider (bugün yalnızca
+                `preparation` taşıyor). `FAQPage` şeması aynı cevabı `t.markup`
+                ile etiketsiz düz metin olarak okur.
+              */}
               <p data-disclosure className="mt-3 max-w-2xl text-stone-600">
-                {t(`items.${key}.answer`)}
+                {t.rich(`items.${key}.answer`, {
+                  link: (chunks) => (
+                    <Link href="/guides" className="font-medium text-ink-950 underline underline-offset-2 hover:text-brand-red-700">
+                      {chunks}
+                    </Link>
+                  ),
+                })}
               </p>
             </details>
           ))}

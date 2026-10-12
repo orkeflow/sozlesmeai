@@ -26,7 +26,7 @@ const NAV_ITEMS = [
  * route olmalı — bu yüzden `@/i18n/navigation`ın `Link`i devreye giriyor,
  * `next/link` dil önekini düşürürdü.
  *
- * Aynı ayrım footer'da `isAnchor()` olarak zaten var; burada `NAV_ITEMS` iki
+ * Footer bu ayrımı yapmıyor, her sayfada `/#…` veriyor; burada `NAV_ITEMS` iki
  * kez (masaüstü ve mobil çekmece) dönüldüğü için ayrı bir bileşene çıkarıldı.
  */
 function NavLink({

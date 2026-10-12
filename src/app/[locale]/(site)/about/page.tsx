@@ -5,6 +5,7 @@ import { localeAlternates } from "@/lib/seo/alternates";
 import {
   BreadcrumbStructuredData,
   SiteStructuredData,
+  WebPageStructuredData,
 } from "@/components/seo/structured-data";
 
 import { AboutView } from "@/components/about/about-view";
@@ -37,6 +38,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
     <>
       <SiteStructuredData locale={locale} />
       <BreadcrumbStructuredData locale={locale} path="/about" label={t("title")} />
+      <WebPageStructuredData locale={locale} type="AboutPage" path="/about" name={t("title")} />
       <AboutView />
     </>
   );

@@ -47,10 +47,22 @@ Overview / sesli asistanda cevap olarak seçilmek (`FAQPage` + net soru–cevap)
 
 ## Kapsam dışı
 
-- **Google Search Console / Bing Webmaster kurulumu ve eski GoDaddy park
-  sayfasının indeksten temizlenmesi** — ayrı bir oturuma bırakıldı (2026-09-23).
-  Doğrulama anahtarları için env: `GOOGLE_SITE_VERIFICATION`,
+- **Bing Webmaster kurulumu ve eski GoDaddy park sayfasının indeksten
+  temizlenmesi** — ayrı bir oturuma bırakıldı (2026-09-23). Bing için env:
   `BING_SITE_VERIFICATION` (kök layout'ta okunuyor, boşsa etiket basılmaz).
+
+## Google Search Console (2026-10-10'dan beri doğrulanmış)
+
+- Mülk: **URL öneki `https://sozlesmeai.com/`**, sahibin Google hesabında.
+  Yöntem: **HTML etiketi** — `GOOGLE_SITE_VERIFICATION` Vercel'de `sozlesmeai`
+  **projesinin** Production env'inde; `src/app/[locale]/layout.tsx`
+  `metadata.verification.google` olarak basıyor. Etiketi kaldırmak doğrulamayı
+  düşürür.
+- ⚠️ Değişken **proje düzeyinde** olmalı. Takım düzeyindeki "Shared" env bir
+  projeye bağlanmadıkça hiçbir projeye ulaşmaz — ilk denemede bu yüzden etiket
+  basılmadı. Env değişikliği yalnızca yeni deploy'da (Redeploy) devreye girer.
+- Kontrol: `curl -s https://sozlesmeai.com/tr | grep google-site-verification`.
+- `sitemap.xml` 2026-10-10'da gönderildi (12 adres).
 - **Rehber/blog içerik bölümü** — 2026-09-27/28'de açıldı, **2026-10-01'de
   sahibin kararıyla tamamen kaldırıldı** (sitede hukuki bilgi veren içerik
   kalmayacak). `keywords.md` B ve C grupları bu yüzden hedefsiz; geri açılmaz.
@@ -74,4 +86,4 @@ Added 2026-09-23, when the live site was measured and found to have **no search 
 - **`npm run check:seo` is the gate**, shaped like the others: plain Node, GET only, no app, no DB, no credit. It mirrors `INDEXABLE_ROUTES` and the robots rules **by hand**, for the same reason `check-pdf.mjs` mirrors the Chromium flags. Two of its checks are the point of the file: **canonical host** (catches a wrong `NEXT_PUBLIC_SITE_URL` in production, the single setting that silently voids all of this) and **noindex on `/s/`**.
 - The agent is `.claude/agents/seo-geo-aeo.md` (`/seo`), notebook `docs/seo/`. Hard limits are in the agent file: no legal-guarantee wording, no targeting **dilekçe** or **e-imza** (both cancelled, not deferred — and "yapay zeka ile dilekçe" is a *common* competitor term, which is why the ban is explicit), no price figures, no edits to the factual claims on `/terms`, `/privacy`, `/about`.
 - **Guides, blog and `/yapay-zeka-ile-sozlesme-hazirlama` were removed on 2026-10-01** (owner's decision: no page on the site gives legal information; the product is positioned as a template-based, AI-assisted document editor, and on the landing "hukuk" appears only in the single footer line "Hukuki danışmanlık değildir."). Pages, components, messages, specs, the `blog-post` skill and `check:blog` are deleted, not noindexed. Do not reintroduce them. The history below is kept for context only. ~~Guides (`/[locale]/guides/[slug]`, 2026-09-27; second batch 2026-09-28) are where the long-tail keywords live.~~ Ten question-shaped guides, each with 2–3 `related` links from `keywords.md` group B, spec in `src/components/guides/guides.ts` (the `legal/documents.ts` pattern, full message paths), text under `guides.*` in both message files, `GUIDE_SLUGS` feeding `INDEXABLE_ROUTES` so sitemap, hreflang and `check:seo` pick new guides up by themselves; `Article` + per-page `FAQPage` read from the same messages. **They make legal claims, so a guide edit is a `/lawyer` read**: every cited article is `verified` in `docs/legal/statutes.md` (2026-09-27, via Lexpera — mevzuat.gov.tr was unreachable, re-check there). **`/yapay-zeka-ile-sozlesme-hazirlama`** (2026-09-28) is the one commercial-intent page (keywords.md group C): a static route in `STATIC_ROUTES`, template list from `getActiveTemplates()`, its own `FAQPage` from `AI_DRAFTING_FAQ_ITEMS`, no price, no competitor names. **A daily cloud routine** (`trig_01Gj4BC2R7QaigeMw7UjmuNb`, 07:00 TR) runs this agent and may only open a `seo/daily-*` PR — never push to main or deploy; a guide draft in that PR needs a `/lawyer` read before merge. Deposit and lease-term/termination guides are deliberately absent until the `rental` deposit and term clauses (see Open items) is fixed — a correct guide would contradict the product's own template.
-- **Still open:** Search Console / Bing verification (env slots exist and stay empty, so no tag is emitted — and without it nothing measures whether the guides rank), the stale GoDaddy parking-page entry in the index. Measured 2026-09-23: the `kira sözleşmesi örneği` SERP is ten law-firm blogs giving away Word files, so the head terms are the wrong axis for a paid product.
+- **Still open:** Bing verification (Google Search Console was verified 2026-10-10 — see "Google Search Console" above), the stale GoDaddy parking-page entry in the index. Measured 2026-09-23: the `kira sözleşmesi örneği` SERP is ten law-firm blogs giving away Word files, so the head terms are the wrong axis for a paid product.

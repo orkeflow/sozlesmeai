@@ -5,6 +5,7 @@ import { localeAlternates } from "@/lib/seo/alternates";
 import {
   BreadcrumbStructuredData,
   SiteStructuredData,
+  WebPageStructuredData,
 } from "@/components/seo/structured-data";
 
 import { ContactView } from "@/components/contact/contact-view";
@@ -37,6 +38,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
     <>
       <SiteStructuredData locale={locale} />
       <BreadcrumbStructuredData locale={locale} path="/contact" label={t("title")} />
+      <WebPageStructuredData locale={locale} type="ContactPage" path="/contact" name={t("title")} />
       <ContactView />
     </>
   );
