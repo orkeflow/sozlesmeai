@@ -42,7 +42,8 @@ import { PdfRenderError, type PdfProvider, type PdfRenderRequest, type PdfRender
  * `fonts.ts`). Ama `buildContractFooterTemplate()` Puppeteer tarafından
  * sayfanın DIŞINDA render ediliyor ve gömülü `@fontsource` yüzlerini ALMIYOR —
  * host'un `sans-serif`ine düşüyor. Lambda imajında hiç font yüzü yok,
- * dolayısıyla altbilgideki "SözleşmeAI" kutucuklara dönerdi.
+ * dolayısıyla altbilgi metni (bugün yalnızca "1 / 3" sayfa numarası)
+ * kutucuklara dönerdi.
  *
  * `@sparticuz/chromium` bunu kendi içinde kapatıyor: `bin/fonts.tar.br` ile
  * OPEN SANS geliyor ve Open Sans Latin Extended-A'yı, yani `ş ğ ı İ ö ü ç`yi
