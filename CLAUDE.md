@@ -199,7 +199,7 @@ messages/tr.json                     # ALL visible text
 - No legal-guarantee or "error-free contract" wording.
 - Finish a screen → walk **design.md §12** QA list.
 - **Dark surfaces are NOT dark mode:** `ink-950`/`ink-900` brand surfaces use plain utilities, never `dark:`. **Don't delete** `@custom-variant dark (&:is(.dark *))` in `globals.css`. `stone` palette is cleared on purpose.
-- **Brand:** `SözleşmeAI` via `nav.brand`. Hardcoded copies: `src/lib/ai/prompts.ts`, `buildContractFooterTemplate()`, `src/lib/email/layout.ts`, `supabase/templates/*.html` — a rename touches all plus `legal.entity.tradeName` and the artwork. Browser icons are generated (`export:icons`), never hand-edited; no `icons` metadata field. Read `docs/brand-assets.md` first.
+- **Brand:** `SözleşmeAI` via `nav.brand`. Hardcoded copies: `src/lib/ai/prompts.ts`, `src/lib/email/layout.ts`, `supabase/templates/*.html` — a rename touches all plus `legal.entity.tradeName` and the artwork. Browser icons are generated (`export:icons`), never hand-edited; no `icons` metadata field. Read `docs/brand-assets.md` first.
 
 ## Billing model
 - No subscription, no credits, no balance (removed 2026-09-30, `20260930120000_remove_credits_paddle_payments.sql`). Drafting, editing, previewing and every AI operation are free; **a contract's first PDF is paid (299 ₺ TRY, VAT included; was $6.49 until 2026-10-02)** through Lemon Squeezy (code wired 2026-10-09; until the four `LEMONSQUEEZY_*` env vars are set the payment step says payment is unavailable); later PDFs of an already-paid contract stay free.

@@ -258,8 +258,7 @@ ${signatureColumn(partyTwo)}
 /** page.pdf({ footerTemplate }) — Puppeteer'ın kendi sayfa numarası sınıfları. */
 export function buildContractFooterTemplate(): string {
   return `
-    <div style="width: 100%; font-size: 8px; color: #888; padding: 0 16mm; display: flex; justify-content: space-between; font-family: sans-serif;">
-      <span>SözleşmeAI</span>
+    <div style="width: 100%; font-size: 8px; color: #888; padding: 0 16mm; display: flex; justify-content: flex-end; font-family: sans-serif;">
       <span><span class="pageNumber"></span> / <span class="totalPages"></span></span>
     </div>`;
 }

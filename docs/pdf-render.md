@@ -40,7 +40,7 @@ load-bearing. Read it before editing anything under `src/lib/pdf/provider/`,
   `--no-sandbox` permanently.
 - **The footer font problem is solved by the package, not by the network.**
   `@sparticuz/chromium` ships Open Sans in `bin/fonts.tar.br`, covering Latin Extended-A
-  (`ş ğ ı İ ö ü ç`), so the footer wordmark renders even though it is drawn outside the
+  (`ş ğ ı İ ö ü ç`), so the footer text (today only the page number) renders even though it is drawn outside the
   page and inherits none of the embedded faces. A runtime font download was rejected: a
   third-party CDN in the request path would fail a paid PDF on a network blip. The
   `chromium.font(url)` API **does not exist in 152**; extra faces would go in

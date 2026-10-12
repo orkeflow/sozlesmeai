@@ -180,7 +180,6 @@ function ContractDocument({
   watermark?: boolean;
 }) {
   const t = useTranslations("dashboard.contractScreen");
-  const brand = useTranslations("nav")("brand");
   const locale = useLocale();
 
   const blocks = React.useMemo(() => buildDocumentBlocks(sections), [sections]);
@@ -449,10 +448,9 @@ function ContractDocument({
               ))}
             </div>
             <footer
-              className="contract-page-footer absolute inset-x-0 bottom-0 z-10 flex items-center justify-between text-helper text-stone-400"
+              className="contract-page-footer absolute inset-x-0 bottom-0 z-10 flex items-center justify-end text-helper text-stone-400"
               style={{ paddingLeft: A4.padX, paddingRight: A4.padX, paddingBottom: 24 }}
             >
-              <span>{brand}</span>
               <span data-numeric>
                 {t("preview.pageOf", { page: pageIndex + 1, total: visiblePages.length })}
               </span>
