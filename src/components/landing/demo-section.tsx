@@ -28,7 +28,8 @@ export function DemoSection() {
   const locale = useLocale() as AppLocale;
 
   return (
-    <section id="demo" className="bg-paper-100 py-20 sm:py-28">
+    // `scroll-mt-16`: rehberler buraya `#demo` ile iner; sabit başlık 64 px.
+    <section id="demo" className="scroll-mt-16 bg-paper-100 py-20 sm:py-28">
       <Container>
         <SectionHeading title={t("title")} description={t("description")} />
         <p className="mt-4 max-w-2xl text-helper leading-relaxed text-stone-600">{t("note")}</p>

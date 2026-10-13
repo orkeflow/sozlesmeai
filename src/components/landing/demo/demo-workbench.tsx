@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
 import { FileText, MessageSquare } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -46,13 +47,43 @@ const MODES = [
 
 type Mode = (typeof MODES)[number]["id"];
 
+/** Şablon kimliğinin biçimi; varlığı panelde doğrulanır. */
+const PRESET_ID = /^[a-z_]{1,32}$/;
+
+/**
+ * `?demo=<şablon>` (rehberlerdeki "Örnek demoyu dene", product-guide-view.tsx)
+ * demoyu o şablonla açar. Ayrı bileşen ve `Suspense` içinde: statik landing'de
+ * `useSearchParams` en yakın Suspense'e kadar istemcide çizilir, Suspense'siz
+ * build kırılır. Böylece sekme listesi sunucuda çizilmeye devam eder.
+ * Kimlik registry'ye burada bakılarak doğrulanmaz — registry landing'in ilk
+ * yüküne girerdi; bilinmeyen kimlikte panel ilk şablonu açar.
+ */
+function DemoPresetFromUrl({ onPreset }: { onPreset: (templateId: string) => void }) {
+  const preset = useSearchParams().get("demo");
+
+  React.useEffect(() => {
+    if (preset && PRESET_ID.test(preset)) onPreset(preset);
+  }, [preset, onPreset]);
+
+  return null;
+}
+
 export function DemoWorkbench({ locale }: { locale: AppLocale }) {
   const t = useTranslations("demo");
   // Soru akışı varsayılan; hazır şablonlar diğer sekmede erişilebilir.
   const [mode, setMode] = React.useState<Mode>("ai");
+  const [presetTemplateId, setPresetTemplateId] = React.useState<string | null>(null);
+
+  const applyPreset = React.useCallback((templateId: string) => {
+    setPresetTemplateId(templateId);
+    setMode("template");
+  }, []);
 
   return (
     <div className="overflow-hidden rounded-[var(--radius)] border border-stone-200 bg-paper-50">
+      <React.Suspense fallback={null}>
+        <DemoPresetFromUrl onPreset={applyPreset} />
+      </React.Suspense>
       <div role="tablist" aria-label={t("title")} className="flex border-b border-stone-200">
         {MODES.map(({ id, Icon }) => {
           const active = mode === id;
@@ -87,7 +118,7 @@ export function DemoWorkbench({ locale }: { locale: AppLocale }) {
         className="min-h-0"
       >
         {mode === "template" ? (
-          <DemoTemplatePanel locale={locale} />
+          <DemoTemplatePanel locale={locale} initialTemplateId={presetTemplateId} />
         ) : (
           <DemoAiPanel locale={locale} />
         )}

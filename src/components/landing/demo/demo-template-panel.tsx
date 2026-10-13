@@ -54,7 +54,14 @@ function sampleValues(template: ContractTemplate, locale: AppLocale, today: Date
   return { ...values, ...templateSampleValues(template.id, locale, today) };
 }
 
-export function DemoTemplatePanel({ locale }: { locale: AppLocale }) {
+export function DemoTemplatePanel({
+  locale,
+  initialTemplateId = null,
+}: {
+  locale: AppLocale;
+  /** `?demo=` ile gelen şablon (demo-workbench.tsx); etkin değilse ilk şablon. */
+  initialTemplateId?: string | null;
+}) {
   const t = useTranslations("demo");
   const tTemplates = useTranslations("dashboard.templates");
 
@@ -62,7 +69,9 @@ export function DemoTemplatePanel({ locale }: { locale: AppLocale }) {
   // Tarih örnekleri "bir sonraki ay"dan türetiliyor; mount başına bir kez
   // sabitlenir, yoksa her render başka bir gün üretebilir.
   const [today] = React.useState(() => new Date());
-  const [templateId, setTemplateId] = React.useState(() => templates[0]?.id ?? "");
+  const [templateId, setTemplateId] = React.useState(
+    () => templates.find((item) => item.id === initialTemplateId)?.id ?? templates[0]?.id ?? "",
+  );
 
   const template = templates.find((item) => item.id === templateId) ?? templates[0];
 

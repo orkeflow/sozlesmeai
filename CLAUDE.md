@@ -46,7 +46,7 @@ npm run check:seo # canlı sitede robots/sitemap/canonical/hreflang/noindex/JSON
 npm run check:email # Resend anahtarı + alan adı doğrulaması (yalnızca GET, e-posta göndermez)
 npm run check:payments # Lemon Squeezy: mağaza TRY mi, varyant fiyatı = PRICE_PDF_TRY mi, webhook kayıtlı mı (yalnızca GET)
 
-npm run test:e2e # Playwright: 63 uçtan uca test, 13 dosya (kendi dev sunucusunu 3100'de kaldırır)
+npm run test:e2e # Playwright: 68 uçtan uca test, 14 dosya (kendi dev sunucusunu 3100'de kaldırır)
 npm run test:e2e:ui # aynı paket, Playwright UI modunda
 npm run test:e2e:report # son koşunun HTML raporu
 E2E_BASE_URL=https://sozlesmeai.com npm run test:e2e # aynı paketi canlı siteye karşı koş
