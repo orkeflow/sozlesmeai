@@ -2,6 +2,49 @@
 
 Newest first.
 
+## 2026-10-13 — audit: retention and account-closure copy (Txt.md Phase 1)
+
+Mode: `audit`, read-only. No code, message or migration edited. Proposal file:
+`Hazır Şablonlar/_oneriler/2026-10-13-gizlilik-saklama-okumasi.md`. Scope: the uncommitted
+`legal.privacy.articles.retention.*` / `rights.p4` / `legal.terms.articles.termination.p3` /
+`legal.effectiveDate` diff, and the in-app strings (`auth.signup.retentionNote`,
+`dashboard.pages.settings.data.*`, `contact.channels.privacy.body`, archive copy) against
+`docs/privacy-retention-ux.md` §1, the migrations and a read-only live-DB query.
+
+**Blocking finding (F1–F4, F7).** Privacy r4/r5, `retention.p3`, `rights.p4`, Terms
+`termination.p3`, the signup note and Settings item (b) say payment/consent records and the
+append-only logs are **never** deleted ("silinmez", "bu talepten etkilenmez"). KVKK 4/2-(d) and
+7/1 (verified today) make deletion mandatory once the processing reasons cease. Yönetmelik 12/1-(c)
+(verified) allows only a **reasoned refusal while the conditions persist**. The absolute contradicts a
+mandatory rule and contradicts `retention.p2` in the same article. Fix: "saklama sebebi devam ettiği
+sürece saklanır" everywhere, with no invented duration. The current p3 also used the future participle
+"silinebilecek".
+
+**Live compliance gap (not a text defect).** `retention.p2` states the KVKK 7/1 rule, but nothing
+in the product can honour it for `workspace_activity` / `admin_audit_log` /
+`contract_operation_runs`. The append-only triggers block both DELETE and an anonymising UPDATE, and
+no end-of-reason date exists for payment/consent rows. Yönetmelik art. 11 (verified) sets a deadline
+once the duty arises (≤ 6 months, or 3 months without a policy obligation; which branch applies is not
+established). Owner + lawyer decision. Avukat teyidi gerekir.
+
+**Facts confirmed.** 300 s signed URLs; no `.delete()` in `src/`; `contracts_delete_admin` is
+still live, so "Arayüzde sözleşme silme işlevi bulunmaz" is right only with "Arayüzde"; share
+links have no expiry and work in `ready` and `shared` and stop while archived; `email_sends` rows
+> 2 days are purged on **any** `claim_email_send` call; the table also holds share-recipient address
+hashes, which no retention row mentioned (F5, F6). Minor coverage: server access logs and
+interface-language preference (F9).
+
+**Outside the diff.** `dataCategories.i8` calls the IP hash "geri döndürülemez". It is unsalted
+SHA-256 with a fixed prefix, so it can be reversed (O1). `llm_usage` is undisclosed in data
+categories, purposes and retention (O2). The privacy-policy checkbox "kabul ediyorum" frames a notice as
+consent (O3, unverified, lawyer). `effectiveDate` must match the actual deploy day (O4).
+
+**Statutes.** Rows added to `statutes.md`: KVKK 4/2-(d), 7/1–3, 11/1-(e), 13/1–3; Yönetmelik
+7/1, 11, 12/1; Başvuru Tebliği 5/1. mevzuat.gov.tr did not resolve. Sources are a consolidated copy of the
+official PDF and kvkk.gov.tr.
+
+**Gates.** `check:templates` green (4 templates), `check:i18n` green (1290 keys).
+
 ## 2026-10-06 — four-template corrections applied at the owner's request
 
 Scope and primary sources: `2026-10-06-template-review.md`. All four templates are

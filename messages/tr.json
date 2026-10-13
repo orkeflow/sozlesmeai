@@ -499,7 +499,7 @@
       },
       "privacy": {
         "title": "Kişisel veri başvuruları",
-        "body": "KVKK kapsamındaki taleplerini de aynı adrese iletebilirsin. Başvurunu kimliğini doğrulayan bilgilerle göndermen, talebin daha hızlı sonuçlandırılmasını sağlar.",
+        "body": "Hesabının kapatılması dâhil, KVKK kapsamındaki taleplerini de aynı adrese iletebilirsin. Talebini hesabına kayıtlı e-posta adresinden göndermen, kimliğinin doğrulanmasını kolaylaştırır ve talebin daha hızlı sonuçlandırılmasını sağlar.",
         "link": "Gizlilik Politikası'ndaki ilgili maddeye git"
       }
     },
@@ -528,7 +528,7 @@
     "backHome": "Ana sayfaya dön",
     "tocTitle": "İçindekiler",
     "effectiveDateLabel": "Yürürlük tarihi",
-    "effectiveDate": "1 Ekim 2026",
+    "effectiveDate": "13 Ekim 2026",
     "entity": {
       "ownerNameLabel": "Ad soyad",
       "ownerName": "Seccat Buğra Aygün",
@@ -643,7 +643,7 @@
           "title": "Askıya alma ve fesih",
           "p1": "Kullanıcı, Hizmet'i kullanmayı dilediği zaman sonlandırabilir.",
           "p2": "İşletmeci; bu Koşullar'ın esaslı ihlali, hukuka aykırı kullanım, ödeme yükümlülüğünün yerine getirilmemesi veya Hizmet'in güvenliğini tehdit eden davranışlar hâlinde hesabı askıya alabilir ya da sözleşmeyi feshedebilir. Askıya alma, mümkün olduğu ölçüde önceden bildirimle yapılır.",
-          "p3": "Kullanıcı sözleşmelerini arşivleyebilir; arşivleme kaydın silinmesi anlamına gelmez. Ödeme ve kullanım kayıtları, çalışma alanı etkinlik kayıtları ve yönetici işlem kayıtları, hesap verilebilirliğin sağlanması amacıyla değiştirilemez biçimde tutulur ve Hizmet üzerinden silinemez. Verilerin saklanmasına ve silinmesine ilişkin ayrıntılar Gizlilik Politikası'nda açıklanmıştır."
+          "p3": "Kullanıcı sözleşmelerini arşivleyebilir; arşivleme kaydın silinmesi anlamına gelmez. Ödeme kayıtları, cayma hakkına ilişkin onay kayıtları ile işlem ve kullanım kayıtları Hizmet üzerinden silinemez veya düzeltilemez; işlem ve kullanım kayıtları ayrıca değiştirilemez biçimde tutulur. Bu kayıtlar, hesabın kapatılmasından sonra da saklama sebebi devam ettiği sürece saklanır. Hizmet içinde hesabı silme işlevi bulunmaz; hesabın kapatılması talebi başvuru yoluyla iletilir. Verilerin saklanmasına ve silinmesine ilişkin ayrıntılar Gizlilik Politikası'nın “Saklama süreleri” bölümünde açıklanmıştır."
         },
         "changes": {
           "title": "Koşullardaki değişiklikler",
@@ -769,7 +769,7 @@
           "i5": "İşlem ve kullanım kayıtları: her sözleşme için yapay zekâ işlemlerinin çalıştırılma sayıları, çalışma alanı etkinlik kayıtları ve yönetici işlemlerine ilişkin denetim kayıtları.",
           "i6": "Tercih bilgisi: arayüz dili ve son kullanılan çalışma alanı.",
           "i7": "Onay kayıtları: Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul ettiğiniz ana ilişkin zaman bilgisi.",
-          "i8": "İletişim formu verileri: iletişim formu üzerinden gönderdiğiniz ad, e-posta adresi ve mesaj; kötüye kullanımı önlemek için IP adresinizin geri döndürülemez özeti kısa süreyle tutulur.",
+          "i8": "İletişim formu verileri: iletişim formu üzerinden gönderdiğiniz ad, e-posta adresi ve mesaj; kötüye kullanımı önlemek için IP adresiniz ham hâliyle değil, özetlenmiş biçimde kısa süreyle tutulur.",
           "i9": "Ödeme ve onay kayıtları: Lemon Squeezy'den alınan ödeme kayıtları (işlem numarası, ödendi veya iade edildi durumu ve ilgili tarihler; kart bilgisi içermez) ile ödeme öncesinde verdiğiniz cayma hakkına ilişkin onayın kaydı (kullanıcı, sözleşme, onay zamanı, onaylanan metnin sürümü ve ödeme işlem numarası).",
           "p2": "Hizmet, özel nitelikli kişisel veri toplamayı amaçlamaz. Sözleşme metinlerine bu nitelikte veri girilmemesi önerilir; girilen içeriğin denetimi Kullanıcı'ya aittir."
         },
@@ -818,10 +818,23 @@
         },
         "retention": {
           "title": "Saklama süreleri",
-          "p1": "Kişisel verileriniz, hesabınız açık olduğu ve Hizmet'in sunulması için gerekli olduğu sürece saklanır.",
-          "p2": "Sözleşmelerinizi arşivleyebilirsiniz. Arşivleme, kaydın listelerden çıkarılmasıdır; verinin silinmesi anlamına gelmez. Sözleşmenin önceki sürümleri, sohbet geçmişi ve üretilen PDF dosyaları arşivlemeden etkilenmez.",
-          "p3": "Ödeme kayıtları, cayma hakkına ilişkin onay kayıtları, çalışma alanı etkinlik kayıtları ve yönetici işlem kayıtları, hesap verilebilirliğin sağlanması amacıyla saklanır ve Hizmet üzerinden silinemez veya düzeltilemez. Çalışma alanı etkinlik kayıtları ve yönetici işlem kayıtları ayrıca değiştirilemez biçimde tutulur.",
-          "p4": "Mevzuat uyarınca belirli bir süre saklanması zorunlu olan kayıtlar ilgili süre boyunca saklanır. Saklama sebebi ortadan kalktığında veriler silinir, yok edilir veya anonim hâle getirilir."
+          "p1": "Hangi verinin ne kadar süreyle saklandığı ve silinip silinemediği, veri türüne göre aşağıda gösterilmiştir.",
+          "r1Label": "Hesap ve profil bilgileri",
+          "r1Value": "Ad, e-posta adresi, parolanın özeti, arayüz dili tercihi ve Kullanım Koşulları ile Gizlilik Politikası'nı kabul ettiğiniz zamana ilişkin kayıtlar hesabınız açık olduğu sürece saklanır. Hizmet içinde hesabı silme işlevi bulunmaz; hesabın kapatılması ve verilerin silinmesi talebi başvuru yoluyla iletilir.",
+          "r2Label": "Sözleşmeler, sürümler, sohbet geçmişi ve PDF dosyaları",
+          "r2Value": "Hesabınız açık olduğu sürece, süre sınırı olmaksızın saklanır. Arayüzde sözleşme silme işlevi bulunmaz. Arşivleme, kaydı listelerden çıkarır; veriyi silmez ve sözleşmenin sürümlerini, sohbet geçmişini ve PDF dosyalarını etkilemez. PDF dosyalarına erişim için oluşturulan imzalı bağlantılar beş dakika geçerlidir.",
+          "r3Label": "Paylaşım bağlantıları",
+          "r3Value": "Süresizdir. Bağlantı iptal edildiğinde çalışmaz; sözleşme arşivde olduğu ya da “Hazır” veya “Paylaşıldı” durumunda bulunmadığı sürece de açılmaz. İptal edilen bağlantının kaydı saklanır. Bağlantıyı e-postayla gönderdiğinizde alıcının adresi veritabanına kaydedilmez; gönderim sınırlarının uygulanması için tutulan adres özeti, iki günü doldurduktan sonra Hizmet üzerinden yapılan ilk e-posta gönderimi denemesinde silinir.",
+          "r4Label": "Ödeme ve cayma hakkı onayı kayıtları",
+          "r4Value": "Ödemenin sözleşmeyle eşleştirilmesi, iade taleplerinin değerlendirilmesi, hesap verilebilirliğin sağlanması ve bu kayıtlara dayanan hakların korunması amacıyla saklanır. Hizmet üzerinden silinemez veya düzeltilemez. Hesabın kapatılması bu amaçları sona erdirmez; kayıtlar, saklama sebebi devam ettiği sürece saklanır.",
+          "r5Label": "İşlem ve kullanım kayıtları",
+          "r5Value": "Yapay zekâ işlemlerinin çalıştırılma kayıtları, çalışma alanı etkinlik kayıtları ve yönetici işlem kayıtları; sözleşme başına işlem sınırlarının uygulanması, Hizmet'in güvenliği ve hesap verilebilirliğin sağlanması amacıyla değiştirilemez biçimde tutulur ve Hizmet üzerinden silinemez. Hesabın kapatılması bu amaçları sona erdirmez; kayıtlar, saklama sebebi devam ettiği sürece saklanır.",
+          "r6Label": "İletişim formu",
+          "r6Value": "Gönderdiğiniz ad, e-posta adresi ve mesaj veritabanına kaydedilmez; destek e-posta kutusuna iletilir ve orada saklanır. Kötüye kullanımı önlemek için tutulan IP adresi özetleri, iki günü doldurduktan sonra Hizmet üzerinden yapılan ilk e-posta gönderimi denemesinde (iletişim formu veya paylaşım e-postası) silinir.",
+          "r7Label": "Hizmet sağlayıcılardaki kopyalar",
+          "r7Value": "Sunucu erişim kayıtlarının ve yapay zekâ sağlayıcıları ile diğer hizmet sağlayıcılara iletilen verilerin bu sağlayıcıların sistemlerinde ne kadar süre tutulduğu, ilgili sağlayıcının şartlarına tabidir; ayrıntı “Yapay zekâ sağlayıcılarına aktarım” ve “Hizmet sağlayıcılar” bölümlerindedir.",
+          "p2": "Mevzuat uyarınca belirli bir süre saklanması zorunlu olan kayıtlar ilgili süre boyunca saklanır. Saklama sebebi ortadan kalktığında veriler silinir, yok edilir veya anonim hâle getirilir.",
+          "p3": "Hesabınızın kapatılmasını ve verilerinizin silinmesini “İletişim ve başvuru” bölümündeki adresten talep edebilirsiniz. Talep; hesap ve profil bilgileriniz ile sözleşmeleriniz, sürümleri, sohbet geçmişi, PDF dosyaları ve paylaşım bağlantıları bakımından değerlendirilir ve mevzuatta öngörülen süre içinde sonuçlandırılır. Ödeme ve cayma hakkı onayı kayıtları ile işlem ve kullanım kayıtları bu talep üzerine silinmez; yukarıda belirtilen amaçlarla, saklama sebebi devam ettiği sürece saklanır."
         },
         "sharing": {
           "title": "Paylaşım bağlantıları ve görünürlük",
@@ -851,8 +864,8 @@
           "i7": "Verilerin münhasıran otomatik sistemlerle analiz edilmesi suretiyle aleyhinize bir sonucun ortaya çıkmasına itiraz etme.",
           "i8": "Kanuna aykırı işleme sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme.",
           "p2": "Avrupa Birliği Genel Veri Koruma Tüzüğü'ne tabi olduğunuz hâllerde ayrıca verilerinize erişme, verilerinizi taşınabilir biçimde alma, işlemenin kısıtlanmasını isteme, işlemeye itiraz etme ve yetkili denetim makamına şikâyette bulunma haklarına sahipsiniz.",
-          "p3": "Başvurularınızı bu Politika'nın sonunda yer alan iletişim kanalları üzerinden iletebilirsiniz. Talepler, mevzuatta öngörülen süreler içinde sonuçlandırılır.",
-          "p4": "Hesabın tümüyle silinmesi, hâlihazırda Hizmet içinden kendiliğinden yürütülebilen bir işlem değildir; bu yöndeki talepler başvuru üzerine değerlendirilir. Mevzuat uyarınca saklanması zorunlu olan kayıtlar ile değiştirilemez biçimde tutulan işlem kayıtları bu değerlendirmenin kapsamı dışındadır."
+          "p3": "Başvurularınızı bu Politika'nın sonunda yer alan iletişim kanalları üzerinden iletebilirsiniz. Talepler, niteliğine göre en kısa sürede ve en geç otuz gün içinde sonuçlandırılır; kabul edilmeyen talepler gerekçesiyle yanıtlanır.",
+          "p4": "Hesabın tümüyle silinmesi Hizmet içinden yürütülebilen bir işlem değildir; bu yöndeki talepler de diğer başvurular gibi bu bölümdeki usulle sonuçlandırılır. Hangi kayıtların bu talepten sonra da saklandığı ve hangi sebeple saklandığı “Saklama süreleri” bölümünde gösterilmiştir."
         },
         "processors": {
           "title": "Hizmet sağlayıcılar",
@@ -973,6 +986,7 @@
       "termsConsentLabel": "<link>Kullanım Koşulları</link>'nı okudum, kabul ediyorum.",
       "privacyConsentLabel": "<link>Gizlilik Politikası</link>'nı okudum, kabul ediyorum.",
       "opensInNewTab": "(yeni sekmede açılır)",
+      "retentionNote": "Hesap bilgilerin ve sözleşmelerin, hesabın açık olduğu sürece saklanır; ödeme ve işlem kayıtları, hesabını kapatsan da saklanmaya devam eder. <link>Saklama süreleri</link>",
       "submit": "Hesap oluştur",
       "hasAccount": "Zaten hesabın var mı?",
       "loginLink": "Giriş yap"
@@ -1042,11 +1056,21 @@
       },
       "archive": {
         "title": "Arşiv",
-        "description": "Arşivlenen belgeler."
+        "description": "Arşivlenen belgeler. Arşivlemek silmek değildir; belge, sürümleri ve PDF'leri saklanmaya devam eder."
       },
       "settings": {
         "title": "Ayarlar",
-        "description": "Hesap ve çalışma alanı ayarların."
+        "description": "Hesap ve çalışma alanı ayarların.",
+        "data": {
+          "title": "Verilerin ve hesabın",
+          "description": "Verilerinin ne kadar saklandığı ve hesabını kapatma talebi.",
+          "contracts": "Sözleşmelerin, sürümleri, sohbet geçmişi ve PDF'leri hesabın açık olduğu sürece saklanır. Arşivlemek silmek değildir.",
+          "records": "Ödeme ve cayma hakkı onayı kayıtları ile işlem kayıtları uygulama içinden silinemez; hesabın kapatılsa da saklanmaya devam eder.",
+          "account": "Hesabını uygulama içinden silemezsin. Hesabının kapatılmasını ve verilerinin silinmesini, hesabına kayıtlı e-posta adresinden yazarak talep edebilirsin.",
+          "requestLink": "Hesap kapatma talebi gönder",
+          "requestSubject": "Hesap kapatma talebi",
+          "policyLink": "Saklama süreleri"
+        }
       }
     },
     "metrics": {
@@ -1064,7 +1088,7 @@
       },
       "archive": {
         "title": "Arşiv boş",
-        "body": "Arşivlediğin belgeler burada görünecek.",
+        "body": "Arşivlediğin belgeler burada görünür. Arşivlenen belge silinmez; istediğin zaman buradan geri alabilirsin.",
         "cta": "Sözleşmelere git"
       },
       "activity": {

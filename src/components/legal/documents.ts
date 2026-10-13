@@ -379,9 +379,41 @@ export const PRIVACY_ARTICLES: readonly LegalArticle[] = [
     title: "legal.privacy.articles.retention.title",
     blocks: [
       { kind: "p", key: "legal.privacy.articles.retention.p1" },
+      {
+        kind: "dl",
+        rows: [
+          {
+            label: "legal.privacy.articles.retention.r1Label",
+            value: "legal.privacy.articles.retention.r1Value",
+          },
+          {
+            label: "legal.privacy.articles.retention.r2Label",
+            value: "legal.privacy.articles.retention.r2Value",
+          },
+          {
+            label: "legal.privacy.articles.retention.r3Label",
+            value: "legal.privacy.articles.retention.r3Value",
+          },
+          {
+            label: "legal.privacy.articles.retention.r4Label",
+            value: "legal.privacy.articles.retention.r4Value",
+          },
+          {
+            label: "legal.privacy.articles.retention.r5Label",
+            value: "legal.privacy.articles.retention.r5Value",
+          },
+          {
+            label: "legal.privacy.articles.retention.r6Label",
+            value: "legal.privacy.articles.retention.r6Value",
+          },
+          {
+            label: "legal.privacy.articles.retention.r7Label",
+            value: "legal.privacy.articles.retention.r7Value",
+          },
+        ],
+      },
       { kind: "p", key: "legal.privacy.articles.retention.p2" },
       { kind: "p", key: "legal.privacy.articles.retention.p3" },
-      { kind: "p", key: "legal.privacy.articles.retention.p4" },
     ],
   },
   {

@@ -1,9 +1,9 @@
 {
-  "lastRun": "2026-10-06",
-  "lastRunMode": "four-template clauses and AI instructions, implemented at owner request",
+  "lastRun": "2026-10-13",
+  "lastRunMode": "audit: privacy retention and account-closure copy (Txt.md Phase 1), read-only",
   "draftingFlow": "docs/legal/drafting-flow.md",
   "engineSpec": "ai-contract-interview-engine.md (restored 2026-09-24 from cb8a260; deleted in 134eb0a; cited by section number from src/lib/contracts/interview/*)",
-  "lastGateResult": "check:templates, check:i18n (1141 keys), ESLint and production build passed; 22 Playwright tests passed; Markdown exports regenerated; no authenticated live model call",
+  "lastGateResult": "2026-10-13: check:templates (4 templates) and check:i18n (1290 keys) green; no code edited",
   "sectionKeysVerifiedAt": "2026-09-24",
   "jurisdiction": "TR",
   "templates": {
@@ -184,6 +184,17 @@
         "terms.plans.p3 'İlk sözleşmenin PDF'i ücretsiz olabilir' has no mechanism behind it (signup grants nothing); permissive, owner decision",
         "Privacy still says 'kredi hareketleri' (dataCategories.i5, retention.p3) and 'Kredi kullanımının takibi' (purposes.i3) while Terms no longer define a credit and termination.p3 says 'Ödeme ve kullanım kayıtları'; app UI still shows credits to non-exempt users"
       ]
+    },
+    {
+      "date": "2026-10-13",
+      "proposal": "Hazır Şablonlar/_oneriler/2026-10-13-gizlilik-saklama-okumasi.md",
+      "items": [
+        "BLOCKING before ship: absolute \"silinmez\" / \"bu talepten etkilenmez\" for payment/consent records and append-only logs contradicts KVKK 4/2-d and 7/1 (Yönetmelik 12/1-c allows only reasoned refusal while conditions persist) — retention.r4Value, r5Value, p3, rights.p4, terms.termination.p3, auth.signup.retentionNote, dashboard.pages.settings.data.records/description; replace with \"saklama sebebi devam ettiği sürece\"",
+        "retention.p3: Option A (silinir veya anonim hâle getirilir) only once a manual closure runbook exists (anonymise profiles + auth e-mail, delete contracts, delete Storage objects); else Option B",
+        "LIVE COMPLIANCE GAP: no mechanism to delete/anonymise append-only rows or to end retention of payment/consent rows; no end-of-reason defined; Yönetmelik art. 11 deadline (6 or 3 months) branch not established — owner + lawyer",
+        "minor: r3Value (Paylaşıldı status, unarchive revives link, recipient hash), r6Value (purge runs on any e-mail send attempt), r1Value/r7Value coverage, settings account + contact body: name the registered e-mail address (Tebliğ 5/1)",
+        "outside diff: dataCategories.i8 \"geri döndürülemez\" IP hash is unsalted SHA-256 (reversible); llm_usage undisclosed in dataCategories/purposes/retention; privacy checkbox \"kabul ediyorum\" frames notice as consent (lawyer); effectiveDate must equal deploy day"
+      ]
     }
   ],
   "statutesVerified3": {
@@ -206,5 +217,18 @@
     ],
     "caveat": "WebFetch returns a model-summarised read; quotes are as returned, not byte-for-byte"
   },
-  "latestReview": "docs/legal/2026-10-06-template-review.md"
+  "latestReview": "docs/legal/2026-10-06-template-review.md",
+  "statutesVerified4": {
+    "date": "2026-10-13",
+    "rows": [
+      "KVKK 4/2-d",
+      "KVKK 7/1-3",
+      "KVKK 10/1 (ç),(d)",
+      "KVKK 11/1-e",
+      "KVKK 13/1-3",
+      "Silme Yönetmeliği 7/1, 11, 12/1",
+      "Başvuru Tebliği 5/1"
+    ],
+    "caveat": "mevzuat.gov.tr unresolvable; consolidated 2022 copy of official KVKK PDF (7499 did not touch these articles) and kvkk.gov.tr pages; Yönetmelik via model-summarised fetch with verbatim quotes"
+  }
 }
