@@ -2,6 +2,24 @@
 
 Newest first.
 
+## 2026-10-14 — applied: report findings the owner approved (not an agent run)
+
+The owner's scope for Phase 4 was "report + live defects". Asked about the rest, the owner approved the copy/prompt-only findings and the existing-article edits that need no new field. Every text is the report's or the proposal file's, verbatim. Commits a245cfe (F1–F3) and 08a29a7 (the rest).
+- **Live defects:** F1 (`documentNote.written_mandatory`), F2 (`official_deed` alert + note + `TYPE_RULES_TR.real_estate_sale`), F3 (`handwritten_surety` alert + note).
+- **Copy:** F4 (`kinds.written_mandatory`), F12 (`kinds.notarized` + general-assembly approval), F13 (dead `paymentMethod.options.cash` deleted).
+- **Prompt:** F8 (`contract-rules.ts` `BY_TYPE.employment`, KVKK Board 2026/2035).
+- **Template text:**
+  - F5 employment `workplace` and F9 employment `final_provisions`;
+  - F10 NDA `term`;
+  - `employment` and `nda` are now version 3.
+  - The applied proposals were removed from `_oneriler/{employment,nda}.tr.md`.
+- **Not applied:**
+  - F6, F7 and F11 need new fields or form code;
+  - P1 has no decision yet ("şimdilik karar yok");
+  - P2–P7 are product decisions.
+
+Gates: `check:i18n` (1310 keys, after deleting the dead key), `check:templates`, `tsc`, `eslint`, `export:templates`. `TYPE_RULES_EN.real_estate_sale` still carries the F2 error; it is unreachable while the only locale is `tr`, and is left as the charter says.
+
 ## 2026-10-14 — audit + statute verification + first watch triage (Txt.md Phase 4)
 
 Mode: `audit` (read-only for templates, messages, prompts and migrations), plus statute verification and the first `watch` triage. Branch `legal/template-audit`. Started 2026-10-13 and was interrupted by a rate limit after the gates; finished 2026-10-14.
