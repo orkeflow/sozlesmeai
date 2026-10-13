@@ -6,26 +6,36 @@ Sahibinin iki kararı (2026-10-13):
 - **Kapsam:** öneri + uygulama. Hesap silme özelliği bu fazın dışında.
 - **Süreler:** sayısız ve olgusal yazılır. Uydurma gün veya yıl yazılmaz; yalnızca kodda ölçülebilen süreler girer.
 
+**İkinci tur (2026-10-13, aynı gün):** sahip süreleri seçti. Seçenekler ikinci `/lawyer` okumasından geldi: `Hazır Şablonlar/_oneriler/2026-10-13-saklama-sureleri-ve-guven.md` (b). Süreleri aylık bir imha işi uyguluyor (`20261013120000_retention_purge.sql`, pg_cron). Hesap kapatma artık betik ve runbook ile yapılıyor (`scripts/close-account.mjs`, `docs/account-closure.md`). Bu yüzden aşağıdaki süreler artık uydurma değil; sahibin kararı ve kodda uygulanıyor.
+
 ## 1. Bugünün gerçeği
 
-Metinler bu tabloya dayanır. Tablo değişirse (silme akışı gelirse, temizlik işi kurulursa) bütün yüzeyler birlikte değişir; bkz. §4.
+Metinler bu tabloya dayanır. Tablo değişirse bütün yüzeyler birlikte değişir; bkz. §4. "Aylık imha" = `private.purge_expired_records(false)`, her ayın 1'i 03:00 UTC.
 
 | Veri | Nerede | Ne kadar | Kullanıcı silebilir mi | Hesap kapatma talebinde |
 | --- | --- | --- | --- | --- |
-| Hesap ve profil (ad, e-posta, parola özeti, onay zamanları) | Supabase Auth + `profiles` | Hesap açık olduğu sürece | Hayır, Hizmet içinde hesap silme yok | Başvuruyla, elle değerlendirilir |
-| Sözleşmeler, sürümler, sohbet, bulgular | `contracts`, `contract_versions`, `contract_messages`, `contract_findings` | Süre sınırı yok | Hayır; arayüz yalnızca arşivliyor (`archived_at`), arşiv silme değil | Başvuruyla, elle değerlendirilir |
-| PDF dosyaları | Storage `contracts` bucket'ı (özel) | Süre sınırı yok; temizlik işi yok, storage'da DELETE politikası yok | Hayır | Başvuruyla, elle değerlendirilir |
+| Hesap ve profil (ad, e-posta, parola özeti, dil) | Supabase Auth + `profiles` | Hesap açık olduğu sürece | Hayır, Hizmet içinde hesap silme yok | Silinir. Satır kalır; değerler `closed-<uuid>@deleted.invalid` ve "Kapatılmış hesap" olur (betik + `record_account_closure`). |
+| Koşullar kabulü ve Gizlilik "okudum ve anladım" zamanı | `user_metadata`; kapatmadan sonra `admin_audit_log` kapatma kaydı | Hesap açıkken; kapatmadan sonra **3 yıl** | Hayır | Kapatma kaydına taşınır, 3 yıl saklanır |
+| Sözleşmeler, sürümler, sohbet, bulgular | `contracts`, `contract_versions`, `contract_messages`, `contract_findings` | Hesap açık olduğu sürece | Hayır; arayüz yalnızca arşivliyor (`archived_at`), arşiv silme değil | Silinir (cascade) |
+| PDF dosyaları | Storage `contracts` bucket'ı (özel) | Hesap açık olduğu sürece | Hayır | Silinir (Storage API, sözleşmelerden önce) |
 | PDF indirme bağlantısı | İmzalı URL | **300 sn** (`pdf/route.ts`, `s/[token]`) | — | — |
-| Paylaşım bağlantıları | `contract_shares` | Süresiz (`expires_at` hiç yazılmıyor); iptal edilince, arşivdeyken veya `ready`/`shared` dışı durumdayken açılmaz (arşivden çıkınca iptal edilmemiş bağlantı yeniden açılır) | İptal edilebilir; iptal edilen satır kalır | Başvuruyla, elle değerlendirilir |
-| Ödeme ve cayma onayı kayıtları | `contract_payments`, `pdf_payment_consents` | Süre sınırı yok (saklama sebebinin bitişi tanımlı değil) | Hayır (durum yalnızca iade ile değişir) | Talep üzerine silinmez; saklama sebebi sürdükçe saklanır |
-| Etkinlik, yönetici ve YZ işlem kayıtları | `workspace_activity`, `admin_audit_log`, `contract_operation_runs` | Süre sınırı yok; append-only trigger (DELETE ve UPDATE kapalı) | Hayır | Talep üzerine silinmez; saklama sebebi sürdükçe saklanır, değiştirilemez |
-| İletişim formu mesajı | DB'ye yazılmaz; Resend → destek kutusu | Kutu silinene kadar | — | — |
+| Paylaşım bağlantıları | `contract_shares` | Süresiz (`expires_at` hiç yazılmıyor); iptal edilince, arşivdeyken veya `ready`/`shared` dışı durumdayken açılmaz (arşivden çıkınca iptal edilmemiş bağlantı yeniden açılır) | İptal edilebilir; iptal edilen satır kalır | Silinir (cascade) |
+| Ödeme kayıtları | `contract_payments` | Sözleşme durdukça; sözleşme silinince son ödeme olayından (`paid_at`/`refunded_at`/`first_delivered_at`) **3 yıl**, sonra aylık imha | Hayır (durum yalnızca iade ile değişir) | Silinmez; süresi dolunca imha |
+| Cayma onayı kayıtları | `pdf_payment_consents` | Ödemeye dönmediyse **30 gün**; döndüyse ödeme satırıyla birlikte | Hayır | Silinmez; süresi dolunca imha |
+| YZ işlem kayıtları | `contract_operation_runs` (append-only) | Sözleşme durdukça; silinince ilk aylık imhada | Hayır | Silinmez; sözleşme silindiği için ilk aylık imhada gider |
+| Etkinlik kayıtları | `workspace_activity` (append-only) | **12 ay** | Hayır | Silinmez; süresi dolunca imha |
+| Yönetici, kapatma ve imha kayıtları | `admin_audit_log` (append-only) | **3 yıl** (Silme Yönetmeliği m. 7/3) | Hayır | Kapatma kaydı yazılır |
+| YZ kullanım ölçümleri (token sayıları, içerik yok) | `llm_usage` | **90 gün** | Hayır | Silinmez; süresi dolunca imha |
+| Günlük sözleşme sınırı sayacı | `private.contract_creations` | **2 gün** (yeni sözleşme insert'inde ve aylık imhada) | — | — |
+| İletişim formu mesajı ve destek e-postaları | DB'ye yazılmaz; Resend → destek kutusu | Genel yazışma: talep sonuçlandıktan **12 ay**; KVKK başvurusu ve kapatma talebi: yanıtla birlikte **3 yıl** (elle, aylık) | — | — |
 | İletişim formu IP özeti, paylaşım e-postası alıcı özeti | `private.email_sends` (tuzsuz sha256 — ters çevrilebilir, yani takma adlı veri) | 2 günden eski satırlar, `claim_email_send`'in **bir sonraki herhangi bir çağrısında** (iletişim veya paylaşım, kota reddi dahil) silinir | — | — |
 | Sağlayıcılardaki kopyalar | Anthropic, Resend, Lemon Squeezy, Vercel, Supabase | Sağlayıcının şartlarına tabi | — | Sağlayıcının şartlarına tabi |
 
+Append-only tablolardan yalnızca imha fonksiyonu silebilir (tek istisna, `docs/supabase-ops.md` "Retention purge and account closure").
+
 **Mutlak "silinmez" yazılmaz** (`contract-lawyer` okuması 2026-10-13, F1). KVKK m. 4/2-d ve 7/1 saklama sebebi bitince silme, yok etme ya da anonimleştirmeyi zorunlu kılar; Yönetmelik m. 12/1-c yalnızca sebep sürerken talebin gerekçeyle reddine izin verir. Bu yüzden metinler "saklama sebebi devam ettiği sürece saklanır" der.
 
-Hesap silmeyi şema da engelliyor: `workspaces.owner_id` restrict, `workspace_activity.actor_id → profiles` restrict ve append-only trigger. Ayrıntı: `docs/open-items.md` "No user-deletion (GDPR) path", `docs/supabase-ops.md`.
+Şema kullanıcı satırının silinmesine izin vermiyor: `workspaces.owner_id` restrict, `workspace_activity.actor_id → profiles` restrict ve append-only trigger. Bu yüzden kapatma satırı silmez; değerleri siler ve satırı takma adlı bırakır. Ayrıntı: `docs/account-closure.md`.
 
 ## 2. Yerleşim ilkeleri
 
@@ -102,9 +112,18 @@ Kural `CLAUDE.md` "Public pages" bölümünde de yazılı.
 
 **O4:** `legal.effectiveDate` metnin yayına girdiği gün olmalı. Deploy kayarsa tarih de kayar.
 
+**İkinci okuma (2026-10-13):** `Hazır Şablonlar/_oneriler/2026-10-13-saklama-sureleri-ve-guven.md`. Hepsi uygulandı:
+- (a) `retention.p3` A seçeneğine geçti. Betikteki R1 (soft delete onay zamanlarını siliyordu), R2 (kapatma kaydı yoktu) ve R4 (auth e-postası hash olarak kalıyordu) düzeltildi.
+- (b) Süreler seçildi ve imha işi kuruldu.
+- (c) `llm_usage` açıklandı: `dataCategories.i5`, `purposes.i4`, yeni `r8`.
+- (d) **Canlı hata kapandı:** onay kutusu "okudum ve anladım" oldu (Kurul ilke kararı 2026/347), `controller.p2` düzeltildi.
+- (e) Güven rozetleri eklendi ve "Kısaca" kutusu `docs/trust-claims.md`'ye bağlandı.
+- O-1…O-4 düzeltmeleri yapıldı.
+
+Bir sapma: AI rozetindeki "“Sıfırdan oluştur”" etiketi uygulamada yok. Yerine gerçek sekme adı ("“Yapay zekâ ile” sekmesinde ilk cevabını gönderdiğinde") yazıldı.
+
 ## 6. Kapsam dışı / sonraki adımlar
 
-- **Gerçek hesap silme/anonimleştirme akışı.** Şema değişikliği ister (restrict FK'lar, append-only satırların anonimleştirilmesi) ve open-items'ta "needs a real design" diye duruyor. Geldiğinde §3.1, §3.3 ve §3.4 metinleri değişir; Ayarlar kartındaki `mailto:` bağlantısının yerini onay diyaloglu bir akış (`ConfirmDialog`, design.md §10) alır.
-- **Storage temizliği.** Silinen sözleşmenin PDF'leri bugün kalırdı (DELETE politikası yok). Silme akışıyla birlikte ele alınır.
-- **Somut saklama süreleri** (örneğin "hesap kapatıldıktan sonra X yıl"). Sahibin kararı ve `/lawyer` okuması ister; bugün metne girmez.
+- **Uygulama içi hesap silme akışı.** Bugün kapatma operatörün koştuğu bir betik (`docs/account-closure.md`). Uygulama içine taşınırsa §3.1, §3.3 ve §3.4 metinleri değişir; Ayarlar kartındaki `mailto:` bağlantısının yerini onay diyaloglu bir akış (`ConfirmDialog`, design.md §10) alır.
+- ~~Storage temizliği~~ ve ~~somut saklama süreleri~~: 2026-10-13 ikinci turda yapıldı.
 - **`/llms.txt` "Ne YAPMAZ" listesi.** Ürün davranışı değişmediği için dokunulmadı.

@@ -643,7 +643,7 @@
           "title": "Askıya alma ve fesih",
           "p1": "Kullanıcı, Hizmet'i kullanmayı dilediği zaman sonlandırabilir.",
           "p2": "İşletmeci; bu Koşullar'ın esaslı ihlali, hukuka aykırı kullanım, ödeme yükümlülüğünün yerine getirilmemesi veya Hizmet'in güvenliğini tehdit eden davranışlar hâlinde hesabı askıya alabilir ya da sözleşmeyi feshedebilir. Askıya alma, mümkün olduğu ölçüde önceden bildirimle yapılır.",
-          "p3": "Kullanıcı sözleşmelerini arşivleyebilir; arşivleme kaydın silinmesi anlamına gelmez. Ödeme kayıtları, cayma hakkına ilişkin onay kayıtları ile işlem ve kullanım kayıtları Hizmet üzerinden silinemez veya düzeltilemez; işlem ve kullanım kayıtları ayrıca değiştirilemez biçimde tutulur. Bu kayıtlar, hesabın kapatılmasından sonra da saklama sebebi devam ettiği sürece saklanır. Hizmet içinde hesabı silme işlevi bulunmaz; hesabın kapatılması talebi başvuru yoluyla iletilir. Verilerin saklanmasına ve silinmesine ilişkin ayrıntılar Gizlilik Politikası'nın “Saklama süreleri” bölümünde açıklanmıştır."
+          "p3": "Kullanıcı sözleşmelerini arşivleyebilir; arşivleme kaydın silinmesi anlamına gelmez. Ödeme kayıtları, cayma hakkına ilişkin onay kayıtları ile işlem ve kullanım kayıtları Hizmet üzerinden silinemez veya düzeltilemez; yapay zekâ işlem kayıtları ile etkinlik ve yönetici kayıtları ayrıca değiştirilemez biçimde tutulur. Bu kayıtlar, hesabın kapatılmasından sonra da Gizlilik Politikası'nın “Saklama süreleri” bölümünde gösterilen süreler boyunca saklanır. Hizmet içinde hesabı silme işlevi bulunmaz; hesabın kapatılması talebi başvuru yoluyla iletilir."
         },
         "changes": {
           "title": "Koşullardaki değişiklikler",
@@ -753,11 +753,20 @@
       "title": "Gizlilik Politikası",
       "metaDescription": "İşlenen kişisel veriler, işleme amaçları ve hukuki sebepler, yapay zekâ sağlayıcılarına aktarım, çerezler, saklama süreleri ve ilgili kişi hakları.",
       "intro": "Bu Gizlilik Politikası, Hizmet kullanılırken hangi kişisel verilerin hangi amaçla ve hangi hukuki sebeple işlendiğini, verilerin kimlerle paylaşıldığını ve ilgili kişi olarak sahip olunan hakları açıklar. Metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu uyarınca aydınlatma yükümlülüğünü ve Avrupa Birliği Genel Veri Koruma Tüzüğü kapsamındaki bilgilendirme yükümlülüğünü birlikte karşılamak üzere hazırlanmıştır.",
+      "summary": {
+        "title": "Kısaca",
+        "i1": "Hesap, sözleşme ve PDF verileriniz Avrupa Birliği'nde (İrlanda) bulunan bir veritabanında saklanır; uygulama barındırma, yapay zekâ, e-posta ve ödeme hizmetleri nedeniyle veriler Türkiye ve Avrupa Birliği dışına da aktarılır. Ayrıntı: “Verilerin saklandığı yer ve yurt dışına aktarım”.",
+        "i2": "Sözleşme içeriğiniz yapay zekâ sağlayıcısına yalnızca bir yapay zekâ işlemi başlattığınızda ve o işlem için iletilir; hazır şablon formunun doldurulması yapay zekâ kullanmaz. Ayrıntı: “Yapay zekâ sağlayıcılarına aktarım”.",
+        "i3": "Reklam, profilleme veya üçüncü taraf izleme çerezi kullanılmaz. Ayrıntı: “Çerezler”.",
+        "i4": "Kişisel verileriniz yalnızca bu Politika'da belirtilen amaçlarla işlenir ve pazarlama amacıyla üçüncü kişilere satılmaz. Ayrıntı: “İşleme amaçları ve hukuki sebepler”.",
+        "i5": "Her veri türünün ne kadar saklandığı ve hesabınız kapatıldığında neyin silinip neyin bir süre daha saklandığı tabloda gösterilir. Ayrıntı: “Saklama süreleri”.",
+        "i6": "Haklarınıza ilişkin başvurularınızı hesabınıza kayıtlı e-posta adresinden iletebilirsiniz; başvurular en geç otuz gün içinde sonuçlandırılır. Ayrıntı: “İlgili kişi olarak haklarınız”."
+      },
       "articles": {
         "controller": {
           "title": "Veri sorumlusu ve kapsam",
           "p1": "Kişisel verileriniz, 6698 sayılı Kanun anlamında veri sorumlusu sıfatıyla aşağıda bilgileri yer alan işletme tarafından işlenir.",
-          "p2": "Bu Politika, Hizmet'in web uygulaması üzerinden yürütülen tüm işleme faaliyetlerini kapsar ve Kullanım Koşulları'nın ayrılmaz bir parçasıdır."
+          "p2": "Bu Politika, Hizmet'in web uygulaması üzerinden yürütülen tüm işleme faaliyetlerini kapsar. Bir bilgilendirme metnidir; sözleşme hükmü niteliği taşımaz ve kabulünüze bağlı değildir."
         },
         "dataCategories": {
           "title": "İşlenen kişisel veriler",
@@ -766,9 +775,9 @@
           "i2": "İletişim bilgisi: e-posta adresi.",
           "i3": "İşlem güvenliği bilgisi: oturum bilgileri, parolanın geri döndürülemez biçimde saklanan özeti ve sunucu erişim kayıtları.",
           "i4": "Kullanıcı içeriği: Hizmet'e girdiğiniz talimatlar ve sohbet mesajları, oluşturulan sözleşme bölümlerinin metinleri, her düzenlemede saklanan sürümler ve üretilen PDF dosyaları.",
-          "i5": "İşlem ve kullanım kayıtları: her sözleşme için yapay zekâ işlemlerinin çalıştırılma sayıları, çalışma alanı etkinlik kayıtları ve yönetici işlemlerine ilişkin denetim kayıtları.",
+          "i5": "İşlem ve kullanım kayıtları: her sözleşme için yapay zekâ işlemlerinin çalıştırılma kayıtları; her yapay zekâ işleminde kullanılan model ile işlenen ve üretilen metin miktarını gösteren sayılar (token sayıları; içerik değil); günlük sözleşme oluşturma sınırı için sözleşme oluşturma zamanları; çalışma alanı etkinlik kayıtları ve yönetici işlemlerine ilişkin denetim kayıtları.",
           "i6": "Tercih bilgisi: arayüz dili ve son kullanılan çalışma alanı.",
-          "i7": "Onay kayıtları: Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul ettiğiniz ana ilişkin zaman bilgisi.",
+          "i7": "Kabul ve beyan kayıtları: Kullanım Koşulları'nı kabul ettiğiniz ve Gizlilik Politikası'nı okuyup anladığınızı beyan ettiğiniz ana ilişkin zaman bilgisi.",
           "i8": "İletişim formu verileri: iletişim formu üzerinden gönderdiğiniz ad, e-posta adresi ve mesaj; kötüye kullanımı önlemek için IP adresiniz ham hâliyle değil, özetlenmiş biçimde kısa süreyle tutulur.",
           "i9": "Ödeme ve onay kayıtları: Lemon Squeezy'den alınan ödeme kayıtları (işlem numarası, ödendi veya iade edildi durumu ve ilgili tarihler; kart bilgisi içermez) ile ödeme öncesinde verdiğiniz cayma hakkına ilişkin onayın kaydı (kullanıcı, sözleşme, onay zamanı, onaylanan metnin sürümü ve ödeme işlem numarası).",
           "p2": "Hizmet, özel nitelikli kişisel veri toplamayı amaçlamaz. Sözleşme metinlerine bu nitelikte veri girilmemesi önerilir; girilen içeriğin denetimi Kullanıcı'ya aittir."
@@ -784,7 +793,7 @@
           "i1": "Hesabın oluşturulması, kimlik doğrulaması ve Hizmet'in sunulması — sözleşmenin kurulması ve ifası için gerekli olması (KVKK m. 5/2-c; GDPR m. 6/1-b).",
           "i2": "Sözleşme taslaklarının hazırlanması, düzenlenmesi, sürümlenmesi ve PDF olarak çıktı alınması — sözleşmenin ifası (KVKK m. 5/2-c; GDPR m. 6/1-b).",
           "i3": "Ödemelerin ilgili sözleşmeyle eşleştirilmesi, sözleşme başına işlem sınırlarının uygulanması ve iade taleplerinin değerlendirilmesi — sözleşmenin ifası ve hukuki yükümlülüğün yerine getirilmesi (KVKK m. 5/2-c ve m. 5/2-ç; GDPR m. 6/1-b ve m. 6/1-c). Cayma hakkına ilişkin onay kaydının saklanması — bir hakkın tesisi, kullanılması veya korunması (KVKK m. 5/2-e; GDPR m. 6/1-f).",
-          "i4": "Hizmet'in güvenliğinin sağlanması, kötüye kullanımın önlenmesi ve arızaların giderilmesi — meşru menfaat (KVKK m. 5/2-f; GDPR m. 6/1-f).",
+          "i4": "Hizmet'in güvenliğinin sağlanması, kötüye kullanımın önlenmesi, arızaların giderilmesi ve yapay zekâ işlemlerinin maliyetinin ölçülmesi — meşru menfaat (KVKK m. 5/2-f; GDPR m. 6/1-f).",
           "i5": "Mevzuattan doğan saklama ve bilgi verme yükümlülüklerinin yerine getirilmesi — hukuki yükümlülük (KVKK m. 5/2-ç; GDPR m. 6/1-c).",
           "i6": "Hizmet'e ilişkin zorunlu bildirimlerin yapılması — sözleşmenin ifası (KVKK m. 5/2-c; GDPR m. 6/1-b).",
           "p2": "Kişisel verileriniz bu Politika'da belirtilen amaçlar dışında kullanılmaz ve pazarlama amacıyla üçüncü kişilere satılmaz."
@@ -792,10 +801,9 @@
         "aiProviders": {
           "title": "Yapay zekâ sağlayıcılarına aktarım",
           "p1": "Hizmet'in taslak üretme, düzenleme ve tutarlılık kontrolü işlevleri, dış hizmet sağlayıcılar tarafından işletilen büyük dil modelleri üzerinden çalışır. Bu işlevler kullanıldığında, ilgili sözleşmeye ait sohbet geçmişi ile sözleşme bölümlerinin metinleri model sağlayıcısına iletilir.",
-          "p2": "Aktarım yalnızca talep ettiğiniz işlemin yürütülmesi için ve o işlemle sınırlı olarak gerçekleşir. Sohbet başlatmadığınız veya tutarlılık kontrolü çalıştırmadığınız sürece sözleşme içeriğiniz model sağlayıcısına gönderilmez.",
+          "p2": "Aktarım yalnızca başlattığınız yapay zekâ işleminin (sohbet veya görüşme yanıtı, taslak oluşturma, tutarlılık kontrolü, madde önerisi) yürütülmesi için ve ilgili sözleşmeyle sınırlı olarak gerçekleşir. Böyle bir işlem başlatmadığınız sürece sözleşme içeriğiniz model sağlayıcısına gönderilmez; hazır şablon formunun doldurulması ve şablondan taslak oluşturulması yapay zekâ kullanmaz.",
           "p3": "Hâlihazırda kullanılan model sağlayıcıları şunlardır:",
           "i1": "Anthropic PBC — büyük dil modeli çıkarımı (Amerika Birleşik Devletleri).",
-          "i2": "OpenAI, L.L.C. — büyük dil modeli çıkarımı (Amerika Birleşik Devletleri).",
           "p4": "Aktarılan içerik, ilgili sağlayıcının kendi hizmet ve veri işleme şartlarına tabidir. İşletmeci, sağlayıcının verileri kendi sistemlerinde ne kadar süreyle tuttuğu konusunda bağımsız bir taahhütte bulunacak konumda değildir. Bu nedenle sözleşme metinlerine gerekmedikçe kimlik, iletişim veya finansal ayrıntı yazılmaması önerilir.",
           "p5": "Kullanılan sağlayıcı değiştiğinde bu bölüm güncellenir."
         },
@@ -820,21 +828,23 @@
           "title": "Saklama süreleri",
           "p1": "Hangi verinin ne kadar süreyle saklandığı ve silinip silinemediği, veri türüne göre aşağıda gösterilmiştir.",
           "r1Label": "Hesap ve profil bilgileri",
-          "r1Value": "Ad, e-posta adresi, parolanın özeti, arayüz dili tercihi ve Kullanım Koşulları ile Gizlilik Politikası'nı kabul ettiğiniz zamana ilişkin kayıtlar hesabınız açık olduğu sürece saklanır. Hizmet içinde hesabı silme işlevi bulunmaz; hesabın kapatılması ve verilerin silinmesi talebi başvuru yoluyla iletilir.",
+          "r1Value": "Ad, e-posta adresi, parolanın özeti ve arayüz dili tercihi hesabınız açık olduğu sürece saklanır ve hesabın kapatılmasıyla silinir. Kullanım Koşulları'nı kabul ettiğiniz ve Gizlilik Politikası'nı okuyup anladığınızı beyan ettiğiniz zamana ilişkin kayıt, bu beyanların ispatı için hesabın kapatılmasından sonra üç yıl saklanır. Hizmet içinde hesabı silme işlevi bulunmaz; hesabın kapatılması başvuru yoluyla talep edilir.",
           "r2Label": "Sözleşmeler, sürümler, sohbet geçmişi ve PDF dosyaları",
-          "r2Value": "Hesabınız açık olduğu sürece, süre sınırı olmaksızın saklanır. Arayüzde sözleşme silme işlevi bulunmaz. Arşivleme, kaydı listelerden çıkarır; veriyi silmez ve sözleşmenin sürümlerini, sohbet geçmişini ve PDF dosyalarını etkilemez. PDF dosyalarına erişim için oluşturulan imzalı bağlantılar beş dakika geçerlidir.",
+          "r2Value": "Hesabınız açık olduğu sürece, süre sınırı olmaksızın saklanır ve hesabın kapatılmasıyla silinir. Arayüzde sözleşme silme işlevi bulunmaz. Arşivleme, kaydı listelerden çıkarır; veriyi silmez ve sözleşmenin sürümlerini, sohbet geçmişini ve PDF dosyalarını etkilemez. PDF dosyalarına erişim için oluşturulan imzalı bağlantılar beş dakika geçerlidir.",
           "r3Label": "Paylaşım bağlantıları",
           "r3Value": "Süresizdir. Bağlantı iptal edildiğinde çalışmaz; sözleşme arşivde olduğu ya da “Hazır” veya “Paylaşıldı” durumunda bulunmadığı sürece de açılmaz. İptal edilen bağlantının kaydı saklanır. Bağlantıyı e-postayla gönderdiğinizde alıcının adresi veritabanına kaydedilmez; gönderim sınırlarının uygulanması için tutulan adres özeti, iki günü doldurduktan sonra Hizmet üzerinden yapılan ilk e-posta gönderimi denemesinde silinir.",
           "r4Label": "Ödeme ve cayma hakkı onayı kayıtları",
-          "r4Value": "Ödemenin sözleşmeyle eşleştirilmesi, iade taleplerinin değerlendirilmesi, hesap verilebilirliğin sağlanması ve bu kayıtlara dayanan hakların korunması amacıyla saklanır. Hizmet üzerinden silinemez veya düzeltilemez. Hesabın kapatılması bu amaçları sona erdirmez; kayıtlar, saklama sebebi devam ettiği sürece saklanır.",
+          "r4Value": "Ödemenin sözleşmeyle eşleştirilmesi, ödenmiş sözleşmenin PDF hakkının sürdürülmesi, iade taleplerinin değerlendirilmesi ve cayma hakkına ilişkin onayın ispatı amacıyla saklanır. İlgili sözleşme durduğu sürece saklanır, çünkü PDF hakkı bu kayda bağlıdır. Sözleşme silinmişse kayıt, ödemeye ilişkin son işlemin (ödeme, PDF teslimi veya iade) tarihinden itibaren üç yıl dolduğunda aylık periyodik imhada silinir. Ödemeyle sonuçlanmayan cayma hakkı onayları otuz gün sonra silinir. Bu kayıtlar Hizmet üzerinden silinemez veya düzeltilemez.",
           "r5Label": "İşlem ve kullanım kayıtları",
-          "r5Value": "Yapay zekâ işlemlerinin çalıştırılma kayıtları, çalışma alanı etkinlik kayıtları ve yönetici işlem kayıtları; sözleşme başına işlem sınırlarının uygulanması, Hizmet'in güvenliği ve hesap verilebilirliğin sağlanması amacıyla değiştirilemez biçimde tutulur ve Hizmet üzerinden silinemez. Hesabın kapatılması bu amaçları sona erdirmez; kayıtlar, saklama sebebi devam ettiği sürece saklanır.",
-          "r6Label": "İletişim formu",
-          "r6Value": "Gönderdiğiniz ad, e-posta adresi ve mesaj veritabanına kaydedilmez; destek e-posta kutusuna iletilir ve orada saklanır. Kötüye kullanımı önlemek için tutulan IP adresi özetleri, iki günü doldurduktan sonra Hizmet üzerinden yapılan ilk e-posta gönderimi denemesinde (iletişim formu veya paylaşım e-postası) silinir.",
+          "r5Value": "Yapay zekâ işlemlerinin çalıştırılma kayıtları, sözleşme başına işlem sınırlarının uygulanması için ilgili sözleşme durduğu sürece saklanır ve sözleşme silindikten sonraki ilk aylık periyodik imhada silinir. Çalışma alanı etkinlik kayıtları oluşturulmalarından on iki ay, yönetici işlem kayıtları ile silme ve anonimleştirme işlemlerine ilişkin kayıtlar üç yıl sonra silinir. Bu kayıtlar değiştirilemez biçimde tutulur ve Hizmet üzerinden silinemez; süreleri hesabın kapatılmasından etkilenmez. Günlük sözleşme oluşturma sınırı için tutulan oluşturma zamanları, iki günü doldurduktan sonra Hizmet'te yeni bir sözleşme oluşturulduğunda, en geç aylık periyodik imhada silinir.",
+          "r8Label": "Yapay zekâ kullanım ölçümleri",
+          "r8Value": "Her yapay zekâ işleminde kullanılan model ile işlenen ve üretilen metin miktarını gösteren sayılar (token sayıları), maliyetin ölçülmesi amacıyla çalışma alanı ve sözleşme numarasıyla birlikte kaydedilir; sohbet veya sözleşme içeriği bu kayıtlara yazılmaz. Kayıtlar oluşturulmalarından doksan gün sonra, aylık periyodik imhada silinir; hesabın kapatılması bu süreyi değiştirmez.",
+          "r6Label": "İletişim formu ve destek e-postaları",
+          "r6Value": "Gönderdiğiniz ad, e-posta adresi ve mesaj veritabanına kaydedilmez; destek e-posta kutusuna iletilir. Mesajlar, talebiniz sonuçlandıktan on iki ay sonra silinir; kişisel verilere ilişkin başvurular ve hesap kapatma talepleri, verilen yanıtla birlikte üç yıl saklanır. Kötüye kullanımı önlemek için tutulan IP adresi özetleri, iki günü doldurduktan sonra Hizmet üzerinden yapılan ilk e-posta gönderimi denemesinde (iletişim formu veya paylaşım e-postası) silinir.",
           "r7Label": "Hizmet sağlayıcılardaki kopyalar",
           "r7Value": "Sunucu erişim kayıtlarının ve yapay zekâ sağlayıcıları ile diğer hizmet sağlayıcılara iletilen verilerin bu sağlayıcıların sistemlerinde ne kadar süre tutulduğu, ilgili sağlayıcının şartlarına tabidir; ayrıntı “Yapay zekâ sağlayıcılarına aktarım” ve “Hizmet sağlayıcılar” bölümlerindedir.",
-          "p2": "Mevzuat uyarınca belirli bir süre saklanması zorunlu olan kayıtlar ilgili süre boyunca saklanır. Saklama sebebi ortadan kalktığında veriler silinir, yok edilir veya anonim hâle getirilir.",
-          "p3": "Hesabınızın kapatılmasını ve verilerinizin silinmesini “İletişim ve başvuru” bölümündeki adresten talep edebilirsiniz. Talep; hesap ve profil bilgileriniz ile sözleşmeleriniz, sürümleri, sohbet geçmişi, PDF dosyaları ve paylaşım bağlantıları bakımından değerlendirilir ve mevzuatta öngörülen süre içinde sonuçlandırılır. Ödeme ve cayma hakkı onayı kayıtları ile işlem ve kullanım kayıtları bu talep üzerine silinmez; yukarıda belirtilen amaçlarla, saklama sebebi devam ettiği sürece saklanır."
+          "p2": "Saklama süresi dolan veya saklama sebebi ortadan kalkan veriler, her ay yapılan periyodik imha işleminde silinir, yok edilir veya anonim hâle getirilir. Mevzuat uyarınca daha uzun süre saklanması zorunlu olan kayıtlar ilgili süre boyunca saklanır.",
+          "p3": "Hesabınızın kapatılmasını ve verilerinizin silinmesini, hesabınıza kayıtlı e-posta adresinden “İletişim ve başvuru” bölümündeki adrese yazarak talep edebilirsiniz. Talep en geç otuz gün içinde sonuçlandırılır. Bu kapsamda hesabınız kapatılır ve tüm oturumlarınız sonlandırılır; sözleşmeleriniz, sürümleri, sohbet geçmişi, tutarlılık kontrolü bulguları, PDF dosyaları ve paylaşım bağlantıları silinir; hesap kaydınızdaki ad, e-posta adresi, parola özeti ve dil tercihi ile çalışma alanlarınızın adı silinir. Ödeme ve cayma hakkı onayı kayıtları, işlem ve kullanım kayıtları ile Kullanım Koşulları'nı kabul ettiğiniz ve Gizlilik Politikası'nı okuyup anladığınızı beyan ettiğiniz zamana ilişkin kayıt bu talep üzerine silinmez. Bu kayıtlarda adınız ve e-posta adresiniz yer almaz; kayıtlar bir kullanıcı numarası ve varsa ödeme işlem numarasıyla tutulur ve yukarıdaki tabloda her biri için gösterilen süre dolunca silinir. Lemon Squeezy'nin ayrı bir veri sorumlusu olarak kendi adına tuttuğu ödeme bilgileri bu talebin kapsamı dışındadır; bu bilgiler için Lemon Squeezy'ye başvurabilirsiniz."
         },
         "sharing": {
           "title": "Paylaşım bağlantıları ve görünürlük",
@@ -846,7 +856,7 @@
         "security": {
           "title": "Veri güvenliği",
           "p1": "Kişisel verilerin güvenliği için idari ve teknik tedbirler uygulanır.",
-          "i1": "Veritabanında satır düzeyinde erişim kuralları uygulanır; her kayıt yalnızca ilgili çalışma alanının yetkili üyelerine görünür.",
+          "i1": "Veritabanında satır düzeyinde erişim kuralları uygulanır; sözleşme metinleri, sürümleri ve sohbet geçmişi yalnızca ilgili çalışma alanının üyelerine görünür. Hizmet'in yönetimi için yetkilendirilmiş yönetici hesapları sözleşmelerin başlık ve durum bilgilerini, profil bilgilerini ve ödeme ile kullanım kayıtlarını görüntüleyebilir; bu hesaplara sözleşme metinlerine erişim yetkisi verilmez.",
           "i2": "Üretilen PDF dosyaları herkese açık olmayan bir depolama alanında tutulur ve yalnızca kısa ömürlü, imzalı bağlantılarla sunulur.",
           "i3": "Parolalar kimlik doğrulama sağlayıcısında geri döndürülemez biçimde saklanır; İşletmeci parolaları görüntüleyemez.",
           "i4": "Sistem bileşenleri en az yetki ilkesine göre yetkilendirilir; yetki sınırlarını aşan erişimler kısıtlanmıştır.",
@@ -874,15 +884,13 @@
           "r1Value": "Kimlik doğrulama, veritabanı ve dosya depolama. Altyapı Avrupa Birliği (İrlanda) bölgesindedir.",
           "r2Label": "Anthropic PBC",
           "r2Value": "Sözleşme taslağı üretimi ve tutarlılık kontrolü için büyük dil modeli çıkarımı.",
-          "r3Label": "OpenAI, L.L.C.",
-          "r3Value": "Sözleşme taslağı üretimi ve tutarlılık kontrolü için büyük dil modeli çıkarımı.",
           "r4Label": "Uygulama barındırma sağlayıcısı",
           "r4Value": "Web uygulamasının çalıştırılması ve son kullanıcıya sunulması.",
           "r5Label": "Lemon Squeezy (Merchant of Record)",
           "r5Value": "Satın alımlarda ödemenin tahsili. Satın alma sırasında adınız, e-posta adresiniz, fatura adresiniz veya ülkeniz ile kart numarası gibi ödeme aracı bilgileriniz doğrudan Lemon Squeezy tarafından toplanır; ödeme aracı bilgileri İşletmeci tarafından işlenmez ve saklanmaz. İşletmeci, satın almanın hesabınızla eşleştirilebilmesi için e-posta adresinizi ve işlem tanımlayıcılarını Lemon Squeezy ile paylaşabilir.",
           "r6Label": "Resend",
           "r6Value": "İşlem e-postalarının gönderimi: hesap doğrulama ve parola sıfırlama e-postaları, satın alma sonrasında gönderilen PDF bildirimi, e-postayla gönderilen paylaşım bağlantıları ve iletişim formu mesajları. Bu kapsamda alıcının e-posta adresi ve e-postanın içeriği işlenir.",
-          "p2": "PDF çıktıları dış bir hizmete gönderilmeden İşletmeci'nin kendi sunucusunda oluşturulur. Arayüz yazı tipleri uygulama ile birlikte sunulur; sayfa görüntülenirken üçüncü taraf sunuculara istek gönderilmez.",
+          "p2": "PDF çıktıları dış bir hizmete gönderilmeden uygulamanın çalıştığı sunucuda oluşturulur. Arayüz yazı tipleri uygulama ile birlikte sunulur; sayfa görüntülenirken üçüncü taraf sunuculara istek gönderilmez.",
           "p3": "Sağlayıcı listesi değiştiğinde bu bölüm güncellenir."
         },
         "children": {
@@ -954,7 +962,7 @@
     "titleTooLong": "Başlık en fazla 140 karakter olabilir.",
     "describeTooLong": "Anlatımın çok uzun. Lütfen kısalt.",
     "termsRequired": "Devam etmek için Kullanım Koşulları'nı kabul etmelisin.",
-    "privacyRequired": "Devam etmek için Gizlilik Politikası'nı kabul etmelisin.",
+    "privacyRequired": "Devam etmek için Gizlilik Politikası'nı okuyup anladığını belirtmelisin.",
     "messageTooLong": "Mesajın çok uzun. En fazla 4000 karakter olabilir."
   },
   "auth": {
@@ -964,7 +972,8 @@
       "bullets": {
         "b1": "Her çıktı düzenlenebilir ve senin onayına tabidir",
         "b2": "Bilmediği bilgiyi uydurmaz; eksik alanları işaretler",
-        "b3": "Yalnızca yetkili olduğun çalışma alanı verilerine erişirsin"
+        "b3": "Yalnızca yetkili olduğun çalışma alanı verilerine erişirsin",
+        "b4": "Reklam, profilleme veya üçüncü taraf izleme çerezi yok"
       }
     },
     "login": {
@@ -984,7 +993,7 @@
       "emailLabel": "E-posta",
       "passwordLabel": "Parola",
       "termsConsentLabel": "<link>Kullanım Koşulları</link>'nı okudum, kabul ediyorum.",
-      "privacyConsentLabel": "<link>Gizlilik Politikası</link>'nı okudum, kabul ediyorum.",
+      "privacyConsentLabel": "<link>Gizlilik Politikası</link>'nı okudum ve anladım.",
       "opensInNewTab": "(yeni sekmede açılır)",
       "retentionNote": "Hesap bilgilerin ve sözleşmelerin, hesabın açık olduğu sürece saklanır; ödeme ve işlem kayıtları, hesabını kapatsan da saklanmaya devam eder. <link>Saklama süreleri</link>",
       "submit": "Hesap oluştur",
@@ -1906,6 +1915,17 @@
       "invalid": "Geçerli bir cevap girin.",
       "notReady": "Taslak için zorunlu bilgileri tamamlayın.",
       "reload": "Güncel kaydı yükle"
+    }
+  },
+  "dataTrust": {
+    "link": "Verilerin nasıl işleniyor?",
+    "ai": {
+      "title": "Yapay zekâya yalnızca senin işleminle",
+      "body": "Yazdıkların ve sözleşme metnin, yapay zekâ sağlayıcısına (Anthropic) yalnızca sen bir yapay zekâ işlemi başlattığında iletilir: “Yapay zekâ ile” sekmesinde ilk cevabını gönderdiğinde, bir soruyu yanıtladığında, taslak oluşturduğunda ya da kontrol veya öneri istediğinde. Her seferinde yalnızca o sözleşmenin içeriği iletilir."
+    },
+    "templates": {
+      "title": "Hazır şablonda yapay zekâ yok",
+      "body": "Hazır şablon formuna girdiğin bilgiler, formu doldururken ve taslağı oluştururken yapay zekâya gönderilmez. Taslağı sonradan yapay zekâyla düzenletir, kontrol ettirir veya öneri istersen sözleşme metni o işlem için Anthropic'e iletilir."
     }
   }
 }

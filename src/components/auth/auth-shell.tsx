@@ -14,7 +14,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
   const tNav = useTranslations("nav");
   const tBrand = useTranslations("auth.brandPanel");
 
-  const bullets = ["b1", "b2", "b3"] as const;
+  const bullets = ["b1", "b2", "b3", "b4"] as const;
 
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
@@ -50,7 +50,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
             <li key={key} className="flex items-start gap-2 text-helper text-stone-400">
               {/*
                 design.md §3: kırmızı eylem ve önem göstergesidir, süs
-                değil. Bu üç işaret kırmızıyken signup ekranında kırmızı
+                değil. Bu işaretler kırmızıyken signup ekranında kırmızı
                 bağlantılar, zorunlu alan yıldızları ve birincil butonla
                 birlikte %5 oranını kırıyordu. `state-success` onay anlamını
                 da doğru taşıyor (pricing kartları aynı token'ı kullanıyor).

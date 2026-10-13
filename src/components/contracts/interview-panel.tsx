@@ -5,6 +5,7 @@ import { Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
+import { DataTrustNote } from "@/components/contracts/data-trust-note";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Select } from "@/components/ui/select";
@@ -484,7 +485,10 @@ function InterviewPanel({
         )}
 
         {phase !== "done" && (
-          <p className="mt-3 text-helper leading-relaxed text-stone-400">{t("disclaimer")}</p>
+          <>
+            <p className="mt-3 text-helper leading-relaxed text-stone-400">{t("disclaimer")}</p>
+            <DataTrustNote claim="ai" tone="dark" compact className="mt-2" />
+          </>
         )}
       </div>
     </div>

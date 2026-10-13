@@ -5,6 +5,7 @@ import { createContractAction } from "@/actions/contracts";
 import { Button } from "@/components/ui/button";
 import { PurposeQuestion } from "@/components/contracts/purpose-question";
 import { GuidedProgress } from "@/components/contracts/guided-interview";
+import { DataTrustNote } from "@/components/contracts/data-trust-note";
 
 export function DescribePanel() {
   const t = useTranslations("guided");
@@ -24,5 +25,6 @@ export function DescribePanel() {
     {state?.fieldErrors?.firstMessage && <p role="alert" className="text-helper text-state-error">{t("errors.invalid")}</p>}
     <Button type="submit" disabled={pending || !answer.trim()}>{pending ? tDescribe("starting") : t("continue")}</Button>
     <p className="text-helper text-stone-600">{t("saved")}</p>
+    <DataTrustNote claim="ai" />
   </form>;
 }

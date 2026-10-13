@@ -21,7 +21,9 @@ import {
  */
 export function LegalDocument({ document }: { document: LegalDocumentId }) {
   const t = useTranslations();
-  const { articles, title, intro } = LEGAL_DOCUMENTS[document];
+  const doc = LEGAL_DOCUMENTS[document];
+  const { articles, title, intro } = doc;
+  const summary = "summary" in doc ? doc.summary : null;
   /* İade Politikası kendi "Son güncelleme" satırını taşıyor (sahibin metni,
      2026-09-30); ortak yürürlük satırı orada ikinci bir tarih olurdu. */
   const ownDateLine = document === "refunds";
@@ -42,6 +44,27 @@ export function LegalDocument({ document }: { document: LegalDocumentId }) {
           })}
         </p>
       </header>
+
+      {/*
+        "Kısaca" kutusu (yalnızca Gizlilik Politikası): madde numaralarını
+        değiştirmesin diye `articles` dizisinin dışında, içindekilerden önce.
+        Künye `dl`'leriyle aynı kenarlık; gölge ve kırmızı yok (design.md §3).
+      */}
+      {summary && (
+        <section
+          aria-labelledby="legal-summary"
+          className="mt-8 rounded-[10px] border border-stone-200 bg-paper-100 p-5"
+        >
+          <h2 id="legal-summary" className="font-heading text-card-title text-ink-950">
+            {t(summary.title)}
+          </h2>
+          <ul className="mt-3 list-disc max-w-[68ch] space-y-2 pl-5 text-helper leading-relaxed text-stone-600 marker:text-stone-400">
+            {summary.items.map((item) => (
+              <li key={item}>{t(item)}</li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/*
         İçindekiler: `#` bağlantıları site-footer'daki `isAnchor` ayrımıyla

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/dashboard/page-header";
+import { DataTrustNote } from "@/components/contracts/data-trust-note";
 import { TemplateBuilder } from "@/components/templates/template-builder";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { AppLocale } from "@/i18n/routing";
@@ -36,7 +37,11 @@ export default async function TemplateBuilderPage({
           <AlertDescription>{tErrors("unauthorized")}</AlertDescription>
         </Alert>
       ) : (
-        <TemplateBuilder template={template} locale={locale as AppLocale} />
+        <>
+          {/* Bu yol yapay zekâ kullanmaz (docs/trust-claims.md "templates"). */}
+          <DataTrustNote claim="templates" compact className="mb-4" />
+          <TemplateBuilder template={template} locale={locale as AppLocale} />
+        </>
       )}
     </>
   );

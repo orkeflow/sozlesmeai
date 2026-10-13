@@ -402,6 +402,11 @@ export const PRIVACY_ARTICLES: readonly LegalArticle[] = [
             label: "legal.privacy.articles.retention.r5Label",
             value: "legal.privacy.articles.retention.r5Value",
           },
+          // llm_usage: append-only değil, bu yüzden r5'in "değiştirilemez" cümlesine katılmaz.
+          {
+            label: "legal.privacy.articles.retention.r8Label",
+            value: "legal.privacy.articles.retention.r8Value",
+          },
           {
             label: "legal.privacy.articles.retention.r6Label",
             value: "legal.privacy.articles.retention.r6Value",
@@ -689,10 +694,29 @@ export const LEGAL_DOCUMENTS = {
     articles: PRIVACY_ARTICLES,
     title: "legal.privacy.title",
     intro: "legal.privacy.intro",
+    /* "Kısaca" kutusu (2026-10-13, docs/trust-claims.md): her madde bir
+       maddeye başlığıyla gönderir; madde NUMARASI yazılmaz, sıra değişince
+       metin bozulmasın. Her cümle hedef maddede de geçmeli. */
+    summary: {
+      title: "legal.privacy.summary.title",
+      items: [
+        "legal.privacy.summary.i1",
+        "legal.privacy.summary.i2",
+        "legal.privacy.summary.i3",
+        "legal.privacy.summary.i4",
+        "legal.privacy.summary.i5",
+        "legal.privacy.summary.i6",
+      ],
+    },
   },
 } satisfies Record<
   string,
-  { articles: readonly LegalArticle[]; title: MessageKey; intro: MessageKey }
+  {
+    articles: readonly LegalArticle[];
+    title: MessageKey;
+    intro: MessageKey;
+    summary?: { title: MessageKey; items: readonly MessageKey[] };
+  }
 >;
 
 export type LegalDocumentId = keyof typeof LEGAL_DOCUMENTS;

@@ -1,9 +1,9 @@
 {
   "lastRun": "2026-10-13",
-  "lastRunMode": "audit: privacy retention and account-closure copy (Txt.md Phase 1), read-only",
+  "lastRunMode": "audit (second run): retention periods for the monthly purge, closure-runbook text, llm_usage disclosure, privacy checkbox, trust badges — read-only",
   "draftingFlow": "docs/legal/drafting-flow.md",
   "engineSpec": "ai-contract-interview-engine.md (restored 2026-09-24 from cb8a260; deleted in 134eb0a; cited by section number from src/lib/contracts/interview/*)",
-  "lastGateResult": "2026-10-13: check:templates (4 templates) and check:i18n (1290 keys) green; no code edited",
+  "lastGateResult": "2026-10-13 (second run): check:templates (4 templates) and check:i18n (1299 keys) green; no code edited",
   "sectionKeysVerifiedAt": "2026-09-24",
   "jurisdiction": "TR",
   "templates": {
@@ -116,7 +116,8 @@
     "status": "fixed in place, uncommitted"
   },
   "sharedCopyLiveDefects": [
-    "formRequirement.documentNote.written_mandatory (tr+en) is unconditional and says the document has no effect until signed — printed on every employment document, preview and PDF; contradicts İş K. 8/1 conditionality and asserts a validity consequence 8/2 does not state. formRequirement.kinds.written_mandatory second sentence is unconditional in the same way. See log 2026-09-27 finding A."
+    "formRequirement.documentNote.written_mandatory (tr+en) is unconditional and says the document has no effect until signed — printed on every employment document, preview and PDF; contradicts İş K. 8/1 conditionality and asserts a validity consequence 8/2 does not state. formRequirement.kinds.written_mandatory second sentence is unconditional in the same way. See log 2026-09-27 finding A.",
+    "2026-10-13: auth.signup.privacyConsentLabel \"okudum, kabul ediyorum\" is the formula KVKK Board principle decision 2026/347 (RG 24.03.2026) calls unlawful for an aydınlatma text; privacy.controller.p2 calls the Policy part of the Terms, against the same decision (aydınlatma is not a contract). Fix: \"okudum ve anladım\" + validation.privacyRequired, dataCategories.i7, retention.r1Value, controller.p2 — proposal 2026-10-13-saklama-sureleri-ve-guven.md (d) — FIXED 2026-10-13 on branch legal/privacy-retention (owner chose: keep the box, \"okudum ve anladım\"); live once deployed."
   ],
   "statutesVerified2": {
     "date": "2026-09-28",
@@ -195,6 +196,20 @@
         "minor: r3Value (Paylaşıldı status, unarchive revives link, recipient hash), r6Value (purge runs on any e-mail send attempt), r1Value/r7Value coverage, settings account + contact body: name the registered e-mail address (Tebliğ 5/1)",
         "outside diff: dataCategories.i8 \"geri döndürülemez\" IP hash is unsalted SHA-256 (reversible); llm_usage undisclosed in dataCategories/purposes/retention; privacy checkbox \"kabul ediyorum\" frames notice as consent (lawyer); effectiveDate must equal deploy day"
       ]
+    },
+    {
+      "date": "2026-10-13 (second run)",
+      "proposal": "Hazır Şablonlar/_oneriler/2026-10-13-saklama-sureleri-ve-guven.md",
+      "items": [
+        "LIVE DEFECT: privacy checkbox wording and controller.p2 vs Board decision 2026/347 (see sharedCopyLiveDefects)",
+        "retention.p3 Option A final text ready; ship only once closure runbook gaps R1-R4 hold: copy terms/privacy timestamps before Supabase soft delete (it nulls all user_metadata and identity_data), closure + purge records in admin_audit_log for >= 3 years (Yönetmelik 7/3), list contract_documents Storage paths before deleting contracts, overwrite or disclose the sha256(id+email) auth e-mail",
+        "OWNER DECISION PENDING: pick one option per category (payments/consents, workspace_activity, contract_operation_runs, llm_usage, admin_audit_log, contract_creations, support mailbox); then fill {…} placeholders in retention r1/r4/r5/r6/r8 in the same change as the purge migration",
+        "purge migration (owner/dev): create extension pg_cron; SECURITY DEFINER purge with one controlled append-only exception; update security_assertions.sql; inline 2-day delete in the contract_creations insert function; one admin_audit_log row per run",
+        "llm_usage disclosure: dataCategories.i5, purposes.i4 extension, new retention r8 (documents.ts row)",
+        "badges: storage badge narrowed (processing abroad), visibility badge narrowed to contract text (platform admins read contracts titles via RLS); Kısaca box needs a documents.ts block",
+        "outside scope: security.i1 overstated (platform-admin RLS read), aiProviders.p2 omits suggestions/drafting, processors.p2 'kendi sunucusunda', dead OpenAI keys, effectiveDate = deploy day",
+        "lawyer/accountant: whether MSY art. 20 binds the operator or LS as MoR; VERBİS exemption on the operator's facts; Yönetmelik 12/1-(b) third-party notice on closure; operator tax registration"
+      ]
     }
   ],
   "statutesVerified3": {
@@ -230,5 +245,26 @@
       "Başvuru Tebliği 5/1"
     ],
     "caveat": "mevzuat.gov.tr unresolvable; consolidated 2022 copy of official KVKK PDF (7499 did not touch these articles) and kvkk.gov.tr pages; Yönetmelik via model-summarised fetch with verbatim quotes"
+  },
+  "statutesVerified5": {
+    "date": "2026-10-13 (second run)",
+    "rows": [
+      "KVKK 5/2-(f)",
+      "GDPR 6(1)(f)",
+      "GDPR 12(3)",
+      "GDPR 13(2)(a)",
+      "Silme Yönetmeliği 4, 5/1-3, 7/3, 11/1-4",
+      "KVKK Kurul ilke kararı 2026/347 (substance)",
+      "MSY 20/1",
+      "TBK 146"
+    ],
+    "notVerified": [
+      "VERBİS exemption decisions 2025/1572, 2025/2393 (secondary)",
+      "Aydınlatma Tebliği 5/1-(f) (secondary)",
+      "6502 SK 16 (secondary)",
+      "VUK 253, TTK 82 (secondary)",
+      "TTK 12 merchant status (not read)"
+    ],
+    "caveat": "mevzuat.gov.tr unresolvable; kvkk.gov.tr/Icerik/5441, Lexpera, gdpr-info.eu, av-saimincekas.com via model-summarised WebFetch; exact-phrase search for KVKK 5/2-(f)"
   }
 }

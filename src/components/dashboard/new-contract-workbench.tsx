@@ -4,6 +4,7 @@ import * as React from "react";
 import { FileText, MessageSquare } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { DataTrustNote } from "@/components/contracts/data-trust-note";
 import { DescribePanel } from "@/components/dashboard/describe-panel";
 import { cnType } from "@/lib/utils";
 
@@ -79,6 +80,7 @@ function NewContractWorkbench({ templateSlot }: { templateSlot: React.ReactNode 
             <p className="text-body leading-relaxed text-stone-800">
               {tNew("fromTemplateDescription")}
             </p>
+            <DataTrustNote claim="templates" />
             {templateSlot}
           </div>
         ) : (
