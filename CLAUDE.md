@@ -46,7 +46,7 @@ npm run check:seo # canlı sitede robots/sitemap/canonical/hreflang/noindex/JSON
 npm run check:email # Resend anahtarı + alan adı doğrulaması (yalnızca GET, e-posta göndermez)
 npm run check:payments # Lemon Squeezy: mağaza TRY mi, varyant fiyatı = PRICE_PDF_TRY mi, webhook kayıtlı mı (yalnızca GET)
 
-npm run test:e2e # Playwright: 35 uçtan uca test, 9 dosya (kendi dev sunucusunu 3100'de kaldırır)
+npm run test:e2e # Playwright: 63 uçtan uca test, 13 dosya (kendi dev sunucusunu 3100'de kaldırır)
 npm run test:e2e:ui # aynı paket, Playwright UI modunda
 npm run test:e2e:report # son koşunun HTML raporu
 E2E_BASE_URL=https://sozlesmeai.com npm run test:e2e # aynı paketi canlı siteye karşı koş
@@ -55,6 +55,7 @@ npm run export:icons # ikon üçlüsünü logo-mark.tsx'ten yeniden basar
 npm run export:templates # şablonları + _oneriler'deki revizyon önerilerini okunur markdown'a basar
 npm run seed:email-templates # Resend'de eksik şablon alias'larını oluşturur (panodakini ezmez; RESEND_ADMIN_API_KEY)
 npm run create:admin -- --email <e-posta> # platform admin hesabı (service-role, GoTrue Admin API)
+npm run close:account -- --email <e-posta> --dry-run # hesap kapatma talebi (KVKK m. 13); runbook docs/account-closure.md
 
 npx eslint src/components/landing/hero.tsx # single file
 npx tsc --noEmit # type check only
@@ -140,6 +141,7 @@ messages/tr.json                     # ALL visible text
 - The refund policy is its own page (`/refunds`, `legal.refunds`); the Terms `refunds` article only points to it and keeps the `#refunds` anchor.
 - `legal.entity.*` is the single fill-in point for seller identity; `legalName` stays empty until a company exists — until then the individual seller is `ownerName`. Prose that names the seller uses `{ownerName}` / `{tradeName}` (supplied by `LegalDocument`), never a typed-in name.
 - No prices, team/"we", lawyer-review mention or future tense on these pages. No page speaks of credits or a balance: a payment is "one contract's first PDF" (owner's decision 2026-09-30). No response-time claim on `/contact`.
+- Retention/deletion is stated in four places that move together: Privacy `retention` (a `dl` table), the Settings card (`dashboard.pages.settings.data.*`), `auth.signup.retentionNote`, Terms `termination.p3`. Today's truth only (no in-app account/contract deletion; closure by request, run by the operator with `npm run close:account`, `docs/account-closure.md`). The periods are the owner's 2026-10-13 decision, enforced monthly by `private.purge_expired_records` (`20261013120000`). A period in the text and in the migration header move together, never one without the other. No other invented period, and never an absolute "silinmez" (KVKK 4/2-d, 7/1). A change goes through `/lawyer` and `docs/privacy-retention-ux.md`. The Privacy signup checkbox says "okudum ve anladım", never "kabul ediyorum" (KVKK Board decision 2026/347). In-app trust badges (`dataTrust.*`, `DataTrustNote`, Privacy "Kısaca" box) make only the claims listed in `docs/trust-claims.md`, each with its check. No "zero log" claim.
 - `/refunds` is the owner's 2026-09-30 text, read by `/lawyer`: its own "last updated" line (`legal.refunds.lastUpdated`) replaces the shared effective-date line and article 3 cites articles 4 and 7 **by number** — reordering `REFUNDS_ARTICLES` means rewriting that sentence. `/about` ends with a "who operates" section naming `{ownerName}`.
 - About/Contact are footer-only (navbar is four landing sections). A link with no page behind it is not added.
 - `TS2307 … .next/types` after moving a route is stale generated types, not a broken import.
@@ -234,7 +236,7 @@ messages/tr.json                     # ALL visible text
 - Policies filter rows, not columns: `contracts` / `workspaces` / `profiles` UPDATE is column-granted (a new client-written column needs a grant in a migration); `contract_findings` is written only by `replace_contract_findings` (Assertions 14–15, `20261010120000`).
 - `src/lib/supabase/types.ts` is hand-annotated: regenerate, **diff, apply only real differences**.
 - `service_role` only in `src/lib/supabase/admin.ts`, two justified call sites (`s/[token]`, `/api/lemonsqueezy/webhook`). ESLint enforces it.
-- `contract_operation_runs`, `workspace_activity`, `admin_audit_log` are append-only; if triggers are ever disabled, re-enable in the same transaction and prove with `delete … where false`.
+- `contract_operation_runs`, `workspace_activity`, `admin_audit_log` are append-only; if triggers are ever disabled, re-enable in the same transaction and prove with `delete … where false`. The only DELETE they let through is `private.purge_expired_records` (transaction-local `app.retention_purge` flag **and** `current_user = 'postgres'`; Assertions 16–18). Never grant it to an API role.
 - `contract_versions` only via `create_contract_version`. Don't name a column after a function's OUT parameter (42702).
 - Postgres errors reach clients only through `src/lib/db/errors.ts` / `safe.ts`; extend `MESSAGE_ALLOWLIST` for new labels. Validate at the boundary with `src/lib/db/schemas.ts`.
 

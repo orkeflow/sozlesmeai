@@ -208,6 +208,41 @@ begin
     raise exception 'İDDİA BAŞARISIZ: authenticated contract_findings''e doğrudan % yazma yetkisine sahip', v_count;
   end if;
 
+  -- 16) Saklama süresi silmesi ve hesap kapatma (20261013120000).
+  --     purge_expired_records append-only tablolardan silebilen TEK yol:
+  --     API rollerinden (service_role dahil) hiçbiri çalıştıramamalı.
+  --     record_account_closure auth e-postasını ezer: yalnızca service_role.
+  select count(*) into v_count
+  from (values ('anon'), ('authenticated'), ('service_role')) as r(role)
+  where has_function_privilege(r.role, 'private.purge_expired_records(boolean)', 'EXECUTE');
+  if v_count > 0 then
+    raise exception 'İDDİA BAŞARISIZ: purge_expired_records % API rolüne açık', v_count;
+  end if;
+  select count(*) into v_count
+  from (values ('anon'), ('authenticated')) as r(role)
+  where has_function_privilege(r.role, 'public.record_account_closure(uuid, jsonb)', 'EXECUTE');
+  if v_count > 0 then
+    raise exception 'İDDİA BAŞARISIZ: record_account_closure % istemci rolüne açık', v_count;
+  end if;
+  select count(*) into v_count
+  from pg_proc p
+  where p.oid in ('private.purge_expired_records(boolean)'::regprocedure,
+                  'public.record_account_closure(uuid, jsonb)'::regprocedure)
+    and p.prosecdef;
+  if v_count <> 2 then
+    raise exception 'İDDİA BAŞARISIZ: purge/kapatma fonksiyonlarından % tanesi SECURITY DEFINER', v_count;
+  end if;
+
+  -- 17) Aylık imha işi zamanlanmış ve etkin. Koşmazsa Politika'daki süreler
+  --     yanlış olur (Yönetmelik m. 11).
+  select count(*) into v_count
+  from cron.job j
+  where j.jobname = 'retention-purge' and j.active
+    and j.command ilike '%purge_expired_records(false)%';
+  if v_count <> 1 then
+    raise exception 'İDDİA BAŞARISIZ: retention-purge cron işi yok ya da etkin değil';
+  end if;
+
   raise notice 'Tüm güvenlik iddiaları geçti.';
 end $$;
 
@@ -265,5 +300,51 @@ begin
     end loop;
   end loop;
   raise notice 'Davranışsal rol iddiası geçti.';
+end $$;
+rollback;
+
+-- 18) DAVRANIŞSAL: append-only istisnası API rollerine kapalı (20261013120000).
+--     Bayrak kurulmuş olsa bile service_role, append-only tablolarda 0
+--     satırlık bir DELETE'te tetikleyiciden `append_only` almalı (current_user
+--     postgres değil). Bayraksız postgres da almalı. ROLLBACK ile biter.
+--     İlk koşu 2026-10-13: altı denemenin altısı `42501 append_only`.
+begin;
+do $$
+declare
+  v_table text;
+  v_state text;
+begin
+  foreach v_table in array array['contract_operation_runs', 'workspace_activity', 'admin_audit_log'] loop
+    v_state := 'ok';
+    begin
+      execute format('delete from public.%I where false', v_table);
+    exception when others then
+      v_state := sqlerrm;
+    end;
+    -- postgres tablo sahibi: yetki engeli yok, reddeden tetikleyici olmalı.
+    if v_state <> 'append_only' then
+      raise exception 'İDDİA BAŞARISIZ: bayraksız postgres %.DELETE için append_only yerine % aldı', v_table, v_state;
+    end if;
+  end loop;
+end $$;
+select set_config('app.retention_purge', 'on', true);
+set local role service_role;
+do $$
+declare
+  v_table text;
+  v_state text;
+begin
+  foreach v_table in array array['contract_operation_runs', 'workspace_activity', 'admin_audit_log'] loop
+    v_state := 'ok';
+    begin
+      execute format('delete from public.%I where false', v_table);
+    exception when others then
+      v_state := sqlerrm;
+    end;
+    if v_state <> 'append_only' then
+      raise exception 'İDDİA BAŞARISIZ: bayraklı service_role %.DELETE için append_only yerine % aldı', v_table, v_state;
+    end if;
+  end loop;
+  raise notice 'Append-only istisnası API rollerine kapalı.';
 end $$;
 rollback;

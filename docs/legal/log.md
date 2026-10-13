@@ -2,6 +2,142 @@
 
 Newest first.
 
+## 2026-10-13 — applied: second-run proposal (not an agent run)
+
+The owner chose the recommended option everywhere:
+- retention periods (b): payments 3 y after the contract is gone; unconsumed consents 30 d; runs when the contract is gone; activity 12 m; `llm_usage` 90 d; audit 3 y; creation counter 2 d; mailbox 12 m / 3 y;
+- R4 path (i): the auth e-mail is overwritten;
+- privacy checkbox (d): the box stays, "okudum ve anladım".
+
+What shipped on branch `legal/privacy-retention`:
+- migration `20261013120000_retention_purge.sql`, applied live with assertions 1–18 green;
+- `scripts/close-account.mjs` with R1, R2 and R4 fixed, run end to end on a live test account;
+- every text in the proposal, with the `{…}` placeholders replaced by words.
+
+Two deviations:
+- The `dataTrust.ai.body` badge names the real tab ("“Yapay zekâ ile” sekmesinde ilk cevabını gönderdiğinde"). The label "“Sıfırdan oluştur”" does not exist in the UI.
+- `retention.r5Value`'s counter sentence says the counter rows are deleted "iki günü doldurduktan sonra … yeni bir sözleşme oluşturulduğunda, en geç aylık periyodik imhada". The proposal's plain "iki gün sonra" would be false while no contract is created.
+
+Badges 1 (storage), 2 (PDF) and 5 (visibility) have no in-app badge. They appear only in the "Kısaca" box and Policy text, as the read advised (`docs/trust-claims.md`).
+
+## 2026-10-13 (second run) — audit: retention periods, closure runbook, llm_usage, privacy checkbox, trust badges
+
+Mode: `audit`, read-only. No code, message or migration edited. Proposal file:
+`Hazır Şablonlar/_oneriler/2026-10-13-saklama-sureleri-ve-guven.md`. This continues the first run of the day,
+whose proposals shipped in dda08a2 with `retention.p3` Option B.
+
+**LIVE DEFECT (shared copy).** KVKK Board principle decision 2026/347 (RG 24.03.2026, verified in substance) names
+"okudum ve kabul ediyorum" in an aydınlatma context as unlawful and "okudum ve anladım" as the appropriate
+statement. It also says aydınlatma texts are not contracts. Two shipped texts conflict with it:
+- `auth.signup.privacyConsentLabel` is "<link>Gizlilik Politikası</link>'nı okudum, kabul ediyorum.";
+- `legal.privacy.articles.controller.p2` calls the Policy "Kullanım Koşulları'nın ayrılmaz bir parçası".
+
+Fix: keep the box and change its statement to "okudum ve anladım"; adjust `validation.privacyRequired`,
+`dataCategories.i7`, `retention.r1Value` and `controller.p2`. `privacy_accepted_at` keeps its name.
+
+**Closure runbook (a).** Option A of `retention.p3` is now justified, but say "silinir", never "anonim hâle
+getirilir": the retained rows keep the uuid and `ls:<order id>`, so they are pseudonymised (Yönetmelik art. 4).
+Gaps in the owner's plan:
+- R1: Supabase soft delete nulls every `raw_user_meta_data` and `identity_data` key, so the consent timestamps the
+  plan wanted to keep there are destroyed. They must be copied into the closure record first.
+- R2: Yönetmelik 7/3 (verified) requires recording every deletion operation and keeping the record at least three
+  years. Nothing records a closure or the planned purge.
+- R3: `contract_documents` (the Storage paths) cascades away, so list the paths before deleting contracts.
+- R4: the soft-deleted e-mail is `sha256(id + e-mail)`, which is testable given the uuid. Overwrite it, or word the
+  text accordingly.
+- R5–R7: scope = all workspaces the user owns (none shared today); identity check and the 30-day clock;
+  third-party notice under Yönetmelik 12/1-(b) is a lawyer question.
+
+`scripts/close-account.mjs` appeared uncommitted during this run; this agent did not write it.
+- R1 is live there: step 6 keeps the two timestamps in `user_metadata` on the stated belief that soft delete leaves
+  metadata alone. The `SoftDeleteUser` source (re-read verbatim) nulls every key.
+- The script's own check passes vacuously on `{}`.
+- R2 is open: no closure record is written.
+- R3 is handled.
+- R4: the profile e-mail is replaced, but the auth e-mail is left hashed.
+
+**Retention periods (b).** Options with a recommendation per table. Recommended:
+- payment/consent rows: kept while the contract exists, then three years from the last payment event (MSY art. 20,
+  verified); unconsumed consents 30 days (checkout TTL 24 h in code);
+- `workspace_activity`: 12 months;
+- `contract_operation_runs`: first monthly run after the contract is gone;
+- `llm_usage`: 90 days;
+- `admin_audit_log`: 3 years (Yönetmelik 7/3 floor, once closure/purge records live there);
+- `private.contract_creations`: 2 days, deleted inline plus a monthly backstop;
+- support mailbox: 12 months general, 3 years for KVKK requests.
+
+VUK/TTK periods do not attach to `contract_payments`: Lemon Squeezy is the MoR and invoice issuer, and the row is a
+technical link. Mali müşavir teyidi. Yönetmelik 5/1 ties the policy duty to VERBİS registration. The operator
+appears exempt (decision 2025/2393: only the employee criterion for non-balance-sheet keepers; secondary-sourced),
+so the art. 11/3 three-month branch applies. A monthly job satisfies both branches. pg_cron is available but not
+installed. The append-only triggers need one controlled purge exception, and security assertions must be updated.
+
+**`llm_usage` disclosure (c).** Covered by extending `dataCategories.i5` (also discloses `contract_creations`) and
+`purposes.i4` (legitimate interest, KVKK 5/2-(f) verified this run), plus a new retention row r8.
+
+**Badges (e).**
+- Candidate 1 is misleading as worded: storage is in Ireland, but hosting, AI, e-mail and payment process data
+  abroad. Narrowed.
+- Candidate 5 is overstated: platform admins can read `contracts` titles/status via RLS, and share links are an
+  exception. Narrowed to the contract text.
+- The others are true as scoped.
+- A six-item "Kısaca" box is proposed.
+
+Outside scope:
+- `security.i1` is overstated for the same RLS reason;
+- `aiProviders.p2` omits suggestions and drafting;
+- `processors.p2` "kendi sunucusunda" should read "uygulamanın çalıştığı sunucuda";
+- dead OpenAI keys.
+
+**Statutes.** Added: KVKK 5/2-(f); GDPR 12(3), 13(2)(a); Yönetmelik 4, 5, 7/3, 11 (verified); Board 2026/347
+(verified, substance); MSY 20/1 and TBK 146 (verified). Secondary only: VERBİS decisions, Tebliğ 5/1-(f), 6502 art.
+16, VUK 253, TTK 82. Third-party rows: Supabase Auth soft-delete source; Vercel default region.
+
+**Gates.** `check:templates` green (4 templates), `check:i18n` green (1299 keys).
+
+## 2026-10-13 — audit: retention and account-closure copy (Txt.md Phase 1)
+
+Mode: `audit`, read-only. No code, message or migration edited. Proposal file:
+`Hazır Şablonlar/_oneriler/2026-10-13-gizlilik-saklama-okumasi.md`. Scope: the uncommitted
+`legal.privacy.articles.retention.*` / `rights.p4` / `legal.terms.articles.termination.p3` /
+`legal.effectiveDate` diff, and the in-app strings (`auth.signup.retentionNote`,
+`dashboard.pages.settings.data.*`, `contact.channels.privacy.body`, archive copy) against
+`docs/privacy-retention-ux.md` §1, the migrations and a read-only live-DB query.
+
+**Blocking finding (F1–F4, F7).** Privacy r4/r5, `retention.p3`, `rights.p4`, Terms
+`termination.p3`, the signup note and Settings item (b) say payment/consent records and the
+append-only logs are **never** deleted ("silinmez", "bu talepten etkilenmez"). KVKK 4/2-(d) and
+7/1 (verified today) make deletion mandatory once the processing reasons cease. Yönetmelik 12/1-(c)
+(verified) allows only a **reasoned refusal while the conditions persist**. The absolute contradicts a
+mandatory rule and contradicts `retention.p2` in the same article. Fix: "saklama sebebi devam ettiği
+sürece saklanır" everywhere, with no invented duration. The current p3 also used the future participle
+"silinebilecek".
+
+**Live compliance gap (not a text defect).** `retention.p2` states the KVKK 7/1 rule, but nothing
+in the product can honour it for `workspace_activity` / `admin_audit_log` /
+`contract_operation_runs`. The append-only triggers block both DELETE and an anonymising UPDATE, and
+no end-of-reason date exists for payment/consent rows. Yönetmelik art. 11 (verified) sets a deadline
+once the duty arises (≤ 6 months, or 3 months without a policy obligation; which branch applies is not
+established). Owner + lawyer decision. Avukat teyidi gerekir.
+
+**Facts confirmed.** 300 s signed URLs; no `.delete()` in `src/`; `contracts_delete_admin` is
+still live, so "Arayüzde sözleşme silme işlevi bulunmaz" is right only with "Arayüzde"; share
+links have no expiry and work in `ready` and `shared` and stop while archived; `email_sends` rows
+> 2 days are purged on **any** `claim_email_send` call; the table also holds share-recipient address
+hashes, which no retention row mentioned (F5, F6). Minor coverage: server access logs and
+interface-language preference (F9).
+
+**Outside the diff.** `dataCategories.i8` calls the IP hash "geri döndürülemez". It is unsalted
+SHA-256 with a fixed prefix, so it can be reversed (O1). `llm_usage` is undisclosed in data
+categories, purposes and retention (O2). The privacy-policy checkbox "kabul ediyorum" frames a notice as
+consent (O3, unverified, lawyer). `effectiveDate` must match the actual deploy day (O4).
+
+**Statutes.** Rows added to `statutes.md`: KVKK 4/2-(d), 7/1–3, 11/1-(e), 13/1–3; Yönetmelik
+7/1, 11, 12/1; Başvuru Tebliği 5/1. mevzuat.gov.tr did not resolve. Sources are a consolidated copy of the
+official PDF and kvkk.gov.tr.
+
+**Gates.** `check:templates` green (4 templates), `check:i18n` green (1290 keys).
+
 ## 2026-10-06 — four-template corrections applied at the owner's request
 
 Scope and primary sources: `2026-10-06-template-review.md`. All four templates are

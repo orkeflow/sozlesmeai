@@ -50,6 +50,18 @@ stored. Two query parameters are load-bearing:
 
 `read_only` is deliberately absent — DDL has to run.
 
+On 2026-10-13 `execute_sql` sometimes answered `Invalid or expired requestState` for a statement containing `delete`, with nothing applied. Check (`to_regprocedure`, `schema_migrations`), then send it again.
+
+## Retention purge and account closure (2026-10-13, `20261013120000`)
+
+- **Monthly purge:** `private.purge_expired_records(p_dry_run boolean default true)`, scheduled by pg_cron as `retention-purge` (`0 3 1 * *`, runs as `postgres`). The periods are in the migration header and in the Privacy Policy `retention` table. Change both together.
+  - `select * from private.purge_expired_records(true)` counts and deletes nothing.
+  - A real run writes one `admin_audit_log` row (`action = 'retention_purge'`) with counts per table (Yönetmelik 7/3).
+  - After the 1st of each month, read `cron.job_run_details`.
+  - To prove the delete path without deleting: run `select * from private.purge_expired_records(false)` inside `begin; … rollback;`. This was done on 2026-10-13: 4 orphaned run rows + 7 counter rows + 1 audit row, all rolled back.
+- **The one append-only exception:** `private.tg_append_only()` lets a DELETE through only when `app.retention_purge = 'on'` (transaction-local) **and** `current_user = 'postgres'`. Only the purge function sets the flag. `service_role` with the flag set is still refused by the trigger itself (Assertion 18). UPDATE and TRUNCATE are never let through.
+- **Account closure:** `scripts/close-account.mjs` + `public.record_account_closure` (service_role only). The runbook is `docs/account-closure.md`.
+
 
 ---
 

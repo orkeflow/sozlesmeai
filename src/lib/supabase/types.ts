@@ -807,6 +807,11 @@ export type Database = {
         Args: { p_transaction_id: string; p_contract_id?: string | null }
         Returns: boolean
       }
+      // 20261013120000: yalnızca service_role; tek çağıran scripts/close-account.mjs.
+      record_account_closure: {
+        Args: { p_user: string; p_detail: Json }
+        Returns: undefined
+      }
       // 20261010120000: contract_findings'in tek yazma yolu (doğrudan INSERT/DELETE kapalı).
       replace_contract_findings: {
         Args: { p_contract_id: string; p_findings: Json; p_version_id: string }

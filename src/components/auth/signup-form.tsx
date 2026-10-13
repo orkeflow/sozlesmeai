@@ -110,6 +110,26 @@ export function SignupForm() {
           >
             <Checkbox name="privacy" value="accepted" />
           </CheckboxField>
+          {/*
+            Saklama bilgisi bir onay değil, bilgilendirme: üçüncü bir kutu
+            olmaz. Bağlantı kırmızı DEĞİL — bu ekranda iki onay bağlantısı ve
+            buton zaten kırmızı (design.md §3). docs/privacy-retention-ux.md §3.3.
+          */}
+          <p className="text-helper text-stone-600">
+            {t.rich("retentionNote", {
+              link: (chunks) => (
+                <Link
+                  href={{ pathname: "/privacy", hash: "retention" }}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-ink-950 underline decoration-stone-400 underline-offset-4 hover:decoration-ink-950"
+                >
+                  {chunks}
+                  <span className="sr-only"> {t("opensInNewTab")}</span>
+                </Link>
+              ),
+            })}
+          </p>
         </div>
 
         <Button type="submit" size="lg" className="w-full" disabled={pending}>
