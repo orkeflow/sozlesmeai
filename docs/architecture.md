@@ -5,7 +5,7 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
 
 ## i18n
 
-- Languages: `tr` (default) and `en`, configured in one place: `src/i18n/routing.ts`.
+- Language: `tr` only, configured in one place: `src/i18n/routing.ts`. The English version was removed on 2026-10-02: `messages/en.json`, the language switcher, the English template/AI/demo text and the `/en` hreflang are gone, and `src/proxy.ts` 308-redirects `/en/*` to `/tr/*`. Notes below that mention `en` are history.
 - **No visible string is embedded in a component** — all live in `messages/*.json`. The only exception is the `style-guide` page (internal developer reference).
 - For in-app links use `Link` / `redirect` / `useRouter` from `@/i18n/navigation`, **not** `next/link`; otherwise the language prefix is lost.
 - Adding text means **both files**; a missing key is a runtime error in production. Two gates cover different halves:

@@ -8,14 +8,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Follow the rules:** ALWAYS read the existing files before performing any operation.
 - **Ask if you are unsure:** Never guess, stop the operation, or ask a question directly in the face of unclear or incomplete information. - **Do not make assumptions:** Do not guess code, file paths, or variables.
 
-**This file holds the rules only.** The reasoning, history, measurements and incidents behind them were moved verbatim to `docs/` on 2026-09-29, under their original headings. Code comments cite `CLAUDE.md "<section>"`; if that section is not here, it is the same heading in:
+**This file holds the rules only.** The reasoning, history, measurements and incidents behind them live in `docs/`, under the same headings. Code comments cite `CLAUDE.md "<section>"`; if that section is not here, it is the same heading in:
 
 | Section | Detail |
 | --- | --- |
 | End-to-end tests | `docs/testing-e2e.md` |
 | i18n, Contract document model, Ready templates, Landing demo, Public pages, Server errors, Product principles | `docs/architecture.md` |
 | AI interview engine, AI clause suggestions, LLM provider, Phase Plan | `docs/ai.md` |
-| Billing model (incl. "Why $6.49" — historical, price is now 299 ₺), Payments | `docs/billing.md` (+ `docs/open-items.md` for what the next provider must rebuild) |
+| Billing model, Payments | `docs/billing.md` (+ `docs/open-items.md` for what the next provider must rebuild) |
 | Email — Resend · Deployment — Vercel · PDF render provider · Brand | `docs/email-resend.md` · `docs/deploy-vercel.md` · `docs/pdf-render.md` · `docs/brand-assets.md` |
 | Database security (incl. "Append-only audit tables") | `docs/supabase-ops.md` |
 | SEO / GEO / AEO · Form requirements, Legal maintenance | `docs/seo/README.md` · `docs/legal/README.md` |
@@ -61,7 +61,7 @@ npx eslint src/components/landing/hero.tsx # single file
 npx tsc --noEmit # type check only
 ```
 
-Gates: `build` (types) + `check:i18n` + `check:templates` + `check:pdf` + `check:seo` + `test:e2e` (behaviour). ⚠️ **No gate reads an AI tool schema** — a new or edited tool schema is unproven until one real call has gone out with it (`/turn`, `/review`, `/suggest` are still unproven).
+Gates: `build` (types) + `check:i18n` + `check:templates` + `check:pdf` + `check:seo` + `test:e2e` (behaviour). ⚠️ **No gate reads an AI tool schema** — a new or edited tool schema is unproven until one real call has gone out with it (`/turn` is still unproven).
 
 **E2E:** anonymous surface only — no logged-in test in `tests/e2e/` (signup leaves rows in append-only tables on the live DB). Selectors come from `messages/tr.json` visible text, not CSS classes (exception: `.contract-desk`, asserted via `innerText()`). Dev server on **3100**, not 3000. `global-setup.ts` warming is load-bearing — don't replace it with `retries`. Provider-spending live specs live in gitignored `scratch/`.
 
@@ -87,18 +87,18 @@ src/lib/contracts/form-requirement.ts# form-requirement kinds (mirror of a CHECK
 src/lib/contracts/interview/         # interview engine core — pure
 src/lib/ai/                          # interview-tool/-turn/-prompts, draft-tool, suggest-tool, provider/
 src/lib/billing/price.ts             # PRICE_PDF_TRY — the only fixed customer price
-src/lib/payments/                    # no payment provider since 2026-10-02
+src/lib/payments/                    # Lemon Squeezy (lemonsqueezy/) + consent policy version
 src/lib/email/                       # Resend
 supabase/templates/                  # auth email templates (pasted into dashboard by hand)
 messages/tr.json                     # ALL visible text
 ```
 
 ### i18n
-- **Turkish only (`tr`), configured only in `src/i18n/routing.ts`.** The English version was removed 2026-10-02: `messages/en.json`, the language switcher, English template/AI/demo text and `/en` hreflang are gone; `src/proxy.ts` 308-redirects `/en/*` to `/tr/*`. Adding a language back = routing + a messages file + every `Record<AppLocale, …>` (tsc lists them) + templates + Resend `-en` templates.
+- **Turkish only (`tr`), configured only in `src/i18n/routing.ts`.** `src/proxy.ts` 308-redirects `/en/*` to `/tr/*`. Adding a language back = routing + a messages file + every `Record<AppLocale, …>` (tsc lists them) + templates + Resend `-en` templates.
 - **No visible string in a component** — all in `messages/*.json` (exception: `/style-guide`). Adding text means `messages/tr.json`.
 - In-app links: `Link`/`redirect`/`useRouter` from `@/i18n/navigation`, never `next/link`.
 - `tr.json` is the type schema (`global.d.ts`); `check:i18n` covers cross-locale key and `{arg}`/`<tag>` parity. Key-carrying values are typed in `src/lib/i18n-keys.ts`.
-- Store **full key paths** in arrays (`"plans.starter.features.f1"`), not leaves.
+- Store **full key paths** in arrays (`"legal.privacy.summary.i1"`), not leaves.
 - Type stored keys against a **namespace** (`useTranslations<"dashboard.templates">`), never the root union (TS2590).
 - The hand-written `Translate` type (`templates/labels.ts`) disables per-key argument checks: only call no-argument keys through it; use `t.raw()` for a pattern.
 - `tsc` says a key is missing but it exists → `rm tsconfig.tsbuildinfo` and re-run. `MISSING_MESSAGE` / `ReferenceError` right after an edit under `next dev` → restart before believing it.
@@ -116,7 +116,7 @@ messages/tr.json                     # ALL visible text
 - **First article `parties`** (`Role: {{...}}` lines), **last `final_provisions`**. **Never** a venue (yetkili mahkeme) clause or an "authorised to represent" declaration.
 - Adding an article = appending its key to `contract_types.section_keys` in a migration.
 - `renderTemplateSections()` stays pure; labels are passed in. Required-but-empty → `[<label> girilmedi]`, never invented.
-- `createFromTemplateAction` has no `can_afford` gate; a failed version write leaves the contract row.
+- In `createFromTemplateAction`, a failed version write leaves the contract row.
 - Landing reads templates from the registry (`getActiveTemplates()`) — never hand-write the list; cards are not links. Retiring/adding a template is also a copy edit (`hero.description`, `faq.items.types.answer`).
 - Adding a landing section shifts design.md §6 numbering — move every `design.md §6.x` comment (and `globals.css`) with it.
 
@@ -133,7 +133,7 @@ messages/tr.json                     # ALL visible text
 - Canonical uses `siteOrigin()`, never `getBaseUrl()`.
 - Structured data writes no new sentences — only message-file text; price parsed from the on-screen label.
 - `meta.*` is metadata-only; separate `metaTitle` where `title` is an `<h1>`.
-- **No guides, blog or any page giving legal information** — removed 2026-10-01 (owner), not to be reintroduced. Product copy says "template-based, AI-assisted document editor"; on the landing "hukuk" appears only in the footer line `footer.disclaimer`. The daily SEO routine may only open `seo/daily-*` PRs.
+- **No blog and no page giving legal information.** `/guides` are product preparation guides only (`src/lib/seo/product-guides.ts`, `productGuides.*`, authorized 2026-10-09): template fields, examples, workflow. Product copy says "template-based, AI-assisted document editor"; on the landing "hukuk" appears only in the footer line `footer.disclaimer`. The daily SEO routine may only open `seo/daily-*` PRs.
 - Banned: legal-guarantee wording, targeting **dilekçe** or **e-imza**, price figures, edits to `/terms`, `/privacy`, `/about` facts.
 
 ### Public pages — `(site)` group
@@ -204,22 +204,22 @@ messages/tr.json                     # ALL visible text
 - **Brand:** `SözleşmeAI` via `nav.brand`. Hardcoded copies: `src/lib/ai/prompts.ts`, `src/lib/email/layout.ts`, `supabase/templates/*.html` — a rename touches all plus `legal.entity.tradeName` and the artwork. Browser icons are generated (`export:icons`), never hand-edited; no `icons` metadata field. Read `docs/brand-assets.md` first.
 
 ## Billing model
-- No subscription, no credits, no balance (removed 2026-09-30, `20260930120000_remove_credits_paddle_payments.sql`). Drafting, editing, previewing and every AI operation are free; **a contract's first PDF is paid (299 ₺ TRY, VAT included; was $6.49 until 2026-10-02)** through Lemon Squeezy (code wired 2026-10-09; until the four `LEMONSQUEEZY_*` env vars are set the payment step says payment is unavailable); later PDFs of an already-paid contract stay free.
+- No subscription, no credits, no balance (`20260930120000_remove_credits_paddle_payments.sql`). Drafting, editing, previewing and every AI operation are free; **a contract's first PDF is paid (299 ₺ TRY, VAT included)** through Lemon Squeezy (until the four `LEMONSQUEEZY_*` env vars are set the payment step says payment is unavailable); later PDFs of an already-paid contract stay free.
 - "Paid" = a `contract_payments` row with `status = 'paid'` for the contract. The PDF route answers **402 `payment_required`** without one; nothing is charged inside the PDF route. A refund/chargeback turns the row `refunded` and the free-PDF right closes.
 - **The five AI routes have no payment gate.** Per-contract limits are data (`operation_limits.per_contract_limit`), **reserved** by `reserve_contract_operation` before provider calls (advisory lock; the row is written before the call, so the limit counts *attempts* and a failed call still spends one — `20261009120000`); counted from `contract_operation_runs` (append-only, written only by `reserve_contract_operation`, `record_contract_operation`, and inside `create_contract_version`), not `llm_usage`. Idempotency keys are always server-generated (never a client header). `ai_draft` always counts as `draft_generate` (limit 3 attempts); `/draft` answers 409 if a version exists. An unknown operation is refused. Role guards in SECURITY DEFINER RPCs are `coalesce(current_workspace_role(ws) in (...), false) is not true` — never `not in` (NULL for non-members; Assertions 12–13).
-- Price lives in one place: `PRICE_PDF_TRY` in `src/lib/billing/price.ts` (TRY, VAT included); the card and JSON-LD read it, message files take `{price}`. No figure on legal pages. A payment provider's price object (Lemon Squeezy, once connected, must be 299 TRY) is the only other copy allowed. Token prices only in `src/lib/billing/rates.ts`.
+- Price lives in one place: `PRICE_PDF_TRY` in `src/lib/billing/price.ts` (TRY, VAT included); the card and JSON-LD read it, message files take `{price}`. No figure on legal pages. A payment provider's price object (the Lemon Squeezy variant, 299 TRY tax inclusive) is the only other copy allowed. Token prices only in `src/lib/billing/rates.ts`.
 - `billing-exempt.ts` ≠ `isPlatformAdmin()`. Exemption covers **only the PDF** (no 402, no payment row); never exempt the quota counter rows.
 - `/admin` shows API cost only; revenue is never derived from our tables (`contract_payments` carries no amount). Nothing there throws (`—` on failure).
 
-## Payments — Lemon Squeezy (wired 2026-10-09; test-mode run passed 2026-10-10, live keys not set)
+## Payments — Lemon Squeezy
 - **Flow:** 402 from the PDF route → consent step (`PaymentConsent` in `draft-panel.tsx`, checkbox + `PRICE_PDF_TRY` label) → `POST /api/contracts/[id]/checkout` records the consent (`record_pdf_consent`, `PDF_CONSENT_POLICY_VERSION` in `src/lib/payments/consent.ts`, bump it when the consent/refund text changes) and creates a **hosted checkout server-side** with our `custom` data (contract, consent, user, locale) → browser goes to Lemon Squeezy → returns to `/{locale}/contracts/{id}?payment=return` → the screen retries the PDF 10 × 2 s, then shows `pdf.paymentPending`. No Lemon.js, no third-party script.
 - **Only the webhook writes or revokes a payment** (`/api/lemonsqueezy/webhook`, events `order_created`, `order_refunded`): raw-body HMAC-SHA256 of `X-Signature`, constant-time compare; tied to the contract only if `first_order_item.variant_id` == `LEMONSQUEEZY_VARIANT_ID` (this also blocks test-mode orders in production — test variant ids differ). Payment ref written is `ls:<order id>` into the legacy-named `paddle_transaction_id` column (rename still pending, needs a migration). Lemon Squeezy sends **no event id and no signed timestamp** → no replay window; idempotency is order-level (unique ref + idempotent RPCs). The payment is bound to the consent row, not to `custom_data`: `record_contract_payment(contract, ref, consent, user)` requires the consent to belong to that contract **and** user and not to another order, and consumes it; a mismatch → 200 + `logAppError` (permanent, owner's decision 2026-10-10), the `pdf-ready` email goes to that verified user. Money taken but not written otherwise → 500 (retried). An `order_created` with `refunded = true` opens nothing; a refund arriving before its order leaves a `refunded` tombstone row so the late order cannot open the right. Full refund (`status = refunded`) revokes; partial only logs; no chargeback event exists (operator calls `record_contract_refund` by hand if needed).
 - **Env (all four or none):** `LEMONSQUEEZY_API_KEY`, `LEMONSQUEEZY_STORE_ID`, `LEMONSQUEEZY_VARIANT_ID`, `LEMONSQUEEZY_WEBHOOK_SECRET` — none `NEXT_PUBLIC_`. `next.config.ts` calls `assertLemonSqueezyEnv()`: none set → app runs, checkout 503 → `pdf.errorPaymentUnavailable`; partial or non-numeric ids → dev/build/start refuse (names only). Test-mode and live values are different objects in Lemon Squeezy; Production gets live ones. Never fabricate keys; ask the owner.
-- Kept from before: `contract_payments`, `pdf_payment_consents`, `record_contract_payment` / `record_contract_refund` / `record_pdf_consent` / `mark_pdf_delivered` (Assertions 5 and 9). The variant must be **299 TRY, tax inclusive** (`PRICE_PDF_TRY`). Copy naming Lemon Squeezy: `pricing.paymentNote`, Terms `plans.p6`, `/refunds` `payment.p1`, Privacy `transfers.p2` / `processors.p1` / `r5*` / `dataCategories.i9`, `pdf.redirectNote` — provider or consent changes are a `/lawyer` edit to all of them. **Test-mode purchase + refund passed end to end 2026-10-10** (test keys removed from Production after). Before live: store tax-inclusive setting on (the test order was `tax_inclusive: false`); the charge drifts a few kuruş from 299 (USD rounding) — `docs/billing.md`.
+- Tables and RPCs: `contract_payments`, `pdf_payment_consents`, `record_contract_payment` / `record_contract_refund` / `record_pdf_consent` / `mark_pdf_delivered` (Assertions 5 and 9). The variant must be **299 TRY, tax inclusive** (`PRICE_PDF_TRY`). Copy naming Lemon Squeezy: `pricing.paymentNote`, Terms `plans.p6`, `/refunds` `payment.p1`, Privacy `transfers.p2` / `processors.p1` / `r5*` / `dataCategories.i9`, `pdf.redirectNote` — provider or consent changes are a `/lawyer` edit to all of them. Before live: store tax-inclusive setting on (the test order was `tax_inclusive: false`); the charge drifts a few kuruş from 299 (USD rounding) — `docs/billing.md`.
 
 ## Email — Resend
 - Auth mail: Supabase SMTP via Resend, templates `supabase/templates/*.html` pasted into the Supabase dashboard. App mail: `src/lib/email/` REST, no SDK, `EmailConfigError` when unset. Sender `EMAIL_FROM` = `destek@sozlesmeai.com`.
-- **App mail bodies live in Resend Templates (dashboard = source of truth, since 2026-09-29).** Code sends only alias + variables + subject; aliases/variables are the one list in `resend-templates.ts`. No conditionals or locales in Resend → one template per locale, `share-note-*` separate. Variables print raw: escape user text in `templates.ts`. Subjects stay in `messages/*.json` `email.*.subject`. `seed:email-templates` only creates missing aliases (never overwrites the dashboard). `layout.ts` is seed-only now. Max one red button, one image (header logo). Links via `siteOrigin()`.
+- **App mail bodies live in Resend Templates (dashboard = source of truth).** Code sends only alias + variables + subject; aliases/variables are the one list in `resend-templates.ts`. No conditionals or locales in Resend → one template per locale, `share-note-*` separate. Variables print raw: escape user text in `templates.ts`. Subjects stay in `messages/*.json` `email.*.subject`. `seed:email-templates` only creates missing aliases (never overwrites the dashboard). `layout.ts` is seed-only now. Max one red button, one image (header logo). Links via `siteOrigin()`.
 - The "payment received" email (`buildPdfReadyEmail`, template `pdf-ready`) is sent by the Lemon Squeezy webhook on a newly written payment (Resend idempotency key `pdf-ready:ls:<order>`). Contact form: no auto-reply. Send quotas in DB (`claim_email_send`). Setup: `docs/email-resend.md`.
 
 ## Product principles
@@ -242,4 +242,4 @@ messages/tr.json                     # ALL visible text
 
 ## Open items
 
-Full list: **`docs/open-items.md`**. Launch blockers: the `rental` template's `deposit` (TBK 342) and `term` (TBK 347/1) clauses are wrong; `legal.entity.address` is empty (KVKK art. 10) — hidden on the owner's decision 2026-09-29; Lemon Squeezy passed a test-mode purchase + refund (2026-10-10) but live-mode keys/product/webhook are not on Production — until then the first PDF of an unpaid contract stays closed.
+Full list: **`docs/open-items.md`**. Launch blockers: the `rental` template's `deposit` (TBK 342) and `term` (TBK 347/1) clauses are wrong; `legal.entity.address` is empty (KVKK art. 10) — hidden on the owner's decision 2026-09-29; Lemon Squeezy live-mode keys/product/webhook are not on Production — until then the first PDF of an unpaid contract stays closed.
