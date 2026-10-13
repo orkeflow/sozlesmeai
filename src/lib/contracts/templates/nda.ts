@@ -7,7 +7,7 @@ export const ndaTemplate: ContractTemplate = {
   category: "confidentiality",
   nameKey: "items.nda.name",
   descriptionKey: "items.nda.description",
-  version: 2,
+  version: 3,
   status: "active",
   titleField: "receivingParty",
   fields: [
@@ -114,7 +114,7 @@ Kişisel veri paylaşımı varsa taraflar ilgili işleme ve aktarım şartların
       {
         key: "term",
         titleKey: "items.nda.articles.term",
-        body: `Sözleşme {{effectiveDate}} tarihinde yürürlüğe girer. Gizlilik yükümlülüğü, bilginin paylaşıldığı tarihten itibaren {{durationYears}} yıl boyunca devam eder ve tarafların ticari ilişkisinin sona ermesi bu süreyi kısaltmaz.`,
+        body: `Sözleşme {{effectiveDate}} tarihinde yürürlüğe girer. Gizlilik yükümlülüğü, bilginin paylaşıldığı tarihten itibaren {{durationYears}} yıl boyunca devam eder ve tarafların ticari ilişkisinin sona ermesi bu süreyi kısaltmaz. Bu sürenin dolması, ticari sırların ve kişisel verilerin kanundan doğan korumasını sona erdirmez.`,
       },
       {
         key: "exceptions",

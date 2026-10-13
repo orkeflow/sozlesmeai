@@ -7,7 +7,7 @@ export const employmentTemplate: ContractTemplate = {
   category: "employment",
   nameKey: "items.employment.name",
   descriptionKey: "items.employment.description",
-  version: 2,
+  version: 3,
   status: "active",
   titleField: "employeeName",
   fields: [
@@ -154,7 +154,9 @@ Kanuni denkleştirme hükümleri saklı kalmak üzere, haftalık kırk beş saat
 
 Çalışma adresi: {{workplaceAddress}}
 
-Çalışma koşullarında esaslı değişiklikler İşveren tarafından yazılı olarak bildirilir. Çalışan'ın altı iş günü içinde yazılı kabul etmediği esaslı değişiklik kendisini bağlamaz. Bu hüküm işyeri, görev ve ücret değişikliklerinde de uygulanır. Uzaktan veya hibrit çalışma varsa çalışma yeri, araçlar, giderler, iletişim ve iş sağlığı ve güvenliği koşulları ayrıca yazılı olarak belirlenir.`,
+Çalışma koşullarında esaslı değişiklikler İşveren tarafından yazılı olarak bildirilir. Çalışan'ın altı iş günü içinde yazılı kabul etmediği esaslı değişiklik kendisini bağlamaz. Bu hüküm işyeri, görev ve ücret değişikliklerinde de uygulanır.
+
+Çalışma şekli uzaktan veya hibrit ise işin yapılma şekli, uzaktan çalışılacak gün ve yerler, İşveren'in sağladığı ekipman ile bunların korunmasına ilişkin yükümlülükler, işe ilişkin giderlerin karşılanması ve İşveren'in Çalışan'la iletişim kurma yolu, taraflarca imzalanan ve bu sözleşmenin parçası olan bir ekte yazılı olarak belirlenir. İşveren, uzaktan çalışmada iş sağlığı ve güvenliği önlemleri konusunda Çalışan'ı bilgilendirir, gerekli eğitimi verir, sağlık gözetimini sağlar ve sağladığı ekipmanla ilgili güvenlik tedbirlerini alır. Çalışan, salt uzaktan çalışması nedeniyle emsal çalışandan farklı işleme tabi tutulmaz.`,
       },
       {
         key: "leave",
@@ -202,7 +204,7 @@ Kanuni bildirimler, yetkili mercilere hukuka uygun açıklamalar ve Çalışan'�
       {
         key: "final_provisions",
         titleKey: "items.employment.articles.final_provisions",
-        body: `İşbu sözleşme iki nüsha olarak düzenlenmiş, taraflarca okunarak imzalanmıştır. İmzalı bir nüshası işçiye teslim edilir. Sözleşmeden doğan uyuşmazlıklarda Türk hukuku ve yürürlükteki iş mevzuatı uygulanır.`,
+        body: `İşbu sözleşme iki nüsha olarak düzenlenmiş, taraflarca okunarak imzalanmış ve her iki tarafa birer imzalı nüsha verilmiştir. Sözleşmeden doğan uyuşmazlıklarda Türk hukuku ve yürürlükteki iş mevzuatı uygulanır.`,
       },
     ],
   },

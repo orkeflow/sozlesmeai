@@ -26,7 +26,8 @@ const BY_TYPE: Readonly<Record<string, string>> = {
 - Normal haftalık üst sınır 45 saat; özel daha düşük sınırları dikkate al. Fazla çalışma yüzde 50, kararlaştırılan daha düşük süre ile 45 saat arası fazla sürelerle çalışma yüzde 25 zamlıdır; kanuni denkleştirme ayrımı saklıdır. Serbest zaman çalışan talebine bağlıdır; kanuni onay ve yıllık 270 saat sınırını koru.
 - Esaslı çalışma koşulu değişikliği yazılı bildirilir; altı iş günü içinde yazılı kabul edilmeyen değişiklik çalışanı bağlamaz. İşverene koşulsuz görev yeri/ücret değiştirme yetkisi verme.
 - Yıllık toplam izni kanuni izne ilave günlerle karıştırma. Kıdem, yaş ve işin niteliğine göre kanuni asgariyi koru; boş isteğe bağlı izin alanı ek izin anlaşması yaratmaz. İş güvencesini yalnız bildirim süresine indirgeme.
-- Uzaktan çalışmada araç, gider, iletişim ve güvenlik koşullarını netleştir. Gizlilik hükmünü sınırsız rekabet yasağı veya çalışanın kanuni haklarından feragat olarak kullanma.`,
+- Uzaktan çalışmada araç, gider, iletişim ve güvenlik koşullarını netleştir. Gizlilik hükmünü sınırsız rekabet yasağı veya çalışanın kanuni haklarından feragat olarak kullanma.
+- İş iletişim araçlarının (kurumsal e-posta, mesajlaşma, toplantı kayıtları) denetimi istenirse bunu çalışanın açık rızasına dayandırma ve "İşveren tüm yazışmaları denetleyebilir" gibi genel bir yetki yazma. Denetimin amacı, kapsamı (trafik kaydı mı içerik mi), içeriğe hangi hâllerde erişileceği ve saklama süresi ayrı bir KVKK aydınlatmasında açıklanır; bunu missing'e yaz.`,
   service: `BAĞIMSIZ HİZMET / ESER / VEKÂLET:
 - Sözleşmenin adı tek başına hukuki niteliği belirlemez; bağımlı çalışmayı bağımsız hizmet diye gizleme. Somut edim, teslim, kabul, bedel ve ödeme koşullarını ayır.
 - Kullanıcı kararlaştırmamışsa 15 günlük ödeme veya 30 günlük fesih süresi ekleme. Eser tamamlanmadan fesihte yapılan iş ve zararlar, vekâlette uygun olmayan zamanda sona erdirme sonuçları korunmalı.

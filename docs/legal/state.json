@@ -1,87 +1,80 @@
 {
-  "lastRun": "2026-10-13",
-  "lastRunMode": "audit (second run): retention periods for the monthly purge, closure-runbook text, llm_usage disclosure, privacy checkbox, trust badges — read-only",
+  "lastRun": "2026-10-14",
+  "lastRunMode": "audit + statute verification + first watch triage (Txt.md Phase 4) — read-only for templates/messages/prompts/migrations; report docs/legal/2026-10-13-uyum-raporu.md",
   "draftingFlow": "docs/legal/drafting-flow.md",
   "engineSpec": "ai-contract-interview-engine.md (restored 2026-09-24 from cb8a260; deleted in 134eb0a; cited by section number from src/lib/contracts/interview/*)",
-  "lastGateResult": "2026-10-13 (second run): check:templates (4 templates) and check:i18n (1299 keys) green; no code edited",
-  "sectionKeysVerifiedAt": "2026-09-24",
+  "lastGateResult": "2026-10-14: check:templates (4 templates) and check:i18n (1311 keys) green; export:templates OK; check:statutes --skip-gazette exit 0 (66 aynı)",
+  "sectionKeysVerifiedAt": "2026-10-14",
   "jurisdiction": "TR",
   "templates": {
     "rental": {
       "contractTypeCode": "rental",
-      "lastAudited": "2026-10-06",
+      "lastAudited": "2026-10-14",
       "openProposals": [
-        "subject",
-        "rent",
-        "deposit",
-        "term",
-        "increase",
-        "payment"
+        "subject"
       ],
-      "newArticlesProposed": [
-        "increase"
-      ],
-      "liveDefects": []
+      "newArticlesProposed": [],
+      "liveDefects": [],
+      "findings": [
+        "F6 subject: dangling 'kullanım amacı' (orta)",
+        "F11 depositAmount not checked against 3 x rent (düşük, form-side)"
+      ]
     },
     "employment": {
       "contractTypeCode": "employment",
-      "lastAudited": "2026-10-06",
-      "openProposals": [
-        "start_date",
-        "salary",
-        "working_hours",
-        "leave",
-        "workplace"
-      ],
+      "lastAudited": "2026-10-14",
+      "openProposals": [],
       "newArticlesProposed": [],
-      "liveDefects": []
+      "liveDefects": [],
+      "findings": [
+        "FIXED 2026-10-14 on branch legal/template-audit (live once deployed): F5 workplace: remote-work content vs İş K. 14/5 (orta)",
+        "FIXED 2026-10-14 on branch legal/template-audit (live once deployed): F9 final_provisions: 'işçiye' (düşük)",
+        "FIXED 2026-10-14 on branch legal/template-audit (live once deployed): F1 documentNote.written_mandatory is printed on every employment document (shared copy, live)"
+      ]
     },
     "nda": {
       "contractTypeCode": "nda",
-      "lastAudited": "2026-10-06",
+      "lastAudited": "2026-10-14",
       "openProposals": [
-        "confidential_information",
-        "remedies",
-        "return_destruction",
-        "term",
         "mutual"
       ],
       "newArticlesProposed": [
-        "return_destruction",
         "mutual"
       ],
-      "liveDefects": []
+      "liveDefects": [],
+      "findings": [
+        "FIXED 2026-10-14 on branch legal/template-audit (live once deployed): F10 term: statutory protection after the period (düşük)",
+        "P4 mutual (ürün kararı, new key + migration)"
+      ]
     },
     "service": {
       "contractTypeCode": "service",
-      "lastAudited": "2026-10-06",
+      "lastAudited": "2026-10-14",
       "openProposals": [
-        "independence",
         "payment",
-        "term",
-        "term_end",
-        "intellectual_property",
-        "confidentiality",
-        "liability"
+        "intellectual_property"
       ],
       "newArticlesProposed": [
-        "independence",
-        "term_end",
-        "intellectual_property",
-        "confidentiality"
+        "intellectual_property"
       ],
-      "liveDefects": []
+      "liveDefects": [],
+      "findings": [
+        "F7 payment: per-month vs total and VAT (orta, fields, no migration)",
+        "P5 intellectual_property / special_terms (ürün kararı, new key + migration)"
+      ]
     }
   },
   "openItems": [
-    "2026-10-06: selected historical proposals were addressed inside existing section keys; remaining proposal fields/extra sections are not automatically adopted. See latestReview for source-access limits and live-model validation limits.",
-    "23 hand-written revision proposals sit unapplied in Hazir Sablonlar/_oneriler/ (rental 6, service 7, employment 5, nda 5), dated 2026-09-18 and never triaged.",
-    "Seven proposed articles do not exist yet and each needs a section_keys migration: rental.increase, nda.return_destruction, nda.mutual, service.independence, service.term_end, service.intellectual_property, service.confidentiality.",
-    "legal.entity.address is empty — KVKK art. 10 disclosure is incomplete. Launch blocker, not a polish item.",
-    "property_type is documented as the branching example but getFields is a flat lookup (code ? REGISTRY[code] : UNTYPED) — residential and commercial ask the identical thirteen fields. Either branch the list or correct the comment and TYPE_RULES.",
-    "Product-fact discrepancy (product decision): the AI path produces draft text for form-bound codes (TYPE_RULES.vehicle_sale collects plate/chassis, /draft has no form-bound refusal, formRequirement.kinds.notarized says use as preparation, PDF confirm offers download). llms.txt (Ne YAPMAZ + guide-list line) and CLAUDE.md say the product does not produce these types. Either refuse in /draft or reword those surfaces to \"no template; warns\". Guides already reworded.",
-    "No satış vaadi contract type: a described promise to sell is at best classified real_estate_sale and warned about the land-registry deed, while the promise needs a notary (TBK 237/2; Noterlik K. 60/89 unverified). Product decision: new code + notarized migration, or official_deed copy mentioning the promise. Log 2026-09-28 finding F.",
-    "Noterlik K. 60/3, 89 are secondary-sourced only; some sources say land-registry offices may also draw up a satış vaadi. Verify verbatim before printing a number. Log 2026-09-28 finding G."
+    "LIVE: F1, F2, F3 shared-copy defects (see sharedCopyLiveDefects) — copy/prompt edits only, no migration; owner applies from docs/legal/2026-10-13-uyum-raporu.md §3.",
+    "orta: F4 kinds.written_mandatory second sentence; F5 employment workplace remote work; F6 rental subject; F7 service payment; F8 KVKK 2026/2035 rule line in contract-rules.ts employment. None needs a migration.",
+    "düşük: F9 employment final_provisions; F10 NDA term; F11 deposit cap form warning; F12 kinds.notarized general-assembly approval; F13 dead paymentMethod.options.cash key.",
+    "ürün kararı P1: /draft produces text for the four form-bound codes (no form gate; no BY_TYPE rules). /llms.txt is now consistent ('tapu, noter … yerini tutmaz'); docs/legal/README.md still says 'not to produce that contract'. Options: refuse all / per code (draft surety + limited_share_transfer with rules, refuse or label vehicle_sale + real_estate_sale) / keep and correct README.",
+    "ürün kararı P2: no satış vaadi type. Noterlik K. 60/3, 89 now verified. Options: new code + notarized migration, or copy only (TYPE_RULES_TR text in F2 already names it; optional sentence for kinds.official_deed).",
+    "ürün kararı P3: property_type documented as the branching example but getFields is flat (code ? REGISTRY[code] : UNTYPED). Options: branch the rental list, or correct the comment.",
+    "ürün kararı P4/P5: two new article keys remain (nda.mutual; service.intellectual_property, plus optionally service.special_terms) — each needs a section_keys migration. The other five keys listed on 2026-10-06 are no longer needed.",
+    "ürün kararı P6/P7 (düşük): employment fixed-term/probation fields; optional NDA penalty clause with TBK 179/180/182-correct wording.",
+    "legal.entity.address is empty — KVKK art. 10 / Aydınlatma Tebliği (the 'address' reading still repo-asserted; Tebliğ not read). Launch blocker per owner (hidden by decision 2026-09-29).",
+    "Rental deposit (TBK 342) and term (TBK 347/1) defects were fixed 2026-10-06 (eae3e95) — docs/open-items.md still lists them; owner cleans that up."
   ],
   "pendingMigrations": [],
   "appliedByAgent": [],
@@ -116,8 +109,10 @@
     "status": "fixed in place, uncommitted"
   },
   "sharedCopyLiveDefects": [
-    "formRequirement.documentNote.written_mandatory (tr+en) is unconditional and says the document has no effect until signed — printed on every employment document, preview and PDF; contradicts İş K. 8/1 conditionality and asserts a validity consequence 8/2 does not state. formRequirement.kinds.written_mandatory second sentence is unconditional in the same way. See log 2026-09-27 finding A.",
-    "2026-10-13: auth.signup.privacyConsentLabel \"okudum, kabul ediyorum\" is the formula KVKK Board principle decision 2026/347 (RG 24.03.2026) calls unlawful for an aydınlatma text; privacy.controller.p2 calls the Policy part of the Terms, against the same decision (aydınlatma is not a contract). Fix: \"okudum ve anladım\" + validation.privacyRequired, dataCategories.i7, retention.r1Value, controller.p2 — proposal 2026-10-13-saklama-sureleri-ve-guven.md (d) — FIXED 2026-10-13 on branch legal/privacy-retention (owner chose: keep the box, \"okudum ve anladım\"); live once deployed."
+    "FIXED 2026-10-14 on branch legal/template-audit (live once deployed): F1 (open since 2026-09-27 finding A): dashboard.contractScreen.formRequirement.documentNote.written_mandatory 'Bu türde yazılı şekil zorunludur; belge taraflarca imzalanmadıkça hüküm doğurmaz.' is printed on every employment preview and PDF; contradicts İş K. 8/1, 8/3 and states a validity consequence 8/2 does not. Copy-only fix: 'Süresi bir yıl ve daha uzun olan ya da belirli süreli iş sözleşmeleri yazılı yapılmalıdır; bu durumda belgenin taraflarca imzalanması gerekir.'",
+    "FIXED 2026-10-14 on branch legal/template-audit (live once deployed): F2 (2026-10-14): formRequirement.kinds.official_deed and documentNote.official_deed ('yalnızca tapu…', cites TBK 237) and TYPE_RULES_TR.real_estate_sale — Noterlik K. 61/A lets notaries make immovable sales since 1 July 2023; TBK 237 names no authority. Copy + prompt fix, exact text in report §3 F2.",
+    "FIXED 2026-10-14 on branch legal/template-audit (live once deployed): F3 (2026-10-14): formRequirement.documentNote.handwritten_surety tells every surety to handwrite 'müteselsil' (TBK 583/1: only for a joint surety); kinds.handwritten_surety also states spousal consent without the TBK 584/1–3 exceptions. Copy-only fix, exact text in report §3 F3.",
+    "FIXED 2026-10-13 (live once deployed): auth.signup.privacyConsentLabel 'okudum ve anladım' per KVKK Board 2026/347 (branch legal/privacy-retention)."
   ],
   "statutesVerified2": {
     "date": "2026-09-28",
@@ -232,7 +227,7 @@
     ],
     "caveat": "WebFetch returns a model-summarised read; quotes are as returned, not byte-for-byte"
   },
-  "latestReview": "docs/legal/2026-10-06-template-review.md",
+  "latestReview": "docs/legal/2026-10-13-uyum-raporu.md",
   "statutesVerified4": {
     "date": "2026-10-13",
     "rows": [
@@ -266,5 +261,138 @@
       "TTK 12 merchant status (not read)"
     ],
     "caveat": "mevzuat.gov.tr unresolvable; kvkk.gov.tr/Icerik/5441, Lexpera, gdpr-info.eu, av-saimincekas.com via model-summarised WebFetch; exact-phrase search for KVKK 5/2-(f)"
+  },
+  "statutesVerified6": {
+    "date": "2026-10-14",
+    "source": "mevzuat.gov.tr consolidated texts (MevzuatFihristDetayIframe), read verbatim; 13 sources",
+    "upgradedFromRepoAsserted": [
+      "TBK 583",
+      "TBK 584",
+      "TTK 595",
+      "HMK 12",
+      "HMK 17",
+      "İş Mah. K. 6",
+      "TBK 339 ff.",
+      "TBK 352",
+      "KVKK 5/2-ç"
+    ],
+    "upgradedFromSecondary": [
+      "Noterlik K. 60/3",
+      "Noterlik K. 89",
+      "6502 SK 16",
+      "VUK 253",
+      "TTK 82"
+    ],
+    "reSourcedToConsolidated": [
+      "TBK 12",
+      "TBK 146",
+      "TBK 179",
+      "TBK 180",
+      "TBK 182",
+      "TBK 237",
+      "TBK 342",
+      "TBK 344",
+      "TBK 347",
+      "TBK 393",
+      "TBK 470",
+      "TBK 502",
+      "TMK 705",
+      "FSEK 52",
+      "TTK 22",
+      "HMK 200",
+      "İş K. 8/1-3",
+      "İş K. 11/1",
+      "İş K. 15",
+      "2918 SK 20/d",
+      "KVKK 4/2-d",
+      "KVKK 5/2-e,f",
+      "KVKK 7",
+      "KVKK 10/1",
+      "KVKK 11/1-e",
+      "KVKK 13",
+      "6502 SK 48",
+      "MSY 5",
+      "MSY 15",
+      "MSY 20"
+    ],
+    "newRows": [
+      "TBK 14-15",
+      "TBK 115",
+      "TBK 315",
+      "TBK 322",
+      "TBK 323",
+      "TBK 334",
+      "TBK 341",
+      "TBK 343",
+      "TBK 346",
+      "TBK 348",
+      "TBK 396",
+      "TBK 484",
+      "TBK 512",
+      "İş K. 14/4-6",
+      "İş K. 17",
+      "İş K. 22",
+      "İş K. 32",
+      "İş K. 37",
+      "İş K. 41",
+      "İş K. 53",
+      "İş K. 63",
+      "TMK 706",
+      "Noterlik K. 61/A",
+      "TTK 12"
+    ],
+    "notVerified": [
+      "VERBİS exemption decisions",
+      "Aydınlatma Tebliği (5/1-f; address reading of KVKK 10)",
+      "FSEK 14-17, 21-25, 48 (needed before P5 ships)",
+      "TTK/TCK trade-secret provisions",
+      "notary immovable-sale start date (secondary: 1/4 July 2023)"
+    ],
+    "snapshot": "docs/legal/statute-snapshots.json seeded 2026-10-14 (66 articles); re-run exit 0",
+    "caveat": "MSY letters now confirmed: 15/1-(ğ),(h), 5/1-(h); Danıştay 6/5/2026 annulled 15/1-(ı),(j),(k)."
+  },
+  "watch": {
+    "lastCheckedThrough": "2026-10-13",
+    "lastExit": 2,
+    "lastExitNote": "gazette 2026-10-05..13: 9 issues, 3 hits, 0 review, 0 unreachable — all triaged 2026-10-14; articles: 66 aynı (exit 0 with --skip-gazette)",
+    "openFindings": [],
+    "dismissed": [
+      "2026-10-10 TTK 376 Tebliğ amendment (transitional date 1/1/2027 → 1/1/2028) — irrelevant",
+      "2026-10-11 VUK Genel Tebliği 596 (e-tebligat, VUK 107/A) — irrelevant"
+    ],
+    "watchlistChanges2026-10-14": "added TBK 322, 341, 343, 348; İş K. 14, 32, 37, 63; Noterlik K. 61/A; nothing removed",
+    "applied": [
+      "2026-10-08 KVKK Kurul ilke kararı 2026/2035 → F8 applied 2026-10-14 (contract-rules.ts BY_TYPE.employment)"
+    ]
+  },
+  "ownerDecision20261014": {
+    "applied": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5",
+      "F8",
+      "F9",
+      "F10",
+      "F12",
+      "F13"
+    ],
+    "deferred": [
+      "F6",
+      "F7",
+      "F11 (need new fields / form code)",
+      "P1 (no decision yet)",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "P7"
+    ],
+    "templateVersions": {
+      "employment": 3,
+      "nda": 3
+    }
   }
 }

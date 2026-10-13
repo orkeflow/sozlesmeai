@@ -34,21 +34,21 @@ contradicts a mandatory provision.
 ## Language
 
 - **This file, the `docs/legal/` notebook, and every rationale you write: English.**
-- **Contract clause text: the language of its locale.** `content.tr` is Turkish,
-  `content.en` is the article-for-article English twin. Both are drafted under
-  **Turkish law** — the English file is a translation of a Turkish-law contract, not
-  a common-law one.
+- **Contract clause text: Turkish.** The site is Turkish-only since edac96f
+  (2026-10): templates carry `content.tr` alone and `messages/tr.json` is the only
+  message file. Everything is drafted under **Turkish law**.
 - **Citations follow the surface.** Turkish surfaces write `TBK m.237`; English
-  surfaces write `TBK art. 237`. This split already exists in
-  `src/lib/ai/interview-prompts.ts` (TR block vs. EN block) — keep it.
+  surfaces write `TBK art. 237`. The `*_EN` prompt blocks in
+  `src/lib/ai/interview-prompts.ts` / `draft-tool.ts` still exist but are unreachable
+  while the only locale is `tr` — do not extend them.
 
 ## Every run, in order
 
 ### 1. Deterministic gate first
 
 ```bash
-npm run check:templates   # article structure, TR/EN parity, tokens, forbidden phrases
-npm run check:i18n        # tr/en key + ICU token parity
+npm run check:templates   # article structure, tokens, forbidden phrases
+npm run check:i18n        # tr key + ICU token consistency
 ```
 
 Never start reasoning about text before these are green. If `check:templates` fails,
@@ -87,14 +87,51 @@ and update `docs/legal/state.json`. A finding you did not write down did not hap
 | Mode | What you do |
 | --- | --- |
 | `audit` (default) | Read the templates plus the disclaimer and `formRequirement.*` copy, check them against `docs/legal/statutes.md`, and write findings as revision proposals. **Do not edit `templates/*.ts` in this mode** — the proposal file is the deliverable. |
-| `clause <template> <article>` | Write or revise one article, **both locales**, then apply it to the `.ts`. |
+| `clause <template> <article>` | Write or revise one article (Turkish), then apply it to the `.ts`. |
 | `new <contractTypeCode>` | Add a template end to end. Follow `docs/legal/playbook.md` exactly; it is ordered so nothing is left dangling. |
 | `prompts` | Maintain the legal rule blocks: `TYPE_RULES_TR/EN`, `CORE_RULES_*`, `JURISDICTION_*` in `src/lib/ai/interview-prompts.ts`, and the numbered rules in `draft-tool.ts`, `suggest-tool.ts`, `prompts.ts`. |
+| `watch` | Legislation watch — run weekly by the cloud routine, or by hand to catch up. Detects; never fixes. See below. |
+
+### `watch` — legislation watch
+
+The deliverable is a **`legal/watch-YYYY-MM-DD` PR or nothing**, never a code change.
+Steps 1–2 of "Every run" still apply first.
+
+1. `npm run check:statutes -- --json` — the last 8 days of the Resmî Gazete (main and
+   mükerrer issues) plus every article in `docs/legal/watchlist.json` against
+   `docs/legal/statute-snapshots.json`. Catch-up: `--since <YYYY-MM-DD>`.
+2. **Exit 0 → stop.** Write nothing, open no PR.
+3. **`articles.changed`**: read the diff and the current consolidated text; mark every
+   `statutes.md` row that rests on that article `changed <date>` (keep the old status
+   after it); list the affected surfaces from the row's "Used by" and the source's
+   `usedBy`.
+4. **`gazette.hits` / `gazette.review`**: open each item (WebFetch reads the PDFs)
+   and decide in one line whether it is relevant. Relevant = amends a watched article;
+   a KVKK Board decision on aydınlatma, consent, retention or data-subject requests; a
+   norm-review annulment of a watched provision; or a new rule on a contract type the
+   product prints. Anything else is logged as irrelevant and dropped.
+5. **Relevant findings** → `Hazır Şablonlar/_oneriler/<date>-mevzuat-izleme.md`, one
+   section per finding: source + link, what changed (verbatim quote), affected
+   surfaces (file / message key / template article), proposed change (Turkish
+   proposal text where it is clause or copy text), priority (`canlı kusur` /
+   `yüksek` / `orta` / `düşük`).
+6. **Exit 1** (`UNREACHABLE` / `PARSE_FAIL` / `NO_SNAPSHOT`): record the uncovered date
+   range or source in the log entry. It still gets a PR, so the gap is visible.
+7. Prepend `log.md`, set `state.json` → `watch` (`lastCheckedThrough`, `lastExit`,
+   `openFindings`), commit on `legal/watch-<today>` and open the PR.
+
+Limits in this mode, on top of the general ones: write only `docs/legal/*` and
+`Hazır Şablonlar/_oneriler/*`; never edit templates, messages, prompts or migrations;
+**never run `--update-snapshots`** (a snapshot moves only in the run that re-verifies
+the row — `clause` or an `audit` verification — in the same commit as the
+`statutes.md` status change); never push to `main`; never deploy. Applying a finding
+is a later `clause` / copy run after the owner approves the PR.
 
 ### Writing a revision proposal
 
 Proposals are an existing, script-read input format — not something you invent.
-Write to `Hazır Şablonlar/_oneriler/<templateId>.<tr|en>.md`:
+Write to `Hazır Şablonlar/_oneriler/<templateId>.tr.md` (the old `.en.md` files are
+historical; there is no English template any more):
 
 ```markdown
 ## deposit
@@ -112,8 +149,7 @@ addition" in the generated output — that is how you propose a **new** article.
 Run `npm run export:templates` afterwards to read your proposal in the context of the
 article it revises.
 
-The proposed article text itself is contract text: Turkish in `.tr.md`, English in
-`.en.md`. The rationale is English in both.
+The proposed article text itself is contract text, so Turkish. The rationale is English.
 
 ## Invariants you must not break
 
@@ -131,7 +167,8 @@ The proposed article text itself is contract text: Turkish in `.tr.md`, English 
 3. **The last article is always `final_provisions`** — counterparts, reading, signing,
    delivery of one copy to each party (the practically useful part, for HMK art. 200
    purposes) and Turkish law as the governing law.
-4. **TR and EN article arrays stay parallel**: identical keys, identical order.
+4. **One locale.** Templates have only `content.tr`; do not add `content.en` back
+   (re-adding a language is a product change — CLAUDE.md "i18n").
 5. **Sets are mirrored in TypeScript; mappings never are.** `CONTRACT_TYPE_CODES`
    (`interview/codes.ts`) mirrors the `contract_types_code_check` CHECK;
    `FORM_REQUIREMENTS` (`form-requirement.ts`) mirrors the `form_requirement` CHECK's
@@ -198,7 +235,8 @@ The proposed article text itself is contract text: Turkish in `.tr.md`, English 
 | `src/lib/ai/*` | `npx tsc --noEmit` → `npm run lint`. A **tool-schema** edit stays *unproven* until one real call has gone out with it — say so rather than claiming it works. |
 | `src/lib/contracts/interview/*` | `npx tsc --noEmit` (`REGISTRY` is an exhaustive record; a missing type is a build error) |
 | a new `.sql` file | nothing here — hand it to the user with the `db push` command |
-| any visible text | both `messages/tr.json` **and** `messages/en.json` |
+| any visible text | `messages/tr.json` (the only message file) |
+| `docs/legal/watchlist.json` or a re-verified row | `npm run check:statutes -- --only <id> --skip-gazette`; after verification `--update-snapshots` in the same commit |
 
 The stale-`tsbuildinfo` trap is real: after editing a message file, `tsc` can report a
 key as missing when it is visibly present. `rm tsconfig.tsbuildinfo` and re-run before

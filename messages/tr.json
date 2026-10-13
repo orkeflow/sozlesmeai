@@ -1283,7 +1283,6 @@
               "label": "Ödeme yöntemi",
               "options": {
                 "bank": "banka havalesi / EFT",
-                "cash": "elden ödeme",
                 "ptt": "PTT aracılığıyla ödeme"
               }
             },
@@ -1531,16 +1530,16 @@
       "formRequirement": {
         "title": "Bu sözleşme türü şekil şartına tabi",
         "kinds": {
-          "written_mandatory": "Bir yıl ve daha uzun süreli iş sözleşmeleri ile belirli süreli iş sözleşmelerinin yazılı yapılması zorunludur (İş K. m.8/2, m.11/1). Sözleşmenin ıslak imzalı yazılı bir nüshası olmadan sözlü anlaşma bu türde yeterli değildir.",
-          "notarized": "Bu tür sözleşme noterde yapılmadıkça geçerli değildir. Buradaki metni hazırlık olarak kullanabilirsin, ancak devir işlemi noterde tamamlanmalıdır.",
-          "official_deed": "Taşınmaz satışı yalnızca tapu müdürlüğünde düzenlenen resmî senetle geçerlidir (TBK m.237). Harici olarak imzalanan bir satış sözleşmesi mülkiyeti geçirmez.",
-          "handwritten_surety": "Kefalette kefilin sorumlu olacağı azami miktar, kefalet tarihi ve müteselsil kefil olma iradesi kefilin kendi el yazısıyla yazılmalıdır (TBK m.583). Evli kefil için eşin yazılı rızası da aranır (TBK m.584). Yazdırılmış bir metin bu şartları tek başına karşılamaz."
+          "written_mandatory": "Süresi bir yıl ve daha uzun olan iş sözleşmelerinin yazılı yapılması zorunludur (İş K. m.8/2); belirli süreli iş sözleşmesi de kanunda yazılı olarak yapılan sözleşme olarak tanımlanır (İş K. m.11/1). Bu hâllerde taraflarca imzalanmış yazılı bir nüsha bulunmalıdır. Diğer iş sözleşmeleri, kanunda aksi belirtilmedikçe özel bir şekle tabi değildir (İş K. m.8/1); yazılı sözleşme yapılmazsa işveren en geç iki ay içinde çalışma koşullarını gösteren yazılı bir belge vermekle yükümlüdür (İş K. m.8/3).",
+          "notarized": "Bu tür sözleşme noterde yapılmadıkça geçerli değildir. Buradaki metni hazırlık olarak kullanabilirsin, ancak devir işlemi noterde tamamlanmalıdır. Limited şirket pay devrinde ayrıca, şirket sözleşmesinde aksi öngörülmedikçe ortaklar genel kurulunun onayı gerekir.",
+          "official_deed": "Taşınmaz satışı resmî şekilde yapılmadıkça geçerli değildir (TBK m.237/1). Resmî satış tapu müdürlüğünde veya noterde yapılır (Noterlik K. m.61/A); mülkiyet tapu siciline tescille geçer (TMK m.705). Harici olarak imzalanan bir satış sözleşmesi mülkiyeti geçirmez.",
+          "handwritten_surety": "Kefalette kefilin sorumlu olacağı azami miktar ile kefalet tarihi, müteselsil kefalette ayrıca bu sıfat kefilin kendi el yazısıyla yazılmalıdır (TBK m.583). Evli kefil için, kanundaki istisnalar dışında, eşin en geç sözleşme kurulurken verilmiş yazılı rızası aranır (TBK m.584). Yazdırılmış bir metin bu şartları tek başına karşılamaz."
         },
         "documentNote": {
-          "written_mandatory": "Bu türde yazılı şekil zorunludur; belge taraflarca imzalanmadıkça hüküm doğurmaz.",
+          "written_mandatory": "Süresi bir yıl ve daha uzun olan ya da belirli süreli iş sözleşmeleri yazılı yapılmalıdır; bu durumda belgenin taraflarca imzalanması gerekir.",
           "notarized": "Bu tür sözleşme noterde yapılmadıkça geçerli değildir.",
-          "official_deed": "Taşınmaz satışı yalnızca tapuda düzenlenen resmî senetle geçerlidir; bu metin resmî senedin yerini tutmaz.",
-          "handwritten_surety": "Kefalette azami miktar, tarih ve müteselsil kefil ibaresi kefilin el yazısıyla yazılmalıdır; bu metin tek başına yeterli değildir."
+          "official_deed": "Taşınmaz satışı ancak tapu müdürlüğünde veya noterde resmî şekilde yapılırsa geçerlidir; bu metin resmî satış sözleşmesinin yerini tutmaz.",
+          "handwritten_surety": "Kefalette azami miktar ve kefalet tarihi, müteselsil kefalette ayrıca bu sıfat kefilin el yazısıyla yazılmalıdır; bu metin tek başına yeterli değildir."
         },
         "confirm": {
           "title": "PDF indirilsin mi?",
