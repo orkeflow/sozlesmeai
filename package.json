@@ -13,6 +13,7 @@
     "check:email": "node scripts/check-email.mjs",
     "check:pdf": "node scripts/check-pdf.mjs",
     "check:payments": "node scripts/check-payments.mjs",
+    "check:statutes": "node scripts/check-statutes.mjs",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:report": "playwright show-report",

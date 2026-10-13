@@ -45,6 +45,7 @@ npm run check:pdf # Chromium bu makinede/sunucuda PDF basabiliyor mu (uygulamaya
 npm run check:seo # canlı sitede robots/sitemap/canonical/hreflang/noindex/JSON-LD (yalnızca GET)
 npm run check:email # Resend anahtarı + alan adı doğrulaması (yalnızca GET, e-posta göndermez)
 npm run check:payments # Lemon Squeezy: mağaza TRY mi, varyant fiyatı = PRICE_PDF_TRY mi, webhook kayıtlı mı (yalnızca GET)
+npm run check:statutes # mevzuat izleme: izlenen maddeler mevzuat.gov.tr'de değişti mi + son 8 günün Resmî Gazete'si (yalnızca GET; çıkış 1 = kapsam eksik, 2 = okunacak bulgu)
 
 npm run test:e2e # Playwright: 68 uçtan uca test, 14 dosya (kendi dev sunucusunu 3100'de kaldırır)
 npm run test:e2e:ui # aynı paket, Playwright UI modunda
@@ -162,6 +163,7 @@ messages/tr.json                     # ALL visible text
 - Four form-bound codes have **no template**, ever. Warnings are factual, never guarantees; `written_mandatory` copy stays conditional.
 - Three surfaces only: workbench alert, one sentence on the disclaimer line (preview + PDF), `ConfirmDialog` via `requiresExternalForm()` (a type predicate — keep it).
 - Legal edits go through `/lawyer` (`.claude/agents/contract-lawyer.md`, notebook `docs/legal/`). **A correct clause > no clause > a clause contradicting a mandatory provision.** Nothing is cited in shipped text unless `statutes.md` marks it `verified`. Audit output is a proposal file in `Hazır Şablonlar/_oneriler/`. The agent never applies migrations or deploys.
+- **Legislation watch** (`npm run check:statutes`, `docs/legal/watchlist.json`, weekly routine running `/lawyer watch`): detection is automatic, applying a change is not. The routine may only open `legal/watch-*` PRs; it never edits templates/messages/prompts, never runs `--update-snapshots`, never deploys. A `changed <date>` row in `statutes.md` is not cited until re-verified; a snapshot moves only in the commit that re-verifies its row.
 
 ### AI clause suggestions
 - Not persisted; accepting writes a version via `applySuggestionAction`, which re-reads sections server-side. `status` always `draft`, `lastEditedBy` always `ai`; `rationale` not accepted.
@@ -242,4 +244,4 @@ messages/tr.json                     # ALL visible text
 
 ## Open items
 
-Full list: **`docs/open-items.md`**. Launch blockers: the `rental` template's `deposit` (TBK 342) and `term` (TBK 347/1) clauses are wrong; `legal.entity.address` is empty (KVKK art. 10) — hidden on the owner's decision 2026-09-29; Lemon Squeezy live-mode keys/product/webhook are not on Production — until then the first PDF of an unpaid contract stays closed.
+Full list: **`docs/open-items.md`**. Launch blockers: `legal.entity.address` is empty (KVKK art. 10) — hidden on the owner's decision 2026-09-29; Lemon Squeezy live-mode keys/product/webhook are not on Production — until then the first PDF of an unpaid contract stays closed.

@@ -1,0 +1,197 @@
+{
+  "$comment": "Legislation watched by `npm run check:statutes` (scripts/check-statutes.mjs). Two checks: (1) `articles` — the consolidated text of each listed article on mevzuat.gov.tr is compared with docs/legal/statute-snapshots.json; (2) `gazette` — every Resmî Gazete issue in the date range (main + mükerrer) is scanned for items naming a watched source. Derived from docs/legal/statutes.md; when a row is added there, add its article here and re-run with --update-snapshots after verification. `mevzuat` is the exact iframe address, never computed: a wrong MevzuatNo/Tertip returns 200 with another regulation or an empty shell, which is why `expectTitle` is checked. `mevzuat: null` = gazette-only (no reliable mevzuat.gov.tr address found 2026-10-13).",
+  "sources": [
+    {
+      "id": "tbk",
+      "short": "TBK",
+      "name": "Türk Borçlar Kanunu",
+      "number": "6098",
+      "mevzuat": { "tur": 1, "no": "6098", "tertip": 5 },
+      "expectTitle": "TÜRK BORÇLAR KANUNU",
+      "articles": ["12", "115", "146", "179", "180", "182", "237", "315", "322", "323", "334", "339", "341", "342", "343", "344", "346", "347", "348", "352", "393", "396", "470", "484", "502", "512", "583", "584"],
+      "usedBy": "rental/nda/service templates, formRequirement copy, TYPE_RULES_TR, draft/suggest rules"
+    },
+    {
+      "id": "is-k",
+      "short": "İş K.",
+      "name": "İş Kanunu",
+      "number": "4857",
+      "mevzuat": { "tur": 1, "no": "4857", "tertip": 5 },
+      "expectTitle": "İŞ KANUNU",
+      "articles": ["8", "11", "14", "15", "17", "22", "32", "37", "41", "53", "63"],
+      "usedBy": "employment template, formRequirement.written_mandatory, TYPE_RULES_TR.employment"
+    },
+    {
+      "id": "hmk",
+      "short": "HMK",
+      "name": "Hukuk Muhakemeleri Kanunu",
+      "number": "6100",
+      "mevzuat": { "tur": 1, "no": "6100", "tertip": 5 },
+      "expectTitle": "HUKUK MUHAKEMELERİ KANUNU",
+      "articles": ["12", "17", "200"],
+      "usedBy": "no-venue-clause rule (all templates), final_provisions counterparts"
+    },
+    {
+      "id": "is-mah-k",
+      "short": "İş Mah. K.",
+      "name": "İş Mahkemeleri Kanunu",
+      "number": "7036",
+      "mevzuat": { "tur": 1, "no": "7036", "tertip": 5 },
+      "expectTitle": "İŞ MAHKEMELERİ KANUNU",
+      "articles": ["6"],
+      "usedBy": "no-venue-clause rule (employment)"
+    },
+    {
+      "id": "kvkk",
+      "short": "KVKK",
+      "name": "Kişisel Verilerin Korunması Kanunu",
+      "number": "6698",
+      "mevzuat": { "tur": 1, "no": "6698", "tertip": 5 },
+      "expectTitle": "KİŞİSEL VERİLERİN KORUNMASI KANUNU",
+      "articles": ["4", "5", "7", "10", "11", "13"],
+      "usedBy": "/privacy, signup checkbox, retention table, nda data clauses"
+    },
+    {
+      "id": "tkhk",
+      "short": "6502 SK",
+      "name": "Tüketicinin Korunması Hakkında Kanun",
+      "number": "6502",
+      "mevzuat": { "tur": 1, "no": "6502", "tertip": 5 },
+      "expectTitle": "TÜKETİCİNİN KORUNMASI HAKKINDA KANUN",
+      "articles": ["16", "48"],
+      "usedBy": "/terms plans, /refunds"
+    },
+    {
+      "id": "ktk",
+      "short": "2918 SK",
+      "name": "Karayolları Trafik Kanunu",
+      "number": "2918",
+      "mevzuat": { "tur": 1, "no": "2918", "tertip": 5 },
+      "expectTitle": "KARAYOLLARI TRAFİK KANUNU",
+      "articles": ["20"],
+      "usedBy": "form_requirement notarized (vehicle_sale), formRequirement.kinds.notarized"
+    },
+    {
+      "id": "noterlik",
+      "short": "Noterlik K.",
+      "name": "Noterlik Kanunu",
+      "number": "1512",
+      "mevzuat": { "tur": 1, "no": "1512", "tertip": 5 },
+      "expectTitle": "NOTERLİK KANUNU",
+      "articles": ["60", "61/A", "89"],
+      "usedBy": "formRequirement.*.official_deed (notary may also make an immovable sale, 61/A), satış vaadi finding"
+    },
+    {
+      "id": "ttk",
+      "short": "TTK",
+      "name": "Türk Ticaret Kanunu",
+      "number": "6102",
+      "mevzuat": { "tur": 1, "no": "6102", "tertip": 5 },
+      "expectTitle": "TÜRK TİCARET KANUNU",
+      "articles": ["12", "22", "82", "595"],
+      "usedBy": "form_requirement notarized (limited_share_transfer), penalty reduction note"
+    },
+    {
+      "id": "fsek",
+      "short": "FSEK",
+      "name": "Fikir ve Sanat Eserleri Kanunu",
+      "number": "5846",
+      "mevzuat": { "tur": 1, "no": "5846", "tertip": 3 },
+      "expectTitle": "FİKİR VE SANAT ESERLERİ KANUNU",
+      "articles": ["52"],
+      "usedBy": "service template intellectual-property wording"
+    },
+    {
+      "id": "tmk",
+      "short": "TMK",
+      "name": "Türk Medeni Kanunu",
+      "number": "4721",
+      "mevzuat": { "tur": 1, "no": "4721", "tertip": 5 },
+      "expectTitle": "TÜRK MEDENİ KANUNU",
+      "articles": ["705", "706"],
+      "usedBy": "formRequirement.kinds.official_deed"
+    },
+    {
+      "id": "vuk",
+      "short": "VUK",
+      "name": "Vergi Usul Kanunu",
+      "number": "213",
+      "mevzuat": { "tur": 1, "no": "213", "tertip": 4 },
+      "expectTitle": "VERGİ USUL KANUNU",
+      "articles": ["253"],
+      "usedBy": "retention rationale for payment records (not printed)"
+    },
+    {
+      "id": "msy",
+      "short": "Mesafeli Sözleşmeler Yönetmeliği",
+      "name": "Mesafeli Sözleşmeler Yönetmeliği",
+      "number": null,
+      "mevzuat": { "tur": 7, "no": "20237", "tertip": 5 },
+      "expectTitle": "MESAFELİ SÖZLEŞMELER YÖNETMELİĞİ",
+      "articles": ["5", "15", "20"],
+      "usedBy": "/refunds, PDF consent checkbox, payment-record retention"
+    },
+    {
+      "id": "silme-yon",
+      "short": "Silme Yönetmeliği",
+      "name": "Kişisel Verilerin Silinmesi, Yok Edilmesi veya Anonim Hale Getirilmesi Hakkında Yönetmelik",
+      "number": null,
+      "mevzuat": null,
+      "articles": [],
+      "usedBy": "retention purge, account closure"
+    },
+    {
+      "id": "aydinlatma-teblig",
+      "short": "Aydınlatma Tebliği",
+      "name": "Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ",
+      "number": null,
+      "mevzuat": null,
+      "articles": [],
+      "usedBy": "/privacy, legal.entity.address"
+    },
+    {
+      "id": "basvuru-teblig",
+      "short": "Başvuru Tebliği",
+      "name": "Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ",
+      "number": null,
+      "mevzuat": null,
+      "articles": [],
+      "usedBy": "/privacy rights, /contact, Settings data card"
+    }
+  ],
+  "gazette": {
+    "$comment": "A gazette item is a HIT when its title contains a source name or `<number> sayılı`, or one of `keywords`. Titles matching `ignore` are dropped before keyword matching (ratification laws, appointment decisions). An item whose title says nothing but whose kind can amend anything (`omnibus` titles, court decisions) is opened: an .htm text is searched for the watched numbers; a .pdf is listed as REVIEW for the routine's lawyer to read (no PDF parser in this repo).",
+    "keywords": [
+      "Kişisel Verileri Koruma Kurulu",
+      "kira",
+      "kiracı",
+      "tüketici",
+      "mesafeli",
+      "noter",
+      "iş sözleşme",
+      "elektronik ticaret"
+    ],
+    "ignore": [
+      "Onaylanmasının Uygun Bulunduğuna Dair",
+      "Atama Kararı",
+      "Atama Kararları",
+      "Üniversitesi"
+    ],
+    "omnibus": [
+      "Bazı Kanunlarda",
+      "Bazı Kanunlar ile",
+      "Bazı Kanun ve",
+      "Kanun Hükmünde Kararnamelerde Değişiklik",
+      "Anayasa Mahkemesinin",
+      "Yargıtay",
+      "Danıştay"
+    ],
+    "omnibusIgnore": [
+      "Siyasi Parti Mali Denetimi",
+      "Siyasi Parti Kapatma",
+      "Bireysel Başvuru",
+      "Başvuru Numaralı",
+      "Yüce Divan"
+    ]
+  }
+}
