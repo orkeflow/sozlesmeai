@@ -2,6 +2,70 @@
 
 Newest first.
 
+## 2026-10-14 — audit + statute verification + first watch triage (Txt.md Phase 4)
+
+Mode: `audit` (read-only for templates, messages, prompts and migrations), plus statute verification and the first `watch` triage. Branch `legal/template-audit`. Started 2026-10-13 and was interrupted by a rate limit after the gates; finished 2026-10-14.
+
+Full report: `docs/legal/2026-10-13-uyum-raporu.md` (the filename keeps the 13th because it is referenced elsewhere).
+
+**Gates.**
+- `check:templates` green: 4 templates; the key lists equal live `contract_types.section_keys` (read-only SELECT).
+- `check:i18n` green: 1311 keys.
+- `export:templates` OK.
+
+**LIVE DEFECTS (shared copy, printed on documents).** All three are copy-only fixes in `messages/tr.json`, with exact text in the report.
+- **F1** `formRequirement.documentNote.written_mandatory` — still unconditional ("belge taraflarca imzalanmadıkça hüküm doğurmaz") on every employment preview and PDF. Contradicts İş K. 8/1 and 8/3 and asserts a validity consequence 8/2 does not state. This is finding A of 2026-09-27, still open.
+- **F2** `kinds.official_deed` / `documentNote.official_deed` and `TYPE_RULES_TR.real_estate_sale` — say "yalnızca tapu…" and cite TBK 237, which names no authority. Noterlik K. 61/A (verified today; in force since 1 July 2023, date secondary-sourced) lets notaries make the sale.
+- **F3** `documentNote.handwritten_surety` — tells every surety to handwrite "müteselsil", while TBK 583/1 requires that only for a joint surety. It can push an ordinary surety into joint liability. `kinds.handwritten_surety` also states spousal consent without the TBK 584/1–3 exceptions.
+
+`kinds.written_mandatory`: the first sentence is now conditional and correct. The second sentence ("ıslak imzalı", "bu türde") is F4, priority `orta`, alert only.
+
+**Other findings** (see the report):
+- F5: employment remote work vs İş K. 14/5 (`orta`).
+- F6: rental `subject` dangling "kullanım amacı" (`orta`).
+- F7: service `payment`, per-month/total and VAT (`orta`).
+- F8: KVKK Board 2026/2035 → one line in `contract-rules.ts` employment (`orta`).
+- F9: employment `final_provisions` "işçiye" (`düşük`).
+- F10: NDA `term` (`düşük`).
+- F11: deposit cap not checked on the form (`düşük`).
+- F12: `kinds.notarized` lacks general-assembly approval (`düşük`).
+- F13: dead `paymentMethod.options.cash` key (`düşük`).
+
+None needs a migration. Proposal text sits in `_oneriler/{rental,employment,nda,service}.tr.md` for F5, F6, F7, F9 and F10, and in the report for the copy and prompt items.
+
+**Statutes.**
+- mevzuat.gov.tr was reachable. All 13 watched sources were read verbatim from the consolidated text.
+- Upgraded to `verified 2026-10-14`: every `repo-asserted` row (TBK 583, 584, 339 ff., 352; TTK 595; HMK 12, 17; İş Mah. K. 6; KVKK 5/2-ç) and Noterlik K. 60/3 and 89 (previously secondary-sourced).
+- Re-sourced to the consolidated text: every row previously read via Lexpera, the TBMM originals or reproductions (TBK 342/344/347 among them) — no substantive difference.
+- 6502 SK 16 and VUK 253 / TTK 82 moved from secondary to verified.
+- Mesafeli Sözleşmeler Yönetmeliği letters are now confirmed: 15/1-(ğ),(h) and 5/1-(h). Danıştay 6/5/2026 annulled 15/1-(ı),(j),(k).
+- New verified rows: TBK 14–15, 115, 315, 322, 323, 334, 341, 343, 346, 348, 396, 484, 512; İş K. 14/4–6, 17, 22, 32, 37, 41, 53, 63; TMK 706; Noterlik K. 61/A; TTK 12.
+- HMK 12 does not name lease claims. The template comment is accurate as worded, and the rental no-venue rule rests on HMK 17.
+- Left as they were: the VERBİS decisions, Aydınlatma Tebliği, Silme Yönetmeliği, Başvuru Tebliği, Board decision 2026/347 and the third-party rows.
+
+**Watch list and snapshots.**
+- `watchlist.json` additions: TBK 322, 341, 343, 348; İş K. 14, 32, 37, 63; Noterlik K. 61/A. Nothing was removed.
+- `check:statutes -- --skip-gazette --update-snapshots` seeded `statute-snapshots.json`: 13 sources, 66 articles.
+- The re-run without the flag gave "66 aynı", exit 0.
+
+**Watch triage** (Resmî Gazete 05–13.10.2026: 9 issues, 3 HITs, exit 2; all read):
+- KVKK Board principle decision 2026/2035 (employer monitoring of corporate e-mail): **relevant** → F8.
+- TTK 376 Tebliğ (date moved to 1/1/2028): irrelevant.
+- VUK Genel Tebliği 596 (e-tebligat, VUK 107/A): irrelevant.
+
+**Historical proposals** (23 `.tr.md`, 2026-09-18): 17 addressed (several with the new key or part of the proposal rejected), 5 still valid, 1 rejected. The `.tr.md` files now hold only the open items; the `.en.md` files are historical only.
+
+Of the seven new keys that needed a migration, two remain: `nda.mutual` and `service.intellectual_property`, both product decisions.
+
+**Product decisions open** (options are in the report, §8):
+- P1 form-bound codes on the AI path. The `/llms.txt` discrepancy is resolved; `docs/legal/README.md` still says "not to produce that contract".
+- P2 satış vaadi: a copy option is now possible.
+- P3 `property_type` branching.
+- P4 NDA `mutual`.
+- P5 service IP / `special_terms`.
+- P6 employment fixed-term and probation fields.
+- P7 NDA penalty.
+
 ## 2026-10-13 — applied: second-run proposal (not an agent run)
 
 The owner chose the recommended option everywhere:
