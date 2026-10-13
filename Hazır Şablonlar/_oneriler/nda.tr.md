@@ -8,15 +8,6 @@ maddenin altına yerleştirir.
 çıkarıldı (karar tablosu `docs/legal/2026-10-13-uyum-raporu.md` §5). Açık kalan ikisi
 aşağıda.
 
-## term
-### Proposal
-Sözleşme {{effectiveDate}} tarihinde yürürlüğe girer. Gizlilik yükümlülüğü, bilginin paylaşıldığı tarihten itibaren {{durationYears}} yıl boyunca devam eder ve tarafların ticari ilişkisinin sona ermesi bu süreyi kısaltmaz. Bu sürenin dolması, ticari sırların ve kişisel verilerin kanundan doğan korumasını sona erdirmez.
-
-### Rationale
-Still valid from 2026-09-18, reworded (priority `düşük`); an existing-article edit.
-
-A fixed contractual period can be read as the end of all protection. The added sentence says only that the contract does not shorten protection that comes from statute. It names no statute: the trade-secret provisions (TTK, TCK) were not verified in this run, so no number is printed. The 2026-09-18 wording ("ilgili mevzuat uyarınca devam eder") asserted a continuing protection without a verified source.
-
 ## mutual
 ### Proposal
 Bu sözleşme karşılıklıdır. Taraflardan her biri, diğerine aktardığı bilgiler bakımından Açıklayan Taraf, kendisine aktarılan bilgiler bakımından Alan Taraf sayılır ve bu sözleşmedeki yükümlülükler her iki taraf için de aynen geçerlidir.

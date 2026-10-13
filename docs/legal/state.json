@@ -23,23 +23,19 @@
     "employment": {
       "contractTypeCode": "employment",
       "lastAudited": "2026-10-14",
-      "openProposals": [
-        "workplace",
-        "final_provisions"
-      ],
+      "openProposals": [],
       "newArticlesProposed": [],
       "liveDefects": [],
       "findings": [
-        "F5 workplace: remote-work content vs İş K. 14/5 (orta)",
-        "F9 final_provisions: 'işçiye' (düşük)",
-        "F1 documentNote.written_mandatory is printed on every employment document (shared copy, live)"
+        "FIXED 2026-10-14 on branch legal/template-audit (live once deployed): F5 workplace: remote-work content vs İş K. 14/5 (orta)",
+        "FIXED 2026-10-14 on branch legal/template-audit (live once deployed): F9 final_provisions: 'işçiye' (düşük)",
+        "FIXED 2026-10-14 on branch legal/template-audit (live once deployed): F1 documentNote.written_mandatory is printed on every employment document (shared copy, live)"
       ]
     },
     "nda": {
       "contractTypeCode": "nda",
       "lastAudited": "2026-10-14",
       "openProposals": [
-        "term",
         "mutual"
       ],
       "newArticlesProposed": [
@@ -47,7 +43,7 @@
       ],
       "liveDefects": [],
       "findings": [
-        "F10 term: statutory protection after the period (düşük)",
+        "FIXED 2026-10-14 on branch legal/template-audit (live once deployed): F10 term: statutory protection after the period (düşük)",
         "P4 mutual (ürün kararı, new key + migration)"
       ]
     },
@@ -113,9 +109,9 @@
     "status": "fixed in place, uncommitted"
   },
   "sharedCopyLiveDefects": [
-    "F1 (open since 2026-09-27 finding A): dashboard.contractScreen.formRequirement.documentNote.written_mandatory 'Bu türde yazılı şekil zorunludur; belge taraflarca imzalanmadıkça hüküm doğurmaz.' is printed on every employment preview and PDF; contradicts İş K. 8/1, 8/3 and states a validity consequence 8/2 does not. Copy-only fix: 'Süresi bir yıl ve daha uzun olan ya da belirli süreli iş sözleşmeleri yazılı yapılmalıdır; bu durumda belgenin taraflarca imzalanması gerekir.'",
-    "F2 (2026-10-14): formRequirement.kinds.official_deed and documentNote.official_deed ('yalnızca tapu…', cites TBK 237) and TYPE_RULES_TR.real_estate_sale — Noterlik K. 61/A lets notaries make immovable sales since 1 July 2023; TBK 237 names no authority. Copy + prompt fix, exact text in report §3 F2.",
-    "F3 (2026-10-14): formRequirement.documentNote.handwritten_surety tells every surety to handwrite 'müteselsil' (TBK 583/1: only for a joint surety); kinds.handwritten_surety also states spousal consent without the TBK 584/1–3 exceptions. Copy-only fix, exact text in report §3 F3.",
+    "FIXED 2026-10-14 on branch legal/template-audit (live once deployed): F1 (open since 2026-09-27 finding A): dashboard.contractScreen.formRequirement.documentNote.written_mandatory 'Bu türde yazılı şekil zorunludur; belge taraflarca imzalanmadıkça hüküm doğurmaz.' is printed on every employment preview and PDF; contradicts İş K. 8/1, 8/3 and states a validity consequence 8/2 does not. Copy-only fix: 'Süresi bir yıl ve daha uzun olan ya da belirli süreli iş sözleşmeleri yazılı yapılmalıdır; bu durumda belgenin taraflarca imzalanması gerekir.'",
+    "FIXED 2026-10-14 on branch legal/template-audit (live once deployed): F2 (2026-10-14): formRequirement.kinds.official_deed and documentNote.official_deed ('yalnızca tapu…', cites TBK 237) and TYPE_RULES_TR.real_estate_sale — Noterlik K. 61/A lets notaries make immovable sales since 1 July 2023; TBK 237 names no authority. Copy + prompt fix, exact text in report §3 F2.",
+    "FIXED 2026-10-14 on branch legal/template-audit (live once deployed): F3 (2026-10-14): formRequirement.documentNote.handwritten_surety tells every surety to handwrite 'müteselsil' (TBK 583/1: only for a joint surety); kinds.handwritten_surety also states spousal consent without the TBK 584/1–3 exceptions. Copy-only fix, exact text in report §3 F3.",
     "FIXED 2026-10-13 (live once deployed): auth.signup.privacyConsentLabel 'okudum ve anladım' per KVKK Board 2026/347 (branch legal/privacy-retention)."
   ],
   "statutesVerified2": {
@@ -359,13 +355,44 @@
     "lastCheckedThrough": "2026-10-13",
     "lastExit": 2,
     "lastExitNote": "gazette 2026-10-05..13: 9 issues, 3 hits, 0 review, 0 unreachable — all triaged 2026-10-14; articles: 66 aynı (exit 0 with --skip-gazette)",
-    "openFindings": [
-      "2026-10-08 KVKK Kurul ilke kararı 2026/2035 (employer monitoring of corporate e-mail) — relevant → F8, one line in contract-rules.ts BY_TYPE.employment (orta)"
-    ],
+    "openFindings": [],
     "dismissed": [
       "2026-10-10 TTK 376 Tebliğ amendment (transitional date 1/1/2027 → 1/1/2028) — irrelevant",
       "2026-10-11 VUK Genel Tebliği 596 (e-tebligat, VUK 107/A) — irrelevant"
     ],
-    "watchlistChanges2026-10-14": "added TBK 322, 341, 343, 348; İş K. 14, 32, 37, 63; Noterlik K. 61/A; nothing removed"
+    "watchlistChanges2026-10-14": "added TBK 322, 341, 343, 348; İş K. 14, 32, 37, 63; Noterlik K. 61/A; nothing removed",
+    "applied": [
+      "2026-10-08 KVKK Kurul ilke kararı 2026/2035 → F8 applied 2026-10-14 (contract-rules.ts BY_TYPE.employment)"
+    ]
+  },
+  "ownerDecision20261014": {
+    "applied": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5",
+      "F8",
+      "F9",
+      "F10",
+      "F12",
+      "F13"
+    ],
+    "deferred": [
+      "F6",
+      "F7",
+      "F11 (need new fields / form code)",
+      "P1 (no decision yet)",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "P7"
+    ],
+    "templateVersions": {
+      "employment": 3,
+      "nda": 3
+    }
   }
 }
