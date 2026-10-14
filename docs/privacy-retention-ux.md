@@ -21,7 +21,8 @@ Metinler bu tabloya dayanır. Tablo değişirse bütün yüzeyler birlikte deği
 | PDF indirme bağlantısı | İmzalı URL | **300 sn** (`pdf/route.ts`, `s/[token]`) | — | — |
 | Paylaşım bağlantıları | `contract_shares` | Süresiz (`expires_at` hiç yazılmıyor); iptal edilince, arşivdeyken veya `ready`/`shared` dışı durumdayken açılmaz (arşivden çıkınca iptal edilmemiş bağlantı yeniden açılır) | İptal edilebilir; iptal edilen satır kalır | Silinir (cascade) |
 | Ödeme kayıtları | `contract_payments` | Sözleşme durdukça; sözleşme silinince son ödeme olayından (`paid_at`/`refunded_at`/`first_delivered_at`) **3 yıl**, sonra aylık imha | Hayır (durum yalnızca iade ile değişir) | Silinmez; süresi dolunca imha |
-| Cayma onayı kayıtları | `pdf_payment_consents` | Ödemeye dönmediyse **30 gün**; döndüyse ödeme satırıyla birlikte | Hayır | Silinmez; süresi dolunca imha |
+| Cayma onayı kayıtları | `pdf_payment_consents` | Ödemeye ya da paketten belge kullanımına dönmediyse **30 gün**; döndüyse ödeme satırıyla birlikte | Hayır | Silinmez; süresi dolunca imha |
+| Belge paketi kayıtları (+ satın alma öncesi bilgilendirme onayı) | `document_packs` (`20261014120000`, henüz uygulanmadı) | Ödenmemiş niyet **30 gün**; ödenmiş paket: bağlı ödeme satırı kalmayınca ve belgesi bitince / iade edilince / hesap kapatılınca son olaydan **3 yıl**. Açık hesapta kalan belgesi olan paket silinmez | Hayır | Silinmez; kullanılmamış belgeler kapatmayla sona erer (Koşullar `plans.p3`), süresi dolunca imha |
 | YZ işlem kayıtları | `contract_operation_runs` (append-only) | Sözleşme durdukça; silinince ilk aylık imhada | Hayır | Silinmez; sözleşme silindiği için ilk aylık imhada gider |
 | Etkinlik kayıtları | `workspace_activity` (append-only) | **12 ay** | Hayır | Silinmez; süresi dolunca imha |
 | Yönetici, kapatma ve imha kayıtları | `admin_audit_log` (append-only) | **3 yıl** (Silme Yönetmeliği m. 7/3) | Hayır | Kapatma kaydı yazılır |

@@ -55,6 +55,10 @@ const MESSAGE_ALLOWLIST = new Set([
   "append_only",
   "immutable_column",
   "daily_contract_limit", // 20260926110000: kullanıcı başına 24 saatte 5 sözleşme
+  "insufficient_documents", // 20261014120000: spend_pack_document — havuzda belge kalmadı
+  "consent_mismatch", // spend_pack_document / record_contract_payment: onay bu sözleşmenin/kullanıcının değil
+  "pack_mismatch", // 20261014120000: record_pack_purchase — niyet satırı tutmadı
+  "already_paid", // 20261014120000: record_contract_payment — sözleşme zaten ödenmiş
 ]);
 
 function reference(): string {

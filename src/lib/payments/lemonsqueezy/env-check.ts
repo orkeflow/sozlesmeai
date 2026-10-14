@@ -29,24 +29,44 @@ export const LEMONSQUEEZY_ENV_VARS = [
   "LEMONSQUEEZY_WEBHOOK_SECRET",
 ] as const;
 
+/**
+ * Belge paketlerinin varyantları (2026-10-14) — İKİSİ YA DA HİÇBİRİ ve yalnızca
+ * yukarıdaki dördü tanımlıysa. Hiçbiri yoksa paket satın alma "şu an
+ * alınamıyor" der; tek belge (LEMONSQUEEZY_VARIANT_ID) çalışmaya devam eder.
+ */
+export const LEMONSQUEEZY_PACK_ENV_VARS = [
+  "LEMONSQUEEZY_VARIANT_STARTER",
+  "LEMONSQUEEZY_VARIANT_PRO",
+] as const;
+
 /** Mağaza ve varyant kimlikleri panelde düz sayıdır. */
-const NUMERIC_VARS = ["LEMONSQUEEZY_STORE_ID", "LEMONSQUEEZY_VARIANT_ID"] as const;
+const NUMERIC_VARS = [
+  "LEMONSQUEEZY_STORE_ID",
+  "LEMONSQUEEZY_VARIANT_ID",
+  ...LEMONSQUEEZY_PACK_ENV_VARS,
+] as const;
 
 /** Sorunları ad düzeyinde listeler; boş dizi = tutarlı (hepsi var ya da hiçbiri yok). */
 export function lemonSqueezyEnvProblems(env: Record<string, string | undefined> = process.env): string[] {
   const read = (name: string) => env[name]?.trim() ?? "";
   const problems: string[] = [];
 
-  for (const name of LEMONSQUEEZY_ENV_VARS) {
+  for (const name of [...LEMONSQUEEZY_ENV_VARS, ...LEMONSQUEEZY_PACK_ENV_VARS]) {
     if (read(`NEXT_PUBLIC_${name}`)) {
       problems.push(`NEXT_PUBLIC_${name} tanımlı — bu değer istemci paketine sızar; NEXT_PUBLIC_ önekini kaldır`);
     }
   }
 
   const missing = LEMONSQUEEZY_ENV_VARS.filter((name) => !read(name));
-  if (missing.length === LEMONSQUEEZY_ENV_VARS.length) return problems;
+  const packMissing = LEMONSQUEEZY_PACK_ENV_VARS.filter((name) => !read(name));
+  const packsSet = packMissing.length < LEMONSQUEEZY_PACK_ENV_VARS.length;
+  if (missing.length === LEMONSQUEEZY_ENV_VARS.length) {
+    if (packsSet) problems.push("paket varyantları tanımlı ama LEMONSQUEEZY_API_KEY/STORE_ID/VARIANT_ID/WEBHOOK_SECRET değil");
+    return problems;
+  }
 
   problems.push(...missing.map((name) => `${name} tanımlı değil`));
+  if (packsSet) problems.push(...packMissing.map((name) => `${name} tanımlı değil (paket varyantları ikisi ya da hiçbiri)`));
   for (const name of NUMERIC_VARS) {
     const value = read(name);
     if (value && !/^\d+$/.test(value)) problems.push(`${name} yalnızca rakamdan oluşmalı`);

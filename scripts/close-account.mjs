@@ -128,6 +128,7 @@ let shares = 0;
 let payments = 0;
 let consents = 0;
 let activity = 0;
+let packs = [];
 if (wsIds.length) {
   const others = await restGet(
     `/rest/v1/workspace_members?workspace_id=${wsFilter}&user_id=neq.${userId}&select=user_id`,
@@ -146,7 +147,14 @@ if (wsIds.length) {
   }
   payments = (await restGet(`/rest/v1/contract_payments?workspace_id=${wsFilter}&select=id`)).length;
   activity = (await restGet(`/rest/v1/workspace_activity?workspace_id=${wsFilter}&select=id`)).length;
+  packs = await restGet(`/rest/v1/document_packs?workspace_id=${wsFilter}&select=status,documents,used,created_at`);
 }
+/* Belge paketleri (20261014120000). Kullanılmamış belge kapanışla kullanılamaz
+   hâle gelir; ne yapılacağı (iade/bildirim) /refunds ve Terms `termination`
+   metnine göre operatörün kararı — sayı kapanış öncesi görünür olsun. */
+const unusedDocuments = packs
+  .filter((p) => p.status === "paid")
+  .reduce((sum, p) => sum + (p.documents ?? 0) - p.used, 0);
 consents = (await restGet(`/rest/v1/pdf_payment_consents?user_id=eq.${userId}&select=id`)).length;
 
 /* Devam eden ödeme: onay verilmiş ama sipariş henüz eşleşmemiş. Sözleşme
@@ -158,6 +166,12 @@ const pending = await restGet(
 );
 if (pending.length) {
   fail("Son 24 saatte eşleşmemiş bir ödeme onayı var (devam eden ödeme olabilir). 24 saat sonra yeniden deneyin.");
+}
+/* Aynı gerekçe paket için: ödenmemiş niyet satırı = açık bir paket ödeme
+   sayfası. Sipariş kapanıştan sonra düşerse para alınır, hak kapatılmış
+   hesaba yazılır. */
+if (packs.some((p) => p.status === "pending" && p.created_at >= since)) {
+  fail("Son 24 saatte ödenmemiş bir belge paketi niyeti var (devam eden ödeme olabilir). 24 saat sonra yeniden deneyin.");
 }
 
 const storagePaths = new Set(documents.map((d) => d.storage_path).filter(Boolean));
@@ -175,6 +189,7 @@ log("  profil adı + e-posta, auth e-postası + parola + user_metadata, oturumla
 log("SAKLANACAK (süreleri dolunca purge_expired_records siler)");
 log(`  ödeme kaydı           : ${payments}`);
 log(`  cayma onayı kaydı     : ${consents}`);
+log(`  belge paketi kaydı    : ${packs.filter((p) => p.status !== "pending").length} (kullanılmamış belge: ${unusedDocuments})`);
 log(`  etkinlik kaydı        : ${activity}`);
 log("  contract_operation_runs, llm_usage (uuid ile)");
 log("  kapatma kaydı (admin_audit_log, üç yıl): sayılar + onay zamanları");
@@ -285,7 +300,7 @@ const detail = {
     memberships: memberships.length,
   },
   renamed_workspaces: workspaces.length,
-  kept: { payments, consents, activity },
+  kept: { payments, consents, activity, document_packs: packs.length, unused_documents: unusedDocuments },
 };
 await mustOk(
   "Kapatma kaydı",

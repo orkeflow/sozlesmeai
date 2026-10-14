@@ -1,7 +1,8 @@
 /* Webhook'u Lemon Squeezy çağırır: ortada kullanıcı oturumu YOKTUR, dolayısıyla
    RLS'li istemciyle ödeme yazılamaz. Yazma yüzeyi SECURITY DEFINER RPC'lerle
-   sınırlı (`record_contract_payment`, `record_contract_refund` — ikisi de
-   yalnızca service_role'e grant edilmiş); service role burada "her şeyi
+   sınırlı (`record_contract_payment`, `record_contract_refund`,
+   `record_pack_purchase`, `record_pack_refund` — hepsi yalnızca service_role'e
+   grant edilmiş); service role burada "her şeyi
    yapabilen istemci" değil, "o fonksiyonları çağırabilen kimlik" olarak
    kullanılıyor. İkinci gerekçeli çağrı yeri; birincisi s/[token]. */
 // eslint-disable-next-line no-restricted-imports -- gerekçe yukarıda
@@ -13,13 +14,16 @@ import { EmailConfigError } from "@/lib/email/config";
 import { sendEmail } from "@/lib/email/send";
 import { buildPdfReadyEmail } from "@/lib/email/templates";
 import { logAppError } from "@/lib/dev/error-log";
+import { documentPack, type DocumentPackCode } from "@/lib/billing/price";
 import {
   LemonSqueezyConfigError,
-  lemonSqueezyVariantId,
+  productForVariant,
   lemonSqueezyWebhookSecret,
+  type LemonSqueezyProduct,
 } from "@/lib/payments/lemonsqueezy/config";
 import {
   lemonSqueezyCustomDataSchema,
+  lemonSqueezyPackCustomDataSchema,
   parseLemonSqueezyEvent,
   refundRevokesPayment,
   verifyLemonSqueezySignature,
@@ -41,8 +45,11 @@ function paymentRef(order: LemonSqueezyOrder): string {
 
 /**
  * POST /api/lemonsqueezy/webhook — Lemon Squeezy olay alıcısı. Bir sözleşmenin
- * ödemesini yazan ve kaldıran TEK yer (kullanıcının ödeme sayfasından geri
- * dönmesi hiçbir hak açmaz; ekran yalnızca PDF'i yeniden dener).
+ * ödemesini ve bir belge paketini yazan ve kaldıran TEK yer (kullanıcının ödeme
+ * sayfasından geri dönmesi hiçbir hak açmaz; ekran yalnızca yeniden dener).
+ *
+ * Ürünü siparişin varyantı belirler (`productForVariant`): "single" = tek
+ * belge (bir sözleşmenin ilk PDF'i), "starter"/"pro" = belge paketi.
  *
  * Panelde abone olunacak olaylar: `order_created`, `order_refunded`.
  *
@@ -86,12 +93,12 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, ignored: event.eventName });
   }
 
-  /* Ödemeyi sözleşmeye bağlayan kanıt: siparişin kalemi BİZİM varyantımız
+  /* Ödemeyi bağlayan ilk kanıt: siparişin kalemi BİZİM varyantlarımızdan biri
      olmalı. Test modunun varyant kimliği canlıdakinden farklı olduğu için bu
      kontrol, canlıya düşen bir test siparişinin hak açmasını da engeller. */
-  let variantId: string;
+  let product: LemonSqueezyProduct | null;
   try {
-    variantId = lemonSqueezyVariantId();
+    product = productForVariant(event.order.attributes.first_order_item.variant_id);
   } catch (error) {
     if (error instanceof LemonSqueezyConfigError) {
       // Para alınmış olabilir: 500 → Lemon Squeezy tekrar dener, env eklenince tamamlanır.
@@ -100,7 +107,7 @@ export async function POST(request: Request) {
     }
     throw error;
   }
-  if (event.order.attributes.first_order_item.variant_id !== variantId) {
+  if (product === null) {
     console.info("[lemonsqueezy/webhook] bu ürünün siparişi değil", {
       order_id: event.order.id,
       test_mode: event.testMode,
@@ -109,6 +116,10 @@ export async function POST(request: Request) {
   }
 
   const supabase = createAdminClient();
+
+  if (product !== "single") {
+    return handlePackEvent(supabase, event, product);
+  }
 
   if (event.kind === "order_refunded") {
     if (!refundRevokesPayment(event.order)) {
@@ -175,6 +186,16 @@ export async function POST(request: Request) {
     p_consent_id: customData.data.consent_id,
     p_user_id: customData.data.user_id,
   });
+  if (error?.message.includes("already_paid")) {
+    /* Sözleşme bu arada paketten bir belgeyle (ya da başka bir siparişle)
+       ödenmiş: bu sipariş mükerrer ödemedir. Kalıcı — tekrar deneme sonucu
+       değiştirmez; operatör iade eder (/refunds "mükerrer ödeme"). */
+    logAppError("lemonsqueezy/webhook: sözleşme zaten ödenmiş, mükerrer ödeme", {
+      order_id: order.id,
+      contract_id: customData.data.contract_id,
+    });
+    return Response.json({ ok: true, ignored: "already_paid" });
+  }
   if (error?.message.includes("consent_mismatch")) {
     logAppError("lemonsqueezy/webhook: onay eşleşmedi, hak açılmadı", {
       order_id: order.id,
@@ -195,6 +216,82 @@ export async function POST(request: Request) {
   // Tekrar teslimde (inserted = false) e-posta yeniden denenmez.
   if (inserted === true) {
     await sendPdfReadyEmail(supabase, customData.data, paymentRef(order));
+  }
+  return Response.json({ ok: true });
+}
+
+/**
+ * Belge paketi siparişi (2026-10-14). Hak custom_data'ya değil, paket
+ * checkout'unun yazdığı NİYET satırına bağlanır: RPC satırın bu kullanıcıya ve
+ * bu paket koduna ait, başka siparişe bağlanmamış olmasını şart koşar
+ * ('pack_mismatch' — kalıcı, 200 + hata günlüğü; para alındı, hak açılmadı,
+ * sipariş elle incelenir). Belge adedi `DOCUMENT_PACKS`ten, alım anında yazılır.
+ *
+ * İade: tam iade paketi ve ondan açılmış PDF haklarını kapatır; KISMİ iade
+ * (orantılı iadenin normal yolu) kullanılmamış belgeleri kapatır, harcananlar
+ * kalır. Sipariş henüz yazılmamışsa niyet satırı iz olur.
+ *
+ * Paket alımında e-posta gitmez — makbuzu Lemon Squeezy gönderir.
+ */
+async function handlePackEvent(
+  supabase: ReturnType<typeof createAdminClient>,
+  event: Extract<ReturnType<typeof parseLemonSqueezyEvent>, { kind: "order_created" | "order_refunded" }>,
+  pack: DocumentPackCode,
+): Promise<Response> {
+  const { order } = event;
+  const customData = lemonSqueezyPackCustomDataSchema.safeParse(event.customData);
+
+  if (event.kind === "order_refunded") {
+    const { error } = await supabase.rpc("record_pack_refund", {
+      p_order_ref: paymentRef(order),
+      p_pack_id: customData.success ? customData.data.pack_id : undefined,
+      p_full: refundRevokesPayment(order),
+    });
+    if (error) {
+      logAppError("lemonsqueezy/webhook: record_pack_refund", {
+        code: error.code,
+        message: error.message,
+        order_id: order.id,
+      });
+      return Response.json({ error: "refund_failed" }, { status: 500 });
+    }
+    return Response.json({ ok: true });
+  }
+
+  if (order.attributes.refunded === true) {
+    console.info("[lemonsqueezy/webhook] paket siparişi iade edilmiş, hak açılmaz", { order_id: order.id });
+    return Response.json({ ok: true, ignored: "refunded" });
+  }
+  if (order.attributes.status !== "paid") {
+    console.warn("[lemonsqueezy/webhook] paket siparişi ödenmiş değil", { order_id: order.id, status: order.attributes.status });
+    return Response.json({ ok: true, ignored: "not_paid" });
+  }
+  if (!customData.success) {
+    logAppError("lemonsqueezy/webhook: paket custom_data eksik ya da bozuk", { order_id: order.id });
+    return Response.json({ error: "unknown_pack" }, { status: 500 });
+  }
+
+  const { error } = await supabase.rpc("record_pack_purchase", {
+    p_order_ref: paymentRef(order),
+    p_pack_id: customData.data.pack_id,
+    p_user_id: customData.data.user_id,
+    p_pack_code: pack,
+    p_documents: documentPack(pack).documents,
+  });
+  if (error?.message.includes("pack_mismatch")) {
+    logAppError("lemonsqueezy/webhook: paket niyeti eşleşmedi, hak açılmadı", {
+      order_id: order.id,
+      pack_id: customData.data.pack_id,
+    });
+    return Response.json({ ok: true, ignored: "pack_mismatch" });
+  }
+  if (error) {
+    logAppError("lemonsqueezy/webhook: record_pack_purchase", {
+      code: error.code,
+      message: error.message,
+      order_id: order.id,
+    });
+    return Response.json({ error: "pack_write_failed" }, { status: 500 });
   }
   return Response.json({ ok: true });
 }

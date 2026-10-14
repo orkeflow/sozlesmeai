@@ -5,18 +5,26 @@ import { Link } from "@/i18n/navigation";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getCurrentUser } from "@/lib/dal";
+import { DocumentsCard } from "@/components/settings/documents-card";
+import { getCurrentUser, getDocumentBalance, getWorkspaceContext } from "@/lib/dal";
 import { isPlatformAdmin } from "@/lib/admin/dal";
+import { isBillingExempt } from "@/lib/billing/billing-exempt";
+import { DOCUMENT_PACKS, formatTry, perDocumentTry } from "@/lib/billing/price";
+import { lemonSqueezyPacksConfigured } from "@/lib/payments/lemonsqueezy/config";
 
 const DATA_LINK_CLASS =
   "text-helper font-medium text-ink-950 underline decoration-stone-400 underline-offset-4 hover:decoration-ink-950";
 
-export default async function SettingsPage({ params }: PageProps<"/[locale]/settings">) {
+export default async function SettingsPage({ params, searchParams }: PageProps<"/[locale]/settings">) {
   const { locale } = await params;
   setRequestLocale(locale);
+  /* Paket ödeme sayfasından dönüş (`?pack=return`, api/document-packs/checkout). */
+  const { pack: packParam } = await searchParams;
 
-  /* Bu sayfada ÖDEME YOK: ücret sözleşme başına, ilk PDF'te alınıyor
-     (2026-09-30'dan beri bakiye de yok). */
+  /* Belge paketleri burada alınır (2026-10-14): "Belgelerin" kartı kalan
+     belge hakkını gösterir. Tek belge (bir sözleşmenin ilk PDF'i) yine PDF
+     ekranından ödenir. Muaf hesaba (platform yöneticisi) kart gösterilmez —
+     ondan ücret alınmıyor, yumuşatılmış bir ödeme yüzeyi de görmez. */
 
   const t = await getTranslations("dashboard");
   const tUserMenu = await getTranslations("dashboard.userMenu");
@@ -25,7 +33,21 @@ export default async function SettingsPage({ params }: PageProps<"/[locale]/sett
   const tEntity = await getTranslations("legal.entity");
   const requestHref = `mailto:${tEntity("email")}?subject=${encodeURIComponent(tData("requestSubject"))}`;
 
-  const [currentUser, isAdmin] = await Promise.all([getCurrentUser(), isPlatformAdmin()]);
+  const workspacePromise = getWorkspaceContext();
+  const [currentUser, isAdmin, billingExempt, { workspace }, documentBalance] = await Promise.all([
+    getCurrentUser(),
+    isPlatformAdmin(),
+    isBillingExempt(),
+    workspacePromise,
+    workspacePromise.then(({ workspace: ws }) => getDocumentBalance(ws.id)),
+  ]);
+  const balance = billingExempt ? null : documentBalance;
+  const packs = DOCUMENT_PACKS.map((pack) => ({
+    code: pack.code,
+    documents: pack.documents,
+    price: formatTry(pack.priceTry),
+    perDocument: formatTry(perDocumentTry(pack)),
+  }));
 
   return (
     <>
@@ -39,6 +61,17 @@ export default async function SettingsPage({ params }: PageProps<"/[locale]/sett
             <p className="text-body text-stone-600">{currentUser.email}</p>
           </CardContent>
         </Card>
+
+        {!billingExempt && (
+          <DocumentsCard
+            workspaceId={workspace.id}
+            balance={balance}
+            packs={packs}
+            canBuy={workspace.role === "admin" || workspace.role === "editor"}
+            packsAvailable={lemonSqueezyPacksConfigured()}
+            returning={packParam === "return"}
+          />
+        )}
 
         {/*
           Saklama ve silme şeffaflığı (docs/privacy-retention-ux.md §3.4).

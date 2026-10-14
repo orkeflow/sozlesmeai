@@ -166,6 +166,9 @@ function ContractWorkspace({
   const [pdfError, setPdfError] = React.useState<PdfErrorKind>(null);
   /** 402'den sonra açılan ödeme öncesi onay adımı (bkz. handleDownloadPdf). */
   const [paymentConsentOpen, setPaymentConsentOpen] = React.useState(false);
+  /** 402 gövdesindeki kalan belge hakkı (belge paketleri): > 0 ise onay adımı
+   *  ödeme yerine "1 belge kullan" olur. */
+  const [documentBalance, setDocumentBalance] = React.useState(0);
   /** Ödeme sayfasından dönüldü, webhook/PDF yoklanıyor — ayrı metin için. */
   const [verifyingPayment, setVerifyingPayment] = React.useState(false);
 
@@ -434,7 +437,11 @@ function ContractWorkspace({
          PDF'i için ödeme gerekiyor (onay + ödeme adımı açılır); 503 geçici
          kapasite. */
       if (!res.ok || !data.url) {
-        return res.status === 402 ? "payment" : res.status === 503 ? "busy" : "generic";
+        if (res.status === 402) {
+          setDocumentBalance(typeof data.balance === "number" && data.balance > 0 ? data.balance : 0);
+          return "payment";
+        }
+        return res.status === 503 ? "busy" : "generic";
       }
       /* İmzalı URL zaten `Content-Disposition: attachment` taşıyor (rota
          `createSignedUrl`e `download` seçeneğini geçiyor), bu yüzden aynı
@@ -462,8 +469,9 @@ function ContractWorkspace({
    * adımı yok — kullanıcının istediği şey dosyanın inmesi.
    *
    * 402 (bu sözleşmenin ilk PDF'i ödenmedi) ödeme gerektiği anlamına gelir:
-   * ödeme sayfasından ÖNCE zorunlu onay adımı açılır (bkz.
-   * handleProceedToPayment). Ücretsiz geçen yollar (ödenmiş sözleşmenin
+   * zorunlu onay adımı açılır — kalan belge hakkı varsa "1 belge kullan"
+   * (handleSpendDocument), yoksa ödeme sayfasından önceki onay
+   * (handleProceedToPayment). Ücretsiz geçen yollar (ödenmiş sözleşmenin
    * sonraki PDF'i, muaf hesap) 402 almadığı için onayı hiç görmez.
    *
    * URL BİLEREK ÖNBELLEĞE ALINMIYOR. İkinci tıklama rotaya yeniden gider;
@@ -527,6 +535,42 @@ function ContractWorkspace({
     } finally {
       // Sayfadan ayrılırken düğme "Hazırlanıyor"da kalsın; çift tıklama yeni bir checkout açmasın.
       if (!leaving) setDownloadingPdf(false);
+    }
+  };
+
+  /**
+   * Belge paketinden bir belge harcar (bakiye ≥ 1 iken onay adımının
+   * düğmesi). Rota onayı kaydeder ve `spend_pack_document` bu sözleşmeye bir
+   * ödeme satırı yazar; ardından PDF normal yoldan istenir.
+   *
+   * 402: havuz bu arada bitti (başka bir sözleşme, başka sekme) — adım açık
+   * kalır ve ödeme adımına döner (bakiye 0). 409: sözleşme zaten ödenmiş,
+   * doğrudan indir.
+   */
+  const handleSpendDocument = async () => {
+    setPdfError(null);
+    setDownloadingPdf(true);
+    try {
+      const res = await fetch(`/api/contracts/${contractId}/spend-document`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ consent: true, policyVersion: PDF_CONSENT_POLICY_VERSION }),
+      });
+      if (res.status === 402) {
+        setDocumentBalance(0);
+        return;
+      }
+      setPaymentConsentOpen(false);
+      if (!res.ok && res.status !== 409) {
+        setPdfError("generic");
+        return;
+      }
+      const result = await requestPdf();
+      if (result !== "ok") setPdfError(result === "payment" ? "generic" : result);
+    } catch {
+      setPdfError("generic");
+    } finally {
+      setDownloadingPdf(false);
     }
   };
 
@@ -656,6 +700,8 @@ function ContractWorkspace({
           pdfError={pdfError}
           pdfFree={pdfFree}
           paymentConsentOpen={paymentConsentOpen}
+          documentBalance={documentBalance}
+          onSpendDocument={handleSpendDocument}
           onProceedToPayment={handleProceedToPayment}
           verifyingPayment={verifyingPayment}
         />

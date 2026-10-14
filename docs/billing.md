@@ -3,6 +3,73 @@
 Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to the rules. The rule lives there; the reasoning, history and measurements live here. Headings keep their original names so code comments citing `CLAUDE.md "<section>"` still find them.
 
 
+## Document packs (2026-10-14 — in code on `feat/document-packs`, migration not applied)
+
+Txt.md Faz 2. The owner's decisions of 2026-10-14 override `docs/credits-pricing-design.md` (2026-10-13) wherever the two differ.
+
+**Decisions**
+- **No "kredi".** The unit is "belge" (document), in copy and in code (`document_packs`, `pack`, never `credit`).
+- **A document is spent on a contract's first PDF.** Drafting, editing and AI stay free, and later PDFs of the same contract stay free.
+- **One pool.** The user sees one total ("kalan belge hakkın: N"). When it is empty they buy a **single document** (299 ₺), which is the existing flow and is unchanged.
+- **Prices (TRY, VAT included):** Single 1 / 299 ₺ · Starter 5 / 1.270 ₺ · Professional 20 / 4.190 ₺.
+  - Source: `PRICE_PDF_TRY` + `DOCUMENT_PACKS` in `src/lib/billing/price.ts`.
+  - Each Lemon Squeezy variant must carry the same figure; `npm run check:payments` compares them.
+- **Rights never expire.**
+- **Refunds:** proportional, within 14 days of the purchase.
+  - **Refund = paid − used documents × 299 ₺, never below 0.**
+  - No refund after 14 days, except a technical fault or a duplicate payment.
+  - Final wording comes from the `/lawyer` read (`Hazır Şablonlar/_oneriler/2026-10-14-belge-paketleri.md`).
+
+**Model** (`20261014120000_document_packs.sql`)
+- **`document_packs`**: one row per purchase.
+  - A `pending` row is the *intent*. It is written by `create_pack_intent` before checkout, and its id goes into `checkout_data.custom.pack_id`.
+  - The webhook binds the order to that row, not to `custom_data`. `record_pack_purchase` requires the same user and pack code and no other order; otherwise it raises `pack_mismatch`, answered **200 + `logAppError`** (same reasoning as `consent_mismatch`).
+  - On payment the row becomes `paid`, and `documents` is written **from `DOCUMENT_PACKS` at that moment**. The DB holds no copy of the counts, and later price changes do not touch bought packs.
+- **Spending** (`POST /api/contracts/[id]/spend-document` → `spend_pack_document`):
+  - The route takes the same consent gate as checkout. It records the consent, and the RPC consumes it.
+  - The RPC takes an advisory lock per workspace and picks the oldest paid pack with room (FIFO), so a fresh pack stays unused during its refund window.
+  - It increments `used` and writes a `contract_payments` row with `pack_id` and ref `pack:<pack>:<payment row id>` (new on every spend, so a hand-revoked spend can be redone from the same pack).
+  - From there the PDF gate, `mark_pdf_delivered` and payment retention are unchanged.
+  - A partial unique index allows one `paid` row per contract. `record_contract_payment` raises `already_paid` when a single-document order arrives for a contract already paid from the pool; the webhook answers 200 + `logAppError`, because it is a duplicate payment that the operator refunds.
+- **PDF route:** a 402 now carries `balance` (`workspace_document_balance`, invoker/RLS, `0` on error). With `balance ≥ 1` the screen shows the spend consent instead of the payment consent.
+- **Refund events** (`record_pack_refund`):
+  - A **full** refund (`status = refunded`) closes the pack **and every PDF right opened from it**.
+  - A **partial** refund is the normal path for a proportional refund: the pack becomes `partially_refunded`, unused documents close, and spent ones keep their PDFs. On a single document a partial refund still only logs.
+  - A **full** refund before its order writes a `refunded` tombstone on the intent row. A **partial** refund before its order raises `order_not_found` (webhook 500, Lemon Squeezy retries after the order is written), because a tombstone would wipe a paid pack.
+  - **Operator rule:** the only partial refund ever issued on a pack is the proportional one. Any partial refund closes every unused document of that pack, so a goodwill or one-document technical refund must not be issued as a partial refund on a pack (`/lawyer` 2026-10-14, risk 3). Tell the user the amount and get their confirmation before refunding (`/refunds` `request.p1`).
+- **Env:** `LEMONSQUEEZY_VARIANT_STARTER` and `LEMONSQUEEZY_VARIANT_PRO`. Both or neither, numeric, and only together with the four base variables (`env-check.ts`). With neither set, the Settings card says packs are unavailable and the single document still works.
+- **Retention:**
+  - An unpaid intent is kept 30 days.
+  - A paid pack is deleted by the monthly purge only when all three hold:
+    - no payment row references it;
+    - it is used up, refunded or its owner's account is closed;
+    - 3 years have passed since its last event.
+
+  An open account's pack with documents left is never purged.
+- No email on a pack purchase; Lemon Squeezy sends the receipt.
+
+**Operator: computing a proportional refund.** Find the pack by order and read how many of its documents were spent:
+
+```sql
+select dp.id, dp.pack_code, dp.documents, dp.used, dp.paid_at, dp.status,
+       now() - dp.paid_at as since_purchase
+  from public.document_packs dp
+ where dp.order_ref = 'ls:<order id>';
+```
+
+Refund = order total − `used` × 299 (≥ 0), only while `since_purchase` < 14 days.
+- Issue it in Lemon Squeezy as a **partial** refund, or a full refund when `used = 0`.
+- The `order_refunded` webhook does the rest. Check the outcome by re-running the query: the status must read `partially_refunded` or `refunded`.
+
+**Before going live** (each step needs the owner's approval):
+1. Read-only check that no contract has two `paid` rows (the query is in the migration header).
+2. Apply the migration per `docs/supabase-ops.md`, then run `security_assertions.sql`.
+3. Create two test-mode variants and run end to end, in this order:
+   - buy a pack, then spend it on two contracts → balance 3;
+   - partial refund → the unused documents close and the two PDFs stay;
+   - with the balance at 0, run the single-document flow.
+4. Create the live variants.
+
 ## Payments — Lemon Squeezy (since 2026-10-09)
 
 **Current design; the Paddle sections below are history it was rebuilt from.** Code is in `src/lib/payments/lemonsqueezy/*`, `src/app/api/contracts/[id]/checkout/route.ts`, `src/app/api/lemonsqueezy/webhook/route.ts`; no DB change was needed (the payment tables and RPCs were provider-independent).

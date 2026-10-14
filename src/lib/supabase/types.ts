@@ -442,6 +442,7 @@ export type Database = {
           created_at: string
           first_delivered_at: string | null
           id: string
+          pack_id: string | null
           paddle_transaction_id: string
           paid_at: string
           refunded_at: string | null
@@ -453,6 +454,7 @@ export type Database = {
           created_at?: string
           first_delivered_at?: string | null
           id?: string
+          pack_id?: string | null
           paddle_transaction_id: string
           paid_at?: string
           refunded_at?: string | null
@@ -464,6 +466,7 @@ export type Database = {
           created_at?: string
           first_delivered_at?: string | null
           id?: string
+          pack_id?: string | null
           paddle_transaction_id?: string
           paid_at?: string
           refunded_at?: string | null
@@ -472,7 +475,77 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "contract_payments_pack_id_fkey"
+            columns: ["pack_id"]
+            isOneToOne: false
+            referencedRelation: "document_packs"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "contract_payments_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      // 20261014120000: belge paketi. `status` 'pending' (checkout öncesi niyet) |
+      // 'paid' | 'partially_refunded' | 'refunded' (CHECK). Kalan = documents − used.
+      // Üyeler yalnızca okur; yazma RPC'lerle (create_pack_intent, record_pack_*,
+      // spend_pack_document).
+      document_packs: {
+        Row: {
+          consent_policy_version: string
+          consented_at: string
+          created_at: string
+          documents: number | null
+          id: string
+          last_used_at: string | null
+          order_ref: string | null
+          pack_code: string
+          paid_at: string | null
+          refunded_at: string | null
+          status: string
+          used: number
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          consent_policy_version: string
+          consented_at?: string
+          created_at?: string
+          documents?: number | null
+          id?: string
+          last_used_at?: string | null
+          order_ref?: string | null
+          pack_code: string
+          paid_at?: string | null
+          refunded_at?: string | null
+          status?: string
+          used?: number
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          consent_policy_version?: string
+          consented_at?: string
+          created_at?: string
+          documents?: number | null
+          id?: string
+          last_used_at?: string | null
+          order_ref?: string | null
+          pack_code?: string
+          paid_at?: string | null
+          refunded_at?: string | null
+          status?: string
+          used?: number
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_packs_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
@@ -806,6 +879,31 @@ export type Database = {
       record_contract_refund: {
         Args: { p_transaction_id: string; p_contract_id?: string | null }
         Returns: boolean
+      }
+      // 20261014120000: belge paketleri. purchase/refund yalnızca service_role;
+      // intent/spend authenticated (admin/editor); balance invoker (RLS).
+      create_pack_intent: {
+        Args: { p_workspace_id: string; p_pack_code: string; p_policy_version: string }
+        Returns: string
+      }
+      record_pack_purchase: {
+        Args: { p_order_ref: string; p_pack_id: string; p_user_id: string; p_pack_code: string; p_documents: number }
+        Returns: boolean
+      }
+      record_pack_refund: {
+        Args: { p_order_ref: string; p_pack_id?: string | null; p_full: boolean }
+        Returns: boolean
+      }
+      spend_pack_document: {
+        Args: { p_contract_id: string; p_consent_id: string }
+        Returns: {
+          payment_id: string
+          remaining: number
+        }[]
+      }
+      workspace_document_balance: {
+        Args: { p_workspace_id: string }
+        Returns: number
       }
       // 20261013120000: yalnızca service_role; tek çağıran scripts/close-account.mjs.
       record_account_closure: {

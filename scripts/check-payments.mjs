@@ -9,6 +9,8 @@
  *   2. Mağaza var mı, para birimi TRY mi?
  *   3. Varyant o mağazanın ürününe mi ait, fiyatı PRICE_PDF_TRY ile birebir
  *      aynı mı (Lemon Squeezy fiyatı en küçük birimle verir: 299 TRY = 29900)?
+ *   3b. Paket varyantları (LEMONSQUEEZY_VARIANT_STARTER / _PRO) tanımlıysa
+ *      her biri için aynı kontrol, fiyat `DOCUMENT_PACKS`teki priceTry ile.
  *   4. `/api/lemonsqueezy/webhook`a giden, `order_created` ve `order_refunded`
  *      olaylarını dinleyen bir webhook kayıtlı mı?
  *
@@ -37,6 +39,15 @@ const priceSource = readFileSync(new URL("../src/lib/billing/price.ts", import.m
 const priceMatch = priceSource.match(/export const PRICE_PDF_TRY = (\d+);/);
 if (!priceMatch) fail("src/lib/billing/price.ts içinde PRICE_PDF_TRY okunamadı.");
 const expectedPrice = Number(priceMatch[1]);
+// DOCUMENT_PACKS: { code: "starter", documents: 5, priceTry: 1270 } satırları.
+const packPrices = Object.fromEntries(
+  [...priceSource.matchAll(/code: "(starter|pro)", documents: \d+, priceTry: (\d+)/g)].map((m) => [m[1], Number(m[2])]),
+);
+if (!packPrices.starter || !packPrices.pro) fail("src/lib/billing/price.ts içinde DOCUMENT_PACKS okunamadı.");
+const packVariants = {
+  starter: read("LEMONSQUEEZY_VARIANT_STARTER"),
+  pro: read("LEMONSQUEEZY_VARIANT_PRO"),
+};
 
 console.log("Lemon Squeezy kurulum sondası");
 console.log(`  api key        : ${apiKey ? `(${apiKey.length} karakter)` : "(boş)"}`);
@@ -44,6 +55,8 @@ console.log(`  store id       : ${storeId || "(boş)"}`);
 console.log(`  variant id     : ${variantId || "(boş)"}`);
 console.log(`  webhook secret : ${webhookSecret ? "(tanımlı)" : "(boş)"}`);
 console.log(`  PRICE_PDF_TRY  : ${expectedPrice}`);
+console.log(`  paket starter  : ${packVariants.starter || "(boş)"} → ${packPrices.starter} TRY`);
+console.log(`  paket pro      : ${packVariants.pro || "(boş)"} → ${packPrices.pro} TRY`);
 console.log("");
 
 const missing = [
@@ -63,21 +76,34 @@ if (storeAttrs.currency !== "TRY") problems.push(`mağaza para birimi ${storeAtt
 // Ödeme sayfası bu alan adında açılır (API'nin döndüğü checkout adresleri).
 console.log(`Alan adı: ${storeAttrs.url}`);
 
-const variant = await get(`/variants/${variantId}?include=product`);
-const v = variant.data.attributes;
-const product = variant.included?.find((item) => item.type === "products");
-console.log(
-  `Varyant : ${v.name}  fiyat=${v.price}  durum=${v.status}  abonelik=${v.is_subscription}  test_mode=${v.test_mode}`,
-);
-if (product) console.log(`Ürün    : ${product.attributes.name}  durum=${product.attributes.status}`);
-if (product && String(product.attributes.store_id) !== storeId) {
-  problems.push(`varyantın ürünü başka bir mağazada (store_id=${product.attributes.store_id})`);
+await checkVariant("tek belge", variantId, expectedPrice);
+if (Boolean(packVariants.starter) !== Boolean(packVariants.pro)) {
+  problems.push("paket varyantlarından yalnızca biri tanımlı (LEMONSQUEEZY_VARIANT_STARTER / _PRO ikisi ya da hiçbiri)");
 }
-if (v.price !== expectedPrice * 100) {
-  problems.push(`varyant fiyatı ${v.price} (en küçük birim), ${expectedPrice * 100} olmalı (= ${expectedPrice} TRY)`);
+for (const code of ["starter", "pro"]) {
+  if (packVariants[code]) await checkVariant(`paket ${code}`, packVariants[code], packPrices[code]);
 }
-if (v.is_subscription) problems.push("varyant abonelik; tek seferlik ödeme olmalı");
-if (product && product.attributes.status !== "published") problems.push(`ürün durumu "${product.attributes.status}", published olmalı`);
+if (!packVariants.starter && !packVariants.pro) console.log("Paketler: varyant tanımlı değil — paket satın alma kapalı.");
+
+async function checkVariant(label, id, priceTry) {
+  const variant = await get(`/variants/${id}?include=product`);
+  const v = variant.data.attributes;
+  const product = variant.included?.find((item) => item.type === "products");
+  console.log(
+    `Varyant (${label}): ${v.name}  fiyat=${v.price}  durum=${v.status}  abonelik=${v.is_subscription}  test_mode=${v.test_mode}`,
+  );
+  if (product) console.log(`  Ürün: ${product.attributes.name}  durum=${product.attributes.status}`);
+  if (product && String(product.attributes.store_id) !== storeId) {
+    problems.push(`${label}: varyantın ürünü başka bir mağazada (store_id=${product.attributes.store_id})`);
+  }
+  if (v.price !== priceTry * 100) {
+    problems.push(`${label}: varyant fiyatı ${v.price} (en küçük birim), ${priceTry * 100} olmalı (= ${priceTry} TRY)`);
+  }
+  if (v.is_subscription) problems.push(`${label}: varyant abonelik; tek seferlik ödeme olmalı`);
+  if (product && product.attributes.status !== "published") {
+    problems.push(`${label}: ürün durumu "${product.attributes.status}", published olmalı`);
+  }
+}
 
 const hooks = await get(`/webhooks?filter[store_id]=${storeId}`);
 console.log("");
@@ -96,7 +122,7 @@ else if (!complete) problems.push("webhook order_created ve order_refunded olayl
 
 console.log("");
 if (problems.length) fail(`\n- ${problems.join("\n- ")}`);
-console.log(`TAMAM — mağaza TRY, varyant ${expectedPrice} TRY, webhook kayıtlı. "Vergi dahil" ayarını panelden doğrula.`);
+console.log(`TAMAM — mağaza TRY, varyant fiyatları price.ts ile aynı, webhook kayıtlı. "Vergi dahil" ayarını panelden doğrula.`);
 
 async function get(path) {
   const res = await fetch(`https://api.lemonsqueezy.com/v1${path}`, {

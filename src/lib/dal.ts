@@ -266,6 +266,25 @@ export const getContractPaid = cache(async (contractId: string) => {
   return data !== null;
 });
 
+/**
+ * Çalışma alanının kalan belge hakkı (belge paketleri, 20261014120000) —
+ * `workspace_document_balance`, RLS ile (üye olmayana 0).
+ *
+ * FIRLATMIYOR: hata olursa `null` ve Ayarlar kartı sayıyı göstermez; yanlış
+ * bir "0" göstermektense sayı yok. PDF kapısı bu değere bakmaz.
+ */
+export const getDocumentBalance = cache(async (workspaceId: string) => {
+  await verifySession();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase.rpc("workspace_document_balance", { p_workspace_id: workspaceId });
+  if (error || typeof data !== "number") {
+    logAppError("dal: getDocumentBalance", error?.code, error?.message);
+    return null;
+  }
+  return data;
+});
+
 export const getArchivedContracts = cache(async (workspaceId: string, limit = 50) => {
   await verifySession();
   const supabase = await createClient();

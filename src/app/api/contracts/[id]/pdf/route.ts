@@ -165,7 +165,17 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
       return Response.json({ error: "generic" }, { status: 500 });
     }
     if (!payment) {
-      return Response.json({ error: "payment_required" }, { status: 402 });
+      /* Kalan belge hakkı (belge paketleri, 20261014120000): ekran buna göre
+         "1 belge kullan" onayını ya da ödeme adımını açar. Okunamazsa 0 —
+         ödeme adımı her durumda doğru bir yol. */
+      const { data: balance, error: balanceError } = await supabase.rpc("workspace_document_balance", {
+        p_workspace_id: contract.workspace_id,
+      });
+      if (balanceError) logAppError("contracts/pdf: document balance", balanceError.message);
+      return Response.json(
+        { error: "payment_required", balance: typeof balance === "number" && balance > 0 ? balance : 0 },
+        { status: 402 },
+      );
     }
   }
 

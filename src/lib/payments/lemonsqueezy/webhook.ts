@@ -39,6 +39,15 @@ export const lemonSqueezyCustomDataSchema = z.object({
 });
 export type LemonSqueezyCustomData = z.infer<typeof lemonSqueezyCustomDataSchema>;
 
+/** Paket checkout'unun yazdığı `custom` (2026-10-14) — `pack_id` niyet satırı. */
+export const lemonSqueezyPackCustomDataSchema = z.object({
+  pack_id: z.uuid(),
+  workspace_id: z.uuid(),
+  user_id: z.uuid(),
+  locale: z.string().max(8),
+});
+export type LemonSqueezyPackCustomData = z.infer<typeof lemonSqueezyPackCustomDataSchema>;
+
 const envelopeSchema = z.object({
   meta: z.object({
     event_name: z.string(),
@@ -97,6 +106,8 @@ export function parseLemonSqueezyEvent(rawBody: string): ParsedLemonSqueezyEvent
  * Kapatır: TAM iade (`status = "refunded"`). Kısmi iade (`partial_refund`)
  * kapatmaz — tek kalemli, tek fiyatlı bir üründe kısmi iade bir operatör
  * kararıdır ve kullanıcıyı PDF'inden etmek için sebep değildir; log'a düşer.
+ * (Belge PAKETİNDE kısmi iade işlenir: orantılı iadenin normal yolu odur ve
+ * paketin kullanılmamış belgelerini kapatır — bkz. webhook rotası.)
  *
  * Ters ibraz (chargeback) için Lemon Squeezy'nin ayrı bir webhook olayı yok;
  * panelde kaybedilen bir itiraz siparişi iade durumuna çekerse bu yoldan

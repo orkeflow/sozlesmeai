@@ -167,12 +167,16 @@ export const TERMS_ARTICLES: readonly LegalArticle[] = [
     // İçerik paket/abonelikten kullanım başına ücrete göre yeniden yazıldı;
     // metin bakiye sözcüğünü kullanmaz (2026-09-30). `p4` ve `p3`
     // ("ilk PDF ücretsiz olabilir") kaldırıldı, kalan anahtarlar yeniden
-    // numaralanmadı.
+    // numaralanmadı. 2026-10-14: belge paketleri için yeni `p3` (paket,
+    // süresiz hak, FIFO, kullanıcı talebiyle kapanışta hakların sonu —
+    // `/lawyer` 2026-10-14-belge-paketleri.md). Önerilen `p4` (Hizmet sona
+    // erince iade) sahibin kararıyla EKLENMEDİ.
     id: "plans",
     title: "legal.terms.articles.plans.title",
     blocks: [
       { kind: "p", key: "legal.terms.articles.plans.p1" },
       { kind: "p", key: "legal.terms.articles.plans.p2" },
+      { kind: "p", key: "legal.terms.articles.plans.p3" },
       { kind: "p", key: "legal.terms.articles.plans.p5" },
       { kind: "p", key: "legal.terms.articles.plans.p6" },
     ],
@@ -398,6 +402,11 @@ export const PRIVACY_ARTICLES: readonly LegalArticle[] = [
             label: "legal.privacy.articles.retention.r4Label",
             value: "legal.privacy.articles.retention.r4Value",
           },
+          // Belge paketleri (20261014120000): süreler migration başlığıyla aynı.
+          {
+            label: "legal.privacy.articles.retention.r9Label",
+            value: "legal.privacy.articles.retention.r9Value",
+          },
           {
             label: "legal.privacy.articles.retention.r5Label",
             value: "legal.privacy.articles.retention.r5Value",
@@ -611,11 +620,12 @@ export const ACCEPTABLE_USE_ARTICLES: readonly LegalArticle[] = [
  * olarak istiyor. Terms'teki `refunds` maddesi buraya yönlendirir.
  *
  * Metin sahibin 2026-09-30 metni (`/lawyer` okumasından geçti). SIRA YÜKLÜ:
- * 3. madde "4. maddede sayılan hâller ve 7. madde" diye numarayla atıf
+ * 3. madde "5. maddede sayılan hâller ve 8. madde" diye numarayla atıf
  * yapıyor ve numaralar bu dizinin sırasından üretiliyor — madde eklemek ya da
- * yer değiştirmek o cümleyi de değiştirmeyi gerektirir. Kimlik bloğu yok:
- * satıcı adı başlığın altındaki satırda (`intro`, `{ownerName}`), iletişim
- * adresi 5. maddede.
+ * yer değiştirmek o cümleyi de değiştirmeyi gerektirir (2026-10-14: 4. madde
+ * "Belge paketleri" eklendi, atıflar 4 → 5 ve 7 → 8 oldu; yeni madde
+ * diğerlerine BAŞLIKLA atıf yapar). Kimlik bloğu yok: satıcı adı başlığın
+ * altındaki satırda (`intro`, `{ownerName}`), iletişim adresi 6. maddede.
  */
 export const REFUNDS_ARTICLES: readonly LegalArticle[] = [
   {
@@ -626,12 +636,26 @@ export const REFUNDS_ARTICLES: readonly LegalArticle[] = [
   {
     id: "chargeable",
     title: "legal.refunds.articles.chargeable.title",
-    blocks: [{ kind: "p", key: "legal.refunds.articles.chargeable.p1" }],
+    blocks: [
+      { kind: "p", key: "legal.refunds.articles.chargeable.p1" },
+      { kind: "p", key: "legal.refunds.articles.chargeable.p2" },
+    ],
   },
   {
     id: "digital-content",
     title: "legal.refunds.articles.digitalContent.title",
     blocks: [{ kind: "p", key: "legal.refunds.articles.digitalContent.p1" }],
+  },
+  {
+    id: "document-packs",
+    title: "legal.refunds.articles.documentPacks.title",
+    blocks: [
+      { kind: "p", key: "legal.refunds.articles.documentPacks.p1" },
+      { kind: "p", key: "legal.refunds.articles.documentPacks.p2" },
+      { kind: "p", key: "legal.refunds.articles.documentPacks.p3" },
+      { kind: "p", key: "legal.refunds.articles.documentPacks.p4" },
+      { kind: "p", key: "legal.refunds.articles.documentPacks.p5" },
+    ],
   },
   {
     id: "eligibility",
@@ -644,6 +668,7 @@ export const REFUNDS_ARTICLES: readonly LegalArticle[] = [
           "legal.refunds.articles.eligibility.i1",
           "legal.refunds.articles.eligibility.i2",
           "legal.refunds.articles.eligibility.i3",
+          "legal.refunds.articles.eligibility.i4",
         ],
       },
     ],
@@ -659,6 +684,7 @@ export const REFUNDS_ARTICLES: readonly LegalArticle[] = [
           "legal.refunds.articles.request.i2",
         ],
       },
+      { kind: "p", key: "legal.refunds.articles.request.p1" },
     ],
   },
   {

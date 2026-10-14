@@ -317,21 +317,32 @@
   },
   "pricing": {
     "title": "Fiyatlandırma",
-    "description": "Abonelik yok, önceden ödeme yok. Sözleşmeni ücretsiz hazırlarsın; yalnızca PDF'ini indirdiğin sözleşme için ödersin.",
-    "perDocument": "/ belge",
-    "tier": {
-      "name": "Belge başına",
-      "price": "{price} ₺",
-      "tagline": "KDV dahil. Taslak ve düzenleme ücretsiz, yalnızca PDF indirirken ödersin. Aynı belgenin sonraki PDF'leri ücretsiz.",
-      "features": {
-        "f1": "Şablondan veya sorularla oluştur",
-        "f2": "Eksik bilgiler işaretlenir",
-        "f3": "AI ile düzenleme ve tutarlılık kontrolü",
-        "f4": "PDF, arşiv ve bağlantıyla paylaşım"
+    "description": "Abonelik yok. Sözleşmeni ücretsiz hazırlarsın; ücret yalnızca bir sözleşmenin ilk PDF'inde alınır. Tek belge öde ya da paket al, belge başına daha az öde.",
+    "tiers": {
+      "single": {
+        "name": "Tek belge",
+        "note": "Sözleşme ekranında, PDF'i oluştururken ödenir."
+      },
+      "starter": {
+        "name": "Başlangıç"
+      },
+      "pro": {
+        "name": "Profesyonel"
       }
     },
+    "price": "{price} ₺",
+    "documents": "{count} belge",
+    "perDocumentLine": "Belge başına {price} ₺",
+    "vatNote": "Fiyatlara KDV dahildir.",
+    "commonLine": "Taslak, düzenleme ve yapay zekâ işlemleri ücretsizdir. Bir sözleşmenin ilk PDF'inde 1 belge kullanılır; aynı sözleşmenin sonraki PDF'leri ücretsizdir. Paketteki belge hakları süresizdir; paketler hesabındaki Ayarlar sayfasından alınır.",
+    "features": {
+      "f1": "Şablondan veya sorularla oluştur",
+      "f2": "Eksik bilgiler işaretlenir",
+      "f3": "AI ile düzenleme ve tutarlılık kontrolü",
+      "f4": "PDF, arşiv ve bağlantıyla paylaşım"
+    },
     "cta": "Ücretsiz başla",
-    "paymentNote": "Ödemeler Lemon Squeezy üzerinden alınır. PDF indirildikten sonra iade yapılmaz. Teknik hata veya mükerrer ödeme durumunda tam iade edilir. <link>İade Politikası</link>"
+    "paymentNote": "Ödemeler Lemon Squeezy üzerinden alınır. Tek belgede PDF indirildikten sonra iade yapılmaz. Paketlerde satın alma tarihinden itibaren 14 gün içinde orantılı iade yapılır: kullanılan her belge tek belge fiyatıyla hesaplanıp ödenen tutardan düşülür. Teknik hata veya mükerrer ödeme durumunda tam iade edilir. <link>İade Politikası</link>"
   },
   "trust": {
     "title": "Kontrol sende kalır",
@@ -380,11 +391,11 @@
       },
       "types": {
         "question": "Hangi şablonlar var?",
-        "answer": "Hazır şablonlar: kira, iş, gizlilik (NDA) ve hizmet. Alanları doldurup belgeyi oluşturabilirsin. Yapay zekâ ile başlarsan amacını seçersin; sistem uygun türü önerir ve kısa sorularla ilerler. Taslağı oluşturmadan önce cevaplarını kontrol edip değiştirebilirsin. İki yol da aynı ücrete tabidir ve ikisinde de AI özellikleri açıktır."
+        "answer": "Hazır şablonlar: kira, iş, gizlilik (NDA) ve hizmet. Alanları doldurup belgeyi oluşturabilirsin. Yapay zekâ ile başlarsan amacını seçersin; sistem uygun türü önerir ve kısa sorularla ilerler. Taslağı oluşturmadan önce cevaplarını kontrol edip değiştirebilirsin. İki yol da aynı şekilde ücretlendirilir (sözleşme başına bir belge) ve ikisinde de AI özellikleri açıktır."
       },
       "payment": {
         "question": "Ücret ne zaman alınır?",
-        "answer": "Sohbet, taslak üretimi, düzenleme ve tutarlılık kontrolü ücretsizdir. Ödeme yalnızca sözleşmenin PDF'ini indirdiğinde alınır: nasıl hazırlandığından bağımsız olarak sözleşme başına tek bir ücret. Aynı sözleşmenin sonraki PDF'leri için tekrar ücret alınmaz."
+        "answer": "Sohbet, taslak üretimi, düzenleme ve tutarlılık kontrolü ücretsizdir. Ücret yalnızca bir sözleşmenin ilk PDF'i oluşturulurken alınır: o sözleşme için tek belge ödersin ya da daha önce aldığın paketten 1 belge kullanılır. Nasıl hazırlandığına bakılmaz; aynı sözleşmenin sonraki PDF'leri için tekrar ücret alınmaz. Paketteki belge hakları süresizdir."
       }
     }
   },
@@ -449,7 +460,7 @@
         },
         "payAtPdf": {
           "title": "Ücret yalnızca PDF'te",
-          "body": "Sohbet, eksik bilgi soruları, taslak üretimi, düzenleme ve kontroller ücretsizdir. Ödeme yalnızca sözleşmenin PDF'i indirilirken ve her sözleşme için bir kez alınır; aynı sözleşmenin sonraki PDF'leri ücretsizdir."
+          "body": "Sohbet, eksik bilgi soruları, taslak üretimi, düzenleme ve kontroller ücretsizdir. Ücret yalnızca bir sözleşmenin ilk PDF'i oluşturulurken ve her sözleşme için bir kez alınır: tek belge olarak ödenir ya da önceden alınmış bir paketten 1 belge kullanılır. Aynı sözleşmenin sonraki PDF'leri ücretsizdir."
         }
       },
       "pricingNote": "Rakamlar bu sayfada tekrarlanmıyor; tek kaynağı fiyatlandırma bölümü.",
@@ -603,15 +614,16 @@
         },
         "plans": {
           "title": "Ücretler",
-          "p1": "Hizmet, abonelik yerine kullanım başına ücretlendirilir. Sözleşmenin hangi yolla hazırlandığına bakılmaksızın tek bir birim ücret uygulanır. Geçerli birim ücret Hizmet'in fiyatlandırma sayfasında yayımlanır ve bu Koşullar'ın eki niteliğindedir. Ücretler Türk lirası (TRY) cinsinden ve KDV dahil olarak belirlenir.",
-          "p2": "Belgenin hazırlanması, düzenlenmesi, önizlenmesi ve tutarlılık kontrolü ücrete tabi değildir. Ücrete tabi olan tek işlem, bir sözleşmenin PDF belgesinin ilk kez oluşturulmasıdır; ödeme bu aşamada alınır. Her ödeme tek bir sözleşmeye karşılık gelir. Aynı sözleşmenin sonraki PDF belgeleri ücretsizdir.",
-          "p5": "İşletmeci, birim ücreti değiştirme hakkını saklı tutar; değişiklik, ödemesi daha önce yapılmış sözleşmeleri etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır.",
+          "p1": "Hizmet, abonelik yerine kullanım başına ücretlendirilir. Ücretlendirmenin birimi belgedir: bir sözleşmenin PDF belgesinin ilk kez oluşturulması bir belgedir ve sözleşmenin hangi yolla hazırlandığına bakılmaksızın aynı birim uygulanır. Belge tek tek veya belge paketi olarak önceden satın alınabilir. Tek belge ve belge paketi fiyatları Hizmet'in fiyatlandırma sayfasında yayımlanır ve bu Koşullar'ın eki niteliğindedir. Ücretler Türk lirası (TRY) cinsinden ve KDV dahil olarak belirlenir.",
+          "p2": "Belgenin hazırlanması, düzenlenmesi, önizlenmesi ve tutarlılık kontrolü ücrete tabi değildir. Ücrete tabi olan tek işlem, bir sözleşmenin PDF belgesinin ilk kez oluşturulmasıdır. Bu aşamada ya o sözleşme için tek belge ödemesi alınır ya da çalışma alanındaki belge haklarından biri kullanılır. Her ödeme ve kullanılan her belge hakkı tek bir sözleşmeye karşılık gelir. Aynı sözleşmenin sonraki PDF belgeleri ücretsizdir.",
+          "p3": "Belge paketi, satın alındığı çalışma alanına paketteki sayıda belge hakkı tanımlar. Belge hakları süresizdir ve çalışma alanına aittir; çalışma alanında sözleşme oluşturma yetkisi bulunan üyeler bu haklardan yararlanabilir. Belge hakkı kullanılırken önce en eski paketin hakları kullanılır. Belge hakkı kullanılmadan önce Kullanıcı'dan, PDF belgesinin hemen oluşturulmasına ilişkin onay alınır. Belge hakları başka bir çalışma alanına aktarılamaz. Belge paketlerine ilişkin cayma ve iade koşulları İade Politikası'nda yer alır. Hesabın Kullanıcı'nın talebiyle kapatılması hâlinde kullanılmamış belge hakları kapatmayla sona erer; talep sonuçlandırılmadan önce Kullanıcı'ya kalan belge sayısı bildirilir ve İade Politikası'ndaki iade süresi devam ediyorsa orantılı iade talep etme imkânı tanınır.",
+          "p5": "İşletmeci, tek belge ve belge paketi fiyatlarını değiştirme hakkını saklı tutar; değişiklik, ödemesi daha önce yapılmış sözleşmeleri ve satın alınmış belge paketlerini, bu paketlere uygulanan iade hesabı dâhil, etkilemez. Tüketici sıfatını haiz Kullanıcılar bakımından 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuattan doğan cayma ve iade hakları saklıdır.",
           "p6": "Hizmet'e ilişkin ödemeler, Merchant of Record ve ödeme işleyen taraf olarak Lemon Squeezy aracılığıyla alınır. Kart bilgileri doğrudan Lemon Squeezy tarafından toplanır; İşletmeci tarafından işlenmez ve saklanmaz."
         },
         "refunds": {
           "title": "İade politikası",
           "p1": "İade ve cayma taleplerine ilişkin koşullar, bu Koşullar'ın ayrılmaz parçası olan İade Politikası'nda yer alır.",
-          "p2": "PDF belgesi oluşturulup indirildikten sonra dijital içerik istisnası nedeniyle iade yapılmaz. İstisnalar ve ayrıntılar İade Politikası'ndadır."
+          "p2": "Tek belge satın alımında PDF belgesi oluşturulup indirildikten sonra dijital içerik istisnası nedeniyle iade yapılmaz. Belge paketlerinde, satın alma tarihinden itibaren on dört gün içinde İade Politikası'nda gösterilen yöntemle orantılı iade yapılır; bu süreden sonra iade yapılmaz. Teknik hata ve mükerrer ödeme hâlleri ile ayrıntılar İade Politikası'ndadır."
         },
         "ip": {
           "title": "Fikri mülkiyet",
@@ -643,7 +655,7 @@
           "title": "Askıya alma ve fesih",
           "p1": "Kullanıcı, Hizmet'i kullanmayı dilediği zaman sonlandırabilir.",
           "p2": "İşletmeci; bu Koşullar'ın esaslı ihlali, hukuka aykırı kullanım, ödeme yükümlülüğünün yerine getirilmemesi veya Hizmet'in güvenliğini tehdit eden davranışlar hâlinde hesabı askıya alabilir ya da sözleşmeyi feshedebilir. Askıya alma, mümkün olduğu ölçüde önceden bildirimle yapılır.",
-          "p3": "Kullanıcı sözleşmelerini arşivleyebilir; arşivleme kaydın silinmesi anlamına gelmez. Ödeme kayıtları, cayma hakkına ilişkin onay kayıtları ile işlem ve kullanım kayıtları Hizmet üzerinden silinemez veya düzeltilemez; yapay zekâ işlem kayıtları ile etkinlik ve yönetici kayıtları ayrıca değiştirilemez biçimde tutulur. Bu kayıtlar, hesabın kapatılmasından sonra da Gizlilik Politikası'nın “Saklama süreleri” bölümünde gösterilen süreler boyunca saklanır. Hizmet içinde hesabı silme işlevi bulunmaz; hesabın kapatılması talebi başvuru yoluyla iletilir."
+          "p3": "Kullanıcı sözleşmelerini arşivleyebilir; arşivleme kaydın silinmesi anlamına gelmez. Ödeme ve belge paketi kayıtları, cayma hakkına ilişkin onay kayıtları ile işlem ve kullanım kayıtları Hizmet üzerinden silinemez veya düzeltilemez; yapay zekâ işlem kayıtları ile etkinlik ve yönetici kayıtları ayrıca değiştirilemez biçimde tutulur. Bu kayıtlar, hesabın kapatılmasından sonra da Gizlilik Politikası'nın “Saklama süreleri” bölümünde gösterilen süreler boyunca saklanır. Hizmet içinde hesabı silme işlevi bulunmaz; hesabın kapatılması talebi başvuru yoluyla iletilir. Hesap kapatıldığında kullanılmamış belge haklarına ilişkin hüküm “Ücretler” bölümündedir."
         },
         "changes": {
           "title": "Koşullardaki değişiklikler",
@@ -711,9 +723,9 @@
     },
     "refunds": {
       "title": "İade Politikası",
-      "metaDescription": "SözleşmeAI'da ödenen ücretin hangi hâllerde iade edildiği, PDF teslim edildikten sonraki durum ve iade talebinin e-posta ile nasıl iletileceği.",
+      "metaDescription": "SözleşmeAI'da tek belge ve belge paketi ödemelerinin hangi hâllerde iade edildiği, paketlerde orantılı iade, PDF teslim edildikten sonraki durum ve iade talebinin e-posta ile nasıl iletileceği.",
       "intro": "Bu İade Politikası, {ownerName} tarafından işletilen {tradeName} (sozlesmeai.com) üzerinden yapılan satın alımlar için geçerlidir.",
-      "lastUpdated": "Son güncelleme: 1 Ekim 2026",
+      "lastUpdated": "Son güncelleme: 14 Ekim 2026",
       "articles": {
         "payment": {
           "title": "Ödeme",
@@ -721,23 +733,34 @@
         },
         "chargeable": {
           "title": "Ücretlendirilen işlem",
-          "p1": "Taslak hazırlamak ve düzenlemek ücretsizdir. Ücret yalnızca bir sözleşmenin PDF belgesi ilk kez oluşturulurken alınır. Aynı sözleşmeden sonraki PDF'ler ücretsizdir."
+          "p1": "Taslak hazırlamak ve düzenlemek ücretsizdir. Ücret yalnızca bir sözleşmenin PDF belgesi ilk kez oluşturulurken alınır: bu aşamada ya o sözleşme için tek belge ödemesi yapılır ya da önceden satın alınmış bir belge paketinden bir belge kullanılır. Aynı sözleşmeden sonraki PDF'ler ücretsizdir.",
+          "p2": "Belge paketi, satın alındığı çalışma alanına paketteki sayıda belge hakkı tanımlar. Belge hakları süresizdir."
         },
         "digitalContent": {
           "title": "Dijital içerik istisnası",
-          "p1": "Satın alınan ürün, ödemeden hemen sonra oluşturulan ve teslim edilen dijital bir PDF belgesidir. Ödeme öncesinde belgenin hemen teslim edilmesine onay verdiğinizi ve bu nedenle cayma hakkınızı kaybettiğinizi kabul edersiniz. 4. maddede sayılan hâller ve 7. madde saklı kalmak kaydıyla, PDF belgesi oluşturulup indirildikten sonra iade yapılmaz."
+          "p1": "Tek belge satın alımında satın alınan ürün, ödemeden hemen sonra oluşturulan ve teslim edilen dijital bir PDF belgesidir. Ödeme öncesinde belgenin hemen teslim edilmesine onay verdiğinizi ve bu nedenle cayma hakkınızı kaybettiğinizi kabul edersiniz. 5. maddede sayılan hâller ve 8. madde saklı kalmak kaydıyla, PDF belgesi oluşturulup indirildikten sonra iade yapılmaz."
+        },
+        "documentPacks": {
+          "title": "Belge paketleri",
+          "p1": "Belge paketinde cayma süresi, paketin satın alındığı tarihten itibaren on dört gündür. Bu süre içinde paketten hiç belge kullanılmamışsa cayma hakkı kullanılabilir; ödenen tutarın tamamı iade edilir ve paketin belge hakları kapanır.",
+          "p2": "Paketten bir belge, PDF belgesinin hemen oluşturulmasına onay verilerek kullanıldığında paket için cayma hakkı sona erer. Bu durumda, satın alma tarihinden itibaren on dört gün içinde talep edilmesi kaydıyla orantılı iade yapılır. Orantılı iade tutarı, paket için ödenen tutardan, kullanılan her belge için satın alma tarihinde geçerli tek belge fiyatının düşülmesiyle bulunur; bu tutar sıfırın altına inmez.",
+          "p3": "Orantılı iade yapıldığında paketin kullanılmamış belge hakları kapanır; kullanılmış belgelerle açılmış PDF hakları devam eder. Paket için ödenen tutarın tamamı iade edilirse, o paketten belge kullanılarak açılmış PDF hakları da kapanır.",
+          "p4": "Satın alma tarihinden itibaren on dört gün geçtikten sonra belge paketleri için iade yapılmaz; kullanılmamış belge hakları süre sınırı olmaksızın kullanılabilir. Paketten belge kullanıldıktan sonra PDF belgesi teknik bir hata nedeniyle oluşturulamazsa belge hakkı o sözleşmede kalır ve PDF belgesi ek ücret alınmadan yeniden oluşturulabilir. “İade yapılan durumlar” bölümü saklıdır.",
+          "p5": "Belge kullanılırken önce en eski paketin belgeleri kullanılır; yeni satın alınan paketin belgeleri, daha önce satın alınmış paketlerin belgeleri bitmeden kullanılmaz."
         },
         "eligibility": {
           "title": "İade yapılan durumlar",
           "p1": "Aşağıdaki durumlarda ödemenin tamamı iade edilir:",
-          "i1": "Ödeme tamamlandığı hâlde PDF oluşturulamamış veya teknik bir hata nedeniyle teslim edilememişse",
-          "i2": "Aynı işlem için birden fazla ödeme alınmışsa",
-          "i3": "PDF hiç indirilmemişse ve ödeme tarihinden itibaren 14 gün geçmemişse"
+          "i1": "Tek belge ödemesi tamamlandığı hâlde PDF oluşturulamamış veya teknik bir hata nedeniyle teslim edilememişse",
+          "i2": "Aynı işlem için birden fazla ödeme alınmışsa; bir sözleşmenin ilk PDF'i için paketten belge kullanılmışken aynı sözleşme için ayrıca tek belge ödemesi alınması da bu kapsamdadır ve bu durumda tek belge ödemesi iade edilir",
+          "i3": "Tek belge ödemesinden sonra PDF hiç indirilmemişse ve ödeme tarihinden itibaren 14 gün geçmemişse",
+          "i4": "Belge paketi için ödeme tamamlandığı hâlde belge hakları teknik bir hata nedeniyle çalışma alanına tanımlanmamışsa"
         },
         "request": {
           "title": "İade nasıl talep edilir?",
           "i1": "Ödeme makbuzu e-postasındaki destek bağlantısı",
-          "i2": "destek@sozlesmeai.com adresine ödeme tarihi ve ilgili sözleşme belirtilerek e-posta"
+          "i2": "destek@sozlesmeai.com adresine ödeme tarihi ile ilgili sözleşme veya belge paketi belirtilerek e-posta",
+          "p1": "Hiç belge kullanılmamış bir paketin iadesi, talebin ulaştığı tarihten itibaren on dört gün içinde yapılır. Orantılı iadede iade tutarı talebe verilen yanıtta bildirilir; iade, tutar onaylandıktan sonra yapılır ve paketin kullanılmamış belge hakları bu anda kapanır. İadeler Lemon Squeezy üzerinden, ödemenin yapıldığı ödeme aracına tek seferde yapılır."
         },
         "abuse": {
           "title": "Kötüye kullanım",
@@ -779,7 +802,7 @@
           "i6": "Tercih bilgisi: arayüz dili ve son kullanılan çalışma alanı.",
           "i7": "Kabul ve beyan kayıtları: Kullanım Koşulları'nı kabul ettiğiniz ve Gizlilik Politikası'nı okuyup anladığınızı beyan ettiğiniz ana ilişkin zaman bilgisi.",
           "i8": "İletişim formu verileri: iletişim formu üzerinden gönderdiğiniz ad, e-posta adresi ve mesaj; kötüye kullanımı önlemek için IP adresiniz ham hâliyle değil, özetlenmiş biçimde kısa süreyle tutulur.",
-          "i9": "Ödeme ve onay kayıtları: Lemon Squeezy'den alınan ödeme kayıtları (işlem numarası, ödendi veya iade edildi durumu ve ilgili tarihler; kart bilgisi içermez) ile ödeme öncesinde verdiğiniz cayma hakkına ilişkin onayın kaydı (kullanıcı, sözleşme, onay zamanı, onaylanan metnin sürümü ve ödeme işlem numarası).",
+          "i9": "Ödeme, belge paketi ve onay kayıtları: Lemon Squeezy'den alınan ödeme kayıtları (işlem numarası, ödendi veya iade edildi durumu ve ilgili tarihler; kart bilgisi içermez); satın alınan belge paketlerinin kayıtları (çalışma alanı, satın alan kullanıcı, paket türü, belge sayısı, kullanılan belge sayısı, sipariş numarası, durum ve ilgili tarihler); ödeme veya paketten belge kullanımı öncesinde verdiğiniz cayma hakkına ilişkin onayın kaydı (kullanıcı, sözleşme, onay zamanı, onaylanan metnin sürümü ve ödeme işlem numarası ya da kullanılan paket) ile belge paketi satın alımı öncesinde verdiğiniz bilgilendirme onayının kaydı (kullanıcı, onay zamanı ve onaylanan metnin sürümü).",
           "p2": "Hizmet, özel nitelikli kişisel veri toplamayı amaçlamaz. Sözleşme metinlerine bu nitelikte veri girilmemesi önerilir; girilen içeriğin denetimi Kullanıcı'ya aittir."
         },
         "collection": {
@@ -792,7 +815,7 @@
           "p1": "Kişisel verileriniz aşağıdaki amaçlarla ve karşılarında belirtilen hukuki sebeplere dayanılarak işlenir.",
           "i1": "Hesabın oluşturulması, kimlik doğrulaması ve Hizmet'in sunulması — sözleşmenin kurulması ve ifası için gerekli olması (KVKK m. 5/2-c; GDPR m. 6/1-b).",
           "i2": "Sözleşme taslaklarının hazırlanması, düzenlenmesi, sürümlenmesi ve PDF olarak çıktı alınması — sözleşmenin ifası (KVKK m. 5/2-c; GDPR m. 6/1-b).",
-          "i3": "Ödemelerin ilgili sözleşmeyle eşleştirilmesi, sözleşme başına işlem sınırlarının uygulanması ve iade taleplerinin değerlendirilmesi — sözleşmenin ifası ve hukuki yükümlülüğün yerine getirilmesi (KVKK m. 5/2-c ve m. 5/2-ç; GDPR m. 6/1-b ve m. 6/1-c). Cayma hakkına ilişkin onay kaydının saklanması — bir hakkın tesisi, kullanılması veya korunması (KVKK m. 5/2-e; GDPR m. 6/1-f).",
+          "i3": "Ödemelerin ve belge paketlerinin ilgili sözleşme ve çalışma alanıyla eşleştirilmesi, kalan belge haklarının tutulması ve belge kullanımının kaydedilmesi, sözleşme başına işlem sınırlarının uygulanması ve iade taleplerinin değerlendirilmesi — sözleşmenin ifası ve hukuki yükümlülüğün yerine getirilmesi (KVKK m. 5/2-c ve m. 5/2-ç; GDPR m. 6/1-b ve m. 6/1-c). Cayma hakkına ve satın alma öncesi bilgilendirmeye ilişkin onay kayıtlarının saklanması — bir hakkın tesisi, kullanılması veya korunması (KVKK m. 5/2-e; GDPR m. 6/1-f).",
           "i4": "Hizmet'in güvenliğinin sağlanması, kötüye kullanımın önlenmesi, arızaların giderilmesi ve yapay zekâ işlemlerinin maliyetinin ölçülmesi — meşru menfaat (KVKK m. 5/2-f; GDPR m. 6/1-f).",
           "i5": "Mevzuattan doğan saklama ve bilgi verme yükümlülüklerinin yerine getirilmesi — hukuki yükümlülük (KVKK m. 5/2-ç; GDPR m. 6/1-c).",
           "i6": "Hizmet'e ilişkin zorunlu bildirimlerin yapılması — sözleşmenin ifası (KVKK m. 5/2-c; GDPR m. 6/1-b).",
@@ -834,7 +857,9 @@
           "r3Label": "Paylaşım bağlantıları",
           "r3Value": "Süresizdir. Bağlantı iptal edildiğinde çalışmaz; sözleşme arşivde olduğu ya da “Hazır” veya “Paylaşıldı” durumunda bulunmadığı sürece de açılmaz. İptal edilen bağlantının kaydı saklanır. Bağlantıyı e-postayla gönderdiğinizde alıcının adresi veritabanına kaydedilmez; gönderim sınırlarının uygulanması için tutulan adres özeti, iki günü doldurduktan sonra Hizmet üzerinden yapılan ilk e-posta gönderimi denemesinde silinir.",
           "r4Label": "Ödeme ve cayma hakkı onayı kayıtları",
-          "r4Value": "Ödemenin sözleşmeyle eşleştirilmesi, ödenmiş sözleşmenin PDF hakkının sürdürülmesi, iade taleplerinin değerlendirilmesi ve cayma hakkına ilişkin onayın ispatı amacıyla saklanır. İlgili sözleşme durduğu sürece saklanır, çünkü PDF hakkı bu kayda bağlıdır. Sözleşme silinmişse kayıt, ödemeye ilişkin son işlemin (ödeme, PDF teslimi veya iade) tarihinden itibaren üç yıl dolduğunda aylık periyodik imhada silinir. Ödemeyle sonuçlanmayan cayma hakkı onayları otuz gün sonra silinir. Bu kayıtlar Hizmet üzerinden silinemez veya düzeltilemez.",
+          "r4Value": "Ödemenin veya paketten kullanılan belgenin sözleşmeyle eşleştirilmesi, ödenmiş sözleşmenin PDF hakkının sürdürülmesi, iade taleplerinin değerlendirilmesi ve cayma hakkına ilişkin onayın ispatı amacıyla saklanır. İlgili sözleşme durduğu sürece saklanır, çünkü PDF hakkı bu kayda bağlıdır. Sözleşme silinmişse kayıt, ödemeye ilişkin son işlemin (ödeme, PDF teslimi veya iade) tarihinden itibaren üç yıl dolduğunda aylık periyodik imhada silinir. Ödemeyle veya belge kullanımıyla sonuçlanmayan cayma hakkı onayları otuz gün sonra silinir. Bu kayıtlar Hizmet üzerinden silinemez veya düzeltilemez.",
+          "r9Label": "Belge paketi kayıtları",
+          "r9Value": "Paketin çalışma alanıyla eşleştirilmesi, kalan belge haklarının sürdürülmesi, iade taleplerinin değerlendirilmesi ve satın alma öncesi bilgilendirme onayının ispatı amacıyla saklanır. Ödemesi tamamlanmayan paket kayıtları otuz gün sonra silinir. Ödenmiş paket kaydı, paketten belge kullanılarak açılmış ödeme kayıtları durduğu sürece ve hesap açıkken paketin kullanılmamış belgesi bulunduğu sürece saklanır. Bu koşullar sona erdikten sonra kayıt, pakete ilişkin son işlemin (satın alma, belge kullanımı veya iade) tarihinden itibaren üç yıl dolduğunda aylık periyodik imhada silinir. Bu kayıtlar Hizmet üzerinden silinemez veya düzeltilemez.",
           "r5Label": "İşlem ve kullanım kayıtları",
           "r5Value": "Yapay zekâ işlemlerinin çalıştırılma kayıtları, sözleşme başına işlem sınırlarının uygulanması için ilgili sözleşme durduğu sürece saklanır ve sözleşme silindikten sonraki ilk aylık periyodik imhada silinir. Çalışma alanı etkinlik kayıtları oluşturulmalarından on iki ay, yönetici işlem kayıtları ile silme ve anonimleştirme işlemlerine ilişkin kayıtlar üç yıl sonra silinir. Bu kayıtlar değiştirilemez biçimde tutulur ve Hizmet üzerinden silinemez; süreleri hesabın kapatılmasından etkilenmez. Günlük sözleşme oluşturma sınırı için tutulan oluşturma zamanları, iki günü doldurduktan sonra Hizmet'te yeni bir sözleşme oluşturulduğunda, en geç aylık periyodik imhada silinir.",
           "r8Label": "Yapay zekâ kullanım ölçümleri",
@@ -844,7 +869,7 @@
           "r7Label": "Hizmet sağlayıcılardaki kopyalar",
           "r7Value": "Sunucu erişim kayıtlarının ve yapay zekâ sağlayıcıları ile diğer hizmet sağlayıcılara iletilen verilerin bu sağlayıcıların sistemlerinde ne kadar süre tutulduğu, ilgili sağlayıcının şartlarına tabidir; ayrıntı “Yapay zekâ sağlayıcılarına aktarım” ve “Hizmet sağlayıcılar” bölümlerindedir.",
           "p2": "Saklama süresi dolan veya saklama sebebi ortadan kalkan veriler, her ay yapılan periyodik imha işleminde silinir, yok edilir veya anonim hâle getirilir. Mevzuat uyarınca daha uzun süre saklanması zorunlu olan kayıtlar ilgili süre boyunca saklanır.",
-          "p3": "Hesabınızın kapatılmasını ve verilerinizin silinmesini, hesabınıza kayıtlı e-posta adresinden “İletişim ve başvuru” bölümündeki adrese yazarak talep edebilirsiniz. Talep en geç otuz gün içinde sonuçlandırılır. Bu kapsamda hesabınız kapatılır ve tüm oturumlarınız sonlandırılır; sözleşmeleriniz, sürümleri, sohbet geçmişi, tutarlılık kontrolü bulguları, PDF dosyaları ve paylaşım bağlantıları silinir; hesap kaydınızdaki ad, e-posta adresi, parola özeti ve dil tercihi ile çalışma alanlarınızın adı silinir. Ödeme ve cayma hakkı onayı kayıtları, işlem ve kullanım kayıtları ile Kullanım Koşulları'nı kabul ettiğiniz ve Gizlilik Politikası'nı okuyup anladığınızı beyan ettiğiniz zamana ilişkin kayıt bu talep üzerine silinmez. Bu kayıtlarda adınız ve e-posta adresiniz yer almaz; kayıtlar bir kullanıcı numarası ve varsa ödeme işlem numarasıyla tutulur ve yukarıdaki tabloda her biri için gösterilen süre dolunca silinir. Lemon Squeezy'nin ayrı bir veri sorumlusu olarak kendi adına tuttuğu ödeme bilgileri bu talebin kapsamı dışındadır; bu bilgiler için Lemon Squeezy'ye başvurabilirsiniz."
+          "p3": "Hesabınızın kapatılmasını ve verilerinizin silinmesini, hesabınıza kayıtlı e-posta adresinden “İletişim ve başvuru” bölümündeki adrese yazarak talep edebilirsiniz. Talep en geç otuz gün içinde sonuçlandırılır. Bu kapsamda hesabınız kapatılır ve tüm oturumlarınız sonlandırılır; sözleşmeleriniz, sürümleri, sohbet geçmişi, tutarlılık kontrolü bulguları, PDF dosyaları ve paylaşım bağlantıları silinir; hesap kaydınızdaki ad, e-posta adresi, parola özeti ve dil tercihi ile çalışma alanlarınızın adı silinir. Ödeme, belge paketi ve cayma hakkı onayı kayıtları, işlem ve kullanım kayıtları ile Kullanım Koşulları'nı kabul ettiğiniz ve Gizlilik Politikası'nı okuyup anladığınızı beyan ettiğiniz zamana ilişkin kayıt bu talep üzerine silinmez. Bu kayıtlarda adınız ve e-posta adresiniz yer almaz; kayıtlar bir kullanıcı numarası ve varsa ödeme işlem numarasıyla tutulur ve yukarıdaki tabloda her biri için gösterilen süre dolunca silinir. Lemon Squeezy'nin ayrı bir veri sorumlusu olarak kendi adına tuttuğu ödeme bilgileri bu talebin kapsamı dışındadır; bu bilgiler için Lemon Squeezy'ye başvurabilirsiniz. Hesabın kapatılmasıyla kullanılmamış belge hakları sona erer; bu haklara ilişkin hüküm Kullanım Koşulları'nın “Ücretler” bölümündedir."
         },
         "sharing": {
           "title": "Paylaşım bağlantıları ve görünürlük",
@@ -887,7 +912,7 @@
           "r4Label": "Uygulama barındırma sağlayıcısı",
           "r4Value": "Web uygulamasının çalıştırılması ve son kullanıcıya sunulması.",
           "r5Label": "Lemon Squeezy (Merchant of Record)",
-          "r5Value": "Satın alımlarda ödemenin tahsili. Satın alma sırasında adınız, e-posta adresiniz, fatura adresiniz veya ülkeniz ile kart numarası gibi ödeme aracı bilgileriniz doğrudan Lemon Squeezy tarafından toplanır; ödeme aracı bilgileri İşletmeci tarafından işlenmez ve saklanmaz. İşletmeci, satın almanın hesabınızla eşleştirilebilmesi için e-posta adresinizi ve işlem tanımlayıcılarını Lemon Squeezy ile paylaşabilir.",
+          "r5Value": "Tek belge ve belge paketi satın alımlarında ödemenin tahsili ve iadelerin yapılması. Satın alma sırasında adınız, e-posta adresiniz, fatura adresiniz veya ülkeniz ile kart numarası gibi ödeme aracı bilgileriniz doğrudan Lemon Squeezy tarafından toplanır; ödeme aracı bilgileri İşletmeci tarafından işlenmez ve saklanmaz. İşletmeci, satın almanın hesabınızla eşleştirilebilmesi için e-posta adresinizi ve işlem tanımlayıcılarını Lemon Squeezy ile paylaşabilir.",
           "r6Label": "Resend",
           "r6Value": "İşlem e-postalarının gönderimi: hesap doğrulama ve parola sıfırlama e-postaları, satın alma sonrasında gönderilen PDF bildirimi, e-postayla gönderilen paylaşım bağlantıları ve iletişim formu mesajları. Bu kapsamda alıcının e-posta adresi ve e-postanın içeriği işlenir.",
           "p2": "PDF çıktıları dış bir hizmete gönderilmeden uygulamanın çalıştığı sunucuda oluşturulur. Arayüz yazı tipleri uygulama ile birlikte sunulur; sayfa görüntülenirken üçüncü taraf sunuculara istek gönderilmez.",
@@ -995,7 +1020,7 @@
       "termsConsentLabel": "<link>Kullanım Koşulları</link>'nı okudum, kabul ediyorum.",
       "privacyConsentLabel": "<link>Gizlilik Politikası</link>'nı okudum ve anladım.",
       "opensInNewTab": "(yeni sekmede açılır)",
-      "retentionNote": "Hesap bilgilerin ve sözleşmelerin, hesabın açık olduğu sürece saklanır; ödeme ve işlem kayıtları, hesabını kapatsan da saklanmaya devam eder. <link>Saklama süreleri</link>",
+      "retentionNote": "Hesap bilgilerin ve sözleşmelerin, hesabın açık olduğu sürece saklanır; ödeme, belge paketi ve işlem kayıtları, hesabını kapatsan da bir süre saklanmaya devam eder. <link>Saklama süreleri</link>",
       "submit": "Hesap oluştur",
       "hasAccount": "Zaten hesabın var mı?",
       "loginLink": "Giriş yap"
@@ -1070,12 +1095,38 @@
       "settings": {
         "title": "Ayarlar",
         "description": "Hesap ve çalışma alanı ayarların.",
+        "documents": {
+          "title": "Belgelerin",
+          "description": "Belge paketlerin ve kalan belge hakkın. Her sözleşmenin ilk PDF'inde 1 belge kullanılır; aynı sözleşmenin sonraki PDF'leri ücretsizdir.",
+          "balance": "Kalan belge hakkın: {count}",
+          "confirming": "Ödemen işleniyor; belge hakların birkaç saniye içinde burada görünür.",
+          "packs": {
+            "starter": "Başlangıç",
+            "pro": "Profesyonel"
+          },
+          "packLine": "{documents} belge · {price} ₺, KDV dahil · belge başına {perDocument} ₺",
+          "beforeBuy": {
+            "title": "Satın almadan önce",
+            "i1": "Paket, çalışma alanına belge hakkı yazar. Bir sözleşmenin ilk PDF'i oluşturulurken 1 belge kullanılır; aynı sözleşmenin sonraki PDF'leri, taslak, düzenleme ve yapay zekâ işlemleri ücretsizdir.",
+            "i2": "Belge hakları süresizdir ve çalışma alanına aittir. Önce en eski paketin belgeleri kullanılır.",
+            "i3": "Satın aldığın günden itibaren 14 gün içinde, paketten hiç belge kullanmadıysan cayma hakkını kullanabilir ve ödediğin tutarın tamamını geri alabilirsin.",
+            "i4": "Paketten ilk belgeyi kullandığında cayma hakkın sona erer. Bundan sonra da satın alma gününden itibaren 14 gün içinde orantılı iade isteyebilirsin: ödediğin tutardan, kullandığın her belge için satın alma günündeki tek belge fiyatı düşülür; sonuç sıfırın altına inmez. İade yapılınca paketin kullanılmamış belgeleri kapanır. 14 günden sonra iade yapılmaz; teknik hata ve mükerrer ödeme bunun dışındadır.",
+            "i5": "Ödeme Lemon Squeezy'nin ödeme sayfasında alınır; makbuzu Lemon Squeezy gönderir."
+          },
+          "consentLabel": "Satın almadan önceki bilgileri okudum. Paketten ilk belgeyi kullandığımda cayma hakkımın sona ereceğini ve iadenin orantılı yapıldığını biliyorum. <link>İade Politikası</link>",
+          "opensInNewTab": "(yeni sekmede açılır)",
+          "buy": "Satın al",
+          "redirecting": "Ödeme sayfası açılıyor…",
+          "unavailable": "Belge paketleri şu anda satın alınamıyor; senden ücret alınmadı.",
+          "error": "Ödeme sayfası açılamadı. Lütfen tekrar dene; senden ücret alınmadı.",
+          "note": "İade koşullarının tamamı: <link>İade Politikası</link>"
+        },
         "data": {
           "title": "Verilerin ve hesabın",
           "description": "Verilerinin ne kadar saklandığı ve hesabını kapatma talebi.",
           "contracts": "Sözleşmelerin, sürümleri, sohbet geçmişi ve PDF'leri hesabın açık olduğu sürece saklanır. Arşivlemek silmek değildir.",
-          "records": "Ödeme ve cayma hakkı onayı kayıtları ile işlem kayıtları uygulama içinden silinemez; hesabın kapatılsa da saklanmaya devam eder.",
-          "account": "Hesabını uygulama içinden silemezsin. Hesabının kapatılmasını ve verilerinin silinmesini, hesabına kayıtlı e-posta adresinden yazarak talep edebilirsin.",
+          "records": "Ödeme, belge paketi ve cayma hakkı onayı kayıtları ile işlem kayıtları uygulama içinden silinemez; hesabın kapatılsa da saklama süreleri boyunca saklanmaya devam eder.",
+          "account": "Hesabını uygulama içinden silemezsin. Hesabının kapatılmasını ve verilerinin silinmesini, hesabına kayıtlı e-posta adresinden yazarak talep edebilirsin. Kapatmadan önce kalan belge hakkın sana bildirilir; hesabın kapatılınca kullanılmamış belge hakların sona erer.",
           "requestLink": "Hesap kapatma talebi gönder",
           "requestSubject": "Hesap kapatma talebi",
           "policyLink": "Saklama süreleri"
@@ -1155,8 +1206,8 @@
         "contract_created": "{name} yeni bir sözleşme oluşturdu",
         "contract_status_changed": "Bir sözleşmenin durumu değişti",
         "plan_changed": "Paket değişti",
-        "pdf_refunded": "Bir sözleşmenin PDF ödemesi iade edildi",
-        "pdf_paid": "Bir sözleşmenin PDF ödemesi alındı"
+        "pdf_refunded": "Bir sözleşmenin PDF hakkı iade nedeniyle kapandı",
+        "pdf_paid": "Bir sözleşmenin PDF hakkı açıldı (ödeme veya paketten belge)"
       }
     },
     "filters": {
@@ -1543,7 +1594,7 @@
         },
         "confirm": {
           "title": "PDF indirilsin mi?",
-          "charge": "Bu sözleşmenin ilk PDF'i ücretlidir; ödeme bir sonraki adımda alınır. Aynı sözleşmenin sonraki PDF'leri ücretsizdir.",
+          "charge": "Bu sözleşmenin ilk PDF'i ücretlidir: belge hakkın varsa bir sonraki adımda paketinden 1 belge kullanılır, yoksa ödeme alınır. Aynı sözleşmenin sonraki PDF'leri ücretsizdir.",
           "action": "Yine de indir",
           "cancel": "Vazgeç"
         }
@@ -1640,7 +1691,12 @@
         "consentLabel": "PDF belgesinin ödemeden hemen sonra oluşturulup teslim edilmesini onaylıyorum. Dijital içerik teslim edildiği için cayma hakkımı kaybedeceğimi biliyorum. <link>İade Politikası</link>",
         "proceedToPayment": "Ödemeye geç",
         "redirectNote": "Ödeme, Lemon Squeezy'nin güvenli ödeme sayfasında alınır; ardından bu ekrana dönersin.",
-        "opensInNewTab": "(yeni sekmede açılır)"
+        "opensInNewTab": "(yeni sekmede açılır)",
+        "spendTitle": "Paketinden 1 belge kullanılacak",
+        "spendBalance": "Kalan belge hakkın: {count}. Bu sözleşmenin sonraki PDF'leri ücretsizdir.",
+        "spendConsentLabel": "Bu sözleşmenin PDF'inin hemen oluşturulup teslim edilmesini onaylıyorum. Paketten belge kullanıldığında paket için cayma hakkının sona erdiğini; kullanılmamış belgeler için iadenin yalnızca İade Politikası'ndaki orantılı iade kuralına göre yapıldığını biliyorum. <link>İade Politikası</link>",
+        "spendAction": "Belgeyi kullan ve PDF'i oluştur",
+        "packsHint": "Daha çok sözleşme mi hazırlayacaksın? <link>Belge paketlerine bak</link>"
       }
     },
     "interview": {

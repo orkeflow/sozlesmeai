@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { JsonLd } from "@/components/seo/json-ld";
 import { FAQ_ITEMS } from "@/components/landing/faq-section";
-import { PRICE_PDF_TRY } from "@/lib/billing/price";
+import { DOCUMENT_PACKS, PRICE_PDF_TRY } from "@/lib/billing/price";
 import { localeUrl, type IndexableRoute } from "@/lib/seo/alternates";
 import { siteOrigin } from "@/lib/site-url";
 import { SOCIAL_PROFILES } from "@/lib/social";
@@ -89,7 +89,7 @@ export async function SiteStructuredData({ locale }: { locale: string }) {
 export async function LandingStructuredData({ locale }: { locale: string }) {
   const tNav = await getTranslations({ locale, namespace: "nav" });
   const tHero = await getTranslations({ locale, namespace: "hero" });
-  const tPricing = await getTranslations({ locale, namespace: "pricing.tier" });
+  const tPricing = await getTranslations({ locale, namespace: "pricing" });
   const tFaq = await getTranslations({ locale, namespace: "faq" });
 
   return (
@@ -106,23 +106,30 @@ export async function LandingStructuredData({ locale }: { locale: string }) {
           description: tHero("description"),
           inLanguage: locale,
           publisher: { "@id": ORGANIZATION_ID },
-          // Kartla aynı kaynak: PRICE_PDF_TRY (TRY, KDV dahil).
-          offers: {
+          // Kartlarla aynı kaynak: PRICE_PDF_TRY + DOCUMENT_PACKS (TRY, KDV
+          // dahil). Üç kart = üç Offer; adlar kart başlıkları, açıklama
+          // kartların altındaki ortak satır (`pricing.commonLine`).
+          offers: [
+            { name: tPricing("tiers.single.name"), priceTry: PRICE_PDF_TRY },
+            ...DOCUMENT_PACKS.map((pack) => ({
+              name: tPricing(pack.code === "starter" ? "tiers.starter.name" : "tiers.pro.name"),
+              priceTry: pack.priceTry,
+            })),
+          ].map(({ name, priceTry }) => ({
             "@type": "Offer",
-            name: tPricing("name"),
-            description: tPricing("tagline"),
+            name,
+            description: tPricing("commonLine"),
             url: `${localeUrl(locale, "")}#pricing`,
-            price: PRICE_PDF_TRY.toFixed(2),
+            price: priceTry.toFixed(2),
             priceCurrency: "TRY",
             category: "OneTimePayment",
-            // Kartın "KDV dahil" satırı (`pricing.tier.tagline`).
             priceSpecification: {
               "@type": "UnitPriceSpecification",
-              price: PRICE_PDF_TRY.toFixed(2),
+              price: priceTry.toFixed(2),
               priceCurrency: "TRY",
               valueAddedTaxIncluded: true,
             },
-          },
+          })),
         },
         {
           "@context": "https://schema.org",

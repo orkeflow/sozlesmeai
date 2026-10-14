@@ -13,7 +13,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { Link } from "@/i18n/navigation";
-import { PRICE_PDF_TRY } from "@/lib/billing/price";
+import { PRICE_PDF_TRY, formatTry } from "@/lib/billing/price";
 import { ContractDocument } from "@/components/contracts/contract-document";
 import { SuggestionPanel, type SuggestState } from "@/components/contracts/suggestion-panel";
 import { A4 } from "@/lib/contracts/document-model";
@@ -112,6 +112,8 @@ function DraftPanel({
   pdfError,
   pdfFree,
   paymentConsentOpen,
+  documentBalance,
+  onSpendDocument,
   onProceedToPayment,
   verifyingPayment,
   formRequirement,
@@ -148,6 +150,11 @@ function DraftPanel({
   pdfFree: boolean;
   /** PDF ödeme gerektirdi (402): ödeme sayfasından önceki onay adımı açık. */
   paymentConsentOpen: boolean;
+  /** 402'deki kalan belge hakkı (belge paketleri). > 0 ise onay adımı ödeme
+   *  yerine "1 belge kullan" olur. */
+  documentBalance: number;
+  /** Yalnızca onay kutusu işaretliyken çağrılır; havuzdan bir belge harcar. */
+  onSpendDocument: () => void;
   /** Yalnızca onay kutusu işaretliyken çağrılır; ödeme akışını başlatır. */
   onProceedToPayment: () => void;
   /** Ödeme sayfasından dönüldü, webhook/PDF yoklanıyor — düğme metni "Hazırlanıyor"dan ayrışır. */
@@ -582,7 +589,10 @@ function DraftPanel({
               )}
             </div>
           )}
-          {status === "ready" && paymentConsentOpen && (
+          {status === "ready" && paymentConsentOpen && documentBalance > 0 && (
+            <DocumentSpendConsent balance={documentBalance} onProceed={onSpendDocument} pending={downloadingPdf} />
+          )}
+          {status === "ready" && paymentConsentOpen && documentBalance <= 0 && (
             <PaymentConsent onProceed={onProceedToPayment} pending={downloadingPdf} />
           )}
           {/* Ayrı sebep, ayrı mesaj: "tekrar deneyin" ödemesi kapalı bir
@@ -630,7 +640,7 @@ function PaymentConsent({ onProceed, pending }: { onProceed: () => void; pending
     <div className="w-full space-y-3 rounded-[var(--radius)] border border-stone-200 bg-paper-50 p-3">
       <div>
         <p className="font-heading text-card-title text-ink-950" data-numeric>
-          {t("pdf.price", { price: PRICE_PDF_TRY })}
+          {t("pdf.price", { price: formatTry(PRICE_PDF_TRY) })}
         </p>
         <p className="text-helper text-stone-600">{t("pdf.priceNote")}</p>
       </div>
@@ -659,6 +669,68 @@ function PaymentConsent({ onProceed, pending }: { onProceed: () => void; pending
         </Button>
         <p className="text-helper text-stone-600">{t("pdf.redirectNote")}</p>
       </div>
+      <p className="text-helper text-stone-600">
+        {t.rich("pdf.packsHint", {
+          link: (chunks) => (
+            <Link href="/settings#documents" className="font-medium text-ink-950 underline underline-offset-2">
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Belge paketinden harcama onayı (2026-10-14). `PaymentConsent`in kardeşi,
+ * aynı kurallarla: kutu işaretlenmeden düğme kapalı, kutu her açılışta boş,
+ * düğme `secondary` (ekranın birincil eylemi "PDF indir"). Sunucu tarafı kapı
+ * spend-document rotasında (`consent: true` + politika sürümü; onay
+ * `pdf_payment_consents`e kaydedilir ve harcamaya bağlanır).
+ */
+function DocumentSpendConsent({
+  balance,
+  onProceed,
+  pending,
+}: {
+  balance: number;
+  onProceed: () => void;
+  pending: boolean;
+}) {
+  const t = useTranslations("dashboard.contractScreen");
+  const [consent, setConsent] = React.useState(false);
+
+  return (
+    <div className="w-full space-y-3 rounded-[var(--radius)] border border-stone-200 bg-paper-50 p-3">
+      <div>
+        <p className="font-heading text-card-title text-ink-950">{t("pdf.spendTitle")}</p>
+        <p className="text-helper text-stone-600" data-numeric>
+          {t("pdf.spendBalance", { count: balance })}
+        </p>
+      </div>
+      <CheckboxField
+        id="pdf-spend-consent"
+        required
+        label={t.rich("pdf.spendConsentLabel", {
+          link: (chunks) => (
+            <Link
+              href="/refunds"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-brand-red-600 hover:text-brand-red-700"
+            >
+              {chunks}
+              <span className="sr-only"> {t("pdf.opensInNewTab")}</span>
+            </Link>
+          ),
+        })}
+      >
+        <Checkbox checked={consent} onCheckedChange={(checked) => setConsent(checked === true)} />
+      </CheckboxField>
+      <Button variant="secondary" size="sm" onClick={onProceed} disabled={!consent || pending}>
+        {t("pdf.spendAction")}
+      </Button>
     </div>
   );
 }

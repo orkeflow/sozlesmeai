@@ -1,6 +1,6 @@
 # Kredi paketli fiyatlandırma — tasarım
 
-**Durum:** tasarım. **Uygulanmadı:** bu doküman kod, migration veya metin değiştirmez.
+**Durum:** 2026-10-14 sahip kararlarıyla DEĞİŞTİ ve "belge paketleri" olarak uygulandı (dal `feat/document-packs`). "Kredi" kelimesi yok (birim belge), süresiz hak, 14 gün içinde orantılı iade, tek havuz, adlar `document_packs` / `spend_pack_document`. Güncel model: `docs/billing.md` "Document packs". Aşağısı tarihçe olarak duruyor.
 **Tarih:** 2026-10-13. Txt.md Faz 2.
 **Karar sahibi:** işletme sahibi. Kesin fiyatlar ve §9'daki açık kararlar ondadır.
 

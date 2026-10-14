@@ -68,7 +68,7 @@ begin
   select count(*) into v_count
   from pg_policies p
   where p.schemaname = 'public'
-    and p.tablename in ('contract_payments', 'pdf_payment_consents', 'contract_operation_runs')
+    and p.tablename in ('contract_payments', 'pdf_payment_consents', 'contract_operation_runs', 'document_packs')
     and p.cmd <> 'SELECT';
   if v_count > 0 then
     raise exception 'İDDİA BAŞARISIZ: ödeme/onay/sayaç tablolarında % yazma politikası var', v_count;
@@ -131,7 +131,8 @@ begin
   from pg_proc p
   join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public'
-    and p.proname in ('record_contract_payment', 'record_contract_refund')
+    and p.proname in ('record_contract_payment', 'record_contract_refund',
+                      'record_pack_purchase', 'record_pack_refund')
     and (has_function_privilege('authenticated', p.oid, 'EXECUTE')
          or has_function_privilege('anon', p.oid, 'EXECUTE'));
   if v_count > 0 then
@@ -247,7 +248,7 @@ begin
 end $$;
 
 -- 13) DAVRANIŞSAL: üye olmayan bir kullanıcı ve (varsa) bir viewer, sözleşme
---     yazan beş RPC'nin her birinde 42501 almalı. Kendi transaction'ında koşar
+--     yazan yedi RPC'nin (paket RPC'leri 20261014120000) her birinde 42501 almalı. Kendi transaction'ında koşar
 --     ve ROLLBACK ile biter — hiçbir satır kalmaz. Sözleşme yoksa atlanır.
 begin;
 select set_config('assert.cid', coalesce((select id::text from public.contracts order by created_at desc limit 1), ''), true);
@@ -259,6 +260,11 @@ select set_config('assert.viewer_cid', coalesce((
   select c.id::text from public.workspace_members m
   join public.contracts c on c.workspace_id = m.workspace_id
   where m.user_id::text = current_setting('assert.viewer') and m.role = 'viewer' limit 1), ''), true);
+-- create_pack_intent çalışma alanı alır (20261014120000); sözleşmenin alanı.
+select set_config('assert.ws', coalesce((
+  select workspace_id::text from public.contracts where id::text = current_setting('assert.cid')), ''), true);
+select set_config('assert.viewer_ws', coalesce((
+  select workspace_id::text from public.contracts where id::text = current_setting('assert.viewer_cid')), ''), true);
 set local role authenticated;
 do $$
 declare
@@ -267,15 +273,18 @@ declare
   v_state text;
 begin
   for v_probe in
-    select 'yabancı' as who, gen_random_uuid()::text as uid, current_setting('assert.cid') as cid
+    select 'yabancı' as who, gen_random_uuid()::text as uid, current_setting('assert.cid') as cid,
+           current_setting('assert.ws') as ws
     union all
-    select 'viewer', current_setting('assert.viewer'), current_setting('assert.viewer_cid')
+    select 'viewer', current_setting('assert.viewer'), current_setting('assert.viewer_cid'),
+           current_setting('assert.viewer_ws')
   loop
     continue when v_probe.uid = '' or v_probe.cid = '';
     perform set_config('request.jwt.claims',
       json_build_object('sub', v_probe.uid, 'role', 'authenticated')::text, true);
     foreach v_fn in array array['create_contract_version', 'record_contract_operation',
-                                'reserve_contract_operation', 'record_pdf_consent', 'mark_pdf_delivered']
+                                'reserve_contract_operation', 'record_pdf_consent', 'mark_pdf_delivered',
+                                'spend_pack_document', 'create_pack_intent']
     loop
       v_state := 'ok';
       begin
@@ -290,6 +299,10 @@ begin
             perform public.record_pdf_consent(v_probe.cid::uuid, 'assert');
           when 'mark_pdf_delivered' then
             perform public.mark_pdf_delivered(v_probe.cid::uuid);
+          when 'spend_pack_document' then
+            perform public.spend_pack_document(v_probe.cid::uuid, gen_random_uuid());
+          when 'create_pack_intent' then
+            perform public.create_pack_intent(v_probe.ws::uuid, 'starter', 'assert');
         end case;
       exception when others then
         v_state := sqlstate;

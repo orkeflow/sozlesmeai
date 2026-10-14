@@ -217,29 +217,29 @@ matters, because this is an entry path, not a feature.
 
 #### 6.8 Price
 
-There is one price, and it covers every contract: whether it was drafted with AI or
-filled in from a ready template, the PDF costs the same and the same features are
-included. The two-card comparison introduced on 2026-09-15 is retired (2026-09-20)
-along with the two tiers it described — with one price there is nothing to compare
-against, so the section goes back to a single centred card. This is **not** a return to
-the tiered packages dropped on 2026-09-10: nobody buys a tier.
+Three cards since 2026-10-14 (document packs): **Single document**, **Starter** and
+**Professional**. A document is one contract's first PDF; drafting, editing and every AI
+operation stay free. This is **not** a return to the credit packages retired on 2026-09-30:
+there is no abstract unit. The word "kredi" (credit) appears nowhere, and the unit is
+always "belge" (document). History: three package cards → single "pay as you go" card
+(2026-09-10) → AI/template pair (2026-09-15) → single card (2026-09-20) → three cards.
 
-- One card, centred, ~24rem; the packs list below it is wider (~48rem) and shares its
-  centre line. Surface `paper-50`, border `ink-950`
-- The card shows: price in large heading type with `data-numeric`, the `/ contract` unit
-  in auxiliary text, the credit cost, a one-line tagline, and the lines of what is
-  included — both routes' capabilities in one list, because they are one product now
-- No "what it does not include" line. That line existed to mark the boundary between the
-  two tiers; there is no boundary left to state
-- **The card carries no button.** The section's single red CTA (§3, §5) sits below it
-- Below the CTA, the packs: four rows as a plain list, not cards. Cards inside cards are
-  forbidden here. Each row leads with what the pack buys in **contracts** and carries the
-  credit amount underneath as auxiliary text — "3 contracts" over "15 credits", price on
-  the right. Every pack is a whole number of contracts; a pack that would leave an
-  unspendable remainder is not sold. Any quantity discount belongs on the credit line,
-  not the contract line
-- One plain closing line stating when the charge happens — still the single most
-  important sentence in the section, and still must not read as marketing
+- Three cards in one row inside `max-w-3xl`, centred; one column on mobile. Surface
+  `paper-50`. The middle card (Starter) has border `ink-950`, the others `stone-200`.
+  No "most popular" badge, because it would claim something we do not know.
+- Each card shows the name, the price in large heading type with `data-numeric`, the
+  document count, and for packs the per-document price as auxiliary text. Figures come
+  only from `src/lib/billing/price.ts`.
+- **The cards carry no button.** A pack is bought from Settings ("Belgelerin" card) and
+  a single document on the PDF screen. The section's single red CTA (§3, §5) sits below
+  everything.
+- Below the cards, written once rather than repeated on each card:
+  - one common line (VAT included, what is free, when a document is spent, no expiry);
+  - the list of what is included;
+  - the payment/refund note linking to `/refunds`.
+
+  The note is still the most important sentence in the section, and it must not read as
+  marketing.
 
 #### 6.9 Trust Section
 

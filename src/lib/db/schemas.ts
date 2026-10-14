@@ -58,6 +58,14 @@ export const replaceContractFindingsResultSchema = z.array(
 /** `record_pdf_consent` — yeni onay satırının kimliği. */
 export const recordPdfConsentResultSchema = z.uuid();
 
+/** `create_pack_intent` (20261014120000) — paket niyet satırının kimliği. */
+export const createPackIntentResultSchema = z.uuid();
+
+/** `spend_pack_document` (20261014120000) — tek satır: ödeme satırı + kalan belge. */
+export const spendPackDocumentResultSchema = z
+  .array(z.object({ payment_id: z.uuid(), remaining: z.number().int() }))
+  .length(1);
+
 export const sharedContractResultSchema = z
   .array(
     z.object({

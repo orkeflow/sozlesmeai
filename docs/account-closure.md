@@ -11,7 +11,7 @@
    ```bash
    npm run close:account -- --email <registered address> --dry-run
    ```
-   This prints what will be deleted and what is kept, plus the user's Terms and Privacy timestamps. Nothing changes. **If a paid contract may still be inside its refund window, tell the user before you continue**: deleting the contract ends its PDF right.
+   This prints what will be deleted and what is kept, plus the user's Terms and Privacy timestamps. Nothing changes. **If a paid contract may still be inside its refund window, tell the user before you continue**: deleting the contract ends its PDF right. **Unused documents** (belge paketleri, `20261014120000`): the dry run prints `belge paketi kaydı … (kullanılmamış belge: N)`. If N > 0, write to the user before closing: say how many documents are left and that closing ends them (Terms `plans.p3`, owner's decision 2026-10-14, "Option 1"); if a pack was bought less than 14 days ago, offer the proportional refund first (`docs/billing.md` "Document packs"). Close only after the user answers or confirms. The script refuses while a pack intent from the last 24 hours is unpaid.
 5. **Close.**
    ```bash
    npm run close:account -- --email <registered address> --requested-at <YYYY-MM-DD> --out <outside-the-repo>/closure-<date>.txt
@@ -49,6 +49,7 @@ Rows that name the user only by uuid (and an order number on payment rows) stay 
 | --- | --- |
 | `contract_payments` | while the contract exists; once it is gone, 3 years from the last payment event |
 | `pdf_payment_consents` | never became a payment: 30 days; otherwise goes with its payment row |
+| `document_packs` | unpaid intent: 30 days; paid pack: once no payment row references it and it is used up, refunded or the account is closed, 3 years from its last event (`20261014120000`, not applied yet) |
 | `contract_operation_runs` | first monthly run after the contract is gone |
 | `workspace_activity` | 12 months |
 | `llm_usage` | 90 days |
