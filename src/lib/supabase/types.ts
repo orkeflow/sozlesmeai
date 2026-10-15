@@ -445,7 +445,9 @@ export type Database = {
           paddle_transaction_id: string
           paid_at: string
           refunded_at: string | null
+          right_purchase_id: string | null
           status: string
+          subscription_id: string | null
           workspace_id: string
         }
         Insert: {
@@ -456,7 +458,9 @@ export type Database = {
           paddle_transaction_id: string
           paid_at?: string
           refunded_at?: string | null
+          right_purchase_id?: string | null
           status?: string
+          subscription_id?: string | null
           workspace_id: string
         }
         Update: {
@@ -467,12 +471,156 @@ export type Database = {
           paddle_transaction_id?: string
           paid_at?: string
           refunded_at?: string | null
+          right_purchase_id?: string | null
           status?: string
+          subscription_id?: string | null
           workspace_id?: string
         }
         Relationships: [
           {
+            foreignKeyName: "contract_payments_right_purchase_id_fkey"
+            columns: ["right_purchase_id"]
+            isOneToOne: false
+            referencedRelation: "contract_right_purchases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contract_payments_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_subscriptions"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "contract_payments_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      // 20261015120000: sözleşme hakkı alımı. `status` 'pending' (checkout öncesi
+      // niyet) | 'paid' | 'partially_refunded' | 'refunded' (CHECK). Kalan =
+      // quantity − used. Üyeler yalnızca okur; yazma RPC'lerle
+      // (create_rights_intent, record_rights_*, spend_contract_right).
+      contract_right_purchases: {
+        Row: {
+          consent_policy_version: string
+          consented_at: string
+          contract_id: string | null
+          created_at: string
+          id: string
+          last_used_at: string | null
+          order_ref: string | null
+          paid_at: string | null
+          pdf_consent_id: string | null
+          quantity: number
+          refunded_at: string | null
+          status: string
+          unit_price_kurus: number | null
+          used: number
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          consent_policy_version: string
+          consented_at?: string
+          contract_id?: string | null
+          created_at?: string
+          id?: string
+          last_used_at?: string | null
+          order_ref?: string | null
+          paid_at?: string | null
+          pdf_consent_id?: string | null
+          quantity: number
+          refunded_at?: string | null
+          status?: string
+          unit_price_kurus?: number | null
+          used?: number
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          consent_policy_version?: string
+          consented_at?: string
+          contract_id?: string | null
+          created_at?: string
+          id?: string
+          last_used_at?: string | null
+          order_ref?: string | null
+          paid_at?: string | null
+          pdf_consent_id?: string | null
+          quantity?: number
+          refunded_at?: string | null
+          status?: string
+          unit_price_kurus?: number | null
+          used?: number
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contract_right_purchases_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      // 20261015120000: Aylık Sınırsız abonelik. `status` 'pending' (checkout
+      // öncesi niyet) ya da Lemon Squeezy aboneliğinin durumu (CHECK). Yalnızca
+      // webhook yazar (record_subscription_state); üyeler okur.
+      workspace_subscriptions: {
+        Row: {
+          consent_policy_version: string
+          consented_at: string
+          created_at: string
+          ended_early_at: string | null
+          ends_at: string | null
+          id: string
+          ls_updated_at: string | null
+          renews_at: string | null
+          status: string
+          subscription_ref: string | null
+          updated_at: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          consent_policy_version: string
+          consented_at?: string
+          created_at?: string
+          ended_early_at?: string | null
+          ends_at?: string | null
+          id?: string
+          ls_updated_at?: string | null
+          renews_at?: string | null
+          status?: string
+          subscription_ref?: string | null
+          updated_at?: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          consent_policy_version?: string
+          consented_at?: string
+          created_at?: string
+          ended_early_at?: string | null
+          ends_at?: string | null
+          id?: string
+          ls_updated_at?: string | null
+          renews_at?: string | null
+          status?: string
+          subscription_ref?: string | null
+          updated_at?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_subscriptions_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
@@ -806,6 +954,81 @@ export type Database = {
       record_contract_refund: {
         Args: { p_transaction_id: string; p_contract_id?: string | null }
         Returns: boolean
+      }
+      // 20261015120000: sözleşme hakkı + abonelik. record_* yalnızca service_role;
+      // niyet/harcama/açma authenticated (admin/editor); billing_state invoker (RLS).
+      create_rights_intent: {
+        Args: {
+          p_workspace_id: string
+          p_quantity: number
+          p_policy_version: string
+          p_contract_id?: string | null
+          p_pdf_consent_id?: string | null
+        }
+        Returns: string
+      }
+      record_rights_purchase: {
+        Args: {
+          p_order_ref: string
+          p_purchase_id: string
+          p_user_id: string
+          p_quantity: number
+          p_unit_price_kurus: number
+        }
+        Returns: {
+          newly_paid: boolean
+          spent_contract_id: string | null
+        }[]
+      }
+      record_rights_refund: {
+        Args: { p_order_ref: string; p_full: boolean; p_purchase_id?: string | null }
+        Returns: boolean
+      }
+      spend_contract_right: {
+        Args: { p_contract_id: string; p_consent_id: string }
+        Returns: {
+          payment_id: string
+          remaining: number
+        }[]
+      }
+      create_subscription_intent: {
+        Args: { p_workspace_id: string; p_policy_version: string }
+        Returns: string
+      }
+      record_subscription_state: {
+        Args: {
+          p_subscription_ref: string
+          p_intent_id: string | null
+          p_user_id: string | null
+          p_status: string
+          p_renews_at: string | null
+          p_ends_at: string | null
+          p_ls_updated_at: string
+        }
+        Returns: {
+          changed: boolean
+          previous_status: string
+          ended_early: boolean
+          subscriber_id: string
+        }[]
+      }
+      request_subscription_end_now: {
+        Args: { p_workspace_id: string }
+        Returns: string
+      }
+      unlock_contract_with_subscription: {
+        Args: { p_contract_id: string }
+        Returns: string
+      }
+      workspace_billing_state: {
+        Args: { p_workspace_id: string }
+        Returns: {
+          balance: number
+          subscription_active: boolean
+          subscription_status: string | null
+          renews_at: string | null
+          ends_at: string | null
+        }[]
       }
       // 20261013120000: yalnızca service_role; tek çağıran scripts/close-account.mjs.
       record_account_closure: {

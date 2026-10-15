@@ -1,9 +1,9 @@
 {
   "lastRun": "2026-10-14",
-  "lastRunMode": "audit + statute verification + first watch triage (Txt.md Phase 4) — read-only for templates/messages/prompts/migrations; report docs/legal/2026-10-13-uyum-raporu.md",
+  "lastRunMode": "audit (billing copy) — contract rights with free quantity + Aylık Sınırsız subscription; proposal Hazır Şablonlar/_oneriler/2026-10-14-hak-ve-abonelik.md; read-only for templates/messages/prompts/migrations",
   "draftingFlow": "docs/legal/drafting-flow.md",
   "engineSpec": "ai-contract-interview-engine.md (restored 2026-09-24 from cb8a260; deleted in 134eb0a; cited by section number from src/lib/contracts/interview/*)",
-  "lastGateResult": "2026-10-14: check:templates (4 templates) and check:i18n (1311 keys) green; export:templates OK; check:statutes --skip-gazette exit 0 (66 aynı)",
+  "lastGateResult": "2026-10-14 (late): check:templates (4 templates) and check:i18n (1310 keys) green",
   "sectionKeysVerifiedAt": "2026-10-14",
   "jurisdiction": "TR",
   "templates": {
@@ -205,6 +205,24 @@
         "outside scope: security.i1 overstated (platform-admin RLS read), aiProviders.p2 omits suggestions/drafting, processors.p2 'kendi sunucusunda', dead OpenAI keys, effectiveDate = deploy day",
         "lawyer/accountant: whether MSY art. 20 binds the operator or LS as MoR; VERBİS exemption on the operator's facts; Yönetmelik 12/1-(b) third-party notice on closure; operator tax registration"
       ]
+    },
+    {
+      "date": "2026-10-14 (rights + subscription)",
+      "proposal": "Hazır Şablonlar/_oneriler/2026-10-14-hak-ve-abonelik.md",
+      "liveDefect": false,
+      "items": [
+        "yüksek R1: subscription cancel offers only period end; 6502 52/5 + Abonelik Yön. 24/1, 25/3 require an end-now option with pro-rata refund of the paid remainder within 15 days; never write that the current period is not refunded",
+        "yüksek R2: indefinite-term wording everywhere (52/3, Yön. 13/2 — a self-renewing fixed term bars every renewal charge)",
+        "yüksek R3: durable-medium copy of the subscription contract (52/2, Yön. 5/1) and termination notice (Yön. 25/1) — two e-mails; compulsory content needs open address AND telephone (Yön. 6/1-a, MSY 5/1-c) — extends the legal.entity.address launch blocker",
+        "orta R4: 'Sınırsız' only with adjacent fair-use qualifier; no 'öncelikli destek', 'sınırsız risk analizi', free features as subscription features, or 'istediğin zaman iptal' as a feature bullet (Reklam Yön. EK A-9)",
+        "orta R5: intro price as two-part price without discount wording/strike-through/%/end date; otherwise m.14/1, 14/3 dates + genuine previous price; LS checkout discount line residual; no 'En avantajlı'",
+        "orta R6: interim e-mail-only immediate termination vs in-app signup (Yön. 23/3)",
+        "orta R7 (pre-existing): Terms law.p3 lacks the mediation precondition (MSY 5/1-k as amended 2025, 6502 73/A)",
+        "düşük R9: flat unit price makes readings A/B of MSY 15/1-h give the same amount; drop the confirm-amount refund step; reading-A caveat kept (avukat teyidi)",
+        "düşük R10: name payment methods before the order (MSY 6/2-b)",
+        "open R13: Lemon Squeezy as MoR may be the satıcı/sağlayıcı (carried over)",
+        "14 owner decisions in proposal §6"
+      ]
     }
   ],
   "statutesVerified3": {
@@ -394,5 +412,25 @@
       "employment": 3,
       "nda": 3
     }
+  },
+  "statutesVerified7": {
+    "date": "2026-10-14 (late)",
+    "source": "mevzuat.gov.tr consolidated texts (MevzuatFihristDetayIframe; browser User-Agent required), read verbatim; Haksız Şartlar Yön. from the original RG 17.06.2014/29033 text",
+    "newRows": [
+      "6502 SK 52/1-7",
+      "6502 SK 13-15",
+      "6502 SK 73/A/1",
+      "Abonelik Sözleşmeleri Yön. 2/2, 5, 6, 7, 8/2, 13, 22, 23, 24, 25 (MevzuatNo 20480)",
+      "MSY 5/1-k, 5/4, 6/2, 7/1, 8/1, 9, 10/1, 12/3-4, 15/1 opening",
+      "Ticari Reklam Yön. 7/5, 9/1, 13, 14 (incl. RG 01.07.2026/33297, in force 01.08.2026), 29/2, EK A-7, A-9 (MevzuatNo 20435)",
+      "Haksız Şartlar Yön. 6/2-3, EK-1(1)(ç),(e),(f),(ğ),(h),(ı)"
+    ],
+    "notVerified": [
+      "Reklam Kurulu practice on 'sınırsız' with fair-use limits",
+      "Lemon Squeezy subscription e-mails, accepted payment methods for TR buyers, discount once-per-customer limits",
+      "Haksız Şartlar Yön. consolidated text",
+      "Abonelik Yön. RG date 24.01.2015/29246 (search results; consolidated page lacks the footer)"
+    ],
+    "watchlistPending": "add abonelik-yon (7/20480/5) and reklam-yon (7/20435/5); add 6502 art. 52, 73/A and MSY 6-10, 12 — with --update-snapshots in the same commit (proposal §7)"
   }
 }

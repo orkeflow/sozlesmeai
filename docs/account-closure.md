@@ -12,6 +12,15 @@
    npm run close:account -- --email <registered address> --dry-run
    ```
    This prints what will be deleted and what is kept, plus the user's Terms and Privacy timestamps. Nothing changes. **If a paid contract may still be inside its refund window, tell the user before you continue**: deleting the contract ends its PDF right.
+
+   **Rights and subscription (2026-10-15, `20261015120000`; Terms `termination.p3`, `/lawyer` hak-ve-abonelik R8 and decision 9).** Before you continue:
+   - **Unused rights.** The dry run prints `kullanılmamış hak: N`. Tell the user that number **before** closing. Closure ends unused rights. If a purchase is still inside its 14-day window, they may ask for the proportional refund first (`/refunds`, "Sözleşme hakları").
+   - **Active subscription.** The script refuses while a subscription is `active`, `on_trial`, `past_due`, `paused` or `unpaid`, because a closed account would keep being charged. Ask the user which end they want:
+     - **"Dönem sonunda"**: cancel it in Lemon Squeezy;
+     - **"Hemen"**: cancel it and refund the remaining days pro rata within 15 days of the end date (`/refunds`, "Aylık abonelik").
+     
+     Wait for the webhook to set `cancelled` or `expired`, then rerun. A cancelled subscription whose period is still running does not block closure.
+   - **Open checkout.** An unpaid rights or subscription intent from the last 24 h blocks closure, for the same reason as an unmatched payment consent (step 0).
 5. **Close.**
    ```bash
    npm run close:account -- --email <registered address> --requested-at <YYYY-MM-DD> --out <outside-the-repo>/closure-<date>.txt
@@ -49,6 +58,8 @@ Rows that name the user only by uuid (and an order number on payment rows) stay 
 | --- | --- |
 | `contract_payments` | while the contract exists; once it is gone, 3 years from the last payment event |
 | `pdf_payment_consents` | never became a payment: 30 days; otherwise goes with its payment row |
+| `contract_right_purchases` | unpaid intent: 30 days. Paid: once no payment row spent from it remains and it has no unused right (or was refunded, or the account is closed), 3 years from its last event. `20261015120000`, not applied yet |
+| `workspace_subscriptions` | unpaid intent: 30 days. Ended: once no payment row it unlocked remains, 3 years from its last event. `20261015120000`, not applied yet |
 | `contract_operation_runs` | first monthly run after the contract is gone |
 | `workspace_activity` | 12 months |
 | `llm_usage` | 90 days |

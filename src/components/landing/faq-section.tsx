@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 
 import { Container } from "@/components/landing/container";
+import { subscriptionPriced } from "@/lib/billing/price";
 import { Link } from "@/i18n/navigation";
 import { SectionHeading } from "@/components/landing/section-heading";
 
@@ -20,6 +21,17 @@ export const FAQ_ITEMS = [
   "signature",
   "payment",
 ] as const;
+
+/**
+ * Cevabın anahtarı. `payment` cevabı abonelik fiyatı yokken aboneliği anmaz
+ * (sahibin kararı 2026-10-15: satılmayan ürün anılmaz). Ekran ve `FAQPage`
+ * şeması bunu birlikte okur — ikisi ayrışmasın.
+ */
+export function faqAnswerKey(key: (typeof FAQ_ITEMS)[number]) {
+  return key === "payment" && !subscriptionPriced()
+    ? ("items.payment.answerRightsOnly" as const)
+    : (`items.${key}.answer` as const);
+}
 
 /**
  * SSS — navbar'da "SSS" bağlantısı olduğu için eklendi (design.md §6'da
@@ -53,7 +65,7 @@ export function FaqSection() {
                 ile etiketsiz düz metin olarak okur.
               */}
               <p data-disclosure className="mt-3 max-w-2xl text-stone-600">
-                {t.rich(`items.${key}.answer`, {
+                {t.rich(faqAnswerKey(key), {
                   link: (chunks) => (
                     <Link href="/guides" className="font-medium text-ink-950 underline underline-offset-2 hover:text-brand-red-700">
                       {chunks}

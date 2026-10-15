@@ -6,10 +6,16 @@ import { isFormRequirement, type FormRequirement } from "@/lib/contracts/form-re
 import { renderContractPdf } from "@/lib/pdf/render";
 import { PdfRenderError } from "@/lib/pdf/provider";
 import { sectionsSchema } from "@/lib/contracts/schema";
-import { uuidSchema, voidRpcResultSchema } from "@/lib/db/schemas";
+import {
+  unlockWithSubscriptionResultSchema,
+  uuidSchema,
+  voidRpcResultSchema,
+  workspaceBillingStateResultSchema,
+} from "@/lib/db/schemas";
 import { isBillingExempt } from "@/lib/billing/billing-exempt";
-import { dbRpc, withApiErrors } from "@/lib/db/safe";
+import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
+import { lemonSqueezySubscriptionConfigured } from "@/lib/payments/lemonsqueezy/config";
 
 export const dynamic = "force-dynamic";
 /**
@@ -66,12 +72,13 @@ function pdfFileName(title: string, versionNo: number): string {
  * üzerinden sunucuda yeniden hesaplıyor (B1 — çapraz-kiracı dosya sızıntısı
  * zincirinin kökü kapatıldı).
  *
- * ÖDEME: bir sözleşmenin İLK PDF'i ücretlidir. Bu rota para almaz; yalnızca
- * sözleşmenin ödenmiş (iade edilmemiş) bir `contract_payments` satırı var mı
- * diye bakar. Yoksa 402. 2026-10-02'de ödeme sağlayıcısı (Paddle) kaldırıldı:
- * satırı yazan checkout/webhook yok, yani ödenmemiş sözleşmelerde PDF yeni
- * bir sağlayıcı bağlanana kadar kapalı (ekran "ödeme alınamıyor" der). Satırı
- * olan sözleşmelerin ve muaf hesapların PDF'i çalışır. Satır `refunded` olursa
+ * ÖDEME: bir sözleşmenin İLK PDF'i bir sözleşme hakkı ya da etkin bir Aylık
+ * Sınırsız abonelik ister (2026-10-14). Bu rota para almaz; sözleşmenin
+ * ödenmiş (iade edilmemiş) bir `contract_payments` satırı var mı diye bakar.
+ * Yoksa ve abonelik etkinse satırı `unlock_contract_with_subscription` yazar
+ * (hak düşmez); değilse 402 `{ balance, subscriptionAvailable }` — ekran hak
+ * harcama onayını ya da satın alma seçeneklerini açar. Satırı olan
+ * sözleşmelerin ve muaf hesapların PDF'i çalışır. Satır `refunded` olursa
  * kapı yeniden kapanır.
  *
  * DİL (2026-09-14): belge, kullanıcının o an okuduğu arayüzün dilinde
@@ -165,7 +172,31 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
       return Response.json({ error: "generic" }, { status: 500 });
     }
     if (!payment) {
-      return Response.json({ error: "payment_required" }, { status: 402 });
+      /* Ödenmemiş sözleşme (2026-10-14): etkin Aylık Sınırsız abonelik varsa
+         sözleşme hak düşmeden açılır — onay abonelik checkout'unda alındı.
+         Yoksa 402 ve ekran, kalan hak varsa harcama onayını, yoksa satın
+         alma seçeneklerini açar. Durum okunamazsa 402 (kalan 0): kapı
+         kapalı kalır, kullanıcı satın alma adımını görür. */
+      const state = workspaceBillingStateResultSchema.safeParse(
+        (await supabase.rpc("workspace_billing_state", { p_workspace_id: contract.workspace_id })).data,
+      );
+      const billing = state.success ? state.data[0] : null;
+      if (!billing?.subscription_active) {
+        return Response.json(
+          {
+            error: "payment_required",
+            balance: billing?.balance ?? 0,
+            subscriptionAvailable: lemonSqueezySubscriptionConfigured(),
+          },
+          { status: 402 },
+        );
+      }
+      const unlocked = await dbRpc(
+        "contracts/pdf:unlock_contract_with_subscription",
+        () => supabase.rpc("unlock_contract_with_subscription", { p_contract_id: contractId }),
+        unlockWithSubscriptionResultSchema,
+      );
+      if (!unlocked.ok) return dbResultToResponse(unlocked);
     }
   }
 

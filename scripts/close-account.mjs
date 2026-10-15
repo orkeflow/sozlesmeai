@@ -128,6 +128,8 @@ let shares = 0;
 let payments = 0;
 let consents = 0;
 let activity = 0;
+let rightPurchases = [];
+let subscriptions = [];
 if (wsIds.length) {
   const others = await restGet(
     `/rest/v1/workspace_members?workspace_id=${wsFilter}&user_id=neq.${userId}&select=user_id`,
@@ -146,6 +148,21 @@ if (wsIds.length) {
   }
   payments = (await restGet(`/rest/v1/contract_payments?workspace_id=${wsFilter}&select=id`)).length;
   activity = (await restGet(`/rest/v1/workspace_activity?workspace_id=${wsFilter}&select=id`)).length;
+  rightPurchases = await restGet(
+    `/rest/v1/contract_right_purchases?workspace_id=${wsFilter}&select=status,quantity,used,created_at`,
+  );
+  subscriptions = await restGet(`/rest/v1/workspace_subscriptions?workspace_id=${wsFilter}&select=status,created_at`);
+}
+/* Sözleşme hakları (20261015120000). Kullanılmamış hak kapanışla biter
+   (Terms `termination`): kullanıcıya kapanıştan ÖNCE sayı bildirilir —
+   sayı burada görünür olsun. */
+const unusedRights = rightPurchases
+  .filter((p) => p.status === "paid")
+  .reduce((sum, p) => sum + p.quantity - p.used, 0);
+/* Süren abonelik kapalı bir hesaptan para çekmeye devam eder: önce Lemon
+   Squeezy'de iptal edilmeli (iptal edilmiş ama dönemi süren abonelik engel değil). */
+if (subscriptions.some((s) => ["on_trial", "active", "past_due", "paused", "unpaid"].includes(s.status))) {
+  fail("Süren bir Aylık Sınırsız abonelik var. Önce Lemon Squeezy'de iptal edin (webhook durumu 'cancelled' yapınca yeniden deneyin).");
 }
 consents = (await restGet(`/rest/v1/pdf_payment_consents?user_id=eq.${userId}&select=id`)).length;
 
@@ -158,6 +175,12 @@ const pending = await restGet(
 );
 if (pending.length) {
   fail("Son 24 saatte eşleşmemiş bir ödeme onayı var (devam eden ödeme olabilir). 24 saat sonra yeniden deneyin.");
+}
+/* Aynı gerekçe hak alımı ve abonelik için: ödenmemiş niyet satırı = açık bir
+   ödeme sayfası. Sipariş kapanıştan sonra düşerse para alınır, hak kapatılmış
+   hesaba yazılır. */
+if ([...rightPurchases, ...subscriptions].some((p) => p.status === "pending" && p.created_at >= since)) {
+  fail("Son 24 saatte ödenmemiş bir hak/abonelik niyeti var (devam eden ödeme olabilir). 24 saat sonra yeniden deneyin.");
 }
 
 const storagePaths = new Set(documents.map((d) => d.storage_path).filter(Boolean));
@@ -175,6 +198,8 @@ log("  profil adı + e-posta, auth e-postası + parola + user_metadata, oturumla
 log("SAKLANACAK (süreleri dolunca purge_expired_records siler)");
 log(`  ödeme kaydı           : ${payments}`);
 log(`  cayma onayı kaydı     : ${consents}`);
+log(`  hak alımı kaydı       : ${rightPurchases.filter((p) => p.status !== "pending").length} (kullanılmamış hak: ${unusedRights})`);
+log(`  abonelik kaydı        : ${subscriptions.filter((s) => s.status !== "pending").length}`);
 log(`  etkinlik kaydı        : ${activity}`);
 log("  contract_operation_runs, llm_usage (uuid ile)");
 log("  kapatma kaydı (admin_audit_log, üç yıl): sayılar + onay zamanları");
@@ -285,7 +310,14 @@ const detail = {
     memberships: memberships.length,
   },
   renamed_workspaces: workspaces.length,
-  kept: { payments, consents, activity },
+  kept: {
+    payments,
+    consents,
+    activity,
+    right_purchases: rightPurchases.length,
+    unused_rights: unusedRights,
+    subscriptions: subscriptions.length,
+  },
 };
 await mustOk(
   "Kapatma kaydı",

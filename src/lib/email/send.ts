@@ -23,6 +23,12 @@ export type EmailMessage = {
   /** Yanıtın gideceği adres — gönderen adresimiz posta almıyor. */
   replyTo?: string;
   /**
+   * Gizli kopya. Tek kullanım: aboneliğin "hemen" sona erdirildiği e-postanın
+   * destek kutusuna kopyası — kalan günlerin iadesini operatör yapar
+   * (2026-10-14, /lawyer hak-ve-abonelik).
+   */
+  bcc?: string;
+  /**
    * Resend `Idempotency-Key` başlığı: aynı anahtarla 24 saat içindeki ikinci
    * istek yeni bir e-posta ÜRETMEZ. Bir ödeme webhook'unun tekrar
    * teslimleri tek bir "PDF hazır" e-postasına bu sayede iner.
@@ -55,6 +61,7 @@ export async function sendEmail(message: EmailMessage): Promise<{ id: string }> 
       // Resend şablonun HTML'inden üretir.
       template: message.template,
       ...(message.replyTo ? { reply_to: message.replyTo } : {}),
+      ...(message.bcc ? { bcc: [message.bcc] } : {}),
     }),
     cache: "no-store",
   });

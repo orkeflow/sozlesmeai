@@ -31,6 +31,7 @@ const PRIVATE_PATHS = [
   "/contracts",
   "/archive",
   "/settings",
+  "/billing",
   "/templates",
   "/admin",
   "/s/",

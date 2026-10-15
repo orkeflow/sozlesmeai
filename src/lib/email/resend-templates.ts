@@ -22,6 +22,27 @@ export const TEMPLATE_VARIABLES = {
   share: ["SENDER", "SENDER_EMAIL", "CONTRACT_TITLE", "CTA_URL"],
   shareNote: ["SENDER", "SENDER_EMAIL", "CONTRACT_TITLE", "CTA_URL", "NOTE"],
   contact: ["NAME", "VISITOR_EMAIL", "VISITOR_LOCALE", "MESSAGE"],
+  /*
+   * Abonelik (2026-10-14, /lawyer hak-ve-abonelik R3): abonelik sözleşmesinin
+   * kalıcı veri saklayıcıdaki kopyası (6502 m. 52/2; Abonelik Yön. 5/1, 6) ve
+   * sona erdirme bildirimi (Yön. 25/1). Satıcı adresi ve telefonu
+   * `legal.entity`ten gelir — ikisi de boşken e-posta eksik künyeyle gider
+   * (açılış engeli, docs/open-items.md).
+   */
+  subscriptionStarted: [
+    "SELLER",
+    "SELLER_ADDRESS",
+    "SELLER_PHONE",
+    "SELLER_EMAIL",
+    "START_DATE",
+    "PRICE_LINE",
+    "RENEWS_AT",
+    "CTA_URL",
+    "TERMS_URL",
+    "REFUNDS_URL",
+  ],
+  subscriptionCancelled: ["END_DATE", "CTA_URL"],
+  subscriptionEndedNow: ["END_DATE", "CTA_URL"],
 } as const;
 
 export type TemplateKind = keyof typeof TEMPLATE_VARIABLES;
@@ -33,6 +54,9 @@ const ALIAS_BASE: Record<TemplateKind, string> = {
   share: "share",
   shareNote: "share-note",
   contact: "contact",
+  subscriptionStarted: "subscription-started",
+  subscriptionCancelled: "subscription-cancelled",
+  subscriptionEndedNow: "subscription-ended-now",
 };
 
 /** Tüm e-postalar yalnızca Türkçe (İngilizce sürüm 2026-10-02'de kaldırıldı). */
@@ -41,6 +65,9 @@ export const TEMPLATE_LOCALES: Record<TemplateKind, readonly string[]> = {
   share: ["tr"],
   shareNote: ["tr"],
   contact: ["tr"],
+  subscriptionStarted: ["tr"],
+  subscriptionCancelled: ["tr"],
+  subscriptionEndedNow: ["tr"],
 };
 
 export function templateAlias(kind: TemplateKind, locale: string): string {

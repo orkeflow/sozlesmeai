@@ -3,6 +3,11 @@ import "server-only";
 import { getTranslations } from "next-intl/server";
 
 import type { AppLocale } from "@/i18n/routing";
+import {
+  PRICE_SUBSCRIPTION_FIRST_MONTH_TRY,
+  PRICE_SUBSCRIPTION_MONTHLY_TRY,
+  formatTry,
+} from "@/lib/billing/price";
 import { siteOrigin } from "@/lib/site-url";
 import { escapeHtml, escapeMultiline } from "./layout";
 import { templateAlias, type TemplateKind, type TemplateVariables } from "./resend-templates";
@@ -102,6 +107,86 @@ export async function buildContactEmail(input: {
       VISITOR_EMAIL: escapeHtml(input.email),
       VISITOR_LOCALE: escapeHtml(input.visitorLocale),
       MESSAGE: escapeMultiline(input.message),
+    }),
+  };
+}
+
+/* ── Abonelik (2026-10-14, /lawyer hak-ve-abonelik R3) ──────────────────── */
+
+/** E-postadaki tarihler: Türkçe uzun biçim, İstanbul saati (alıcı Türkiye'de). */
+function formatEmailDate(iso: string | Date, locale: AppLocale): string {
+  return new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : locale, {
+    dateStyle: "long",
+    timeZone: "Europe/Istanbul",
+  }).format(typeof iso === "string" ? new Date(iso) : iso);
+}
+
+/**
+ * "Aboneliğin başladı" — abonelik sözleşmesinin temel koşullarının KALICI
+ * kopyası (6502 m. 52/2; Abonelik Yön. 5/1, 6). Bağlantı tek başına yetmez:
+ * koşullar şablonun gövdesinde yazılı; burada yalnızca değişkenler.
+ * Satıcı künyesi `legal.entity`ten (adres/telefon boşsa boş gider — açılış
+ * engeli). Fiyat satırı ekrandaki kartla aynı mesajdan ve `price.ts`ten.
+ */
+export async function buildSubscriptionStartedEmail(input: {
+  locale: AppLocale;
+  startedAt: Date;
+  renewsAt: string | null;
+}): Promise<BuiltEmail> {
+  const t = await getTranslations({ locale: input.locale, namespace: "email.subscriptionStarted" });
+  const tEntity = await getTranslations({ locale: input.locale, namespace: "legal.entity" });
+  const tSub = await getTranslations({ locale: input.locale, namespace: "billing.subscription" });
+  const origin = siteOrigin();
+
+  const legalName = tEntity("legalName");
+  const seller = legalName || `${tEntity("ownerName")} (${tEntity("tradeName")})`;
+  const monthly = PRICE_SUBSCRIPTION_MONTHLY_TRY;
+  const first = PRICE_SUBSCRIPTION_FIRST_MONTH_TRY;
+  const priceLine =
+    monthly === null
+      ? ""
+      : first !== null
+        ? tSub("priceWithIntro", { first: formatTry(first), monthly: formatTry(monthly) })
+        : tSub("price", { monthly: formatTry(monthly) });
+
+  return {
+    subject: t("subject"),
+    template: template("subscriptionStarted", input.locale, {
+      SELLER: escapeHtml(seller),
+      SELLER_ADDRESS: escapeHtml(tEntity("address")),
+      SELLER_PHONE: escapeHtml(tEntity("phone")),
+      SELLER_EMAIL: escapeHtml(tEntity("email")),
+      START_DATE: escapeHtml(formatEmailDate(input.startedAt, input.locale)),
+      PRICE_LINE: escapeHtml(priceLine),
+      RENEWS_AT: escapeHtml(input.renewsAt ? formatEmailDate(input.renewsAt, input.locale) : ""),
+      CTA_URL: escapeHtml(`${origin}/${input.locale}/billing`),
+      TERMS_URL: escapeHtml(`${origin}/${input.locale}/terms`),
+      REFUNDS_URL: escapeHtml(`${origin}/${input.locale}/refunds`),
+    }),
+  };
+}
+
+/**
+ * Sona erdirme bildirimi (Abonelik Yön. 25/1). `now`: abone "hemen sona
+ * ersin" dedi — kalan günlerin iadesi şablonun metninde; çağıran destek
+ * kutusunu gizli kopyaya ekler (iadeyi operatör yapar).
+ */
+export async function buildSubscriptionEndEmail(input: {
+  locale: AppLocale;
+  mode: "period_end" | "now";
+  endsAt: string | Date;
+}): Promise<BuiltEmail> {
+  const kind = input.mode === "now" ? "subscriptionEndedNow" : "subscriptionCancelled";
+  const t = await getTranslations({
+    locale: input.locale,
+    namespace: input.mode === "now" ? "email.subscriptionEndedNow" : "email.subscriptionCancelled",
+  });
+
+  return {
+    subject: t("subject"),
+    template: template(kind, input.locale, {
+      END_DATE: escapeHtml(formatEmailDate(input.endsAt, input.locale)),
+      CTA_URL: escapeHtml(`${siteOrigin()}/${input.locale}/billing`),
     }),
   };
 }

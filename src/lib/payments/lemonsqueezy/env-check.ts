@@ -29,24 +29,46 @@ export const LEMONSQUEEZY_ENV_VARS = [
   "LEMONSQUEEZY_WEBHOOK_SECRET",
 ] as const;
 
+/**
+ * Aylık Sınırsız abonelik (2026-10-14) — İSTEĞE BAĞLI grup. Tanımlı değilse
+ * abonelik satılmaz. Varyant tanımlıysa yukarıdaki dördü de tanımlı olmalı;
+ * indirim kodu yalnızca varyantla birlikte anlamlı.
+ */
+export const LEMONSQUEEZY_SUBSCRIPTION_ENV_VARS = [
+  "LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID",
+  "LEMONSQUEEZY_FIRST_MONTH_DISCOUNT_CODE",
+] as const;
+
 /** Mağaza ve varyant kimlikleri panelde düz sayıdır. */
-const NUMERIC_VARS = ["LEMONSQUEEZY_STORE_ID", "LEMONSQUEEZY_VARIANT_ID"] as const;
+const NUMERIC_VARS = [
+  "LEMONSQUEEZY_STORE_ID",
+  "LEMONSQUEEZY_VARIANT_ID",
+  "LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID",
+] as const;
 
 /** Sorunları ad düzeyinde listeler; boş dizi = tutarlı (hepsi var ya da hiçbiri yok). */
 export function lemonSqueezyEnvProblems(env: Record<string, string | undefined> = process.env): string[] {
   const read = (name: string) => env[name]?.trim() ?? "";
   const problems: string[] = [];
 
-  for (const name of LEMONSQUEEZY_ENV_VARS) {
+  for (const name of [...LEMONSQUEEZY_ENV_VARS, ...LEMONSQUEEZY_SUBSCRIPTION_ENV_VARS]) {
     if (read(`NEXT_PUBLIC_${name}`)) {
       problems.push(`NEXT_PUBLIC_${name} tanımlı — bu değer istemci paketine sızar; NEXT_PUBLIC_ önekini kaldır`);
     }
   }
 
   const missing = LEMONSQUEEZY_ENV_VARS.filter((name) => !read(name));
-  if (missing.length === LEMONSQUEEZY_ENV_VARS.length) return problems;
+  const baseNone = missing.length === LEMONSQUEEZY_ENV_VARS.length;
+  if (!baseNone) problems.push(...missing.map((name) => `${name} tanımlı değil`));
 
-  problems.push(...missing.map((name) => `${name} tanımlı değil`));
+  const subscriptionVariant = read("LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID");
+  if (subscriptionVariant && baseNone) {
+    problems.push("LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID tanımlı ama temel dört Lemon Squeezy değişkeni tanımlı değil");
+  }
+  if (read("LEMONSQUEEZY_FIRST_MONTH_DISCOUNT_CODE") && !subscriptionVariant) {
+    problems.push("LEMONSQUEEZY_FIRST_MONTH_DISCOUNT_CODE tanımlı ama LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID tanımlı değil");
+  }
+
   for (const name of NUMERIC_VARS) {
     const value = read(name);
     if (value && !/^\d+$/.test(value)) problems.push(`${name} yalnızca rakamdan oluşmalı`);

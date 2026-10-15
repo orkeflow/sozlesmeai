@@ -166,6 +166,11 @@ function ContractWorkspace({
   const [pdfError, setPdfError] = React.useState<PdfErrorKind>(null);
   /** 402'den sonra açılan ödeme öncesi onay adımı (bkz. handleDownloadPdf). */
   const [paymentConsentOpen, setPaymentConsentOpen] = React.useState(false);
+  /** 402 gövdesindeki kalan sözleşme hakkı: > 0 ise onay adımı satın alma
+   *  yerine "1 hak kullan" olur. */
+  const [rightsBalance, setRightsBalance] = React.useState(0);
+  /** 402 gövdesi: Aylık Sınırsız satılabilir mi (adımda /billing bağlantısı). */
+  const [subscriptionAvailable, setSubscriptionAvailable] = React.useState(false);
   /** Ödeme sayfasından dönüldü, webhook/PDF yoklanıyor — ayrı metin için. */
   const [verifyingPayment, setVerifyingPayment] = React.useState(false);
 
@@ -431,10 +436,16 @@ function ContractWorkspace({
       });
       const data = await res.json();
       /* Sunucu KODU değil, HTTP DURUMU okunuyor: 402 → bu sözleşmenin ilk
-         PDF'i için ödeme gerekiyor (onay + ödeme adımı açılır); 503 geçici
+         PDF'i bir hak istiyor (gövde kalan hakkı ve aboneliğin satılıp
+         satılmadığını taşır; onay adımı buna göre açılır); 503 geçici
          kapasite. */
       if (!res.ok || !data.url) {
-        return res.status === 402 ? "payment" : res.status === 503 ? "busy" : "generic";
+        if (res.status === 402) {
+          setRightsBalance(typeof data.balance === "number" && data.balance > 0 ? data.balance : 0);
+          setSubscriptionAvailable(data.subscriptionAvailable === true);
+          return "payment";
+        }
+        return res.status === 503 ? "busy" : "generic";
       }
       /* İmzalı URL zaten `Content-Disposition: attachment` taşıyor (rota
          `createSignedUrl`e `download` seçeneğini geçiyor), bu yüzden aynı
@@ -461,10 +472,11 @@ function ContractWorkspace({
    * TEK ADIM: istek at, dönen imzalı URL ile dosyayı indir. Ara bir "oluştur"
    * adımı yok — kullanıcının istediği şey dosyanın inmesi.
    *
-   * 402 (bu sözleşmenin ilk PDF'i ödenmedi) ödeme gerektiği anlamına gelir:
-   * ödeme sayfasından ÖNCE zorunlu onay adımı açılır (bkz.
-   * handleProceedToPayment). Ücretsiz geçen yollar (ödenmiş sözleşmenin
-   * sonraki PDF'i, muaf hesap) 402 almadığı için onayı hiç görmez.
+   * 402 (bu sözleşmenin ilk PDF'i açılmadı) bir hak gerektiği anlamına gelir:
+   * zorunlu onay adımı açılır — kalan hak varsa "1 hak kullan"
+   * (handleSpendRight), yoksa satın alma (handleProceedToPayment). Ücretsiz
+   * geçen yollar (açılmış sözleşmenin sonraki PDF'i, etkin abonelik, muaf
+   * hesap) 402 almadığı için onayı hiç görmez.
    *
    * URL BİLEREK ÖNBELLEĞE ALINMIYOR. İkinci tıklama rotaya yeniden gider;
    * ücret açısından güvenli, çünkü rota ödenmiş sözleşmede ikinci kez ödeme
@@ -488,15 +500,17 @@ function ContractWorkspace({
   };
 
   /**
-   * Ödeme sayfasının açılacağı TEK yer — yalnızca onay kutusu işaretlendikten
-   * sonra çağrılır (düğme o zamana kadar kapalı, bkz. draft-panel.tsx).
+   * Sözleşme ekranından hak satın almanın TEK yeri — yalnızca onay kutuları
+   * işaretlendikten sonra çağrılır (düğme o zamana kadar kapalı, bkz.
+   * draft-panel.tsx).
    *
-   * Checkout rotası onayı KAYDEDER ve Lemon Squeezy'de ödeme sayfasını
-   * oluşturur (onay `consent: true` + politika sürümü olmadan sunucu reddeder);
-   * tarayıcı o sayfaya yönlenir. Dönüş `?payment=return` ile bu ekrana olur
+   * Checkout rotası onayları KAYDEDER ve Lemon Squeezy'de `quantity` adetlik
+   * ödeme sayfasını oluşturur (onay `consent: true` + politika sürümü olmadan
+   * sunucu reddeder); tarayıcı o sayfaya yönlenir. Ödeme gelince haklardan
+   * biri bu sözleşmeye harcanır. Dönüş `?payment=return` ile bu ekrana olur
    * (bkz. aşağıdaki efekt).
    */
-  const handleProceedToPayment = async () => {
+  const handleProceedToPayment = async (quantity: number) => {
     setPdfError(null);
     setDownloadingPdf(true);
     let leaving = false;
@@ -504,7 +518,7 @@ function ContractWorkspace({
       const res = await fetch(`/api/contracts/${contractId}/checkout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ consent: true, policyVersion: PDF_CONSENT_POLICY_VERSION, locale }),
+        body: JSON.stringify({ quantity, consent: true, policyVersion: PDF_CONSENT_POLICY_VERSION, locale }),
       });
 
       if (res.status === 409) {
@@ -527,6 +541,42 @@ function ContractWorkspace({
     } finally {
       // Sayfadan ayrılırken düğme "Hazırlanıyor"da kalsın; çift tıklama yeni bir checkout açmasın.
       if (!leaving) setDownloadingPdf(false);
+    }
+  };
+
+  /**
+   * Havuzdan bir sözleşme hakkı harcar (kalan hak ≥ 1 iken onay adımının
+   * düğmesi). Rota onayı kaydeder ve `spend_contract_right` bu sözleşmeye bir
+   * ödeme satırı yazar; ardından PDF normal yoldan istenir.
+   *
+   * 402: havuz bu arada bitti (başka bir sözleşme, başka sekme) — adım açık
+   * kalır ve satın almaya döner (kalan 0). 409: sözleşme zaten açılmış,
+   * doğrudan indir.
+   */
+  const handleSpendRight = async () => {
+    setPdfError(null);
+    setDownloadingPdf(true);
+    try {
+      const res = await fetch(`/api/contracts/${contractId}/spend-right`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ consent: true, policyVersion: PDF_CONSENT_POLICY_VERSION }),
+      });
+      if (res.status === 402) {
+        setRightsBalance(0);
+        return;
+      }
+      setPaymentConsentOpen(false);
+      if (!res.ok && res.status !== 409) {
+        setPdfError("generic");
+        return;
+      }
+      const result = await requestPdf();
+      if (result !== "ok") setPdfError(result === "payment" ? "generic" : result);
+    } catch {
+      setPdfError("generic");
+    } finally {
+      setDownloadingPdf(false);
     }
   };
 
@@ -656,6 +706,9 @@ function ContractWorkspace({
           pdfError={pdfError}
           pdfFree={pdfFree}
           paymentConsentOpen={paymentConsentOpen}
+          rightsBalance={rightsBalance}
+          subscriptionAvailable={subscriptionAvailable}
+          onSpendRight={handleSpendRight}
           onProceedToPayment={handleProceedToPayment}
           verifyingPayment={verifyingPayment}
         />

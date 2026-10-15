@@ -1,5 +1,7 @@
 # Kredi paketli fiyatlandırma — tasarım
 
+> **YERİNE GEÇİLDİ (2026-10-14).** Bu tasarım uygulanmadı; yerini adetli "sözleşme hakkı" + "Aylık Sınırsız" abonelik aldı — `docs/billing.md` "Billing model — contract rights + Aylık Sınırsız". Aşağısı tarihçedir.
+
 **Durum:** tasarım. **Uygulanmadı:** bu doküman kod, migration veya metin değiştirmez.
 **Tarih:** 2026-10-13. Txt.md Faz 2.
 **Karar sahibi:** işletme sahibi. Kesin fiyatlar ve §9'daki açık kararlar ondadır.

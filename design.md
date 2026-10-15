@@ -217,29 +217,33 @@ matters, because this is an entry path, not a feature.
 
 #### 6.8 Price
 
-There is one price, and it covers every contract: whether it was drafted with AI or
-filled in from a ready template, the PDF costs the same and the same features are
-included. The two-card comparison introduced on 2026-09-15 is retired (2026-09-20)
-along with the two tiers it described — with one price there is nothing to compare
-against, so the section goes back to a single centred card. This is **not** a return to
-the tiered packages dropped on 2026-09-10: nobody buys a tier.
+Two ways to pay (2026-10-14, owner's brief `Txt.md`): **contract rights** bought in any
+quantity, one spent at each contract's first PDF, and **Aylık Sınırsız**, a monthly
+subscription. Every contract gets the same features either way; the difference is only how
+it is paid for. The subscription card exists only once its price is set
+(`PRICE_SUBSCRIPTION_MONTHLY_TRY`); until then the section is the rights card alone,
+centred (~24rem). With both, two cards side by side (~48rem, one column below `md`).
+Until then the section's description and the note below the cards do not mention the
+subscription either (`*RightsOnly` keys; a product that is not sold is not advertised).
 
-- One card, centred, ~24rem; the packs list below it is wider (~48rem) and shares its
-  centre line. Surface `paper-50`, border `ink-950`
-- The card shows: price in large heading type with `data-numeric`, the `/ contract` unit
-  in auxiliary text, the credit cost, a one-line tagline, and the lines of what is
-  included — both routes' capabilities in one list, because they are one product now
-- No "what it does not include" line. That line existed to mark the boundary between the
-  two tiers; there is no boundary left to state
-- **The card carries no button.** The section's single red CTA (§3, §5) sits below it
-- Below the CTA, the packs: four rows as a plain list, not cards. Cards inside cards are
-  forbidden here. Each row leads with what the pack buys in **contracts** and carries the
-  credit amount underneath as auxiliary text — "3 contracts" over "15 credits", price on
-  the right. Every pack is a whole number of contracts; a pack that would leave an
-  unspendable remainder is not sold. Any quantity discount belongs on the credit line,
-  not the contract line
-- One plain closing line stating when the charge happens — still the single most
-  important sentence in the section, and still must not read as marketing
+- **Rights card.** Surface `paper-50`, border `ink-950`. It shows the unit price in large
+  heading type with `data-numeric`, the `/ sözleşme` unit in auxiliary text, and a one-line
+  tagline. Below that sits the **quantity picker**: quick buttons 1/5/10/20 (`aria-pressed`
+  toggles, ink when selected — never red), a number input (1–100) and a live total line
+  ("N hak · toplam X ₺, KDV dahil"). Then the included lines.
+- **The rights card's button is the section's single red CTA (§3, §5):** "N sözleşme hakkı
+  al" → `/billing?qty=N`. Purchase itself, with its checkbox, happens on `/billing`.
+- **Subscription card.** Border `stone-200`, not `ink-950`: it is the second option, not the
+  emphasised one. It shows the monthly price, the intro line ("İlk ay X ₺, sonra her ay Y ₺")
+  when there is a first-month price, the **fair-use line directly under the price** (never
+  as a footnote below the list: "Sınırsız" must not stand without its qualifier — /lawyer
+  hak-ve-abonelik R4), then the included lines. Its button is `secondary`.
+- **No struck-through "old" price, ever, and no "En avantajlı" / "most popular" badge.** A
+  comparative claim is untrue for someone who needs one contract; the card says whom it
+  suits instead.
+- Prices are always KDV dahil.
+- Below the cards, one plain line names the payment provider and links the refund policy;
+  under it, a `ghost` "start free" link — drafting stays free.
 
 #### 6.9 Trust Section
 

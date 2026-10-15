@@ -8,6 +8,7 @@ import { redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/types";
 import { DbError } from "@/lib/db/errors";
+import { workspaceBillingStateResultSchema } from "@/lib/db/schemas";
 import { isFormRequirement } from "@/lib/contracts/form-requirement";
 import { logAppError } from "@/lib/dev/error-log";
 
@@ -264,6 +265,57 @@ export const getContractPaid = cache(async (contractId: string) => {
     return false;
   }
   return data !== null;
+});
+
+/**
+ * Çalışma alanının ödeme durumu (20261015120000) — kalan sözleşme hakkı ve
+ * Aylık Sınırsız aboneliği. `workspace_billing_state`, RLS ile (üye olmayana
+ * 0/false).
+ *
+ * FIRLATMIYOR: hata olursa `null` ve ekran sayıyı/durumu göstermez; yanlış
+ * bir "0" göstermektense hiç. PDF kapısı bu değere bakmaz (rota kendisi okur).
+ */
+export const getWorkspaceBillingState = cache(async (workspaceId: string) => {
+  await verifySession();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase.rpc("workspace_billing_state", { p_workspace_id: workspaceId });
+  const parsed = workspaceBillingStateResultSchema.safeParse(data);
+  if (error || !parsed.success) {
+    logAppError("dal: getWorkspaceBillingState", error?.code, error?.message);
+    return null;
+  }
+  const row = parsed.data[0];
+  return {
+    balance: row.balance,
+    subscriptionActive: row.subscription_active,
+    subscriptionStatus: row.subscription_status,
+    renewsAt: row.renews_at,
+    endsAt: row.ends_at,
+  };
+});
+
+/**
+ * Hak alımları, yeniden yeniye (/billing geçmişi). Bekleyen niyet satırları
+ * gösterilmez. FIRLATMIYOR: hata olursa boş liste.
+ */
+export const getRightPurchases = cache(async (workspaceId: string, limit = 20) => {
+  await verifySession();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("contract_right_purchases")
+    .select("id, quantity, used, status, paid_at, refunded_at")
+    .eq("workspace_id", workspaceId)
+    .neq("status", "pending")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    logAppError("dal: getRightPurchases", error.code, error.message);
+    return [];
+  }
+  return data ?? [];
 });
 
 export const getArchivedContracts = cache(async (workspaceId: string, limit = 50) => {

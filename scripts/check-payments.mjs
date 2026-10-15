@@ -7,10 +7,15 @@
  *
  *   1. Dört LEMONSQUEEZY_* değişkeni tanımlı mı?
  *   2. Mağaza var mı, para birimi TRY mi?
- *   3. Varyant o mağazanın ürününe mi ait, fiyatı PRICE_PDF_TRY ile birebir
- *      aynı mı (Lemon Squeezy fiyatı en küçük birimle verir: 299 TRY = 29900)?
- *   4. `/api/lemonsqueezy/webhook`a giden, `order_created` ve `order_refunded`
- *      olaylarını dinleyen bir webhook kayıtlı mı?
+ *   3. Hak varyantı o mağazanın ürününe mi ait, tek seferlik mi, fiyatı
+ *      PRICE_PDF_TRY ile birebir aynı mı (Lemon Squeezy fiyatı en küçük
+ *      birimle verir: 299 TRY = 29900)? Adetle satılır (checkout'ta
+ *      `variant_quantities`); adet ayarı API'den okunamıyor — test siparişinde bak.
+ *   4. (İsteğe bağlı) Abonelik varyantı tanımlıysa: abonelik mi, aylık mı,
+ *      fiyatı PRICE_SUBSCRIPTION_MONTHLY_TRY ile aynı mı? İlk ay indirim kodu
+ *      tanımlıysa: mağazada var mı, `duration: once` mı, etkin mi?
+ *   5. `/api/lemonsqueezy/webhook`a giden webhook gereken olayların hepsini
+ *      dinliyor mu (abonelik tanımlıysa `subscription_*` olayları da)?
  *
  * "Vergi dahil" ayarı mağaza düzeyinde ve API'den okunamıyor — panelden bak.
  * Test modu anahtarı yalnızca test nesnelerini görür; canlı için canlı anahtar.
@@ -32,11 +37,16 @@ const apiKey = read("LEMONSQUEEZY_API_KEY");
 const storeId = read("LEMONSQUEEZY_STORE_ID");
 const variantId = read("LEMONSQUEEZY_VARIANT_ID");
 const webhookSecret = read("LEMONSQUEEZY_WEBHOOK_SECRET");
+const subscriptionVariantId = read("LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID");
+const discountCode = read("LEMONSQUEEZY_FIRST_MONTH_DISCOUNT_CODE");
 
 const priceSource = readFileSync(new URL("../src/lib/billing/price.ts", import.meta.url), "utf8");
 const priceMatch = priceSource.match(/export const PRICE_PDF_TRY = (\d+);/);
 if (!priceMatch) fail("src/lib/billing/price.ts içinde PRICE_PDF_TRY okunamadı.");
 const expectedPrice = Number(priceMatch[1]);
+const monthlyMatch = priceSource.match(/export const PRICE_SUBSCRIPTION_MONTHLY_TRY: number \| null = (\d+|null);/);
+if (!monthlyMatch) fail("src/lib/billing/price.ts içinde PRICE_SUBSCRIPTION_MONTHLY_TRY okunamadı.");
+const expectedMonthly = monthlyMatch[1] === "null" ? null : Number(monthlyMatch[1]);
 
 console.log("Lemon Squeezy kurulum sondası");
 console.log(`  api key        : ${apiKey ? `(${apiKey.length} karakter)` : "(boş)"}`);
@@ -44,6 +54,9 @@ console.log(`  store id       : ${storeId || "(boş)"}`);
 console.log(`  variant id     : ${variantId || "(boş)"}`);
 console.log(`  webhook secret : ${webhookSecret ? "(tanımlı)" : "(boş)"}`);
 console.log(`  PRICE_PDF_TRY  : ${expectedPrice}`);
+console.log(`  abonelik varyantı : ${subscriptionVariantId || "(boş — abonelik satılmaz)"}`);
+console.log(`  ilk ay kodu       : ${discountCode ? "(tanımlı)" : "(boş)"}`);
+console.log(`  PRICE_SUBSCRIPTION_MONTHLY_TRY : ${expectedMonthly ?? "null"}`);
 console.log("");
 
 const missing = [
@@ -76,8 +89,38 @@ if (product && String(product.attributes.store_id) !== storeId) {
 if (v.price !== expectedPrice * 100) {
   problems.push(`varyant fiyatı ${v.price} (en küçük birim), ${expectedPrice * 100} olmalı (= ${expectedPrice} TRY)`);
 }
-if (v.is_subscription) problems.push("varyant abonelik; tek seferlik ödeme olmalı");
+if (v.is_subscription) problems.push("hak varyantı abonelik; tek seferlik ödeme olmalı");
 if (product && product.attributes.status !== "published") problems.push(`ürün durumu "${product.attributes.status}", published olmalı`);
+
+if (subscriptionVariantId) {
+  const sub = await get(`/variants/${subscriptionVariantId}?include=product`);
+  const s = sub.data.attributes;
+  const subProduct = sub.included?.find((item) => item.type === "products");
+  console.log(
+    `Abonelik: ${s.name}  fiyat=${s.price}  aralık=${s.interval_count} ${s.interval}  durum=${s.status}  test_mode=${s.test_mode}`,
+  );
+  if (!s.is_subscription) problems.push("abonelik varyantı tek seferlik; abonelik olmalı");
+  if (s.interval !== "month" || s.interval_count !== 1) problems.push(`abonelik aralığı ${s.interval_count} ${s.interval}, aylık (1 month) olmalı`);
+  if (s.has_free_trial) problems.push("abonelik varyantında ücretsiz deneme açık; ilk ay indirimi indirim koduyla yapılır");
+  if (subProduct && String(subProduct.attributes.store_id) !== storeId) {
+    problems.push(`abonelik varyantının ürünü başka bir mağazada (store_id=${subProduct.attributes.store_id})`);
+  }
+  if (expectedMonthly === null) problems.push("abonelik varyantı tanımlı ama PRICE_SUBSCRIPTION_MONTHLY_TRY null");
+  else if (s.price !== expectedMonthly * 100) {
+    problems.push(`abonelik fiyatı ${s.price} (en küçük birim), ${expectedMonthly * 100} olmalı (= ${expectedMonthly} TRY)`);
+  }
+  if (discountCode) {
+    const discounts = await get(`/discounts?filter[store_id]=${storeId}`);
+    const d = discounts.data.find((item) => item.attributes.code === discountCode);
+    if (!d) problems.push("ilk ay indirim kodu mağazada yok");
+    else {
+      const a = d.attributes;
+      console.log(`İndirim : ${a.name}  ${a.amount}${a.amount_type === "percent" ? "%" : ""}  süre=${a.duration}  durum=${a.status}`);
+      if (a.duration !== "once") problems.push(`indirim kodunun süresi "${a.duration}", "once" olmalı (yalnızca ilk ödeme)`);
+      if (a.status !== "published") problems.push(`indirim kodu durumu "${a.status}", published olmalı`);
+    }
+  }
+}
 
 const hooks = await get(`/webhooks?filter[store_id]=${storeId}`);
 console.log("");
@@ -88,15 +131,28 @@ for (const hook of hooks.data) {
 }
 if (hooks.data.length === 0) console.log("  (yok)");
 const ours = hooks.data.filter((hook) => /\/api\/lemonsqueezy\/webhook\/?$/.test(hook.attributes.url));
-const complete = ours.find(
-  (hook) => hook.attributes.events.includes("order_created") && hook.attributes.events.includes("order_refunded"),
-);
+const requiredEvents = ["order_created", "order_refunded"];
+if (subscriptionVariantId) {
+  requiredEvents.push(
+    "subscription_created",
+    "subscription_updated",
+    "subscription_cancelled",
+    "subscription_resumed",
+    "subscription_expired",
+    "subscription_paused",
+    "subscription_unpaused",
+    "subscription_payment_refunded",
+  );
+}
+const complete = ours.find((hook) => requiredEvents.every((event) => hook.attributes.events.includes(event)));
 if (!ours.length) problems.push("…/api/lemonsqueezy/webhook adresine giden webhook yok");
-else if (!complete) problems.push("webhook order_created ve order_refunded olaylarının ikisini birden dinlemiyor");
+else if (!complete) problems.push(`webhook şu olayların hepsini dinlemiyor: ${requiredEvents.join(", ")}`);
 
 console.log("");
 if (problems.length) fail(`\n- ${problems.join("\n- ")}`);
-console.log(`TAMAM — mağaza TRY, varyant ${expectedPrice} TRY, webhook kayıtlı. "Vergi dahil" ayarını panelden doğrula.`);
+console.log(
+  `TAMAM — mağaza TRY, hak varyantı ${expectedPrice} TRY${subscriptionVariantId ? `, abonelik ${expectedMonthly} TRY/ay` : ""}, webhook kayıtlı. "Vergi dahil" ayarını panelden doğrula.`,
+);
 
 async function get(path) {
   const res = await fetch(`https://api.lemonsqueezy.com/v1${path}`, {

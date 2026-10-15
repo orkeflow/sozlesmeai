@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { getActiveProductGuides } from "@/lib/seo/product-guides";
 import { siteOrigin } from "@/lib/site-url";
+import { subscriptionPriced } from "@/lib/billing/price";
 
 /**
  * `/llms.txt` — üretken arama motorlarına (ChatGPT, Perplexity, Claude)
@@ -13,8 +14,9 @@ import { siteOrigin } from "@/lib/site-url";
  * yazmak, kökün ikinci bir kopyası olurdu. `.txt` uzantısı sayesinde
  * `src/proxy.ts` matcher'ı bu yolu zaten atlıyor.
  *
- * ⚠️ FİYAT YOK, BİLEREK. Fiyatın repodaki tek yeri `messages/*.json`
- * (`pricing.tier.price`) ve burada bir rakam yazmak CLAUDE.md'nin
+ * ⚠️ FİYAT YOK, BİLEREK. Fiyatların repodaki tek yeri
+ * `src/lib/billing/price.ts` (kartlar `pricing.rights.*` /
+ * `pricing.subscription.*` ile basar) ve burada bir rakam yazmak CLAUDE.md'nin
  * yasakladığı İKİNCİ kopya olurdu. `/#pricing`e bağlanılıyor — `/about`
  * sayfasının uyguladığı kuralın aynısı.
  *
@@ -74,7 +76,7 @@ Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
   sorular.
 - [Hakkında](${origin}/tr/about): ürünün hangi yaklaşımı seçtiği ve neyi
   bilerek yapmadığı.
-- [Fiyatlandırma](${origin}/tr#pricing): güncel fiyat yalnızca burada yazar.
+- [Fiyatlandırma](${origin}/tr#pricing): ${subscriptionPriced() ? "adetli sözleşme hakkı ve aylık abonelik" : "adetli sözleşme hakkı"}; ücret yalnızca bir sözleşmenin ilk PDF'i açılırken söz konusu olur. Güncel fiyatlar yalnızca burada yazar.
 - [Kullanım koşulları](${origin}/tr/terms)
 - [İade politikası](${origin}/tr/refunds)
 - [Kabul edilebilir kullanım](${origin}/tr/acceptable-use): yasak içerik ve

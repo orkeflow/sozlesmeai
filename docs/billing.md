@@ -3,6 +3,78 @@
 Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to the rules. The rule lives there; the reasoning, history and measurements live here. Headings keep their original names so code comments citing `CLAUDE.md "<section>"` still find them.
 
 
+## Billing model — contract rights + Aylık Sınırsız (2026-10-14, migration `20261015120000` not yet applied)
+
+**Current design on branch `feat/rights-subscription`.** The owner's brief is `Txt.md` (2026-10-14); the plan is `~/.claude/plans/verdi-im-promptu-bu-uygulamaya-transient-creek.md`. It is an adaptation of the document-pack work that was removed the same day (tag `backup/document-packs`, f3b129d).
+
+**Owner's decisions (2026-10-14):**
+- **Spend point.** A right is spent at a contract's **first PDF**, not when the contract is created. Drafting, editing and AI stay free, and later PDFs of an unlocked contract stay free.
+- **Price and display.** One right costs `PRICE_PDF_TRY` (299 ₺), whatever the quantity. Prices are shown **KDV dahil** only; "KDV hariç" was rejected under Ticari Reklam Yön. m.13/2. There is **no struck-through "old" price** (m.14/3, in force 01.08.2026: for a service the old price must be the price actually applied just before, with dated start and end).
+- **"Sınırsız" means fair use.** There is no monthly cap. The per-contract AI limits stay, and so does the 24-hour limit of 5 new contracts **for everyone**. The copy carries no "öncelikli destek" (we make no response-time claim) and no "sınırsız risk analizi".
+- **Subscription prices.** The monthly and first-month prices come later from the owner. `PRICE_SUBSCRIPTION_MONTHLY_TRY` / `_FIRST_MONTH_TRY` stay `null`, and the subscription is neither shown nor sold until they are set **and** `LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID` exists (`lemonSqueezySubscriptionConfigured()`).
+- **Rules carried over from the pack decisions:**
+  - rights never expire;
+  - refund within 14 days of purchase: proportional refund = paid − used × unit price (a full refund when nothing was used);
+  - a recorded checkbox directly above the buy button;
+  - rights end on user-requested account closure, and the user is told the unused count first;
+  - no "refund if the Service ends" clause.
+- **Wording.** The visible unit is "sözleşme hakkı"; never "kredi" or "kontör".
+- **No mention while it is not sold (owner's decision 2026-10-15).** Mentioning a product that cannot be bought risks a misleading advertisement. So while `PRICE_SUBSCRIPTION_MONTHLY_TRY` is `null`, six non-legal surfaces read a `*RightsOnly` sibling key: the approved text with only its subscription clause removed.
+  - The surfaces: `pricing.description`, `pricing.paymentNote`, `faq.items.payment.answer` (screen and `FAQPage` JSON-LD both go through `faqAnswerKey()`), `about.approach.items.payAtPdf.body`, `dashboard.contractScreen.formRequirement.confirm.charge`, and the `/llms.txt` pricing line.
+  - The switch is `subscriptionPriced()`, the same gate as the landing card. Setting the price brings the full texts back with no copy edit.
+  - The legal pages (Terms, `/refunds`, Privacy) keep their subscription articles, because they describe the terms, not an offer.
+  - `tests/e2e/pricing.spec.ts` asserts there is no "abone" on the pricing section, the FAQ or `/llms.txt` while the price is `null`.
+
+**Model:**
+- **Purchase (intent).** `create_rights_intent(ws, quantity 1..100, policy_version, contract?, consent?)` writes a `pending` row before the checkout. That row is also the record of the pre-purchase consent. Checkout is the rights variant (`LEMONSQUEEZY_VARIANT_ID`) with `checkout_data.variant_quantities = [{variant_id, quantity}]` and `custom = { purchase_id, user_id, locale }`.
+- **Paid.** On `order_created` the webhook reads quantity and unit price from `GET /v1/order-items?filter[order_id]=`, because the webhook's `first_order_item` has no quantity. It then calls `record_rights_purchase`:
+  - the quantity must equal the intent, otherwise `purchase_mismatch`, answered with 200 + log;
+  - the unit price is stored in kuruş (`unit_price_kurus`) for the refund formula;
+  - if the intent carries a contract (a purchase from the contract screen), one right is spent on that contract **in the same transaction** and the `pdf-ready` email goes out.
+- **Spend.** `POST /api/contracts/[id]/spend-right` → `record_pdf_consent` + `spend_contract_right`. It runs under the advisory lock `contract_rights:<ws>`, spends FIFO across purchases, and writes `contract_payments.right_purchase_id`.
+- **Subscription.** `create_subscription_intent` (refused with `already_subscribed` if one is live) → checkout of `LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID`, with `discount_code` = `LEMONSQUEEZY_FIRST_MONTH_DISCOUNT_CODE` (`duration: once`). We never use `custom_price`, because it would lower every renewal. The `subscription_*` events → `record_subscription_state`:
+  - the row is bound to the intent on first sight;
+  - an event older than `ls_updated_at` is ignored.
+  - "Active" = `active`, `on_trial`, `past_due` (Lemon Squeezy's 2-week retry window), or `cancelled` with `ends_at` in the future.
+  - With an active subscription the PDF route calls `unlock_contract_with_subscription`, which writes `contract_payments.subscription_id` with no click and no right spent. The contract stays unlocked after the subscription ends.
+  - `subscription_payment_refunded` only logs.
+  - Cancellation is in-app (`/api/billing/subscription/cancel`; Abonelik Yön. m.23/3). The customer portal URL is fetched fresh per click.
+  - **Two options (owner's decision 2026-10-15, `/lawyer` R1; 6502 m.52/5, Yön. 24/1, 25/3).**
+    - **"Dönem sonunda"** → `DELETE /v1/subscriptions/:id`. The subscription stays active until `ends_at`.
+    - **"Hemen"** → `request_subscription_end_now` sets `ended_early_at`, so the subscription stops counting as active at once, and Lemon Squeezy is cancelled. The operator refunds the remaining days pro rata, with no use-based deduction, within 15 days of the end date. The `subscription-ended-now` e-mail Bcc'd to `destek@` is that work item.
+    - Copy never says "iptalde iade yapılmaz".
+  - **E-mails** (`/lawyer` R3, owner's decision 2026-10-15). We send `subscription-started` (the durable-medium copy of the contract) and `subscription-cancelled` / `subscription-ended-now` ourselves (`docs/email-resend.md`).
+  - **Intro price.** It is a standing two-part price, "ilk ay X ₺, sonra Y ₺/ay", with no "indirim", no percentage and no dates (owner, 2026-10-15). The Lemon Squeezy discount is named "İlk ay fiyatı".
+  - **Price change.** Subscribers get a 30-day notice (Terms `plans.p5`).
+  - **Operator termination** of a subscriber refunds the remaining days (Terms `termination.p2`).
+  - **Account closure** with an active subscription: the user chooses period end or now (`docs/account-closure.md`).
+  - A refunded subscription payment leaves the contracts it unlocked open, and the copy says nothing about it (owner, 2026-10-15).
+- **Refunds.**
+  - **Full** refund of a rights order: the purchase and every PDF right opened from it close.
+  - **Partial** refund (the normal proportional refund): the unused rights close and the spent ones stay.
+  - The operator issues the partial refund in Lemon Squeezy within 14 days of the request, using the unused count at the time of the refund. The pack memo's "confirm the amount first" step was dropped (owner, 2026-10-15; `/refunds` `request.p1`).
+  - A refund that arrives before its order: a full refund leaves a `refunded` tombstone; a partial refund → 500, so Lemon Squeezy retries.
+- **Old orders.** Single-contract checkouts opened before the switch carry `custom = { contract_id, consent_id, … }`. The webhook still routes them to `record_contract_payment` / `record_contract_refund`. `record_contract_payment` now raises `already_paid` (200 + log) when the contract was unlocked another way in the meantime.
+- **Unique index.** `contract_payments_one_paid_idx` allows one `paid` row per contract. **Before applying the migration, check live that no contract has two paid rows** (the query is in the migration header).
+- **Account closure.** `close:account` refuses while a subscription is not cancelled, or while a rights/subscription intent from the last 24 h is unpaid. It prints the unused-rights count, because the user is told before closure.
+
+**To verify in the test-mode run.** Whether `order-items.price` is the unit price or the line total for quantity > 1: the refund formula needs the **unit** price. If it turns out to be the line total, divide by quantity in `fetchOrderItem`.
+
+**Go-live checklist (each step on the owner's yes):**
+1. Check that no contract has two paid rows.
+2. Apply `20261015120000` with `execute_sql` + a `schema_migrations` row, then run `security_assertions.sql`.
+3. Run a Lemon Squeezy test mode end to end:
+   1. buy 5 rights from a contract screen, and check the PDF opens on return;
+   2. spend one on a second contract;
+   3. do a partial and a full refund;
+   4. subscribe with the first-month code;
+   5. cancel in-app, and check `cancelled` → `expired` → 402.
+4. Live: a subscription product, a discount code, and webhook events (`npm run check:payments`).
+5. Give the subscription prices.
+6. Run `npm run seed:email-templates` for the three `subscription-*` aliases. Fill `legal.entity.address` and `legal.entity.phone`.
+7. Move `PDF_CONSENT_POLICY_VERSION`, `legal.refunds.lastUpdated` and `legal.effectiveDate` to the deploy day. All three read 2026-10-15 now.
+8. Deploy.
+
 ## Payments — Lemon Squeezy (since 2026-10-09)
 
 **Current design; the Paddle sections below are history it was rebuilt from.** Code is in `src/lib/payments/lemonsqueezy/*`, `src/app/api/contracts/[id]/checkout/route.ts`, `src/app/api/lemonsqueezy/webhook/route.ts`; no DB change was needed (the payment tables and RPCs were provider-independent).

@@ -2,6 +2,58 @@
 
 Newest first.
 
+## 2026-10-14 (late) — audit: contract rights (free quantity) + "Aylık Sınırsız" subscription
+
+**Mode and scope.** Copy review, proposal only. Branch `feat/rights-subscription`.
+- Proposal: `Hazır Şablonlar/_oneriler/2026-10-14-hak-ve-abonelik.md`.
+- Not edited: templates, `messages/tr.json`, `documents.ts`, prompts, migrations.
+- Edited: `docs/legal/statutes.md` (new rows), this log, `state.json`.
+- Base: the removed pack memo (f3b129d). The owner's 2026-10-14 decisions are carried over unchanged, not re-argued.
+
+**Gates.**
+- `check:templates` green (4 templates).
+- `check:i18n` green (1310 keys).
+
+**Statutes verified today.** mevzuat.gov.tr consolidated texts, read verbatim. The server hangs on plain `curl`; it answers with a browser User-Agent.
+- 6502 art. 52, 13–15, 73/A.
+- **Abonelik Sözleşmeleri Yönetmeliği** (MevzuatNo 20480). Its gazette date, 24.01.2015/29246, is from search results.
+- MSY 5–12, 15.
+- **Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği** (MevzuatNo 20435), incl. the RG 01.07.2026/33297 amendment, in force 01.08.2026.
+- Haksız Şartlar Yönetmeliği EK-1, from the original RG text.
+- The research notes are confirmed: subscriptions are 6502 art. **52**, and Yön. 2/2 limits non-utility subscriptions to arts. 5, 6, 7, 8, 13, 22–25.
+
+**Findings** (no live defect: nothing in the new model has shipped).
+- **`yüksek` R1.** 6502 52/5 and Yön. 24/1, 25/3: a consumer who terminates gets the paid remainder back within 15 days of the termination taking effect, with no deduction, and the termination must be carried out within 7 days.
+  - Today's in-app cancel only ends the subscription at the end of the period.
+  - That is lawful as the consumer's choice, but the user must also be able to end it now with a pro-rata refund.
+  - A sentence saying the current period is not refunded would contradict a mandatory provision.
+- **`yüksek` R2.** Wording must be indefinite-term. Under 52/3 and Yön. 13/2, a fixed one-month term that renews itself would make every renewal charge unclaimable.
+- **`yüksek` R3.** Two durable-medium duties: a copy of the subscription contract (52/2, Yön. 5/1) and notice of termination (Yön. 25/1). Proposed as two e-mails.
+  - The compulsory content needs an open address **and a telephone** (Yön. 6/1-(a), MSY 5/1-(c)).
+  - This extends the existing `legal.entity.address` launch blocker.
+- **`orta` R4.** "Sınırsız" must sit next to its qualifier (5 new contracts / 24 h and per-contract AI limits, the same for everyone).
+  - Txt.md's "öncelikli destek" and "sınırsız risk analizi" are dropped, as are free features listed as subscription features.
+  - "İstediğin zaman iptal" may not be a feature bullet: Reklam Yön. EK A-9 makes presenting a statutory right as a distinguishing feature deceptive per se.
+- **`orta` R5.** "İlk ay X ₺, sonra aylık Y ₺" is a two-part price, safe under m.13, only while it carries no discount wording, strike-through, percentage or end date. With any of those, m.14/1 and 14/3 require dates and a genuine previous price.
+  - Lemon Squeezy's checkout discount line is the residual risk.
+  - "En avantajlı": do not use.
+- **`orta` R6.** Interim e-mail-only immediate termination vs an in-app signup (Yön. 23/3).
+- **`orta` R7 (pre-existing).** Terms `law.p3` omits the mediation precondition (MSY 5/1-(k) as amended 2025; 6502 73/A).
+- **`düşük` R9.** With a flat unit price (`unit_price_kurus`), readings A and B of MSY 15/1-(h) give the same refund amount. The pack memo's `orta` risk is gone, and so is the "confirm the amount first" refund step; refunds follow MSY 12/3–4 timing. Reading-A caveat kept: Avukat teyidi gerekir.
+- **`düşük` R10.** Payment methods must be named before the order (MSY 6/2-(b)).
+- **Contract-screen purchase.** Acceptable with two separate, unticked boxes: (i) confirmation of the pre-contract information; (ii) immediate performance for this contract, ending cayma for the order on payment.
+
+**Copy proposed** for:
+- `pricing.*`, `billing.*`, `dashboard.contractScreen.pdf.*` (purchase and spend);
+- Terms `plans.p1–p7`, `refunds.p2`, `termination.p2–p3`, `law.p3`;
+- `/refunds` (new articles `contract-rights` and `subscription`; `digital-content` removed, so the numbered cross-reference disappears);
+- Privacy `dataCategories.i9`, `purposes.i3`, `retention.r4`/new `r9`/`r10`/`p3`, `processors.r5`/`r6`;
+- the four retention places, FAQ, About, `/llms.txt`, and the contents of two e-mails.
+
+**Owner decisions open:** 14 (proposal §6).
+
+**Watch list.** `abonelik-yon` and `reklam-yon` sources and the extra 6502/MSY articles are proposed (§7), not added: the snapshot must move in the same commit.
+
 ## 2026-10-14 — applied: report findings the owner approved (not an agent run)
 
 The owner's scope for Phase 4 was "report + live defects". Asked about the rest, the owner approved the copy/prompt-only findings and the existing-article edits that need no new field. Every text is the report's or the proposal file's, verbatim. Commits a245cfe (F1–F3) and 08a29a7 (the rest).

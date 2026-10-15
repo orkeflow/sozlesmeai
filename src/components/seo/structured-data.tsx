@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
 
 import { JsonLd } from "@/components/seo/json-ld";
-import { FAQ_ITEMS } from "@/components/landing/faq-section";
-import { PRICE_PDF_TRY } from "@/lib/billing/price";
+import { FAQ_ITEMS, faqAnswerKey } from "@/components/landing/faq-section";
+import { PRICE_PDF_TRY, PRICE_SUBSCRIPTION_MONTHLY_TRY } from "@/lib/billing/price";
 import { localeUrl, type IndexableRoute } from "@/lib/seo/alternates";
 import { siteOrigin } from "@/lib/site-url";
 import { SOCIAL_PROFILES } from "@/lib/social";
@@ -89,8 +89,9 @@ export async function SiteStructuredData({ locale }: { locale: string }) {
 export async function LandingStructuredData({ locale }: { locale: string }) {
   const tNav = await getTranslations({ locale, namespace: "nav" });
   const tHero = await getTranslations({ locale, namespace: "hero" });
-  const tPricing = await getTranslations({ locale, namespace: "pricing.tier" });
+  const tPricing = await getTranslations({ locale, namespace: "pricing" });
   const tFaq = await getTranslations({ locale, namespace: "faq" });
+  const monthly = PRICE_SUBSCRIPTION_MONTHLY_TRY;
 
   return (
     <JsonLd
@@ -106,23 +107,48 @@ export async function LandingStructuredData({ locale }: { locale: string }) {
           description: tHero("description"),
           inLanguage: locale,
           publisher: { "@id": ORGANIZATION_ID },
-          // Kartla aynı kaynak: PRICE_PDF_TRY (TRY, KDV dahil).
-          offers: {
-            "@type": "Offer",
-            name: tPricing("name"),
-            description: tPricing("tagline"),
-            url: `${localeUrl(locale, "")}#pricing`,
-            price: PRICE_PDF_TRY.toFixed(2),
-            priceCurrency: "TRY",
-            category: "OneTimePayment",
-            // Kartın "KDV dahil" satırı (`pricing.tier.tagline`).
-            priceSpecification: {
-              "@type": "UnitPriceSpecification",
+          // Kartlarla aynı kaynak: price.ts (TRY, KDV dahil). Hak kartı bir
+          // Offer (birim fiyat); Aylık Sınırsız yalnızca fiyatı belirlendiyse,
+          // aylık yinelenen bir UnitPriceSpecification ile. Adlar/açıklamalar
+          // kartların kendi metinleri.
+          offers: [
+            {
+              "@type": "Offer",
+              name: tPricing("rights.name"),
+              description: tPricing("rights.tagline"),
+              url: `${localeUrl(locale, "")}#pricing`,
               price: PRICE_PDF_TRY.toFixed(2),
               priceCurrency: "TRY",
-              valueAddedTaxIncluded: true,
+              category: "OneTimePayment",
+              priceSpecification: {
+                "@type": "UnitPriceSpecification",
+                price: PRICE_PDF_TRY.toFixed(2),
+                priceCurrency: "TRY",
+                valueAddedTaxIncluded: true,
+              },
             },
-          },
+            ...(monthly === null
+              ? []
+              : [
+                  {
+                    "@type": "Offer",
+                    name: tPricing("subscription.name"),
+                    description: tPricing("subscription.tagline"),
+                    url: `${localeUrl(locale, "")}#pricing`,
+                    price: monthly.toFixed(2),
+                    priceCurrency: "TRY",
+                    category: "Subscription",
+                    priceSpecification: {
+                      "@type": "UnitPriceSpecification",
+                      price: monthly.toFixed(2),
+                      priceCurrency: "TRY",
+                      valueAddedTaxIncluded: true,
+                      billingDuration: "P1M",
+                      unitCode: "MON",
+                    },
+                  },
+                ]),
+          ],
         },
         {
           "@context": "https://schema.org",
@@ -138,7 +164,7 @@ export async function LandingStructuredData({ locale }: { locale: string }) {
             // şemada düz metin olur, cümle aynı kalır.
             acceptedAnswer: {
               "@type": "Answer",
-              text: tFaq.markup(`items.${key}.answer`, { link: (chunks) => chunks }),
+              text: tFaq.markup(faqAnswerKey(key), { link: (chunks) => chunks }),
             },
           })),
         },

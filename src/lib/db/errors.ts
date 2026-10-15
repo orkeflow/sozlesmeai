@@ -55,6 +55,12 @@ const MESSAGE_ALLOWLIST = new Set([
   "append_only",
   "immutable_column",
   "daily_contract_limit", // 20260926110000: kullanıcı başına 24 saatte 5 sözleşme
+  "insufficient_rights", // 20261015120000: spend_contract_right — havuzda hak kalmadı
+  "consent_mismatch", // spend_contract_right / create_rights_intent / record_contract_payment: onay bu sözleşmenin/kullanıcının değil
+  "purchase_mismatch", // 20261015120000: record_rights_purchase / record_subscription_state — niyet satırı tutmadı
+  "already_paid", // 20261015120000: record_contract_payment — sözleşme zaten ödenmiş
+  "already_subscribed", // 20261015120000: create_subscription_intent — etkin abonelik var
+  "subscription_inactive", // 20261015120000: unlock_contract_with_subscription — etkin abonelik yok
 ]);
 
 function reference(): string {
@@ -105,6 +111,7 @@ function narrow(code: PublicErrorCode, message: string | undefined): PublicError
     return "invalid_input";
   }
   if (label === "append_only" || label === "immutable_column") return "forbidden";
+  if (label === "already_subscribed" || label === "already_paid") return "conflict";
   return code;
 }
 

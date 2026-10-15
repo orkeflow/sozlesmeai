@@ -10,6 +10,7 @@ import {
 import { Container } from "@/components/landing/container";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { subscriptionPriced } from "@/lib/billing/price";
 
 const APPROACH_ITEMS = [
   { key: "ask", Icon: MessagesSquare },
@@ -126,7 +127,9 @@ export function AboutView() {
                   {t(`approach.items.${key}.title`)}
                 </h3>
                 <p className="mt-2 text-helper leading-relaxed text-stone-600">
-                  {t(`approach.items.${key}.body`)}
+                  {key === "payAtPdf" && !subscriptionPriced()
+                    ? t("approach.items.payAtPdf.bodyRightsOnly")
+                    : t(`approach.items.${key}.body`)}
                 </p>
               </div>
             </li>

@@ -58,6 +58,47 @@ export const replaceContractFindingsResultSchema = z.array(
 /** `record_pdf_consent` — yeni onay satırının kimliği. */
 export const recordPdfConsentResultSchema = z.uuid();
 
+/** `create_rights_intent` / `create_subscription_intent` (20261015120000) — niyet satırının kimliği. */
+export const intentResultSchema = z.uuid();
+
+/** `spend_contract_right` (20261015120000) — tek satır: ödeme satırı + kalan hak. */
+export const spendContractRightResultSchema = z
+  .array(z.object({ payment_id: z.uuid(), remaining: z.number().int() }))
+  .length(1);
+
+/** `unlock_contract_with_subscription` (20261015120000) — ödeme satırının kimliği. */
+export const unlockWithSubscriptionResultSchema = z.uuid();
+
+/** `record_rights_purchase` (20261015120000, webhook) — tek satır. */
+export const recordRightsPurchaseResultSchema = z
+  .array(z.object({ newly_paid: z.boolean(), spent_contract_id: z.uuid().nullable() }))
+  .length(1);
+
+/** `record_subscription_state` (20261015120000, webhook) — tek satır. */
+export const recordSubscriptionStateResultSchema = z
+  .array(
+    z.object({
+      changed: z.boolean(),
+      previous_status: z.string(),
+      ended_early: z.boolean(),
+      subscriber_id: z.uuid(),
+    }),
+  )
+  .length(1);
+
+/** `workspace_billing_state` (20261015120000) — tek satır; üye olmayana 0/false. */
+export const workspaceBillingStateResultSchema = z
+  .array(
+    z.object({
+      balance: z.number().int(),
+      subscription_active: z.boolean(),
+      subscription_status: z.string().nullable(),
+      renews_at: z.string().nullable(),
+      ends_at: z.string().nullable(),
+    }),
+  )
+  .length(1);
+
 export const sharedContractResultSchema = z
   .array(
     z.object({

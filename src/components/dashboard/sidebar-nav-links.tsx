@@ -1,6 +1,6 @@
 "use client";
 
-import { Archive, FilePlus, FileText, LayoutDashboard, Settings } from "lucide-react";
+import { Archive, CreditCard, FilePlus, FileText, LayoutDashboard, Settings } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Link, usePathname } from "@/i18n/navigation";
@@ -28,6 +28,7 @@ export function SidebarNavLinks({ onNavigate }: { onNavigate?: () => void }) {
     { href: "/contracts/new" as const, label: t("newContract"), icon: FilePlus },
     { href: "/contracts" as const, label: t("contracts"), icon: FileText },
     { href: "/archive" as const, label: t("archive"), icon: Archive },
+    { href: "/billing" as const, label: t("billing"), icon: CreditCard },
     { href: "/settings" as const, label: t("settings"), icon: Settings },
   ];
 

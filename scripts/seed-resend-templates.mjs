@@ -87,6 +87,40 @@ function contentFor(kind, locale) {
         footer: [s.footer],
       };
     }
+    /* Abonelik (2026-10-14, /lawyer hak-ve-abonelik §4.8): başladı e-postası
+       abonelik sözleşmesinin kalıcı kopyasıdır — koşullar gövdede yazılı. */
+    case "subscriptionStarted": {
+      const s = m.subscriptionStarted;
+      return {
+        preheader: s.preheader,
+        heading: s.heading,
+        paragraphs: [s.p1, s.p2, s.p3, s.p4, s.p5, s.p6, s.p7],
+        details: [
+          { label: s.planLabel, value: s.planValue },
+          { label: s.startLabel, value: v("START_DATE") },
+          { label: s.priceLabel, value: v("PRICE_LINE") },
+          { label: s.renewsLabel, value: v("RENEWS_AT") },
+          { label: s.sellerLabel, value: v("SELLER") },
+          { label: s.addressLabel, value: v("SELLER_ADDRESS") },
+          { label: s.phoneLabel, value: v("SELLER_PHONE") },
+          { label: s.emailLabel, value: v("SELLER_EMAIL") },
+        ],
+        cta: { label: s.cta, url: v("CTA_URL"), fallbackHint: c.fallbackHint },
+        footer: [icu(s.termsLine, { terms: "TERMS_URL" }), icu(s.refundsLine, { refunds: "REFUNDS_URL" }), c.automated],
+      };
+    }
+    case "subscriptionCancelled":
+    case "subscriptionEndedNow": {
+      const s = m[kind];
+      return {
+        preheader: s.preheader,
+        heading: s.heading,
+        paragraphs: kind === "subscriptionEndedNow" ? [s.p1, s.p2, s.p3] : [s.p1, s.p2],
+        details: [{ label: s.endLabel, value: v("END_DATE") }],
+        cta: { label: s.cta, url: v("CTA_URL"), fallbackHint: c.fallbackHint },
+        footer: [c.automated],
+      };
+    }
     default:
       throw new Error(`bilinmeyen şablon türü: ${kind}`);
   }

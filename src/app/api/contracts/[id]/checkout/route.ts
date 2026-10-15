@@ -3,11 +3,12 @@ import { z } from "zod";
 
 import { routing } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
-import { uuidSchema, recordPdfConsentResultSchema } from "@/lib/db/schemas";
+import { intentResultSchema, uuidSchema, recordPdfConsentResultSchema } from "@/lib/db/schemas";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
+import { RIGHTS_MAX_PER_ORDER } from "@/lib/billing/price";
 import { PDF_CONSENT_POLICY_VERSION } from "@/lib/payments/consent";
-import { createPdfCheckout } from "@/lib/payments/lemonsqueezy/api";
+import { createRightsCheckout } from "@/lib/payments/lemonsqueezy/api";
 import { lemonSqueezyCheckoutConfigured } from "@/lib/payments/lemonsqueezy/config";
 
 export const dynamic = "force-dynamic";
@@ -15,18 +16,24 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 /**
- * Onay kutusunun SUNUCU tarafı kapısı: `consent: true` ve yayındaki politika
+ * Onay kutularının SUNUCU tarafı kapısı: `consent: true` ve yayındaki politika
  * sürümü gelmeden ödeme sayfası açılmaz. İstemcideki devre dışı düğme
- * yalnızca bir kolaylık; kural burada.
+ * yalnızca bir kolaylık; kural burada. Tek `consent` iki kutuyu birlikte
+ * temsil eder (satın alma öncesi bilgilendirme + bu sözleşmeye anında ifa);
+ * ekran ikisi işaretlenmeden düğmeyi açmaz.
  */
 const checkoutRequestSchema = z.object({
+  quantity: z.number().int().min(1).max(RIGHTS_MAX_PER_ORDER).default(1),
   consent: z.literal(true),
   policyVersion: z.literal(PDF_CONSENT_POLICY_VERSION),
   locale: z.string().optional(),
 });
 
 /**
- * POST /api/contracts/[id]/checkout — bir sözleşmenin ilk PDF'i için ödeme.
+ * POST /api/contracts/[id]/checkout — sözleşme ekranından hak satın alma
+ * (2026-10-14; önceden "bir sözleşmenin ilk PDF'i için ödeme"). Kullanıcı
+ * `quantity` adet hak alır; ödeme anında bunlardan BİRİ bu sözleşmeye
+ * harcanır (`record_rights_purchase`, aynı transaction), kalanı havuza girer.
  *
  * Kapılar PDF rotasıyla AYNI sırada (auth → sözleşme → `ready` → admin/editor),
  * artı iki tane:
@@ -35,11 +42,11 @@ const checkoutRequestSchema = z.object({
  *   - Lemon Squeezy yapılandırılmamışsa 503 — ekran "ödeme şu an
  *     kullanılamıyor" der.
  *
- * Sıra bilinçli: önce onay KAYDEDİLİR (`record_pdf_consent`), sonra checkout
- * oluşturulur ve onay kimliği checkout'un `custom` verisine yazılır. Webhook
- * ödeme gelince sipariş kimliğini o onaya bağlar — kayıt "kim, hangi
- * sözleşme, ne zaman, hangi metin, hangi ödeme" sorusunun tamamını cevaplar.
- * Ödeme yapılmazsa onay satırı siparişsiz kalır; zararsız.
+ * Sıra bilinçli: önce bu sözleşmeye anında ifa onayı KAYDEDİLİR
+ * (`record_pdf_consent`), sonra niyet satırı (`create_rights_intent` — satın
+ * alma öncesi bilgilendirme onayının kaydı, adet ve bu sözleşmeyle), sonra
+ * checkout. Webhook siparişi niyet satırına bağlar ve onayı tüketir. Ödeme
+ * yapılmazsa iki satır da siparişsiz kalır ve 30 gün sonra imha edilir.
  *
  * Yanıt barındırılan ödeme sayfasının adresidir; istemci oraya yönlenir ve
  * ödeme bitince `redirect_url` ile sözleşme ekranına `?payment=return` ile
@@ -127,6 +134,20 @@ export const POST = withApiErrors("contracts/checkout", async function POST(
   );
   if (!consentResult.ok) return dbResultToResponse(consentResult);
 
+  const intent = await dbRpc(
+    "contracts/checkout:create_rights_intent",
+    () =>
+      supabase.rpc("create_rights_intent", {
+        p_workspace_id: contract.workspace_id,
+        p_quantity: body.quantity,
+        p_policy_version: body.policyVersion,
+        p_contract_id: contractId,
+        p_pdf_consent_id: consentResult.data,
+      }),
+    intentResultSchema,
+  );
+  if (!intent.ok) return dbResultToResponse(intent);
+
   /* Dönüş adresi isteğin kendi kökeninden: yerelde localhost'a, Preview'da
      o deployment'a, canlıda sozlesmeai.com'a döner. Bu bir e-posta bağlantısı
      değil (orada `siteOrigin()` şart); kullanıcının kendi tarayıcısı izliyor. */
@@ -134,13 +155,9 @@ export const POST = withApiErrors("contracts/checkout", async function POST(
 
   let checkoutUrl: string;
   try {
-    checkoutUrl = await createPdfCheckout({
-      customData: {
-        contract_id: contractId,
-        consent_id: consentResult.data,
-        user_id: userId,
-        locale,
-      },
+    checkoutUrl = await createRightsCheckout({
+      quantity: body.quantity,
+      customData: { purchase_id: intent.data, user_id: userId, locale },
       email: userEmail,
       redirectUrl,
     });

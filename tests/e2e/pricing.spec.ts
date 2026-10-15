@@ -1,47 +1,147 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+
+import {
+  PRICE_PDF_TRY,
+  PRICE_SUBSCRIPTION_MONTHLY_TRY,
+  RIGHTS_MAX_PER_ORDER,
+  RIGHTS_QUICK_PICKS,
+  formatTry,
+} from "../../src/lib/billing/price";
 
 /**
- * testsprite-plans/10. Tek fiyat modeli (2026-09-20), sadeleştirilmiş kart
- * (2026-10-01): kartta türetilmiş "≈ TL" satırı yok. 2026-10-02: fiyat TRY,
- * KDV dahil (`PRICE_PDF_TRY`). Abonelik dili hiçbir yerde görünmemeli.
+ * Sözleşme hakkı + Aylık Sınırsız (2026-10-14, design.md §6.8). Önceki
+ * modeller: tek fiyat "belge başına" kartı (2026-09-20 → 2026-10-14).
+ *
+ * Rakamlar `src/lib/billing/price.ts`ten okunur — testte fiyatın ikinci bir
+ * kopyası olmasın. Beklenen metin `messages/tr.json`daki görünür metindir
+ * (`pricing.*`, `billing.picker.*`).
+ *
+ * Sahibin kararları (2026-10-14) ve /lawyer hak-ve-abonelik §4.1: fiyat KDV
+ * dahil, üstü çizili "eski fiyat" yok, "kredi"/"kontör" yok, "En avantajlı"
+ * yok, bölümde tek kırmızı eylem; abonelik kartı fiyatı belirlenene kadar yok.
  */
+
+/** `billing.picker.total`: "{count} hak · toplam {total} ₺, KDV dahil". */
+function totalLine(count: number): string {
+  return `${count} hak · toplam ${formatTry(count * PRICE_PDF_TRY)} ₺, KDV dahil`;
+}
+
+async function pricingSection(page: Page) {
+  await page.goto("/tr");
+  const pricing = page.locator("#pricing");
+  await pricing.scrollIntoViewIfNeeded();
+  await expect(pricing.getByRole("heading", { name: "Sözleşme hakkı" })).toBeVisible();
+  return pricing;
+}
+
 test.describe("Fiyatlandırma", () => {
-  test("tek fiyat, sadeleştirilmiş kart (plan 10)", async ({ page }) => {
-    await page.goto("/tr");
-    const pricing = page.locator("#pricing");
-    await pricing.scrollIntoViewIfNeeded();
+  test("sözleşme hakkı kartı: birim fiyat KDV dahil, varsayılan 1 adet", async ({ page }) => {
+    const pricing = await pricingSection(page);
 
-    await expect(pricing.getByText("Belge başına")).toBeVisible();
-
-    const text = await pricing.innerText();
-    expect(text).not.toContain("/ay");
-    expect(text.toLowerCase()).not.toContain("aylık abonelik");
-
-    // Kart içeriği (başlık dahil, bölümün üst başlığı hariç — o kasıtlı olarak
-    // "sözleşme" kelimesini taşımaya devam ediyor): fiyat TRY ve KDV dahil;
-    // dolar işareti, USD ve yaklaşık (≈) karşılık hiç geçmez.
-    const card = pricing.getByRole("heading", { name: "Belge başına" }).locator("..");
+    const card = pricing.getByRole("heading", { name: "Sözleşme hakkı" }).locator("..");
     const cardText = await card.innerText();
-    expect(cardText.toLowerCase()).not.toContain("sözleşme");
-    expect(cardText).toContain("299 ₺");
-    expect(cardText).toContain("KDV dahil");
+    expect(cardText).toContain(`${formatTry(PRICE_PDF_TRY)} ₺`);
+    expect(cardText).toContain("/ sözleşme, KDV dahil");
     expect(cardText).not.toContain("$");
     expect(cardText).not.toContain("USD");
     expect(cardText).not.toContain("≈");
+
+    await expect(pricing.getByText(totalLine(1))).toBeVisible();
+    await expect(pricing.getByRole("link", { name: "1 sözleşme hakkı al" })).toHaveAttribute(
+      "href",
+      "/tr/billing?qty=1",
+    );
   });
 
-  test("ödeme PDF'te, paket yok", async ({ page }) => {
-    await page.goto("/tr");
-    const pricing = page.locator("#pricing");
-    await pricing.scrollIntoViewIfNeeded();
-    const text = await pricing.innerText();
-    expect(text).toContain("PDF");
-    expect(text).not.toContain("Sözleşme paketleri");
-    expect(text).not.toContain("hediye");
-    expect(text.toLowerCase()).not.toContain("kredi");
+  test("hızlı seçim ve elle adet toplamı ve düğmeyi günceller", async ({ page }) => {
+    const pricing = await pricingSection(page);
+    const quick = pricing.getByRole("group", { name: "Hızlı adet seçimi" });
 
-    // Kartın altındaki not: ödeme zamanı + iade kuralı + politika bağlantısı.
+    for (const count of RIGHTS_QUICK_PICKS) {
+      const button = quick.getByRole("button", { name: String(count), exact: true });
+      await button.click();
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await expect(pricing.getByText(totalLine(count))).toBeVisible();
+      await expect(pricing.getByRole("link", { name: `${count} sözleşme hakkı al` })).toHaveAttribute(
+        "href",
+        `/tr/billing?qty=${count}`,
+      );
+    }
+
+    const input = pricing.getByLabel("Adet", { exact: true });
+    await input.fill("3");
+    await expect(pricing.getByText(totalLine(3))).toBeVisible();
+    await expect(pricing.getByRole("link", { name: "3 sözleşme hakkı al" })).toHaveAttribute(
+      "href",
+      "/tr/billing?qty=3",
+    );
+
+    // Geçersiz adet: uyarı çıkar, satın alma bağlantısı kalkar.
+    for (const bad of ["0", String(RIGHTS_MAX_PER_ORDER + 1)]) {
+      await input.fill(bad);
+      await expect(pricing.getByText(`1 ile ${RIGHTS_MAX_PER_ORDER} arasında bir adet gir.`)).toBeVisible();
+      await expect(pricing.getByRole("link", { name: /sözleşme hakkı al$/ })).toHaveCount(0);
+      await expect(pricing.getByRole("button", { name: /sözleşme hakkı al$/ })).toBeDisabled();
+    }
+  });
+
+  test("yasak ifadeler yok, tek kırmızı eylem", async ({ page }) => {
+    const pricing = await pricingSection(page);
+    const text = await pricing.innerText();
+    const lower = text.toLocaleLowerCase("tr-TR");
+    for (const banned of ["kredi", "kontör", "kdv hariç", "en avantajlı", "indirim", "hediye", "paket"]) {
+      expect(lower, `"${banned}" fiyat bölümünde geçmemeli`).not.toContain(banned);
+    }
+
+    // Üstü çizili fiyat yok: ne <s>/<del> öğesi ne line-through stili.
+    const struck = await pricing.evaluate((root) =>
+      [root, ...root.querySelectorAll("*")].filter(
+        (el) => el.matches("s, del, strike") || getComputedStyle(el).textDecorationLine.includes("line-through"),
+      ).length,
+    );
+    expect(struck).toBe(0);
+
+    // design.md §3: bölümde tek kırmızı eylem — hak kartının satın alma düğmesi.
+    // Kırmızılık sınıf adından değil, o düğmenin hesaplanmış arka planından okunur.
+    const cta = pricing.getByRole("link", { name: "1 sözleşme hakkı al" });
+    const red = await cta.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const sameColor = await pricing.evaluate(
+      (root, color) =>
+        [...root.querySelectorAll("a, button")].filter((el) => getComputedStyle(el).backgroundColor === color)
+          .length,
+      red,
+    );
+    expect(sameColor).toBe(1);
+
+    // Kartların altındaki not: sağlayıcı + iade kuralı + politika bağlantısı.
     await expect(pricing.getByText("Ödemeler Lemon Squeezy üzerinden alınır.", { exact: false })).toBeVisible();
     await expect(pricing.getByRole("link", { name: "İade Politikası" })).toHaveAttribute("href", "/tr/refunds");
+  });
+
+  test("Aylık Sınırsız kartı yalnızca fiyatı belirlendiğinde", async ({ page }) => {
+    const pricing = await pricingSection(page);
+    const heading = pricing.getByRole("heading", { name: "Aylık Sınırsız" });
+
+    if (PRICE_SUBSCRIPTION_MONTHLY_TRY === null) {
+      await expect(heading).toHaveCount(0);
+      const text = await pricing.innerText();
+      expect(text).not.toContain("/ ay");
+      // Satılmayan ürün anılmaz (sahibin kararı 2026-10-15): bölüm açıklaması,
+      // alttaki not, SSS cevabı (kapalı `details` dahil — textContent) ve
+      // /llms.txt `*RightsOnly` metnine düşer.
+      expect(text.toLocaleLowerCase("tr-TR")).not.toContain("abone");
+      const faq = (await page.locator("#faq").textContent()) ?? "";
+      expect(faq.toLocaleLowerCase("tr-TR")).not.toContain("abone");
+      const llms = await (await page.request.get("/llms.txt")).text();
+      expect(llms.toLocaleLowerCase("tr-TR")).not.toContain("abone");
+      return;
+    }
+
+    await expect(heading).toBeVisible();
+    const cardText = await heading.locator("..").innerText();
+    expect(cardText).toContain(`${formatTry(PRICE_SUBSCRIPTION_MONTHLY_TRY)} ₺`);
+    expect(cardText).toContain("/ ay, KDV dahil");
+    // "Sınırsız" adının yanında adil kullanım satırı (/lawyer R4).
+    expect(cardText).toContain("“Sınırsız”, PDF'i açılabilecek sözleşme sayısı içindir.");
   });
 });

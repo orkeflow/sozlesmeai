@@ -75,6 +75,9 @@ const ENTITY_CONTACT: LegalBlock = {
     { label: "legal.entity.legalNameLabel", value: "legal.entity.legalName" },
     { label: "legal.entity.tradeNameLabel", value: "legal.entity.tradeName" },
     { label: "legal.entity.addressLabel", value: "legal.entity.address" },
+    // Telefon (2026-10-14, /lawyer hak-ve-abonelik R3): abonelik sözleşmesinin
+    // zorunlu içeriği (Abonelik Yön. 6/1-a; MSY 5/1-c). Boşken satır elenir.
+    { label: "legal.entity.phoneLabel", value: "legal.entity.phone" },
     { label: "legal.entity.emailLabel", value: "legal.entity.email" },
     { label: "legal.entity.kepLabel", value: "legal.entity.kep" },
     { label: "legal.entity.websiteLabel", value: "legal.entity.website" },
@@ -164,15 +167,17 @@ export const TERMS_ARTICLES: readonly LegalArticle[] = [
   {
     // Çapa (`#plans`) BİLEREK korunuyor: madde kimlikleri dilden bağımsız
     // derin bağlantılardır, paylaşılmış bir /terms#plans linki kırılmamalı.
-    // İçerik paket/abonelikten kullanım başına ücrete göre yeniden yazıldı;
-    // metin bakiye sözcüğünü kullanmaz (2026-09-30). `p4` ve `p3`
-    // ("ilk PDF ücretsiz olabilir") kaldırıldı, kalan anahtarlar yeniden
-    // numaralanmadı.
+    // 2026-10-14 (/lawyer hak-ve-abonelik §4.6): sözleşme hakkı (p3) ve
+    // belirsiz süreli aylık abonelik (p4, p7) eklendi. Sıra p1, p2, p3, p4,
+    // p7, p5, p6 — anahtarlar bilerek yeniden numaralanmadı (çapa madde düzeyinde).
     id: "plans",
     title: "legal.terms.articles.plans.title",
     blocks: [
       { kind: "p", key: "legal.terms.articles.plans.p1" },
       { kind: "p", key: "legal.terms.articles.plans.p2" },
+      { kind: "p", key: "legal.terms.articles.plans.p3" },
+      { kind: "p", key: "legal.terms.articles.plans.p4" },
+      { kind: "p", key: "legal.terms.articles.plans.p7" },
       { kind: "p", key: "legal.terms.articles.plans.p5" },
       { kind: "p", key: "legal.terms.articles.plans.p6" },
     ],
@@ -398,6 +403,15 @@ export const PRIVACY_ARTICLES: readonly LegalArticle[] = [
             label: "legal.privacy.articles.retention.r4Label",
             value: "legal.privacy.articles.retention.r4Value",
           },
+          // 20261015120000: hak alımları ve abonelikler (süreler migration başlığıyla aynı).
+          {
+            label: "legal.privacy.articles.retention.r9Label",
+            value: "legal.privacy.articles.retention.r9Value",
+          },
+          {
+            label: "legal.privacy.articles.retention.r10Label",
+            value: "legal.privacy.articles.retention.r10Value",
+          },
           {
             label: "legal.privacy.articles.retention.r5Label",
             value: "legal.privacy.articles.retention.r5Value",
@@ -610,12 +624,12 @@ export const ACCEPTABLE_USE_ARTICLES: readonly LegalArticle[] = [
  * incelemesi Koşullar, Gizlilik ve İade'yi gezinmeden erişilen ayrı sayfalar
  * olarak istiyor. Terms'teki `refunds` maddesi buraya yönlendirir.
  *
- * Metin sahibin 2026-09-30 metni (`/lawyer` okumasından geçti). SIRA YÜKLÜ:
- * 3. madde "4. maddede sayılan hâller ve 7. madde" diye numarayla atıf
- * yapıyor ve numaralar bu dizinin sırasından üretiliyor — madde eklemek ya da
- * yer değiştirmek o cümleyi de değiştirmeyi gerektirir. Kimlik bloğu yok:
- * satıcı adı başlığın altındaki satırda (`intro`, `{ownerName}`), iletişim
- * adresi 5. maddede.
+ * 2026-10-14 (/lawyer hak-ve-abonelik §4.5): sözleşme hakkı ve abonelik
+ * maddeleri eklendi; tek-PDF satışını anlatan `digital-content` maddesi ve
+ * onunla birlikte NUMARAYLA yapılan tek atıf kalktı. Hiçbir madde başka bir
+ * maddeye numarayla atıf yapmaz — sıra serbestçe değişebilir. Kimlik bloğu
+ * yok: satıcı adı başlığın altındaki satırda (`intro`, `{ownerName}`),
+ * iletişim adresi talep maddesinde.
  */
 export const REFUNDS_ARTICLES: readonly LegalArticle[] = [
   {
@@ -629,9 +643,24 @@ export const REFUNDS_ARTICLES: readonly LegalArticle[] = [
     blocks: [{ kind: "p", key: "legal.refunds.articles.chargeable.p1" }],
   },
   {
-    id: "digital-content",
-    title: "legal.refunds.articles.digitalContent.title",
-    blocks: [{ kind: "p", key: "legal.refunds.articles.digitalContent.p1" }],
+    id: "contract-rights",
+    title: "legal.refunds.articles.contractRights.title",
+    blocks: [
+      { kind: "p", key: "legal.refunds.articles.contractRights.p1" },
+      { kind: "p", key: "legal.refunds.articles.contractRights.p2" },
+      { kind: "p", key: "legal.refunds.articles.contractRights.p3" },
+      { kind: "p", key: "legal.refunds.articles.contractRights.p4" },
+      { kind: "p", key: "legal.refunds.articles.contractRights.p5" },
+    ],
+  },
+  {
+    id: "subscription",
+    title: "legal.refunds.articles.subscription.title",
+    blocks: [
+      { kind: "p", key: "legal.refunds.articles.subscription.p1" },
+      { kind: "p", key: "legal.refunds.articles.subscription.p2" },
+      { kind: "p", key: "legal.refunds.articles.subscription.p3" },
+    ],
   },
   {
     id: "eligibility",
@@ -643,7 +672,6 @@ export const REFUNDS_ARTICLES: readonly LegalArticle[] = [
         items: [
           "legal.refunds.articles.eligibility.i1",
           "legal.refunds.articles.eligibility.i2",
-          "legal.refunds.articles.eligibility.i3",
         ],
       },
     ],
@@ -659,6 +687,7 @@ export const REFUNDS_ARTICLES: readonly LegalArticle[] = [
           "legal.refunds.articles.request.i2",
         ],
       },
+      { kind: "p", key: "legal.refunds.articles.request.p1" },
     ],
   },
   {
