@@ -2,6 +2,17 @@
 
 En yeni en üstte.
 
+## 2026-10-16 — Hak/abonelik yayını ve iade sayfasının meta açıklaması
+
+Hak/abonelik sürümü `main`'e gönderilip yayınlandı (`3e32384`); canlı E2E
+70/70 geçti. İlk `check:seo`, `/tr/refunds` meta açıklamasını fazla uzun
+buldu. Yalnızca `legal.refunds.metaDescription` kısaltıldı (127 karakter,
+`0575b4f`); iade koşulları ve onay metinleri bu düzeltmede değiştirilmedi.
+
+Son Production: `dpl_9dtYXvtxJPhFGzn66sgxxeCabx53`, `https://sozlesmeai.com`.
+Vercel build/types, `check:i18n`, canlı `check:seo` (7 sayfa; sitemap'teki
+12 adresin tamamı 200) ve son canlı smoke 14/14 geçti.
+
 ## 2026-10-12 — 2026-10-11'in üç kaydı canlıya çıktı, canlıda yeşil
 
 `feat/footer-instagram` `main`'e birleştirildi (`3987870`) ve `vercel deploy --prod`

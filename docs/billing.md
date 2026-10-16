@@ -5,7 +5,7 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
 
 ## Billing model — contract rights + Aylık Sınırsız (2026-10-14, migration `20261015120000` applied 2026-10-16)
 
-**Current design on branch `feat/rights-subscription`; production deployment pending verification.** The owner's brief is `Txt.md` (2026-10-14); the plan is `~/.claude/plans/verdi-im-promptu-bu-uygulamaya-transient-creek.md`. It is an adaptation of the document-pack work that was removed the same day (tag `backup/document-packs`, f3b129d).
+**Current design, merged to `main` and live on 2026-10-16** (branch `feat/rights-subscription`). The owner's brief is `Txt.md` (2026-10-14); the plan is `~/.claude/plans/verdi-im-promptu-bu-uygulamaya-transient-creek.md`. It is an adaptation of the document-pack work that was removed the same day (tag `backup/document-packs`, f3b129d).
 
 **Owner's decisions (2026-10-14):**
 - **Spend point.** A right is spent at a contract's **first PDF**, not when the contract is created. Drafting, editing and AI stay free, and later PDFs of an unlocked contract stay free.
@@ -83,7 +83,17 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
 5. Give the subscription prices.
 6. ✅ 2026-10-15: the three `subscription-*` aliases are in Resend. Still open: fill `legal.entity.address` and `legal.entity.phone`.
 7. ✅ `PDF_CONSENT_POLICY_VERSION`, `legal.refunds.lastUpdated` and `legal.effectiveDate` moved to the deploy day, 2026-10-16. They move again with the next change to the consent or refund text.
-8. Deploy and verify Production. Payment stays closed until the live Lemon Squeezy setup and test run are complete; subscription sales also require prices and seller details.
+8. ✅ 2026-10-16: deployed. Payment stays closed until the live Lemon Squeezy setup and test run are complete; subscription sales also require prices and seller details.
+
+### Release verification — 2026-10-16
+
+- `3e32384` closed the security-review and consent changes and was pushed with the feature branch and `main`. `0575b4f` shortened only the refund page's meta description after the first live SEO check found it too long.
+- Production: `dpl_9dtYXvtxJPhFGzn66sgxxeCabx53`, app commit `0575b4f`, aliased to `https://sozlesmeai.com` (Vercel build and TypeScript passed).
+- Live migration record present; both new tables have RLS and the one-paid index exists. All 12 migration function bodies match the local file. Static, role and append-only assertions passed again; the behavioural transactions rolled back.
+- Local: build/types, i18n (1427 keys), templates (4), PDF rendering and E2E (70/70) passed. Lint: no errors, one existing warning in `scratch/playwright.slow.config.ts`. Six additional signed/unsigned webhook checks passed locally without invoking payment RPCs or sending mail.
+- Production: full E2E 70/70 after the billing release; after the metadata-only follow-up, smoke 14/14 and `check:seo` passed (7 pages checked, all 12 sitemap addresses returned 200).
+- `check:payments` remains blocked: the local key receives 404 for the configured store. Vercel Production has no `LEMONSQUEEZY_*` variables, so payment activation was not performed. Subscription prices remain null; seller details and the next payment-mode test remain in `docs/open-items.md`.
+- `sorun.md` and `hata.md` were removed as requested. Local Claude settings remain local; scratch files, the local database-password file and agent configuration directories are excluded from Vercel uploads.
 
 ## Payments — Lemon Squeezy (since 2026-10-09)
 

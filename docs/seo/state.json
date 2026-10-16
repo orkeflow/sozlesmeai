@@ -1,7 +1,7 @@
 {
-  "lastRun": "2026-09-28",
+  "lastRun": "2026-10-16",
   "target": "https://sozlesmeai.com",
-  "lastAuditResult": "yesil (CANLI, https://sozlesmeai.com). 1. parti rehberler (commit 66c2287, 2026-09-27) VE meta-aciklama kisaltmasi (commit b1a0f1b) DAGITILMIS durumda -- canli check:seo bu kosuda 22 sayfa uzerinde yesil olcduldu (onceki state.json kaydi 'HENUZ DEPLOY EDILMEDI' diyordu, bu BAYATTI, bu kosuda duzeltildi). 2. parti (5 yeni rehber + 1 ticari sayfa = +12 adres) bu kosuda KODDA HAZIR, yerelde (build+start, NEXT_PUBLIC_SITE_URL yerel porta esitlenerek) check:seo 34 sayfa uzerinde yesil ve e2e 36/36 (cold) -- ama HENUZ DEPLOY EDILMEDI, canli site hala 1. parti icerigi sunuyor.",
+  "lastAuditResult": "2026-10-16: CANLI yesil, https://sozlesmeai.com; check:seo 7 sayfa ve sitemap 12/12 HTTP 200. Hak/abonelik yayini sonrasi E2E 70/70; meta aciklama kisaltmasi (0575b4f) sonrasi smoke 14/14. Production dpl_9dtYXvtxJPhFGzn66sgxxeCabx53. Bu kosu teknik yayin dogrulamasi; eski arastirma/backlog kayitlari yeniden denetlenmedi.",
   "openItems": [
     "2. parti (5 yeni rehber + 1 ticari sayfa) kodda hazir ama CANLIYA DAGITILMADI -- ana oturumda gate'ler (tsc/lint/check:i18n/check:templates/build/test:e2e) tekrar dogrulanip vercel deploy --prod + production check:seo + E2E_BASE_URL=https://sozlesmeai.com npm run test:e2e ile onaylanmali.",
     "contract-lawyer (/lawyer) ajaninin 2. parti rehber + ticari sayfa metinlerini (tr+en) denetlemesi bekleniyor. Kullanilan atiflar: yalnizca zaten verified satirlar (TBK m.12, HMK m.200, FSEK m.52) kullanildi; tasinmaz satis vaadi (TBK m.237 civari), deneme suresi (Is K. m.15) ve cezai sart (TBK m.179 vd.) icin BILEREK sayi verilmedi -- lawyer bu maddeleri statutes.md'ye ekleyip verified yapabilirse sayfalar sonradan atif kazanabilir, ama bu ajanin isi degildi.",
