@@ -85,6 +85,14 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
 7. ✅ `PDF_CONSENT_POLICY_VERSION`, `legal.refunds.lastUpdated` and `legal.effectiveDate` moved to the deploy day, 2026-10-16. They move again with the next change to the consent or refund text.
 8. ✅ 2026-10-16: deployed. Payment stays closed until the live Lemon Squeezy setup and test run are complete; subscription sales also require prices and seller details.
 
+### Lemon Squeezy setup follow-up — 2026-10-16
+
+- The earlier `/stores/1434298` 404 was an ID mix-up, not a proven key/mode mismatch: `1434298` is the product ID. The existing API key lists live store `488234` (`sozlesmeai`, TRY), published product `1434298` (29900 kuruş), and rights variant `2239893`. `.env` now uses `LEMONSQUEEZY_STORE_ID=488234`; credentials are unchanged and remain untracked.
+- Existing live webhook `141909` at `https://sozlesmeai.com/api/lemonsqueezy/webhook` now listens to `order_created`, `order_refunded`, `subscription_created`, `subscription_updated`, `subscription_cancelled`, `subscription_resumed`, `subscription_expired`, `subscription_paused`, `subscription_unpaused`, and `subscription_payment_refunded`. The update changed only its event list; a subsequent GET verified it. The endpoint and signing secret were not changed.
+- `npm run check:payments` now exits 0 for the rights-only setup. This probe does not prove tax-inclusive settings, quantity selection, equality of local/panel signing secrets, or successful payment delivery.
+- No subscription product or discount exists in the accessible live store. Monthly and first-month prices were requested from the owner; they remain null in code.
+- Panel access was unavailable: browser inventory was empty, and both Chrome and the in-app browser returned "Browser is not available". Quantity/tax settings, product name/description alignment, and subscription product/discount creation remain pending panel access and prices. No Production payment variables were added and no payment/refund was submitted.
+
 ### Release verification — 2026-10-16
 
 - `3e32384` closed the security-review and consent changes and was pushed with the feature branch and `main`. `0575b4f` shortened only the refund page's meta description after the first live SEO check found it too long.
