@@ -736,7 +736,7 @@
     },
     "refunds": {
       "title": "İade Politikası",
-      "metaDescription": "SözleşmeAI'da sözleşme hakkı ve abonelik ödemelerinin hangi hâllerde iade edildiği, sözleşme haklarında orantılı iade, aboneliğin sona erdirilmesi ve iade talebinin e-posta ile nasıl iletileceği.",
+      "metaDescription": "SözleşmeAI'da sözleşme hakkı ve abonelik ödemeleri için iade koşulları, aboneliğin sona erdirilmesi ve e-posta ile iade talebi.",
       "intro": "Bu İade Politikası, {ownerName} tarafından işletilen {tradeName} (sozlesmeai.com) üzerinden yapılan satın alımlar için geçerlidir.",
       "lastUpdated": "Son güncelleme: 16 Ekim 2026",
       "articles": {
