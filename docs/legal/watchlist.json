@@ -58,8 +58,8 @@
       "number": "6502",
       "mevzuat": { "tur": 1, "no": "6502", "tertip": 5 },
       "expectTitle": "TÜKETİCİNİN KORUNMASI HAKKINDA KANUN",
-      "articles": ["16", "48"],
-      "usedBy": "/terms plans, /refunds"
+      "articles": ["3", "16", "48", "52", "73/A"],
+      "usedBy": "/terms plans + law.p3, /refunds (contract rights, subscription), subscription e-mails, billing cancel dialog; art. 3 = who is the satıcı/sağlayıcı (R13, Lemon Squeezy as MoR)"
     },
     {
       "id": "ktk",
@@ -128,8 +128,38 @@
       "number": null,
       "mevzuat": { "tur": 7, "no": "20237", "tertip": 5 },
       "expectTitle": "MESAFELİ SÖZLEŞMELER YÖNETMELİĞİ",
-      "articles": ["5", "15", "20"],
-      "usedBy": "/refunds, PDF consent checkbox, payment-record retention"
+      "articles": ["4", "5", "6", "7", "8", "9", "10", "12", "12/A", "15", "20"],
+      "usedBy": "/refunds, rights purchase/spend consent boxes (contract screen + /billing), subscription pre-purchase block, payment-record retention; arts. 4 and 12/A = intermediary definition and duties (R13)"
+    },
+    {
+      "id": "abonelik-yon",
+      "short": "Abonelik Yön.",
+      "name": "Abonelik Sözleşmeleri Yönetmeliği",
+      "number": null,
+      "mevzuat": { "tur": 7, "no": "20480", "tertip": 5 },
+      "expectTitle": "ABONELİK SÖZLEŞMELERİ YÖNETMELİĞİ",
+      "articles": ["2", "4", "5", "6", "13", "22", "23", "24", "25"],
+      "usedBy": "/terms plans, /refunds subscription, subscription e-mails, billing cancel dialog"
+    },
+    {
+      "id": "reklam-yon",
+      "short": "Reklam Yön.",
+      "name": "Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği",
+      "number": null,
+      "mevzuat": { "tur": 7, "no": "20435", "tertip": 5 },
+      "expectTitle": "TİCARİ REKLAM VE HAKSIZ TİCARİ UYGULAMALAR YÖNETMELİĞİ",
+      "articles": ["7", "13", "14", "29"],
+      "usedBy": "landing pricing, JSON-LD offers"
+    },
+    {
+      "id": "mohuk",
+      "short": "MÖHUK",
+      "name": "Milletlerarası Özel Hukuk ve Usul Hukuku Hakkında Kanun",
+      "number": "5718",
+      "mevzuat": { "tur": 1, "no": "5718", "tertip": 5 },
+      "expectTitle": "MİLLETLERARASI ÖZEL HUKUK VE USUL HUKUKU",
+      "articles": ["26"],
+      "usedBy": "R13 rationale: Turkish mandatory consumer rules apply despite Lemon Squeezy Buyer Terms' choice of English law (nothing printed)"
     },
     {
       "id": "silme-yon",

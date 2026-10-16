@@ -3,9 +3,9 @@
 Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to the rules. The rule lives there; the reasoning, history and measurements live here. Headings keep their original names so code comments citing `CLAUDE.md "<section>"` still find them.
 
 
-## Billing model — contract rights + Aylık Sınırsız (2026-10-14, migration `20261015120000` not yet applied)
+## Billing model — contract rights + Aylık Sınırsız (2026-10-14, migration `20261015120000` applied 2026-10-16)
 
-**Current design on branch `feat/rights-subscription`.** The owner's brief is `Txt.md` (2026-10-14); the plan is `~/.claude/plans/verdi-im-promptu-bu-uygulamaya-transient-creek.md`. It is an adaptation of the document-pack work that was removed the same day (tag `backup/document-packs`, f3b129d).
+**Current design on branch `feat/rights-subscription`; production deployment pending verification.** The owner's brief is `Txt.md` (2026-10-14); the plan is `~/.claude/plans/verdi-im-promptu-bu-uygulamaya-transient-creek.md`. It is an adaptation of the document-pack work that was removed the same day (tag `backup/document-packs`, f3b129d).
 
 **Owner's decisions (2026-10-14):**
 - **Spend point.** A right is spent at a contract's **first PDF**, not when the contract is created. Drafting, editing and AI stay free, and later PDFs of an unlocked contract stay free.
@@ -14,7 +14,7 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
 - **Subscription prices.** The monthly and first-month prices come later from the owner. `PRICE_SUBSCRIPTION_MONTHLY_TRY` / `_FIRST_MONTH_TRY` stay `null`, and the subscription is neither shown nor sold until they are set **and** `LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID` exists (`lemonSqueezySubscriptionConfigured()`).
 - **Rules carried over from the pack decisions:**
   - rights never expire;
-  - refund within 14 days of purchase: proportional refund = paid − used × unit price (a full refund when nothing was used);
+  - refund within 14 days of purchase: refund = paid − used × unit price (a full refund when nothing was used). Since 2026-10-15 (`/lawyer` R9, Option 1) the copy calls this **cayma kept for the unused rights**: a spent right ends cayma only for that right. Under reading A (one order = one contract) this is contractual, under reading B it is the law; either way the text is correct. It replaces the 2026-10-14 label "orantılı iade, not cayma". No code or migration change: `record_rights_refund(partial)` already closes the unused rights and keeps the spent ones;
   - a recorded checkbox directly above the buy button;
   - rights end on user-requested account closure, and the user is told the unused count first;
   - no "refund if the Service ends" clause.
@@ -51,29 +51,39 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
   - A refunded subscription payment leaves the contracts it unlocked open, and the copy says nothing about it (owner, 2026-10-15).
 - **Refunds.**
   - **Full** refund of a rights order: the purchase and every PDF right opened from it close.
-  - **Partial** refund (the normal proportional refund): the unused rights close and the spent ones stay.
+  - **Partial** refund (cayma for the unused rights): the unused rights close and the spent ones stay.
   - The operator issues the partial refund in Lemon Squeezy within 14 days of the request, using the unused count at the time of the refund. The pack memo's "confirm the amount first" step was dropped (owner, 2026-10-15; `/refunds` `request.p1`).
   - A refund that arrives before its order: a full refund leaves a `refunded` tombstone; a partial refund → 500, so Lemon Squeezy retries.
+- **No discount on rights (security review 2026-10-15).** The first-month code is handed to every subscription checkout. If it applied store-wide, a buyer could type it into a rights checkout and get N rights for less than N × 299 ₺. The webhook only checks the variant, `paid` and the intent's quantity. Three layers close this:
+  1. **The authority.** The webhook reads `discount_total` from the signed order body. A rights or old single order with `discount_total > 0` opens nothing: 200 + `logAppError` ("indirimli sipariş"), and the operator refunds. Subscription orders are split off before this check, so the first-month price is unaffected. Total/subtotal are deliberately not compared: the USD round trip drifts by a few kuruş.
+  2. **Store setup.** The discount is "Limit to specific products" with only the subscription variant. `check:payments` reads `is_limited_to_products` and `/discounts/:id/variants`.
+  3. **Field hidden.** Rights checkouts send `checkout_options.discount: false`.
+
+  `check:payments` also requires the subscription product to have one published variant. With a second variant, a plan switch in the customer portal would produce events the webhook ignores (other variant), and the local status would freeze.
 - **Old orders.** Single-contract checkouts opened before the switch carry `custom = { contract_id, consent_id, … }`. The webhook still routes them to `record_contract_payment` / `record_contract_refund`. `record_contract_payment` now raises `already_paid` (200 + log) when the contract was unlocked another way in the meantime.
 - **Unique index.** `contract_payments_one_paid_idx` allows one `paid` row per contract. **Before applying the migration, check live that no contract has two paid rows** (the query is in the migration header).
 - **Account closure.** `close:account` refuses while a subscription is not cancelled, or while a rights/subscription intent from the last 24 h is unpaid. It prints the unused-rights count, because the user is told before closure.
 
+**Owner's decisions (2026-10-15, closing the security review's open questions):**
+- **The first-month price can be taken again** by cancelling and re-subscribing, or with a new account. Accepted for now: a per-account limit is weak while a new account gets around it. Revisit if abuse shows once the subscription is on sale.
+- **The webhook does not reject `test_mode` events.** Production is protected by the variant ids (test variants differ). Keeping it this way leaves the 2026-10-10 kind of test run on Production possible.
+
 **To verify in the test-mode run.** Whether `order-items.price` is the unit price or the line total for quantity > 1: the refund formula needs the **unit** price. If it turns out to be the line total, divide by quantity in `fetchOrderItem`.
 
 **Go-live checklist (each step on the owner's yes):**
-1. Check that no contract has two paid rows.
-2. Apply `20261015120000` with `execute_sql` + a `schema_migrations` row, then run `security_assertions.sql`.
+1. ✅ 2026-10-16: no contract had two paid rows.
+2. ✅ 2026-10-16: `20261015120000` applied with `execute_sql` + a `schema_migrations` row, `security_assertions.sql` green.
 3. Run a Lemon Squeezy test mode end to end:
    1. buy 5 rights from a contract screen, and check the PDF opens on return;
    2. spend one on a second contract;
    3. do a partial and a full refund;
    4. subscribe with the first-month code;
    5. cancel in-app, and check `cancelled` → `expired` → 402.
-4. Live: a subscription product, a discount code, and webhook events (`npm run check:payments`).
+4. Live: a subscription product with one published variant, a discount code limited to that variant, and webhook events (`npm run check:payments`).
 5. Give the subscription prices.
-6. Run `npm run seed:email-templates` for the three `subscription-*` aliases. Fill `legal.entity.address` and `legal.entity.phone`.
-7. Move `PDF_CONSENT_POLICY_VERSION`, `legal.refunds.lastUpdated` and `legal.effectiveDate` to the deploy day. All three read 2026-10-15 now.
-8. Deploy.
+6. ✅ 2026-10-15: the three `subscription-*` aliases are in Resend. Still open: fill `legal.entity.address` and `legal.entity.phone`.
+7. ✅ `PDF_CONSENT_POLICY_VERSION`, `legal.refunds.lastUpdated` and `legal.effectiveDate` moved to the deploy day, 2026-10-16. They move again with the next change to the consent or refund text.
+8. Deploy and verify Production. Payment stays closed until the live Lemon Squeezy setup and test run are complete; subscription sales also require prices and seller details.
 
 ## Payments — Lemon Squeezy (since 2026-10-09)
 

@@ -12,8 +12,13 @@
  *      birimle verir: 299 TRY = 29900)? Adetle satılır (checkout'ta
  *      `variant_quantities`); adet ayarı API'den okunamıyor — test siparişinde bak.
  *   4. (İsteğe bağlı) Abonelik varyantı tanımlıysa: abonelik mi, aylık mı,
- *      fiyatı PRICE_SUBSCRIPTION_MONTHLY_TRY ile aynı mı? İlk ay indirim kodu
- *      tanımlıysa: mağazada var mı, `duration: once` mı, etkin mi?
+ *      fiyatı PRICE_SUBSCRIPTION_MONTHLY_TRY ile aynı mı, ürününde TEK
+ *      yayımlanmış varyant mı (portalda plan değiştirilemesin — webhook başka
+ *      varyantın abonelik olaylarını yok sayar, yerel durum donardı)? İlk ay
+ *      indirim kodu tanımlıysa: mağazada var mı, `duration: once` mı, etkin mi,
+ *      YALNIZCA abonelik varyantına sınırlı mı (yoksa hak ödeme sayfasında da
+ *      girilebilir; webhook indirimli hak siparişine hak açmaz ama para alınmış
+ *      olur — güvenlik incelemesi 2026-10-15)?
  *   5. `/api/lemonsqueezy/webhook`a giden webhook gereken olayların hepsini
  *      dinliyor mu (abonelik tanımlıysa `subscription_*` olayları da)?
  *
@@ -105,6 +110,15 @@ if (subscriptionVariantId) {
   if (subProduct && String(subProduct.attributes.store_id) !== storeId) {
     problems.push(`abonelik varyantının ürünü başka bir mağazada (store_id=${subProduct.attributes.store_id})`);
   }
+  if (subProduct) {
+    const siblings = await get(`/variants?filter[product_id]=${subProduct.id}`);
+    const published = siblings.data.filter((item) => item.attributes.status === "published");
+    if (published.length > 1) {
+      problems.push(
+        `abonelik ürününde ${published.length} yayımlanmış varyant var; tek olmalı (portalda plan değişikliği yerel durumu dondurur)`,
+      );
+    }
+  }
   if (expectedMonthly === null) problems.push("abonelik varyantı tanımlı ama PRICE_SUBSCRIPTION_MONTHLY_TRY null");
   else if (s.price !== expectedMonthly * 100) {
     problems.push(`abonelik fiyatı ${s.price} (en küçük birim), ${expectedMonthly * 100} olmalı (= ${expectedMonthly} TRY)`);
@@ -118,6 +132,15 @@ if (subscriptionVariantId) {
       console.log(`İndirim : ${a.name}  ${a.amount}${a.amount_type === "percent" ? "%" : ""}  süre=${a.duration}  durum=${a.status}`);
       if (a.duration !== "once") problems.push(`indirim kodunun süresi "${a.duration}", "once" olmalı (yalnızca ilk ödeme)`);
       if (a.status !== "published") problems.push(`indirim kodu durumu "${a.status}", published olmalı`);
+      if (a.is_limited_to_products !== true) {
+        problems.push("indirim kodu tüm ürünlere açık; yalnızca abonelik varyantına sınırlanmalı (Limit to specific products)");
+      } else {
+        const limited = await get(`/discounts/${d.id}/variants`);
+        const ids = limited.data.map((item) => String(item.id));
+        if (ids.length !== 1 || ids[0] !== subscriptionVariantId) {
+          problems.push(`indirim kodunun varyantları [${ids.join(", ")}], yalnızca abonelik varyantı (${subscriptionVariantId}) olmalı`);
+        }
+      }
     }
   }
 }

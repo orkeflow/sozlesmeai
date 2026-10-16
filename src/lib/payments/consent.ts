@@ -20,7 +20,10 @@
  * DAĞITIM GÜNÜNE taşınır, `legal.refunds.lastUpdated` ve `legal.effectiveDate`
  * ile birlikte.
  *
+ * 2026-10-16: aynı beş metin, cayma hak başına (/lawyer R9 Seçenek 1:
+ * kullanılmamış haklarda 14 gün cayma korunur) — deploy günü.
+ *
  * Saf sabit, `server-only` yok: istemci checkout isteğinde gönderir, sunucu
  * aynı değerle karşılaştırır (başka bir sürümü kabul etmez).
  */
-export const PDF_CONSENT_POLICY_VERSION = "2026-10-15";
+export const PDF_CONSENT_POLICY_VERSION = "2026-10-16";

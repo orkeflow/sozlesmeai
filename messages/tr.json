@@ -548,7 +548,7 @@
     "backHome": "Ana sayfaya dön",
     "tocTitle": "İçindekiler",
     "effectiveDateLabel": "Yürürlük tarihi",
-    "effectiveDate": "15 Ekim 2026",
+    "effectiveDate": "16 Ekim 2026",
     "entity": {
       "ownerNameLabel": "Ad soyad",
       "ownerName": "Seccat Buğra Aygün",
@@ -636,7 +636,7 @@
         "refunds": {
           "title": "İade politikası",
           "p1": "İade ve cayma taleplerine ilişkin koşullar, bu Koşullar'ın ayrılmaz parçası olan İade Politikası'nda yer alır.",
-          "p2": "Sözleşme haklarında, satın alma tarihinden itibaren on dört gün içinde İade Politikası'nda gösterilen yöntemle kullanılmamış haklar için orantılı iade yapılır; kullanılmış haklar için ve bu süreden sonra iade yapılmaz. Aylık abonelikte cayma hakkı abonelik başladığında sona erer; aboneliğin hemen sona erdirilmesi hâlinde ödenmiş dönem ücretinin kalan günlere düşen kısmı iade edilir. Teknik hata ve mükerrer ödeme hâlleri ile ayrıntılar İade Politikası'ndadır."
+          "p2": "Sözleşme haklarında, satın alma tarihinden itibaren on dört gün içinde İade Politikası'nda gösterilen yöntemle kullanılmamış haklar için cayma hakkı kullanılabilir; kullanılmış haklar için ve bu süreden sonra iade yapılmaz. Aylık abonelikte cayma hakkı abonelik başladığında sona erer; aboneliğin hemen sona erdirilmesi hâlinde ödenmiş dönem ücretinin kalan günlere düşen kısmı iade edilir. Teknik hata ve mükerrer ödeme hâlleri ile ayrıntılar İade Politikası'ndadır."
         },
         "ip": {
           "title": "Fikri mülkiyet",
@@ -738,11 +738,11 @@
       "title": "İade Politikası",
       "metaDescription": "SözleşmeAI'da sözleşme hakkı ve abonelik ödemelerinin hangi hâllerde iade edildiği, sözleşme haklarında orantılı iade, aboneliğin sona erdirilmesi ve iade talebinin e-posta ile nasıl iletileceği.",
       "intro": "Bu İade Politikası, {ownerName} tarafından işletilen {tradeName} (sozlesmeai.com) üzerinden yapılan satın alımlar için geçerlidir.",
-      "lastUpdated": "Son güncelleme: 15 Ekim 2026",
+      "lastUpdated": "Son güncelleme: 16 Ekim 2026",
       "articles": {
         "payment": {
           "title": "Ödeme",
-          "p1": "Ödemeler, Merchant of Record ve ödeme işleyen taraf olarak Lemon Squeezy aracılığıyla alınır. Lemon Squeezy sözleşme hakkı ve abonelik ödemelerini tahsil eder; iadeler de Lemon Squeezy üzerinden yapılır. Ödemeye ilişkin işlemlere Lemon Squeezy Buyer Terms hükümleri de uygulanır."
+          "p1": "Ödemeler, Merchant of Record ve ödeme işleyen taraf olarak Lemon Squeezy aracılığıyla alınır. Lemon Squeezy sözleşme hakkı ve abonelik ödemelerini tahsil eder; iadeler de Lemon Squeezy üzerinden yapılır. Cayma, aboneliğin sona erdirilmesi ve iade talepleri bu Politika'da gösterilen yollarla iletilir ve bu Politika'ya göre sonuçlandırılır. Lemon Squeezy'nin alıcı koşullarında (Buyer Terms) bu Politika'dakinden veya tüketici mevzuatından tüketici aleyhine farklı bir hüküm bulunması, bu Politika'daki ve tüketici mevzuatındaki hakları ortadan kaldırmaz."
         },
         "chargeable": {
           "title": "Ücretlendirilen işlem",
@@ -758,7 +758,7 @@
           "title": "İade nasıl talep edilir?",
           "i1": "Ödeme makbuzu e-postasındaki destek bağlantısı",
           "i2": "destek@sozlesmeai.com adresine ödeme tarihi ile ilgili sözleşme hakkı satın alımı veya abonelik belirtilerek e-posta",
-          "p1": "Cayma hâlinde ve orantılı iadede iade, talebin ulaştığı tarihten itibaren on dört gün içinde yapılır; orantılı iade tutarı, iadenin yapıldığı andaki kullanılmamış hak sayısına göre hesaplanır ve talebe verilen yanıtta bildirilir. Aboneliğin hemen sona erdirilmesinde iade, sona erme tarihinden itibaren on beş gün içinde yapılır. İadeler Lemon Squeezy üzerinden, ödemenin yapıldığı ödeme aracına tek seferde yapılır."
+          "p1": "Cayma hâlinde iade, talebin ulaştığı tarihten itibaren on dört gün içinde yapılır; iade tutarı, iadenin yapıldığı andaki kullanılmamış hak sayısına göre hesaplanır ve talebe verilen yanıtta bildirilir. Aboneliğin hemen sona erdirilmesinde iade, sona erme tarihinden itibaren on beş gün içinde yapılır. İadeler Lemon Squeezy üzerinden, ödemenin yapıldığı ödeme aracına tek seferde yapılır."
         },
         "abuse": {
           "title": "Kötüye kullanım",
@@ -770,9 +770,9 @@
         },
         "contractRights": {
           "title": "Sözleşme hakları",
-          "p1": "Sözleşme hakkı satın alımında cayma süresi, satın alma tarihinden itibaren on dört gündür. Bu süre içinde satın almadaki haklardan hiçbiri kullanılmamışsa cayma hakkı kullanılabilir; ödenen tutarın tamamı iade edilir ve satın almanın hakları kapanır.",
-          "p2": "Satın almadaki bir hak, PDF belgesinin hemen açılmasına onay verilerek bir sözleşme için kullanıldığında o satın alma için cayma hakkı sona erer. Satın alma bir sözleşmenin ekranından yapılmışsa, haklardan biri ödeme alındığında o sözleşme için kullanıldığından cayma hakkı ödemeyle sona erer.",
-          "p3": "Cayma hakkı sona erdikten sonra da, satın alma tarihinden itibaren on dört gün içinde talep edilmesi kaydıyla kullanılmamış haklar için orantılı iade yapılır. Orantılı iade tutarı, satın alma için ödenen tutardan, kullanılan her hak için satın alma sırasında bir hak için ödenen fiyatın düşülmesiyle bulunur; bu tutar sıfırın altına inmez. İade yapıldığında satın almanın kullanılmamış hakları kapanır; kullanılmış haklarla açılmış sözleşmeler açık kalır.",
+          "p1": "Sözleşme hakkı satın alımında cayma süresi, satın alma tarihinden itibaren on dört gündür. Bu süre içinde satın almadaki kullanılmamış haklar için cayma hakkı kullanılabilir; bu durumda ödenen tutarın kullanılmamış haklara düşen kısmı iade edilir ve satın almanın kullanılmamış hakları kapanır. Satın almadaki haklardan hiçbiri kullanılmamışsa ödenen tutarın tamamı iade edilir.",
+          "p2": "Bir hak, PDF belgesinin hemen açılmasına onay verilerek bir sözleşme için kullanıldığında o hak için cayma hakkı sona erer; satın almadaki kullanılmamış haklar için cayma hakkı satın alma tarihinden itibaren on dört gün boyunca devam eder. Satın alma bir sözleşmenin ekranından yapılmışsa, haklardan biri ödeme alındığında o sözleşme için kullanıldığından bu hak için cayma hakkı ödemeyle sona erer.",
+          "p3": "Kullanılmamış haklara düşen tutar, satın alma için ödenen tutardan, kullanılan her hak için satın alma sırasında bir hak için ödenen fiyatın düşülmesiyle bulunur; bu tutar sıfırın altına inmez. İade yapıldığında satın almanın kullanılmamış hakları kapanır; kullanılmış haklarla açılmış sözleşmeler açık kalır.",
           "p4": "Satın alma için ödenen tutarın tamamı iade edilirse, o satın almadaki haklarla açılmış sözleşmelerin PDF hakları da kapanır.",
           "p5": "Satın alma tarihinden itibaren on dört gün geçtikten sonra sözleşme hakları için iade yapılmaz; kullanılmamış haklar süre sınırı olmaksızın kullanılabilir. Hak kullanıldıktan sonra PDF belgesi teknik bir hata nedeniyle oluşturulamazsa hak o sözleşmede kalır ve PDF belgesi ek ücret alınmadan yeniden oluşturulabilir. Hak kullanılırken önce en eski satın almanın hakları kullanılır."
         },
@@ -1680,20 +1680,20 @@
         "opensInNewTab": "(yeni sekmede açılır)",
         "spendTitle": "Haklarından 1'i kullanılacak",
         "spendBalance": "Kalan sözleşme hakkın: {count}. Bu sözleşmenin sonraki PDF'leri ücretsizdir.",
-        "spendConsentLabel": "Bu sözleşmenin PDF'inin hemen açılması için haklarımdan birinin kullanılmasını istiyorum. Hak kullanıldığında, o hakkın alındığı satın alma için cayma hakkımın sona erdiğini ve kullanılmamış haklarım için iadenin yalnızca İade Politikası'ndaki orantılı iade kuralına göre yapıldığını biliyorum. <link>İade Politikası</link>",
+        "spendConsentLabel": "Bu sözleşmenin PDF'inin hemen açılması için haklarımdan birinin kullanılmasını istiyorum. Hak kullanıldığında bu hak için cayma hakkımın sona erdiğini biliyorum. <link>İade Politikası</link>",
         "spendAction": "Hakkı kullan ve PDF'i oluştur",
         "purchaseTitle": "Bu sözleşmenin PDF'i için sözleşme hakkı al",
         "purchaseLead": "İstediğin adette hak alırsın. Biri ödeme alınır alınmaz bu sözleşme için kullanılır; kalanlar sonraki sözleşmelerin için hesabında durur.",
         "purchaseInfo": {
           "i1": "Her hak, bir sözleşmenin ilk PDF'ini açar. Aynı sözleşmenin sonraki PDF'leri ile taslak, düzenleme ve yapay zekâ işlemleri ücretsizdir.",
           "i2": "Ödeyeceğin toplam tutar, seçtiğin adede göre yukarıda KDV dahil gösterilir. Haklar süresizdir ve çalışma alanına aittir; önce en eski satın almanın hakları kullanılır.",
-          "i3": "Bu satın almada haklardan biri ödeme alınır alınmaz bu sözleşme için kullanılır; bu nedenle bu satın alma için cayma hakkın ödemeyle sona erer.",
-          "i4": "Satın alma gününden itibaren 14 gün içinde kullanılmamış hakların için orantılı iade isteyebilirsin: ödediğin tutardan, kullanılan her hak için satın alırken bir hak için ödediğin fiyat düşülür. İade yapılınca bu satın almanın kullanılmamış hakları kapanır. Yalnızca 1 hak alırsan o hak bu sözleşme için kullanıldığından iade yapılmaz. 14 günden sonra iade yapılmaz; teknik hata ve mükerrer ödeme bunun dışındadır.",
+          "i3": "Bu satın almada haklardan biri ödeme alınır alınmaz bu sözleşme için kullanılır; bu nedenle o hak için cayma hakkın ödemeyle sona erer.",
+          "i4": "Kullanılmamış hakların için satın alma gününden itibaren 14 gün içinde cayma hakkını kullanabilirsin: ödediğin tutardan, kullanılan her hak için satın alırken bir hak için ödediğin fiyat düşülür, kalan tutar iade edilir ve bu satın almanın kullanılmamış hakları kapanır. Yalnızca 1 hak alırsan o hak bu sözleşme için kullanıldığından iade yapılmaz. 14 günden sonra iade yapılmaz; teknik hata ve mükerrer ödeme bunun dışındadır.",
           "i5": "Hesabının kapatılmasını istersen kalan hak sayın önce sana bildirilir; hesabın kapatılınca kullanılmamış hakların sona erer.",
           "i6": "Ödeme, Lemon Squeezy'nin ödeme sayfasında, orada gösterilen ödeme yöntemleriyle alınır; makbuzu Lemon Squeezy gönderir."
         },
         "purchaseConsentLabel": "Satın almadan önceki bilgileri okudum. <link>İade Politikası</link>",
-        "immediateConsentLabel": "Ödeme alınır alınmaz haklarımdan birinin bu sözleşme için kullanılmasını ve PDF'inin hemen açılmasını istiyorum. Bu nedenle bu satın alma için cayma hakkımın ödemeyle sona ereceğini biliyorum.",
+        "immediateConsentLabel": "Ödeme alınır alınmaz haklarımdan birinin bu sözleşme için kullanılmasını ve PDF'inin hemen açılmasını istiyorum. Bu nedenle bu hak için cayma hakkımın ödemeyle sona ereceğini biliyorum.",
         "purchaseAction": "{count} sözleşme hakkı satın al",
         "subscriptionHint": "Her ay düzenli olarak sözleşme hazırlıyorsan <link>Aylık Sınırsız aboneliğe</link> de bakabilirsin."
       }
@@ -2021,12 +2021,12 @@
       "info": {
         "i1": "Aynı sözleşmenin sonraki PDF'leri ile taslak, düzenleme ve yapay zekâ işlemleri ücretsizdir.",
         "i2": "Haklar süresizdir ve çalışma alanına aittir; önce en eski satın almanın hakları kullanılır.",
-        "i3": "Satın aldığın günden itibaren 14 gün içinde, bu satın almadan hiç hak kullanmadıysan cayma hakkını kullanabilir ve ödediğin tutarın tamamını geri alabilirsin.",
-        "i4": "Bu satın almadan ilk hakkı bir sözleşme için kullandığında cayma hakkın sona erer. Satın alma gününden itibaren 14 gün içinde kullanılmamış hakların için yine orantılı iade isteyebilirsin: ödediğin tutardan, kullanılan her hak için satın alırken bir hak için ödediğin fiyat düşülür. İade yapılınca bu satın almanın kullanılmamış hakları kapanır. 14 günden sonra iade yapılmaz; teknik hata ve mükerrer ödeme bunun dışındadır.",
+        "i3": "Satın aldığın günden itibaren 14 gün içinde, bu satın almadaki kullanılmamış hakların için cayma hakkını kullanabilirsin. Hiç hak kullanmadıysan ödediğin tutarın tamamını geri alırsın.",
+        "i4": "Bir hakkı bir sözleşme için kullandığında o hak için cayma hakkın sona erer. Cayma hâlinde ödediğin tutardan, kullanılan her hak için satın alırken bir hak için ödediğin fiyat düşülür, kalan tutar iade edilir ve bu satın almanın kullanılmamış hakları kapanır. 14 günden sonra iade yapılmaz; teknik hata ve mükerrer ödeme bunun dışındadır.",
         "i5": "Hesabının kapatılmasını istersen kalan hak sayın önce sana bildirilir; hesabın kapatılınca kullanılmamış hakların sona erer.",
         "i6": "Ödeme, Lemon Squeezy'nin ödeme sayfasında, orada gösterilen ödeme yöntemleriyle alınır; makbuzu Lemon Squeezy gönderir."
       },
-      "consentLabel": "Satın almadan önceki bilgileri okudum. Bu satın almadan ilk hakkı kullandığımda cayma hakkımın sona ereceğini ve sonrasında iadenin orantılı yapılacağını biliyorum. <link>İade Politikası</link>",
+      "consentLabel": "Satın almadan önceki bilgileri okudum. Bir hakkı kullandığımda o hak için cayma hakkımın sona ereceğini biliyorum. <link>İade Politikası</link>",
       "action": "{count} sözleşme hakkı satın al",
       "redirectNote": "Ödeme, Lemon Squeezy'nin güvenli ödeme sayfasında alınır; ardından bu sayfaya dönersin."
     },

@@ -81,6 +81,13 @@ const orderSchema = z.object({
   attributes: z.object({
     status: z.string(),
     refunded: z.boolean().optional(),
+    /**
+     * Siparişe uygulanan indirim (en küçük birim). İmzalı gövdeden okunur.
+     * Hak ve eski tek sözleşme siparişlerinde 0 olmalı: tek indirim kodu
+     * aboneliğin ilk ay fiyatıdır, hak siparişi indirimliyse hak açılmaz
+     * (güvenlik incelemesi 2026-10-15; bkz. webhook rotası).
+     */
+    discount_total: z.number().int().nonnegative(),
     first_order_item: z.object({ variant_id: idSchema }),
   }),
 });

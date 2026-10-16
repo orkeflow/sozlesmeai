@@ -115,7 +115,9 @@ function contentFor(kind, locale) {
       return {
         preheader: s.preheader,
         heading: s.heading,
-        paragraphs: kind === "subscriptionEndedNow" ? [s.p1, s.p2, s.p3] : [s.p1, s.p2],
+        // subscriptionCancelled p3: "hemen sona ersin + kalan gün iadesi" seçeneği —
+        // LS portalından yapılan iptal dönem sonunda biter (/lawyer 2026-10-15 R13-b).
+        paragraphs: [s.p1, s.p2, s.p3],
         details: [{ label: s.endLabel, value: v("END_DATE") }],
         cta: { label: s.cta, url: v("CTA_URL"), fallbackHint: c.fallbackHint },
         footer: [c.automated],

@@ -61,8 +61,8 @@
 --
 -- 5) private.purge_expired_records dört kural kazanır (yukarıdaki süreler).
 --
--- Bu dosya yazıldı, UYGULANMADI. Uygulama: docs/supabase-ops.md (execute_sql +
--- elle schema_migrations satırı), ardından supabase/checks/security_assertions.sql.
+-- Canlıya 2026-10-16'da uygulandı: docs/supabase-ops.md (execute_sql + elle
+-- schema_migrations satırı), ardından supabase/checks/security_assertions.sql.
 -- Webhook, PDF rotası ve spend-right rotası aynı dağıtımda bu migration'a bağlı.
 
 begin;

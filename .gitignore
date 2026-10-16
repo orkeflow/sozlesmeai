@@ -60,3 +60,6 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /.playwright-mcp/
+
+# Local Claude Code permissions and enabled MCP servers
+/.claude/settings.local.json

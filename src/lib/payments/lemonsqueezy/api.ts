@@ -52,6 +52,8 @@ async function failure(response: Response, what: string): Promise<Error> {
 async function createCheckout(input: {
   variantId: string;
   checkoutData: Record<string, unknown>;
+  /** `checkout_options`e eklenir (`embed: false` her zaman). */
+  checkoutOptions?: Record<string, unknown>;
   customData: Record<string, string>;
   email: string | null;
   redirectUrl: string;
@@ -72,7 +74,7 @@ async function createCheckout(input: {
             enabled_variants: [Number(input.variantId)],
             redirect_url: input.redirectUrl,
           },
-          checkout_options: { embed: false },
+          checkout_options: { embed: false, ...input.checkoutOptions },
           expires_at: new Date(Date.now() + CHECKOUT_TTL_MS).toISOString(),
         },
         relationships: {
@@ -94,6 +96,10 @@ async function createCheckout(input: {
  * Sözleşme hakkı ödeme sayfası (2026-10-14). Adet sitede seçilir ve hem niyet
  * satırına hem `variant_quantities`e yazılır; webhook siparişteki adedin
  * niyetle aynı olmasını şart koşar (`record_rights_purchase`).
+ *
+ * İndirim kodu alanı GİZLİ (`discount: false`): haklar indirimsiz satılır,
+ * mağazadaki tek kod aboneliğin ilk ay fiyatıdır. Bu yalnızca alanı gizler —
+ * yetkili kontrol webhook'ta (`discount_total > 0` → hak açılmaz).
  */
 export async function createRightsCheckout(input: {
   quantity: number;
@@ -105,6 +111,7 @@ export async function createRightsCheckout(input: {
   return createCheckout({
     variantId,
     checkoutData: { variant_quantities: [{ variant_id: Number(variantId), quantity: input.quantity }] },
+    checkoutOptions: { discount: false },
     customData: input.customData,
     email: input.email,
     redirectUrl: input.redirectUrl,

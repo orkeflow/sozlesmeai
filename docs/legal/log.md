@@ -2,6 +2,102 @@
 
 Newest first.
 
+## 2026-10-16 — Applied R9, Option 1 (owner's decision 2026-10-15)
+
+**Scope.** Option 1 of `Hazır Şablonlar/_oneriler/2026-10-15-mor-ve-cayma.md` §4.3, verbatim, on branch `feat/rights-subscription`: cayma is kept for the unused rights of a purchase, and a spent right ends cayma only for itself.
+- 12 values in `messages/tr.json`: `legal.refunds.articles.contractRights.p1`–`p3`, `request.p1`; `dashboard.contractScreen.pdf.purchaseInfo.i3`, `i4`, `immediateConsentLabel`, `spendConsentLabel`; `billing.rights.info.i3`, `i4`, `consentLabel`; Terms `refunds.p2` (first sentence only). No ICU argument or tag was dropped.
+- Unchanged on purpose: `pricing.paymentNote*`, `legal.refunds.metaDescription` and Terms `termination.p3` still say "orantılı iade", a true description under both readings (§4.3).
+- `PDF_CONSENT_POLICY_VERSION`, `legal.effectiveDate` and `legal.refunds.lastUpdated` moved together to the deploy day, 2026-10-16 (§4.5).
+- `docs/billing.md` decision line rewritten ("cayma kept for unused rights"). No code or migration change: `record_rights_refund(partial)` already does this.
+- Still open: the A/B reading itself (avukat teyidi), R13-c (test-mode run), R13-d and R13-f (avukat teyidi).
+
+## 2026-10-15 — Applied R13-a and R13-b (owner's request)
+
+**Scope.** Applied two findings of `Hazır Şablonlar/_oneriler/2026-10-15-mor-ve-cayma.md` on branch `feat/rights-subscription`. The owner asked for "14. maddenin diğer maddeleri" in `sorun.md`.
+- **R13-a (§4.1).** `legal.refunds.articles.payment.p1` now reads the recommended text. The sentence importing the Lemon Squeezy Buyer Terms is gone. Requests follow the Policy, and less favourable Buyer Terms clauses do not remove statutory rights. `main` still carries the old sentence, which is inert while Production takes no payment; it is fixed when this branch ships. `PDF_CONSENT_POLICY_VERSION` and `legal.refunds.lastUpdated` already read 2026-10-15 and move to the deploy day together.
+- **R13-b (§4.2).** The "hemen sona ersin + kalan günlerin iadesi" sentence is `p3` of `subscription-cancelled-tr`:
+  - seed source: `scripts/resend-template-seed.json`;
+  - before updating, the dashboard template was checked byte-identical to the seed output (not hand-edited);
+  - it was then updated (`PATCH /templates/{alias}`) and published.
+- **Not applied:** R13-c (test-mode check), R13-d / R13-f (avukat teyidi), R9 copy (owner decision pending).
+
+**Gates.** `check:i18n` (1427), `tsc`, `tests/e2e/smoke.spec.ts` 14/14. `/tr/refunds` renders the new text.
+
+## 2026-10-15 — R13 (Lemon Squeezy as MoR), R9 (cayma in multi-right orders), watch-list additions
+
+**Mode and scope.** Owner-requested `/lawyer` run closing the three items left open by `2026-10-14-hak-ve-abonelik.md`. Proposal only. Branch `feat/rights-subscription`; the owner's uncommitted working-tree changes were not touched.
+- Proposal: `Hazır Şablonlar/_oneriler/2026-10-15-mor-ve-cayma.md`.
+- Edited: `docs/legal/watchlist.json`, `statute-snapshots.json`, `statutes.md`, this log, `state.json`.
+- Not edited: templates, `messages/tr.json`, `src/**`, prompts, e-mail templates, migrations, the factual claims on /terms, /privacy, /about and /llms.txt.
+
+**Gates.**
+- `check:templates` green (4 templates).
+- `check:i18n` green (1427 keys).
+
+**Statutes verified today.** mevzuat.gov.tr consolidated texts, read verbatim (browser User-Agent).
+- 6502: arts. 3, 4/2, 5/1–2, 15/1–4, 48, 52, 73/A.
+  - 48/6-(d) footnote: AYM 12/2/2026 annulled "…ile 11 inci…", in force 2/3/2027 (goods only).
+- MSY: arts. 2, 4–20, including 12/A and 9/3.
+- Abonelik Yön.: arts. 2, 4–7, 13, 22–25.
+- Ticari Reklam Yön.: arts. 7 (incl. 7/7), 13, 14, 29.
+- **MÖHUK art. 26** (new source).
+- Every row re-read since 2026-10-14 is unchanged.
+
+**Lemon Squeezy documents.** Read by WebFetch, model-summarised:
+- Buyer Terms;
+- seller Terms §5 and §10.2;
+- the MoR, refunds and API-refund docs.
+
+**Findings.**
+- **R13 (closed for the copy; lawyer for recourse).** The operator is the "sağlayıcı" under every reading: 6502 3/1-(ı), MSY 4/1-(f) and Abonelik Yön. 4/1-(ğ), limb 1, because it renders the service.
+  - LS is very probably a co-sağlayıcı under limb 2: a reseller acting on the operator's account.
+  - On its own documents LS is not an MSY 4/1-(i) intermediary, because it contracts in its own name, not "satıcı veya sağlayıcı adına".
+  - MÖHUK 26/1, and LS's own clause, keep Turkish mandatory rules in force.
+  - So the operator carries the pre-contract information and cayma duties and Abonelik Yön. 5–8 and 22–25 itself.
+  - The current flow is consistent with that: the operator's subscription e-mails, requests to the operator, refunds executed through LS (partial refunds exist).
+  - Residual risk `düşük`. Avukat teyidi gerekir only for LS's joint liability and recourse.
+- **R13-a — `yüksek`, LIVE TEXT BUT INERT.** `/refunds` `payment.p1` ("Ödemeye ilişkin işlemlere Lemon Squeezy Buyer Terms hükümleri de uygulanır") imports these Buyer Terms clauses:
+  - "There are no refunds on unused subscription periods";
+  - the 48-hour notice;
+  - "effect at the next payment date";
+  - refunds at LS's "sole discretion";
+  - a remedy "as determined by Lemon Squeezy";
+  - prices changing "at any time".
+
+  They contradict 6502 52/4–5, 15/1 and 4/2 and Abonelik Yön. 23/3, 24/1 and 25/3.
+  - The same sentence is on the live `main` `/refunds` page. Production cannot take a payment (no live keys), so no consumer can have relied on it in a purchase.
+  - Fix proposed in §4.1; it must ship before live keys.
+- **R13-b `düşük`.** A cancellation made through LS's portal or LS support ends at the period end without the "hemen" choice (Yön. 24/1). Proposed: one sentence in the `subscription-cancelled` template. The in-app "hemen" button already exists after a cancellation.
+- **R13-c / d / e (`düşük`, carried or noted).**
+  - c: the hosted-checkout gap between our block and LS's pay button.
+  - d: 6502 4/2 against Terms `plans.p5` (avukat teyidi, no change).
+  - e: operator address, phone and VKN are still empty.
+- **R9 — `düşük–orta`.** Reading A is the better reading of the text: (h) is framed per contract, and one order is one contract.
+  - Reading B has a purposive argument: unused rights are restorable, cf. MSY 9/3-(a).
+  - Today's copy is correct only under A. Seven strings say cayma ends for the **whole purchase**: `contractRights.p2`, `p3`, `purchaseInfo.i3`, `immediateConsentLabel`, `spendConsentLabel`, `billing.rights.info.i4` and `billing.rights.consentLabel`.
+  - Under B, MSY 10/1 would extend the period for the unused rights by up to a year.
+  - Copy-only fix, mechanics unchanged:
+    - Option 1 (recommended): cayma kept for the unused rights. Contractual under A (15/1 "Taraflarca aksi kararlaştırılmadıkça"), statutory under B.
+    - Option 2: keep the "orantılı iade" label and replace only the whole-purchase assertions.
+  - Either option bumps `PDF_CONSENT_POLICY_VERSION`.
+
+**Watch list.**
+- Added:
+  - `abonelik-yon` (2, 4, 5, 6, 13, 22–25);
+  - `reklam-yon` (7, 13, 14, 29);
+  - `mohuk` (26; `expectTitle` is the first line of the wrapped title);
+  - `tkhk` + 3, 52, 73/A;
+  - `msy` + 4, 6–10, 12, 12/A.
+- Arts. 3, 4, 12/A, Abonelik 4 and MÖHUK 26 go beyond the 2026-10-14 §7 list. R13 rests on them.
+- Order kept:
+  1. `npm run check:statutes -- --only abonelik-yon,reklam-yon,tkhk,msy,mohuk --skip-gazette` → **exit 1**, only the 25 NO_SNAPSHOT entries. Existing 6502 16/48 and MSY 5/15/20 were unchanged; no CHANGED, PARSE_FAIL or UNREACHABLE.
+  2. A dry run with `--update-snapshots --snapshots <scratch copy>`: all 30 texts byte-identical to those compared with the `statutes.md` rows.
+  3. The same command with `--update-snapshots` → **exit 0**. Among existing entries only the `tkhk`/`msy` `fetchedAt` moved.
+  4. The same command without the flag → **exit 0**, 30 unchanged.
+  5. Full `npm run check:statutes -- --skip-gazette` → **exit 0**, 91 unchanged.
+
+**Owner decisions open:** 5 (proposal §6).
+
 ## 2026-10-14 (late) — audit: contract rights (free quantity) + "Aylık Sınırsız" subscription
 
 **Mode and scope.** Copy review, proposal only. Branch `feat/rights-subscription`.

@@ -171,6 +171,20 @@ export async function POST(request: Request) {
     console.warn("[lemonsqueezy/webhook] sipariş ödenmiş değil", { order_id: order.id, status: order.attributes.status });
     return Response.json({ ok: true, ignored: "not_paid" });
   }
+  if (order.attributes.discount_total > 0) {
+    /* Hak ve eski tek sözleşme siparişleri İNDİRİMSİZ satılır. Mağazadaki tek
+       kod aboneliğin ilk ay fiyatıdır (abonelik siparişleri yukarıda ayrıldı).
+       O kod hak siparişine girilirse adet × birim fiyat ödenmeden hak açılırdı
+       (güvenlik incelemesi 2026-10-15). KALICI — 200 + hata günlüğü; para
+       alındı ama hak açılmadı, operatör iade eder ('purchase_mismatch' kalıbı).
+       Toplam/ara toplam karşılaştırılmaz: USD yuvarlaması birkaç kuruş sapar
+       (docs/billing.md); saldırı yolu indirim kodu ve bu alan onu kesin yakalar. */
+    logAppError("lemonsqueezy/webhook: indirimli sipariş, hak açılmadı", {
+      order_id: order.id,
+      discount_total: order.attributes.discount_total,
+    });
+    return Response.json({ ok: true, ignored: "discounted_order" });
+  }
 
   if (rights.success) {
     return handleRightsPurchase(supabase, order, rights.data);

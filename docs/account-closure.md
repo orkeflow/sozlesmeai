@@ -58,8 +58,8 @@ Rows that name the user only by uuid (and an order number on payment rows) stay 
 | --- | --- |
 | `contract_payments` | while the contract exists; once it is gone, 3 years from the last payment event |
 | `pdf_payment_consents` | never became a payment: 30 days; otherwise goes with its payment row |
-| `contract_right_purchases` | unpaid intent: 30 days. Paid: once no payment row spent from it remains and it has no unused right (or was refunded, or the account is closed), 3 years from its last event. `20261015120000`, not applied yet |
-| `workspace_subscriptions` | unpaid intent: 30 days. Ended: once no payment row it unlocked remains, 3 years from its last event. `20261015120000`, not applied yet |
+| `contract_right_purchases` | unpaid intent: 30 days. Paid: once no payment row spent from it remains and it has no unused right (or was refunded, or the account is closed), 3 years from its last event. `20261015120000` (applied 2026-10-16) |
+| `workspace_subscriptions` | unpaid intent: 30 days. Ended: once no payment row it unlocked remains, 3 years from its last event. `20261015120000` (applied 2026-10-16) |
 | `contract_operation_runs` | first monthly run after the contract is gone |
 | `workspace_activity` | 12 months |
 | `llm_usage` | 90 days |
