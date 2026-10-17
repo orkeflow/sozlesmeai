@@ -82,6 +82,15 @@ export function lemonSqueezyEnvProblems(
     problems.push("LEMONSQUEEZY_FIRST_MONTH_DISCOUNT_CODE tanımlı ama LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID tanımlı değil");
   }
 
+  // Vercel Production build'i: bayrak açıkken ödeme env'i hiç yoksa landing,
+  // SSS, /llms.txt ve JSON-LD satılamayan aboneliği anar (sahibin kararı
+  // 2026-10-15) — build düşer. Yerel ve Preview build'ler anahtarsız açılır.
+  if (launch.launchReady && baseNone && read("VERCEL_ENV") === "production") {
+    problems.push(
+      "SUBSCRIPTION_LAUNCH_READY açık ama Production'da Lemon Squeezy değişkenleri ve LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID tanımlı değil",
+    );
+  }
+
   if (launch.launchReady && !baseNone) {
     if (!subscriptionVariant) {
       problems.push("SUBSCRIPTION_LAUNCH_READY açık ama LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID tanımlı değil");

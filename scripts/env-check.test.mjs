@@ -20,6 +20,20 @@ test("launch ready without any payment env is allowed (dev without keys)", () =>
   assert.deepEqual(lemonSqueezyEnvProblems({}, READY), []);
 });
 
+test("launch ready on a Vercel production build without any payment env is refused", () => {
+  const problems = lemonSqueezyEnvProblems({ VERCEL_ENV: "production" }, READY);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID/);
+});
+
+test("launch ready on a Vercel preview build without payment env is allowed", () => {
+  assert.deepEqual(lemonSqueezyEnvProblems({ VERCEL_ENV: "preview" }, READY), []);
+});
+
+test("not launch ready: a production build without payment env stays valid (today's state)", () => {
+  assert.deepEqual(lemonSqueezyEnvProblems({ VERCEL_ENV: "production" }), []);
+});
+
 test("launch ready with base env but no subscription variant is refused", () => {
   const problems = lemonSqueezyEnvProblems(BASE, READY);
   assert.equal(problems.length, 1);
