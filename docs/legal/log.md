@@ -2,6 +2,24 @@
 
 Newest first.
 
+## 2026-10-17 — Seller address/phone for the subscription launch (narrow question)
+
+**Scope.** Main session's question on `feat/subscription-launch`: the owner filled `legal.entity.address` = "Muratbey Mahallesi 3530 Sokak Yesil Vadi Evleri" and `legal.entity.phone` = "0544 108 96 76" ("olduğu gibi kullan"; no il/ilçe/kapı no.), to stay published while the subscription is on sale. Is that enough for KVKK 10, Abonelik Yön. 6/1-(a), MSY 5/1-(c) and the `subscription-started` e-mail, and must `legal.effectiveDate` move? Nothing outside `docs/legal/` edited; values not touched.
+
+**Gates.** `check:templates` green (4), `check:i18n` green (1427). `check:statutes --only abonelik-yon|msy|kvkk --skip-gazette`: all clean.
+
+**Verified today.** KVKK 10; Aydınlatma Tebliği 4/1, 5/1 (RG original); Abonelik Yön. 6/1-(a), 7; MSY 5/1-(b),(c),(ğ); 5490 art. 3/1-(a),(c); e-ticaret Yönetmeliği (RG 29.12.2022/32058) 4, 5/1, 35 (RG original); 6563 art. 3/1-(a). Rows in `statutes.md`.
+
+**Findings.**
+- **KVKK 10 needs no address.** Neither 10/1 nor Tebliğ 4/1 asks for one ("kimliği"). The repo's "KVKK art. 10 requires an address" was repo-asserted and is withdrawn (`statutes.md`, `state.json` open item rewritten). The address duty comes from the consumer rules.
+- **REQUIRED — address is not an "açık adres".** Abonelik Yön. 6/1-(a) ("isim, unvan, açık adres, telefon") and MSY 5/1-(c) ("hızlı bir şekilde irtibat kurmasına imkan veren açık adres, telefon numarası") — neither defines the term; 5490 art. 3/1-(c) lists il, ilçe, mahalle, sokak, bina, dış/iç kapı no. as the components needed to reach an address. The given string has mahalle + sokak + site name only: no il, no ilçe, no kapı/blok/daire. Not deliverable, so not "açık". Owner must supply il, ilçe and dış kapı no. (plus blok/daire if the site has them). No value was invented.
+- **REQUIRED — MSY 5/1-(b).** "adı veya unvanı, MERSİS numarası **veya vergi kimlik numarası**" is pre-contract information for the subscription and rights sales; `mersis` and `taxOffice` are both empty. (Abonelik Yön. 6/1-(a) asks MERSİS only "varsa" — not the blocker there.) Owner must supply the VKN (`taxOffice` row already exists in `ENTITY_IDENTITY`).
+- **Phone sufficient** for 6/1-(a) and 5/1-(c).
+- **Consequence if launched as is:** Abonelik Yön. 7 — the contract stays valid, the gap must be cured "derhal", otherwise the subscriber may terminate with no penalty. A defect, not a voidness.
+- **`subscription-started` e-mail.** Carries both: `SELLER_ADDRESS` and `SELLER_PHONE` (`src/lib/email/templates.ts:156-157`, `resend-templates.ts`, seed `scripts/seed-resend-templates.mjs` details rows). Whatever is in `legal.entity` is what the durable copy contains, so it inherits the two gaps above. Not checked: that the Resend dashboard template still equals the seed.
+- **`legal.effectiveDate`.** No statute requires moving it. But Terms `changes.p1` and Privacy `changes.p1` both say the date changes when the text is updated, and the künye rows are part of both pages. Moving it to the deploy day keeps those sentences true. `PDF_CONSENT_POLICY_VERSION` and `legal.refunds.lastUpdated` do not move (no consent/refund text changed; `/refunds` renders no künye).
+- **Outside the question, avukat teyidi.** e-ticaret Yönetmeliği 5/1: an ETHS keeps, reachable from the home page under "iletişim", (a) trader: unvan/MERSİS/merkez adresi, esnaf: ad soyad/VKN/merkez adresi; (b) KEP, e-posta, telefon. `kep` is empty and `/contact` shows only the e-mail. (a) is drafted for traders/esnaf; how it applies to an unregistered individual is unclear. Logged as an open item, not a required change here.
+
 ## 2026-10-16 — Applied R9, Option 1 (owner's decision 2026-10-15)
 
 **Scope.** Option 1 of `Hazır Şablonlar/_oneriler/2026-10-15-mor-ve-cayma.md` §4.3, verbatim, on branch `feat/rights-subscription`: cayma is kept for the unused rights of a purchase, and a spent right ends cayma only for itself.

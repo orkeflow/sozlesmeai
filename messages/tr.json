@@ -557,7 +557,7 @@
       "tradeNameLabel": "İşletme adı",
       "tradeName": "SözleşmeAI",
       "addressLabel": "Adres",
-      "address": "",
+      "address": "Muratbey Mahallesi 3530 Sokak Yesil Vadi Evleri",
       "mersisLabel": "MERSİS numarası",
       "mersis": "",
       "taxOfficeLabel": "Vergi dairesi ve numarası",
@@ -569,7 +569,7 @@
       "websiteLabel": "Web sitesi",
       "website": "sozlesmeai.com",
       "phoneLabel": "Telefon",
-      "phone": ""
+      "phone": "0544 108 96 76"
     },
     "terms": {
       "title": "Kullanım Koşulları",

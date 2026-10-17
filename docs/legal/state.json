@@ -1,9 +1,9 @@
 {
-  "lastRun": "2026-10-15",
-  "lastRunMode": "owner-requested run closing R13 (Lemon Squeezy as MoR), R9 (MSY 15/1-h in multi-right orders) and the 2026-10-14 §7 watch-list additions; proposal Hazır Şablonlar/_oneriler/2026-10-15-mor-ve-cayma.md; read-only for templates/messages/prompts/migrations",
+  "lastRun": "2026-10-17",
+  "lastRunMode": "owner-requested narrow question (via main session): is the published seller address/phone enough for KVKK 10, Abonelik Yön. 6/1-(a), MSY 5/1-(c) and the subscription-started e-mail; must legal.effectiveDate move. Read-only for templates/messages/src; docs/legal only",
   "draftingFlow": "docs/legal/drafting-flow.md",
   "engineSpec": "ai-contract-interview-engine.md (restored 2026-09-24 from cb8a260; deleted in 134eb0a; cited by section number from src/lib/contracts/interview/*)",
-  "lastGateResult": "2026-10-15: check:templates (4 templates) and check:i18n (1427 keys) green; check:statutes --skip-gazette exit 0 (91 articles)",
+  "lastGateResult": "2026-10-17: check:templates (4 templates) and check:i18n (1427 keys) green; check:statutes --only abonelik-yon/msy/kvkk --skip-gazette clean (9/11/6 aynı)",
   "sectionKeysVerifiedAt": "2026-10-14",
   "jurisdiction": "TR",
   "templates": {
@@ -73,8 +73,9 @@
     "ürün kararı P3: property_type documented as the branching example but getFields is flat (code ? REGISTRY[code] : UNTYPED). Options: branch the rental list, or correct the comment.",
     "ürün kararı P4/P5: two new article keys remain (nda.mutual; service.intellectual_property, plus optionally service.special_terms) — each needs a section_keys migration. The other five keys listed on 2026-10-06 are no longer needed.",
     "ürün kararı P6/P7 (düşük): employment fixed-term/probation fields; optional NDA penalty clause with TBK 179/180/182-correct wording.",
-    "legal.entity.address is empty — KVKK art. 10 / Aydınlatma Tebliği (the 'address' reading still repo-asserted; Tebliğ not read). Launch blocker per owner (hidden by decision 2026-09-29).",
-    "Rental deposit (TBK 342) and term (TBK 347/1) defects were fixed 2026-10-06 (eae3e95) — docs/open-items.md still lists them; owner cleans that up."
+    "legal.entity.address and phone filled 2026-10-17 on feat/subscription-launch (owner: published while the subscription is on sale). KVKK 10 / Aydınlatma Tebliğ 4/1 do NOT require an address (corrected 2026-10-17). Remaining REQUIRED gaps before subscription sales: (1) address has no il/ilçe/kapı no. — not an açık adres for Abonelik Yön. 6/1-(a), MSY 5/1-(c) (owner must supply); (2) MSY 5/1-(b) MERSİS or vergi kimlik numarası — both empty. See log 2026-10-17.",
+    "Rental deposit (TBK 342) and term (TBK 347/1) defects were fixed 2026-10-06 (eae3e95) — docs/open-items.md still lists them; owner cleans that up.",
+    "avukat teyidi: e-ticaret Yönetmeliği (RG 29.12.2022/32058) 5/1 — home-page-reachable \"iletişim\" block with VKN/merkez adresi, KEP, phone; legal.entity.kep empty and /contact shows e-mail only; how 5/1-(a) applies to a non-registered individual seller is unclear (log 2026-10-17)."
   ],
   "pendingMigrations": [],
   "appliedByAgent": [],
@@ -492,5 +493,17 @@
         "npm run check:statutes -- --skip-gazette → exit 0 (91 unchanged)"
       ]
     }
+  },
+  "statutesVerified9": {
+    "date": "2026-10-17",
+    "rows": [
+      "KVKK 10 (re-confirmed; address reading withdrawn)",
+      "Aydınlatma Tebliği 4/1, 5/1 (RG original; consolidated not read)",
+      "Abonelik Yön. 5, 6/1-(a) (re-confirmed), 7 (re-read)",
+      "MSY 5/1-(b),(c),(ğ) (re-confirmed)",
+      "5490 art. 3/1-(a),(c)",
+      "e-ticaret Yönetmeliği 4, 5/1, 35 (RG original; consolidated not read)",
+      "6563 art. 3/1-(a)"
+    ]
   }
 }
