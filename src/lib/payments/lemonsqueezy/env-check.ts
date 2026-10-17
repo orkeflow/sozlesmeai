@@ -46,8 +46,21 @@ const NUMERIC_VARS = [
   "LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID",
 ] as const;
 
+/**
+ * Aylık Sınırsız açılış kapısı (2026-10-17). `price.ts`ten gelir; bu modül
+ * import'suz kalsın diye `next.config.ts` geçirir. Bayrak açıkken temel dört
+ * tanımlıysa abonelik varyantı (ve ilk ay fiyatı varsa indirim kodu) da
+ * tanımlı olmalı — yoksa landing kartı görünür ama /billing satmaz.
+ */
+export type SubscriptionLaunch = { launchReady: boolean; firstMonthPriced: boolean };
+
+const NOT_LAUNCHED: SubscriptionLaunch = { launchReady: false, firstMonthPriced: false };
+
 /** Sorunları ad düzeyinde listeler; boş dizi = tutarlı (hepsi var ya da hiçbiri yok). */
-export function lemonSqueezyEnvProblems(env: Record<string, string | undefined> = process.env): string[] {
+export function lemonSqueezyEnvProblems(
+  env: Record<string, string | undefined> = process.env,
+  launch: SubscriptionLaunch = NOT_LAUNCHED,
+): string[] {
   const read = (name: string) => env[name]?.trim() ?? "";
   const problems: string[] = [];
 
@@ -69,6 +82,14 @@ export function lemonSqueezyEnvProblems(env: Record<string, string | undefined> 
     problems.push("LEMONSQUEEZY_FIRST_MONTH_DISCOUNT_CODE tanımlı ama LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID tanımlı değil");
   }
 
+  if (launch.launchReady && !baseNone) {
+    if (!subscriptionVariant) {
+      problems.push("SUBSCRIPTION_LAUNCH_READY açık ama LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID tanımlı değil");
+    } else if (launch.firstMonthPriced && !read("LEMONSQUEEZY_FIRST_MONTH_DISCOUNT_CODE")) {
+      problems.push("İlk ay fiyatı var ama LEMONSQUEEZY_FIRST_MONTH_DISCOUNT_CODE tanımlı değil");
+    }
+  }
+
   for (const name of NUMERIC_VARS) {
     const value = read(name);
     if (value && !/^\d+$/.test(value)) problems.push(`${name} yalnızca rakamdan oluşmalı`);
@@ -76,8 +97,11 @@ export function lemonSqueezyEnvProblems(env: Record<string, string | undefined> 
   return problems;
 }
 
-export function assertLemonSqueezyEnv(env: Record<string, string | undefined> = process.env): void {
-  const problems = lemonSqueezyEnvProblems(env);
+export function assertLemonSqueezyEnv(
+  env: Record<string, string | undefined> = process.env,
+  launch: SubscriptionLaunch = NOT_LAUNCHED,
+): void {
+  const problems = lemonSqueezyEnvProblems(env, launch);
   if (problems.length === 0) return;
   throw new Error(
     `Lemon Squeezy yapılandırması tutarsız, uygulama başlatılmadı:\n- ${problems.join("\n- ")}\n` +

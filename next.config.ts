@@ -1,12 +1,17 @@
 import createNextIntlPlugin from "next-intl/plugin";
 import type { NextConfig } from "next";
+import { PRICE_SUBSCRIPTION_FIRST_MONTH_TRY, subscriptionPriced } from "./src/lib/billing/price";
 import { assertLemonSqueezyEnv } from "./src/lib/payments/lemonsqueezy/env-check";
 
 // Fail fast: Lemon Squeezy env'i YARIM tanımlıysa (bazısı var, bazısı yok) ya
 // da biçimi bozuksa dev, build ve start hiç başlamaz (bkz. env-check.ts).
 // Hiçbiri tanımlı değilse uygulama açılır, ödeme adımı "alınamıyor" der.
 // Hata yalnızca değişken adı yazar.
-assertLemonSqueezyEnv();
+// Abonelik bayrağı açıkken varyant (ve ilk ay kodu) da zorunlu (2026-10-17).
+assertLemonSqueezyEnv(process.env, {
+  launchReady: subscriptionPriced(),
+  firstMonthPriced: PRICE_SUBSCRIPTION_FIRST_MONTH_TRY !== null,
+});
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
