@@ -80,7 +80,7 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
    4. subscribe with the first-month code;
    5. cancel in-app, and check `cancelled` → `expired` → 402.
 4. Live: a subscription product with one published variant, a discount code limited to that variant, and webhook events (`npm run check:payments`).
-5. Give the subscription prices.
+5. ✅ Subscription prices are set in `src/lib/billing/price.ts`; `SUBSCRIPTION_LAUNCH_READY` stays false until the remaining launch prerequisites are met.
 6. ✅ 2026-10-15: the three `subscription-*` aliases are in Resend. Still open: fill `legal.entity.address` and `legal.entity.phone`.
 7. ✅ `PDF_CONSENT_POLICY_VERSION`, `legal.refunds.lastUpdated` and `legal.effectiveDate` moved to the deploy day, 2026-10-16. They move again with the next change to the consent or refund text.
 8. ✅ 2026-10-16: deployed. Payment stays closed until the live Lemon Squeezy setup and test run are complete; subscription sales also require prices and seller details.
@@ -92,6 +92,16 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
 - `npm run check:payments` now exits 0 for the rights-only setup. This probe does not prove tax-inclusive settings, quantity selection, equality of local/panel signing secrets, or successful payment delivery.
 - No subscription product or discount exists in the accessible live store. Monthly and first-month prices were requested from the owner; they remain null in code.
 - Panel access was unavailable: browser inventory was empty, and both Chrome and the in-app browser returned "Browser is not available". Quantity/tax settings, product name/description alignment, and subscription product/discount creation remain pending panel access and prices. No Production payment variables were added and no payment/refund was submitted.
+
+### Subscription setup continuation — 2026-10-17
+
+- On the owner's explicit publishing approval, live product `1445217` (**SözleşmeAI Aylık Sınırsız**) was published. Its only variant is `2256167`: monthly, no free trial, setup fee or metered billing. Storefront visibility remains off.
+- Discount `1186710`, **İlk ay fiyatı**, code `ILKAY599`, is published: a fixed 40000-kuruş reduction, `duration: once`, no start/expiry date or redemption cap. Its only related variant is `2256167`. The resulting first-month amount matches `PRICE_SUBSCRIPTION_FIRST_MONTH_TRY`; subsequent payments use the unchanged monthly price.
+- The panel's **Enable tax-inclusive pricing** setting is checked. The webhook already has all required order/subscription events; no endpoint or signing secret was changed.
+- `.env.local` now has the subscription variant and first-month code; credentials were preserved. No Production environment was changed, no checkout/payment/refund was submitted, and `SUBSCRIPTION_LAUNCH_READY` remains false. Test-mode end-to-end scenarios and seller address/telephone still block the application launch.
+- `npm run check:payments` passes with the local subscription configuration. The probe now verifies the exact first-month amount, rejects an unpublished subscription product and a missing first-month code, and checks that only the configured variant is available. A sole default variant's `pending` status is valid under a published product ([provider documentation](https://docs.lemonsqueezy.com/api/variants/the-variant-object)).
+- The separate `/discounts/:id/variants` endpoint returned 403 with this key. `GET /discounts/:id?include=variants` returns the related variant IDs successfully, so the probe uses that relationship without weakening the restriction check.
+- Validation: `node --test scripts/check-payments.test.mjs` passes 9 cases without external calls, covering the valid default variant and rejection of draft products/codes, wrong first-month amounts, recurring/store-wide codes, wrong variant links, missing codes and multiple available variants. Build/TypeScript and lint excluding the existing local `scratch/` files pass; 4/4 pricing E2E tests pass against the production build with subscription env configured and launch readiness still false.
 
 ### Release verification — 2026-10-16
 

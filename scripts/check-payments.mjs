@@ -14,8 +14,9 @@
  *   4. (İsteğe bağlı) Abonelik varyantı tanımlıysa: abonelik mi, aylık mı,
  *      fiyatı PRICE_SUBSCRIPTION_MONTHLY_TRY ile aynı mı, ürününde TEK
  *      yayımlanmış varyant mı (portalda plan değiştirilemesin — webhook başka
- *      varyantın abonelik olaylarını yok sayar, yerel durum donardı)? İlk ay
- *      indirim kodu tanımlıysa: mağazada var mı, `duration: once` mı, etkin mi,
+ *      varyantın abonelik olaylarını yok sayar, yerel durum donardı)?
+ *      ilk ay fiyatı varsa: kod mağazada var mı, tutarı ilk ay fiyatını veriyor mu,
+ *      `duration: once` mı, etkin mi,
  *      YALNIZCA abonelik varyantına sınırlı mı (yoksa hak ödeme sayfasında da
  *      girilebilir; webhook indirimli hak siparişine hak açmaz ama para alınmış
  *      olur — güvenlik incelemesi 2026-10-15)?
@@ -52,6 +53,9 @@ const expectedPrice = Number(priceMatch[1]);
 const monthlyMatch = priceSource.match(/export const PRICE_SUBSCRIPTION_MONTHLY_TRY: number \| null = (\d+|null);/);
 if (!monthlyMatch) fail("src/lib/billing/price.ts içinde PRICE_SUBSCRIPTION_MONTHLY_TRY okunamadı.");
 const expectedMonthly = monthlyMatch[1] === "null" ? null : Number(monthlyMatch[1]);
+const firstMonthMatch = priceSource.match(/export const PRICE_SUBSCRIPTION_FIRST_MONTH_TRY: number \| null = (\d+|null);/);
+if (!firstMonthMatch) fail("src/lib/billing/price.ts içinde PRICE_SUBSCRIPTION_FIRST_MONTH_TRY okunamadı.");
+const expectedFirstMonth = firstMonthMatch[1] === "null" ? null : Number(firstMonthMatch[1]);
 
 console.log("Lemon Squeezy kurulum sondası");
 console.log(`  api key        : ${apiKey ? `(${apiKey.length} karakter)` : "(boş)"}`);
@@ -62,6 +66,7 @@ console.log(`  PRICE_PDF_TRY  : ${expectedPrice}`);
 console.log(`  abonelik varyantı : ${subscriptionVariantId || "(boş — abonelik satılmaz)"}`);
 console.log(`  ilk ay kodu       : ${discountCode ? "(tanımlı)" : "(boş)"}`);
 console.log(`  PRICE_SUBSCRIPTION_MONTHLY_TRY : ${expectedMonthly ?? "null"}`);
+console.log(`  PRICE_SUBSCRIPTION_FIRST_MONTH_TRY : ${expectedFirstMonth ?? "null"}`);
 console.log("");
 
 const missing = [
@@ -111,17 +116,27 @@ if (subscriptionVariantId) {
     problems.push(`abonelik varyantının ürünü başka bir mağazada (store_id=${subProduct.attributes.store_id})`);
   }
   if (subProduct) {
+    if (subProduct.attributes.status !== "published") {
+      problems.push(`abonelik ürünü durumu "${subProduct.attributes.status}", published olmalı`);
+    }
     const siblings = await get(`/variants?filter[product_id]=${subProduct.id}`);
-    const published = siblings.data.filter((item) => item.attributes.status === "published");
-    if (published.length > 1) {
+    // Tek varsayılan varyantın durumu "pending" olur; ürün yayımlanınca satılabilir.
+    // https://docs.lemonsqueezy.com/api/variants/the-variant-object
+    const available = siblings.data.filter((item) =>
+      item.attributes.status === "published" || (siblings.data.length === 1 && item.attributes.status === "pending"),
+    );
+    if (available.length !== 1 || String(available[0]?.id) !== subscriptionVariantId) {
       problems.push(
-        `abonelik ürününde ${published.length} yayımlanmış varyant var; tek olmalı (portalda plan değişikliği yerel durumu dondurur)`,
+        "abonelik ürününde yalnızca yapılandırılmış varyant satılabilir olmalı (portalda plan değişikliği yerel durumu dondurur)",
       );
     }
   }
   if (expectedMonthly === null) problems.push("abonelik varyantı tanımlı ama PRICE_SUBSCRIPTION_MONTHLY_TRY null");
   else if (s.price !== expectedMonthly * 100) {
     problems.push(`abonelik fiyatı ${s.price} (en küçük birim), ${expectedMonthly * 100} olmalı (= ${expectedMonthly} TRY)`);
+  }
+  if ((expectedFirstMonth === null) !== (discountCode === "")) {
+    problems.push("ilk ay fiyatı ve indirim kodu birlikte tanımlı ya da ikisi de boş olmalı");
   }
   if (discountCode) {
     const discounts = await get(`/discounts?filter[store_id]=${storeId}`);
@@ -132,11 +147,24 @@ if (subscriptionVariantId) {
       console.log(`İndirim : ${a.name}  ${a.amount}${a.amount_type === "percent" ? "%" : ""}  süre=${a.duration}  durum=${a.status}`);
       if (a.duration !== "once") problems.push(`indirim kodunun süresi "${a.duration}", "once" olmalı (yalnızca ilk ödeme)`);
       if (a.status !== "published") problems.push(`indirim kodu durumu "${a.status}", published olmalı`);
+      if (expectedMonthly !== null && expectedFirstMonth !== null) {
+        const monthlyKurus = expectedMonthly * 100;
+        const firstMonthKurus = a.amount_type === "fixed"
+          ? monthlyKurus - a.amount
+          : a.amount_type === "percent"
+            ? monthlyKurus - Math.round(monthlyKurus * a.amount / 100)
+            : NaN;
+        if (firstMonthKurus !== expectedFirstMonth * 100) {
+          problems.push(`indirim kodu ilk ay fiyatını ${expectedFirstMonth} TRY yapmıyor (hesaplanan kuruş: ${firstMonthKurus})`);
+        }
+      }
       if (a.is_limited_to_products !== true) {
         problems.push("indirim kodu tüm ürünlere açık; yalnızca abonelik varyantına sınırlanmalı (Limit to specific products)");
       } else {
-        const limited = await get(`/discounts/${d.id}/variants`);
-        const ids = limited.data.map((item) => String(item.id));
+        // İlişkinin ayrı uç noktası 403 dönebiliyor; belgelenmiş include aynı
+        // ilişki kimliklerini /discounts/:id yanıtında verir.
+        const limited = await get(`/discounts/${d.id}?include=variants`);
+        const ids = limited.data.relationships?.variants?.data?.map((item) => String(item.id)) ?? [];
         if (ids.length !== 1 || ids[0] !== subscriptionVariantId) {
           problems.push(`indirim kodunun varyantları [${ids.join(", ")}], yalnızca abonelik varyantı (${subscriptionVariantId}) olmalı`);
         }
