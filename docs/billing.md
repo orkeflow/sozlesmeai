@@ -103,6 +103,21 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
 - The separate `/discounts/:id/variants` endpoint returned 403 with this key. `GET /discounts/:id?include=variants` returns the related variant IDs successfully, so the probe uses that relationship without weakening the restriction check.
 - Validation: `node --test scripts/check-payments.test.mjs` passes 9 cases without external calls, covering the valid default variant and rejection of draft products/codes, wrong first-month amounts, recurring/store-wide codes, wrong variant links, missing codes and multiple available variants. Build/TypeScript and lint excluding the existing local `scratch/` files pass; 4/4 pricing E2E tests pass against the production build with subscription env configured and launch readiness still false.
 
+### Test-mode subscription objects — 2026-10-17
+
+- On the owner's request, test-mode equivalents of the live subscription objects were created for the test-mode run (go-live checklist item 3):
+  - product `1447694` **SözleşmeAI Aylık Sınırsız** (published, storefront off), with sole variant `2259883`: 99900 kuruş monthly, no trial, setup fee or metering;
+  - discount `1186809` **İlk ay fiyatı**, code `ILKAY599`: fixed 40000 kuruş, `duration: once`, limited to `2259883`, created through the API because the dashboard tab froze.
+- An empty test-mode discount draft `1186798`, left by the frozen form, is still pending. It is harmless, and deleting it is the owner's call.
+- `.env` holds these IDs under the commented test block, and holds the live subscription variant/code under the live block.
+- `check:payments`, run with the test values injected as process env, passes:
+  - the store;
+  - the rights variant;
+  - the subscription variant (99900, 1 month);
+  - the code (40000, once).
+
+  It fails only on the webhook: the two test-mode webhooks to `https://sozlesmeai.com/api/lemonsqueezy/webhook` listen to `order_created, order_refunded` only. Adding the `subscription_*` events, and dropping the duplicate, is part of the Task 4 run and needs the owner's yes.
+
 ### Release verification — 2026-10-16
 
 - `3e32384` closed the security-review and consent changes and was pushed with the feature branch and `main`. `0575b4f` shortened only the refund page's meta description after the first live SEO check found it too long.
