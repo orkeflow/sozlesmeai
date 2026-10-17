@@ -6,6 +6,7 @@ import {
   RIGHTS_MAX_PER_ORDER,
   RIGHTS_QUICK_PICKS,
   formatTry,
+  subscriptionPriced,
 } from "../../src/lib/billing/price";
 
 /**
@@ -18,7 +19,7 @@ import {
  *
  * Sahibin kararları (2026-10-14) ve /lawyer hak-ve-abonelik §4.1: fiyat KDV
  * dahil, üstü çizili "eski fiyat" yok, "kredi"/"kontör" yok, "En avantajlı"
- * yok, bölümde tek kırmızı eylem; abonelik kartı fiyatı belirlenene kadar yok.
+ * yok, bölümde tek kırmızı eylem; abonelik kartı açılışa hazır olana kadar yok.
  */
 
 /** `billing.picker.total`: "{count} hak · toplam {total} ₺, KDV dahil". */
@@ -118,11 +119,11 @@ test.describe("Fiyatlandırma", () => {
     await expect(pricing.getByRole("link", { name: "İade Politikası" })).toHaveAttribute("href", "/tr/refunds");
   });
 
-  test("Aylık Sınırsız kartı yalnızca fiyatı belirlendiğinde", async ({ page }) => {
+  test("Aylık Sınırsız kartı yalnızca açılışa hazır olduğunda", async ({ page }) => {
     const pricing = await pricingSection(page);
     const heading = pricing.getByRole("heading", { name: "Aylık Sınırsız" });
 
-    if (PRICE_SUBSCRIPTION_MONTHLY_TRY === null) {
+    if (!subscriptionPriced()) {
       await expect(heading).toHaveCount(0);
       const text = await pricing.innerText();
       expect(text).not.toContain("/ ay");
@@ -134,9 +135,14 @@ test.describe("Fiyatlandırma", () => {
       expect(faq.toLocaleLowerCase("tr-TR")).not.toContain("abone");
       const llms = await (await page.request.get("/llms.txt")).text();
       expect(llms.toLocaleLowerCase("tr-TR")).not.toContain("abone");
+      const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
+      for (const schema of schemas) {
+        expect(schema).not.toContain('"category":"Subscription"');
+      }
       return;
     }
 
+    if (PRICE_SUBSCRIPTION_MONTHLY_TRY === null) throw new Error("Açık aboneliğin fiyatı eksik");
     await expect(heading).toBeVisible();
     const cardText = await heading.locator("..").innerText();
     expect(cardText).toContain(`${formatTry(PRICE_SUBSCRIPTION_MONTHLY_TRY)} ₺`);

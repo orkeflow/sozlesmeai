@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { JsonLd } from "@/components/seo/json-ld";
 import { FAQ_ITEMS, faqAnswerKey } from "@/components/landing/faq-section";
-import { PRICE_PDF_TRY, PRICE_SUBSCRIPTION_MONTHLY_TRY } from "@/lib/billing/price";
+import { PRICE_PDF_TRY, PRICE_SUBSCRIPTION_MONTHLY_TRY, subscriptionPriced } from "@/lib/billing/price";
 import { localeUrl, type IndexableRoute } from "@/lib/seo/alternates";
 import { siteOrigin } from "@/lib/site-url";
 import { SOCIAL_PROFILES } from "@/lib/social";
@@ -91,7 +91,7 @@ export async function LandingStructuredData({ locale }: { locale: string }) {
   const tHero = await getTranslations({ locale, namespace: "hero" });
   const tPricing = await getTranslations({ locale, namespace: "pricing" });
   const tFaq = await getTranslations({ locale, namespace: "faq" });
-  const monthly = PRICE_SUBSCRIPTION_MONTHLY_TRY;
+  const monthly = subscriptionPriced() ? PRICE_SUBSCRIPTION_MONTHLY_TRY : null;
 
   return (
     <JsonLd

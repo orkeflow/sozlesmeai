@@ -35,19 +35,23 @@ export const RIGHTS_MAX_PER_ORDER = 100;
 /**
  * Aylık Sınırsız aboneliğin standart aylık ücreti ve ilk ay fiyatı.
  *
- * Sahip rakamları sonra verecek (2026-10-14): ikisi de `null` iken abonelik
- * hiçbir yerde gösterilmez ve satılmaz. İlk ay fiyatı `null` kalırsa ilk ay
- * indirimi yoktur. İlk ay indirimi Lemon Squeezy'de yalnızca ilk ödemeye
+ * 2026-10-16: sahibin araştırmaya dayalı fiyat belirleme talebiyle aylık
+ * 999 TL, ilk ay 599 TL seçildi. Açılış koşulları: docs/billing.md. Panel kurulumu
+ * tamamlanana kadar SUBSCRIPTION_LAUNCH_READY kapalı kalır. İlk ay fiyatı
+ * `null` kalırsa ilk ay indirimi yoktur. İlk ay indirimi yalnızca ilk ödemeye
  * uygulanan bir indirim kodudur (`duration: once`,
  * `LEMONSQUEEZY_FIRST_MONTH_DISCOUNT_CODE`) — varyant fiyatı her zaman
  * standart ücrettir.
  */
-export const PRICE_SUBSCRIPTION_MONTHLY_TRY: number | null = null;
-export const PRICE_SUBSCRIPTION_FIRST_MONTH_TRY: number | null = null;
+export const PRICE_SUBSCRIPTION_MONTHLY_TRY: number | null = 999;
+export const PRICE_SUBSCRIPTION_FIRST_MONTH_TRY: number | null = 599;
 
-/** Abonelik fiyatları belirlenmiş mi (gösterim kapısı; satış kapısı ayrıca env'e bakar). */
+/** Panel, test ödemesi ve satıcı bilgileri tamamlanınca açılır; docs/open-items.md. */
+export const SUBSCRIPTION_LAUNCH_READY: boolean = false;
+
+/** Abonelik gösterime hazır mı? Satış kapısı ayrıca sunucudaki env'i doğrular. */
 export function subscriptionPriced(): boolean {
-  return PRICE_SUBSCRIPTION_MONTHLY_TRY !== null;
+  return SUBSCRIPTION_LAUNCH_READY && PRICE_SUBSCRIPTION_MONTHLY_TRY !== null;
 }
 
 /** Seçilen adetin toplamı (TRY, KDV dahil). */

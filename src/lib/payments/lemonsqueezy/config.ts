@@ -1,6 +1,6 @@
 import "server-only";
 
-import { PRICE_SUBSCRIPTION_FIRST_MONTH_TRY, PRICE_SUBSCRIPTION_MONTHLY_TRY } from "@/lib/billing/price";
+import { PRICE_SUBSCRIPTION_FIRST_MONTH_TRY, subscriptionPriced } from "@/lib/billing/price";
 
 /**
  * Lemon Squeezy yapılandırması (2026-10-09). Dört değişkenin "hepsi ya da
@@ -101,11 +101,11 @@ export function lemonSqueezyCheckoutConfigured(): boolean {
 
 /**
  * Abonelik SATILABİLİR mi: checkout yapılandırılmış, abonelik varyantı var,
- * aylık fiyat belirlenmiş ve ilk ay fiyatıyla indirim kodu birlikte
+ * açılışa hazır, aylık fiyat belirlenmiş ve ilk ay fiyatıyla indirim kodu birlikte
  * (ikisi de var ya da ikisi de yok). Biri eksikse abonelik kartı gösterilmez.
  */
 export function lemonSqueezySubscriptionConfigured(): boolean {
   if (!lemonSqueezyCheckoutConfigured() || !lemonSqueezySubscriptionVariantId()) return false;
-  if (PRICE_SUBSCRIPTION_MONTHLY_TRY === null) return false;
+  if (!subscriptionPriced()) return false;
   return (PRICE_SUBSCRIPTION_FIRST_MONTH_TRY === null) === (lemonSqueezyFirstMonthDiscountCode() === null);
 }
