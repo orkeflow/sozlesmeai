@@ -11,7 +11,7 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
 - **Spend point.** A right is spent at a contract's **first PDF**, not when the contract is created. Drafting, editing and AI stay free, and later PDFs of an unlocked contract stay free.
 - **Price and display.** One right costs `PRICE_PDF_TRY` (299 ₺), whatever the quantity. Prices are shown **KDV dahil** only; "KDV hariç" was rejected under Ticari Reklam Yön. m.13/2. There is **no struck-through "old" price** (m.14/3, in force 01.08.2026: for a service the old price must be the price actually applied just before, with dated start and end).
 - **"Sınırsız" means fair use.** There is no monthly cap. The per-contract AI limits stay, and so does the 24-hour limit of 5 new contracts **for everyone**. The copy carries no "öncelikli destek" (we make no response-time claim) and no "sınırsız risk analizi".
-- **Subscription prices.** Initially deferred; the 2026-10-16 pricing work sets `PRICE_SUBSCRIPTION_MONTHLY_TRY` / `_FIRST_MONTH_TRY` in `src/lib/billing/price.ts`. `SUBSCRIPTION_LAUNCH_READY` stays false until panel setup, test payments and seller details are complete (`docs/open-items.md`). `subscriptionPriced()` requires launch readiness and a monthly price; `lemonSqueezySubscriptionConfigured()` also requires checkout env, a subscription variant and a first-month discount code matching the price configuration.
+- **Subscription prices.** Initially deferred; the 2026-10-16 pricing work sets `PRICE_SUBSCRIPTION_MONTHLY_TRY` / `_FIRST_MONTH_TRY` in `src/lib/billing/price.ts`. `SUBSCRIPTION_LAUNCH_READY` is true on `feat/subscription-launch`, temporarily deployed with test-mode credentials (2026-10-17); the Production build guard requires complete payment env. Final live activation remains gated on the payment test scenarios and live Production setup (`docs/open-items.md`). `subscriptionPriced()` requires launch readiness and a monthly price; `lemonSqueezySubscriptionConfigured()` also requires checkout env, a subscription variant and a first-month discount code matching the price configuration.
 - **Rules carried over from the pack decisions:**
   - rights never expire;
   - refund within 14 days of purchase: refund = paid − used × unit price (a full refund when nothing was used). Since 2026-10-15 (`/lawyer` R9, Option 1) the copy calls this **cayma kept for the unused rights**: a spent right ends cayma only for that right. Under reading A (one order = one contract) this is contractual, under reading B it is the law; either way the text is correct. It replaces the 2026-10-14 label "orantılı iade, not cayma". No code or migration change: `record_rights_refund(partial)` already closes the unused rights and keeps the spent ones;
@@ -80,7 +80,7 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
    4. subscribe with the first-month code;
    5. cancel in-app, and check `cancelled` → `expired` → 402.
 4. Live: a subscription product with one published variant, a discount code limited to that variant, and webhook events (`npm run check:payments`).
-5. ✅ Subscription prices are set in `src/lib/billing/price.ts`; `SUBSCRIPTION_LAUNCH_READY` stays false until the remaining launch prerequisites are met.
+5. ✅ Subscription prices are set in `src/lib/billing/price.ts`; the launch flag is true on `feat/subscription-launch`, with a Production build guard; deployment still requires the remaining launch prerequisites.
 6. ✅ 2026-10-15: the three `subscription-*` aliases are in Resend. Still open: fill `legal.entity.address` and `legal.entity.phone`.
 7. ✅ `PDF_CONSENT_POLICY_VERSION`, `legal.refunds.lastUpdated` and `legal.effectiveDate` moved to the deploy day, 2026-10-16. They move again with the next change to the consent or refund text.
 8. ✅ 2026-10-16: deployed. Payment stays closed until the live Lemon Squeezy setup and test run are complete; subscription sales also require prices and seller details.
@@ -103,6 +103,22 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
 - The separate `/discounts/:id/variants` endpoint returned 403 with this key. `GET /discounts/:id?include=variants` returns the related variant IDs successfully, so the probe uses that relationship without weakening the restriction check.
 - Validation: `node --test scripts/check-payments.test.mjs` passes 9 cases without external calls, covering the valid default variant and rejection of draft products/codes, wrong first-month amounts, recurring/store-wide codes, wrong variant links, missing codes and multiple available variants. Build/TypeScript and lint excluding the existing local `scratch/` files pass; 4/4 pricing E2E tests pass against the production build with subscription env configured and launch readiness still false.
 
+### Temporary Production test window - 2026-10-17
+
+- Owner explicitly approved the webhook update and temporary test window. Test webhook 141910 now has all ten required events and the test signing secret; duplicate 141034 was removed. Full test-mode check:payments passes.
+- Six LEMONSQUEEZY_* test values were added to Production as sensitive variables. No payment variables existed there before the window. Live credentials in local env files were preserved.
+- Test deployment dpl_GYEs19EeitxTDQv7c3EXU6hmRtWo (https://sozlesmeai-7aaeryolr-orke-flow.vercel.app) is READY and aliased to https://sozlesmeai.com. Remote build and TypeScript pass.
+- Runtime smoke: signed unsupported test event returned 200/ignored before any database/payment operation; published Terms include Torbali / Izmir (Turkish spelling) and 17 Ekim 2026. This does not prove purchase, entitlement, refund, email or cancellation behavior.
+- Post-deploy checks pass: pricing E2E 4/4; SEO 7 pages plus all 12 sitemap URLs; local i18n (1427 keys), templates (4) and payment guard/probe unit tests (19/19).
+- The window remains ACTIVE for the owner-run payment scenarios in Task 4. No purchase or refund has been submitted in this resume. After the test: remove the six test variables and restore previous Production deployment dpl_2Bp99VvhTK7xehnvgs1HnLYJGxKh. Scratch helper subscription-test-window.mjs cleanup removes only the added variables; use Vercel rollback separately.
+
+### Resume verification and seller details - 2026-10-17
+
+- Owner supplied Torbali / Izmir; legal.entity.address now includes the Turkish spelling alongside the previously supplied door, block, floor and apartment. Phone and tax-office/VKN remain as supplied. This factual correction changes no contract clauses or consent/refund terms. legal.effectiveDate is set to 17 Ekim 2026 for the approved temporary test deployment.
+- Local payment guard/probe tests pass 19/19; i18n passes with 1427 keys.
+- Fresh GET-only test-mode check confirms the store, rights/subscription prices and once-only first-month code. The initial probe exited 1 for missing subscription events; after updating test webhook 141910 to all ten events, aligning its signing secret and deleting duplicate 141034, the probe exits 0.
+- Owner explicitly approved updating the test webhook and starting a temporary Production test window. The test is not yet completed.
+
 ### Test-mode subscription objects — 2026-10-17
 
 - On the owner's request, test-mode equivalents of the live subscription objects were created for the test-mode run (go-live checklist item 3):
@@ -116,7 +132,7 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
   - the subscription variant (99900, 1 month);
   - the code (40000, once).
 
-  It fails only on the webhook: the two test-mode webhooks to `https://sozlesmeai.com/api/lemonsqueezy/webhook` listen to `order_created, order_refunded` only. Adding the `subscription_*` events, and dropping the duplicate, is part of the Task 4 run and needs the owner's yes.
+  Initial webhook check failed because both test webhooks listened only to order events. Resolved during the approved resume: test webhook `141910` has all required events and the test signing secret, duplicate `141034` was removed, and the full probe passes.
 
 ### Release verification — 2026-10-16
 

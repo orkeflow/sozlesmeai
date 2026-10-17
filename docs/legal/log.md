@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2026-10-17 - Owner-supplied seller city/district completed
+
+Owner supplied Torbali / Izmir in this resume; messages/tr.json now appends the Turkish spelling to the existing address. Door/block/floor/apartment, phone and tax-office/VKN were already recorded. This is a factual identity update, with no new statutory conclusion and no clause, consent or refund change. legal.effectiveDate moves to 17 Ekim 2026 for the approved temporary Production deployment. Local i18n passes (1427 keys). Payment tests and final live configuration remain pending.
+
 ## 2026-10-17 — Seller address/phone for the subscription launch (narrow question)
 
 **Scope.** Main session's question on `feat/subscription-launch`: the owner filled `legal.entity.address` = "Muratbey Mahallesi 3530 Sokak Yesil Vadi Evleri" and `legal.entity.phone` = "0544 108 96 76" ("olduğu gibi kullan"; no il/ilçe/kapı no.), to stay published while the subscription is on sale. Is that enough for KVKK 10, Abonelik Yön. 6/1-(a), MSY 5/1-(c) and the `subscription-started` e-mail, and must `legal.effectiveDate` move? Nothing outside `docs/legal/` edited; values not touched.

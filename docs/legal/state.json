@@ -505,5 +505,11 @@
       "e-ticaret Yönetmeliği 4, 5/1, 35 (RG original; consolidated not read)",
       "6563 art. 3/1-(a)"
     ]
+  },
+  "sellerIdentityUpdate": {
+    "date": "2026-10-17",
+    "source": "Owner supplied city and district: Torbali / Izmir",
+    "status": "Recorded in legal.entity.address; factual update only, no new legal review",
+    "effectiveDate": "17 Ekim 2026 for approved temporary Production deployment"
   }
 }
