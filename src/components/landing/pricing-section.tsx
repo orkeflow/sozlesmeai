@@ -20,8 +20,8 @@ import { SectionHeading } from "@/components/landing/section-heading";
  * Tarihçe: üç paket kartı → "kullandıkça öde" tek kartı (20260910120000) →
  * AI/şablon ikili kartı (2026-09-15) → tek kart "belge başına" (2026-09-20) →
  * bugün: adetli sözleşme hakkı kartı + Aylık Sınırsız kartı. Abonelik kartı
- * yalnızca fiyatı ve açılış hazırlığı tamamlandığında çizilir
- * (`subscriptionPriced`); o zamana kadar tek kart ortalı durur.
+ * `subscriptionPriced` ile çizilir (açık: 2026-10-17); kapanırsa tek kart
+ * ortalı durur.
  *
  * Fiyatlar KDV dahil ve yalnızca `src/lib/billing/price.ts`ten. ÜSTÜ ÇİZİLİ
  * "ESKİ FİYAT" YOK (Ticari Reklam Yön. m. 14/3; sahibin kararı 2026-10-14).
@@ -34,7 +34,7 @@ import { SectionHeading } from "@/components/landing/section-heading";
  *
  * Abonelik fiyatı yokken bölüm açıklaması ve alttaki not da aboneliği anmaz
  * (`*RightsOnly` anahtarları — satılmayan ürün reklamda geçmesin; sahibin
- * kararı 2026-10-15). Açılış hazırlığı tamamlanınca tam metin geri döner.
+ * kararı 2026-10-15). Abonelik açıkken tam metin kullanılır.
  *
  * `FEATURE_KEYS` kısa ("f1") değil TAM yol tutar: `.map` içinde şablon
  * literaliyle kurulan yollar tip düzeyinde çapraz çarpıma dönüşüp var olmayan
