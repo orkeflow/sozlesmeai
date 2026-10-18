@@ -1670,6 +1670,9 @@
       },
       "pdf": {
         "download": "PDF indir",
+        "billingRequired": "PDF indirmek için sözleşme hakkın veya etkin aboneliğin olmalı. Planlar ve haklar sayfasından hak alabilir veya abonelik başlatabilirsin.",
+        "billingRequiredRightsOnly": "PDF indirmek için sözleşme hakkın olmalı. Planlar ve haklar sayfasından hak alabilirsin.",
+        "openBilling": "Planlar ve haklara git",
         "preparing": "Hazırlanıyor…",
         "error": "PDF hazırlanamadı. Lütfen tekrar dene.",
         "errorBusy": "Sunucu şu anda başka bir PDF üretiyor. Birkaç saniye sonra tekrar dene; ücret alınmadı.",

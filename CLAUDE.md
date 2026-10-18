@@ -221,8 +221,8 @@ messages/tr.json                     # ALL visible text
 ## Payments — Lemon Squeezy
 - **Flow on the contract screen:** 402 from the PDF route opens one of two steps in `draft-panel.tsx`.
   - **Balance > 0** → `RightSpendConsent` → `POST /api/contracts/[id]/spend-right`.
-  - **Balance 0** → `RightsPurchaseStep`: quantity picker plus two checkboxes (pre-purchase info and immediate performance) → `POST /api/contracts/[id]/checkout`. This route records the consent (`record_pdf_consent`) and the intent (`create_rights_intent` with the contract), then creates a **hosted checkout server-side** (`variant_quantities`, `custom` = purchase, user, locale). The browser goes to Lemon Squeezy and returns to `?payment=return`; the screen retries the PDF 10 × 2 s, then shows `pdf.paymentPending`.
-  - `/billing` buys rights or the subscription through `/api/billing/*`, and cancels in-app.
+  - **Balance 0** → an informational message and a link to `/billing`. No quantity picker, purchase consent or checkout on the contract screen (owner's decision 2026-10-18); `/api/contracts/[id]/checkout` is removed. Previously created checkouts can still return to `?payment=return`; the screen retains its PDF polling for those returns.
+  - `/billing` is the only purchase screen: it buys rights or the subscription through `/api/billing/*`, and cancels in-app. Rights purchased here enter the workspace pool; the user spends one later from a contract's PDF action.
   - `PDF_CONSENT_POLICY_VERSION` (`src/lib/payments/consent.ts`) is bumped whenever the consent/refund text changes.
   - No Lemon.js, no third-party script.
 - **Only the webhook writes or revokes a payment** (`/api/lemonsqueezy/webhook`: `order_*` and `subscription_*` events): raw-body HMAC-SHA256 of `X-Signature`, constant-time compare.

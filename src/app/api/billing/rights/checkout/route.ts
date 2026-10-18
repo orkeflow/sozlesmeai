@@ -25,8 +25,7 @@ const rightsCheckoutRequestSchema = z.object({
 /**
  * POST /api/billing/rights/checkout — sözleşme hakkı satın alma (2026-10-14),
  * /billing sayfasından. Haklar havuza girer; ilk PDF'lerde birer birer düşer.
- * (Sözleşme ekranından alım `/api/contracts/[id]/checkout` — o, birini hemen
- * o sözleşmeye harcar.)
+ * Hak satın alma yalnızca /billing'den yapılır; bu aşamada hak harcanmaz.
  *
  * Niyet satırı checkout'tan ÖNCE yazılır ve kimliği `custom` verisine girer;
  * webhook hakkı bu satıra bağlar ve siparişteki adedin niyetle aynı olmasını

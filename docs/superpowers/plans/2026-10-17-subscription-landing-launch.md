@@ -353,6 +353,8 @@ git commit -m "feat(billing): open Aylık Sınırsız on the landing pricing sec
 
 ### Task 4: Lemon Squeezy test-mode run (owner-run, recorded)
 
+**Owner update — 2026-10-18:** purchases must start on Planlar ve haklar (`/billing`), never inside the contract's PDF area. The inline form and contract checkout endpoint are removed. Test scenario 1 below follows the revised flow; previously issued checkout links and webhooks remain supported.
+
 This is not code. It is `docs/billing.md` go-live checklist item 3 plus the open questions in `docs/open-items.md` item 3. The previous run (2026-10-10) put test-mode values on Vercel Production for the run and removed them right after. Ask the owner to confirm that method or name another before touching anything. Because the run needs the flag on, the card is publicly visible during that window.
 
 **Files:**
@@ -367,7 +369,7 @@ This is not code. It is `docs/billing.md` go-live checklist item 3 plus the open
 - [ ] **Step 2: Deploy the branch** with `vercel deploy --prod` (shim; read `docs/deploy-vercel.md` first). The build must pass Task 1's guard.
 
 - [ ] **Step 3: Run the five scenarios** and write down order IDs and timestamps for each:
-  1. Buy 5 rights from a contract screen; the PDF opens on return.
+  1. Buy 5 rights from Planlar ve haklar (`/billing`); confirm all 5 are in the pool on return. Open a ready contract, request its PDF, and explicitly spend 1 right; the PDF opens and 4 rights remain.
   2. Spend one right on a second contract.
   3. Do a partial refund, then a full refund (the partial only logs; the full one revokes).
   4. Subscribe from the landing card ("Aboneliği incele" → `/billing#subscription`) with the first-month code. Checkout shows 599 ₺ KDV dahil. `subscription-started` arrives with the seller address and phone in the body. A first PDF opens with no right spent.

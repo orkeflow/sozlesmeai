@@ -26,11 +26,13 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
   - `tests/e2e/pricing.spec.ts` asserts there is no "abone" on the pricing section, the FAQ or `/llms.txt`, and no subscription JSON-LD offer, while launch readiness is false or the monthly price is absent.
 
 **Model:**
+- **Purchase screen (owner's decision 2026-10-18).** All rights and subscription purchases start on `/billing` (Planlar ve haklar). The contract's PDF area only downloads an entitled PDF, asks to spend an existing right, or links to `/billing` when there are no rights. The contract checkout endpoint and inline purchase form are removed. Existing order/webhook handling and previously issued checkout return links remain supported; no payment, consent or refund terms were changed.
+  - Validation: production build/TypeScript, changed-file ESLint, i18n (1430 keys), four-template validation, PDF renderer and 19 payment tests pass. The 70-test anonymous browser suite passed 69 initially; the incorrect-login case failed because the sandboxed application server could not reach Supabase, then passed alone with the same build on a network-enabled server. A local render check confirms the no-rights billing link, existing-right spend consent, and absence of purchase controls; POST to the removed contract checkout returns 404.
 - **Purchase (intent).** `create_rights_intent(ws, quantity 1..100, policy_version, contract?, consent?)` writes a `pending` row before the checkout. That row is also the record of the pre-purchase consent. Checkout is the rights variant (`LEMONSQUEEZY_VARIANT_ID`) with `checkout_data.variant_quantities = [{variant_id, quantity}]` and `custom = { purchase_id, user_id, locale }`.
 - **Paid.** On `order_created` the webhook reads quantity and unit price from `GET /v1/order-items?filter[order_id]=`, because the webhook's `first_order_item` has no quantity. It then calls `record_rights_purchase`:
   - the quantity must equal the intent, otherwise `purchase_mismatch`, answered with 200 + log;
   - the unit price is stored in kuruş (`unit_price_kurus`) for the refund formula;
-  - if the intent carries a contract (a purchase from the contract screen), one right is spent on that contract **in the same transaction** and the `pdf-ready` email goes out.
+  - if an older intent carries a contract (a checkout created before the 2026-10-18 flow change), one right is spent on that contract **in the same transaction** and the `pdf-ready` email goes out. New purchases from `/billing` leave all rights in the pool until the user explicitly spends one.
 - **Spend.** `POST /api/contracts/[id]/spend-right` → `record_pdf_consent` + `spend_contract_right`. It runs under the advisory lock `contract_rights:<ws>`, spends FIFO across purchases, and writes `contract_payments.right_purchase_id`.
 - **Subscription.** `create_subscription_intent` (refused with `already_subscribed` if one is live) → checkout of `LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID`, with `discount_code` = `LEMONSQUEEZY_FIRST_MONTH_DISCOUNT_CODE` (`duration: once`). We never use `custom_price`, because it would lower every renewal. The `subscription_*` events → `record_subscription_state`:
   - the row is bound to the intent on first sight;
@@ -112,6 +114,14 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
 - Post-deploy checks pass: pricing E2E 4/4; SEO 7 pages plus all 12 sitemap URLs; local i18n (1427 keys), templates (4) and payment guard/probe unit tests (19/19).
 - The window remains ACTIVE for the owner-run payment scenarios in Task 4. No purchase or refund has been submitted in this resume. After the test: remove the six test variables and restore previous Production deployment dpl_2Bp99VvhTK7xehnvgs1HnLYJGxKh. Scratch helper subscription-test-window.mjs cleanup removes only the added variables; use Vercel rollback separately.
 
+### Resume audit - 2026-10-18
+
+- GitHub `feat/subscription-launch` still points to `5723423`, matching the local HEAD. The unrelated untracked `image.png` was preserved.
+- Vercel inspection confirms `https://sozlesmeai.com` still aliases READY test deployment `dpl_GYEs19EeitxTDQv7c3EXU6hmRtWo`. No deployment or environment setting was changed in this audit.
+- The GET-only test-mode payment probe passes again: rights 299 TRY, subscription 999 TRY/month, first-month code deducting 400 TRY once, and all ten webhook events present. This does not prove a checkout charge or entitlement delivery.
+- Lemon Squeezy lists two older test orders and zero test subscriptions. There are no orders created since `2026-10-17T00:00:00Z`. The live project's `contract_right_purchases`, `workspace_subscriptions` and `contract_payments` likewise contain no rows created since that timestamp.
+- The owner signed in. `/tr/billing#subscription` shows zero remaining rights, no active subscription, and first-month/monthly prices of 599/999 TRY. On ready contract `c3030874-8c9d-42c0-833d-5f7bc0726d9b`, the PDF action shows the rights purchase step. Five rights were selected; the application shows 1,495 TRY including tax. The owner was asked to read and give the two consents and complete the test checkout using the provider's documented test card. Task 4 remains pending; the checkout charge, entitlement and PDF delivery are not yet proved. No purchase, refund, cancellation or email was initiated by the agent. The temporary test window remains active; cleanup and rollback are still required after the run.
+
 ### Resume verification and seller details - 2026-10-17
 
 - Owner supplied Torbali / Izmir; legal.entity.address now includes the Turkish spelling alongside the previously supplied door, block, floor and apartment. Phone and tax-office/VKN remain as supplied. This factual correction changes no contract clauses or consent/refund terms. legal.effectiveDate is set to 17 Ekim 2026 for the approved temporary test deployment.
@@ -146,7 +156,7 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
 
 ## Payments — Lemon Squeezy (since 2026-10-09)
 
-**Current design; the Paddle sections below are history it was rebuilt from.** Code is in `src/lib/payments/lemonsqueezy/*`, `src/app/api/contracts/[id]/checkout/route.ts`, `src/app/api/lemonsqueezy/webhook/route.ts`; no DB change was needed (the payment tables and RPCs were provider-independent).
+**Initial implementation (historical); the current rights/subscription model is described above.** The old contract checkout route was removed on 2026-10-18. Current checkout code is in `src/app/api/billing/*`; provider and webhook code remain in `src/lib/payments/lemonsqueezy/*` and `src/app/api/lemonsqueezy/webhook/route.ts`.
 
 - **Checkout.** After a 402 the screen opens the consent step (checkbox + `PRICE_PDF_TRY`). The checkout route repeats the PDF route's gates, answers 409 if the contract is already paid and 503 if Lemon Squeezy is not configured, records the consent (`record_pdf_consent`, policy version `2026-10-09`), then `POST /v1/checkouts` with `checkout_data.custom = { contract_id, consent_id, user_id, locale }`, the account email as prefill, `enabled_variants = [variant]`, `redirect_url = <request origin>/<locale>/contracts/<id>?payment=return`, expiry 24 h. The browser goes to the returned hosted URL. No Lemon.js overlay — no third-party script on our pages.
 - **Return.** The `?payment=return` flag is removed from the address at once; the screen retries the PDF 10 × 2 s (webhook latency), then shows `pdf.paymentPending`. Returning grants nothing by itself.
