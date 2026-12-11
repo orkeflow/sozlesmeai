@@ -319,25 +319,20 @@ function ContractDocument({
                   <p className="font-heading text-helper font-semibold uppercase tracking-wider text-ink-950">
                     {party}
                   </p>
-                  <div className="mt-5 space-y-5">
-                    <div>
-                      <div className="h-7 border-b border-stone-400" />
-                      <p className="mt-1 text-helper text-stone-600">
-                        {t("document.signatureName")}
-                      </p>
-                    </div>
-                    <div>
-                      <div className="h-7 border-b border-stone-400" />
-                      <p className="mt-1 text-helper text-stone-600">
-                        {t("document.signatureSignature")}
-                      </p>
-                    </div>
-                    <div>
-                      <div className="h-7 border-b border-stone-400" />
-                      <p className="mt-1 text-helper text-stone-600">
-                        {t("document.signatureDate")}
-                      </p>
-                    </div>
+                  {/* İmza tarihi boş bırakılır: imzanın günü belgede bilinmez (FR-04). */}
+                  <div className="mt-6 space-y-7 font-[family-name:var(--font-contract)] text-contract leading-[1.6] text-ink-950">
+                    <p className="flex items-baseline gap-2">
+                      <span>{t("document.signatureName")}:</span>
+                      <span aria-hidden="true" className="flex-1 border-b border-dotted border-current" />
+                    </p>
+                    <p className="flex items-baseline gap-2">
+                      <span>{t("document.signatureSignature")}:</span>
+                      <span aria-hidden="true" className="flex-1 border-b border-dotted border-current" />
+                    </p>
+                    <p className="flex items-baseline gap-2">
+                      <span>{t("document.signatureDate")}:</span>
+                      <span aria-hidden="true" className="flex-1 border-b border-dotted border-current" />
+                    </p>
                   </div>
                 </div>
               ))}
