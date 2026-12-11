@@ -2,6 +2,23 @@
 
 Newest first.
 
+## 2026-12-11 — E-mail provider Resend → Google: Privacy copy (narrow question)
+
+**Scope.** Main session on `feat/email-google`. The owner decided on 2026-12-11 that app mail goes through the Gmail API (a service account acting as `destek@`, `gmail.send`) and auth mail through Supabase → Gmail SMTP. Every sent message is kept in `destek@` Sent. Proposal only: `Hazır Şablonlar/_oneriler/2026-12-11-eposta-saglayici-google.md`. Nothing outside `docs/legal/` and that file was edited.
+
+**Gates.** `check:templates` green (4). `check:i18n` green (1492). `check:statutes --only kvkk --skip-gazette` clean (6 the same), so the KVKK 4/5/7/10/11/13 rows stand.
+
+**Findings.**
+- **canlı kusur from the cutover deploy:** `processors.r6Label` / `r6Value` name Resend. The proposal is Google (Google Workspace), with the scope widened to mailbox hosting plus stored copies.
+- **yüksek:** the Sent copies are a new operator-controlled store. Copies hold recipient addresses, share notes and working share links; `r7Value` (provider terms) is the wrong home for them.
+  - Needs an owner-chosen period (Option B: payment and subscription notices [3 y], the rest [12 m]) in `retention.r6*`.
+  - Needs sentences in `retention.r3Value`, `sharing.p4` and `retention.p3`, plus a closure-runbook step.
+  - With B the other three retention surfaces need no edit.
+- **düşük:** disclose `private.email_deliveries` (30 days) in `r4Value`; optionally tighten `transfers.p2`; optional transitional Resend sentence in `processors.p3`.
+- `summary.i1`, `processors.p1` (conditional on Workspace DPA acceptance) and `r7Value` need no change.
+- **Recommendation.** Move `legal.effectiveDate` to the deploy day and ship the text with the cutover. No `changes.p2` advance notice is required: same recipient group and purpose, and `processors.p3` is the mechanism. `PDF_CONSENT_POLICY_VERSION` is unaffected.
+- **Owner notes.** `security.i1` is narrowed in practice, because the mailbox holds share links. KVKK 9 is printed in `transfers.p3` without a `statutes.md` row (avukat teyidi).
+
 ## 2026-10-17 - Owner-supplied seller city/district completed
 
 Owner supplied Torbali / Izmir in this resume; messages/tr.json now appends the Turkish spelling to the existing address. Door/block/floor/apartment, phone and tax-office/VKN were already recorded. This is a factual identity update, with no new statutory conclusion and no clause, consent or refund change. legal.effectiveDate moves to 17 Ekim 2026 for the approved temporary Production deployment. Local i18n passes (1427 keys). Payment tests and final live configuration remain pending.

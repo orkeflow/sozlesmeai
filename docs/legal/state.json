@@ -1,9 +1,9 @@
 {
-  "lastRun": "2026-10-17",
-  "lastRunMode": "owner-requested narrow question (via main session): is the published seller address/phone enough for KVKK 10, Abonelik Yön. 6/1-(a), MSY 5/1-(c) and the subscription-started e-mail; must legal.effectiveDate move. Read-only for templates/messages/src; docs/legal only",
+  "lastRun": "2026-12-11",
+  "lastRunMode": "owner-requested narrow question (via main session): Privacy copy for the Resend -> Google (Gmail API + Gmail SMTP) e-mail provider change; proposal only, docs/legal + _oneriler",
   "draftingFlow": "docs/legal/drafting-flow.md",
   "engineSpec": "ai-contract-interview-engine.md (restored 2026-09-24 from cb8a260; deleted in 134eb0a; cited by section number from src/lib/contracts/interview/*)",
-  "lastGateResult": "2026-10-17: check:templates (4 templates) and check:i18n (1427 keys) green; check:statutes --only abonelik-yon/msy/kvkk --skip-gazette clean (9/11/6 aynı)",
+  "lastGateResult": "2026-12-11: check:templates (4) and check:i18n (1492) green; check:statutes --only kvkk --skip-gazette clean (6 the same)",
   "sectionKeysVerifiedAt": "2026-10-14",
   "jurisdiction": "TR",
   "templates": {
@@ -65,6 +65,7 @@
     }
   },
   "openItems": [
+    "LIVE AT CUTOVER (2026-12-11, feat/email-google): processors.r6Label/r6Value still name Resend; apply Hazır Şablonlar/_oneriler/2026-12-11-eposta-saglayici-google.md in the same deploy as the Gmail cutover. Owner must first choose Sent-copy retention periods (Option B recommended) and add the monthly-deletion and closure-runbook steps; then move legal.effectiveDate. No changes.p2 notice; PDF_CONSENT_POLICY_VERSION unaffected.",
     "LIVE: F1, F2, F3 shared-copy defects (see sharedCopyLiveDefects) — copy/prompt edits only, no migration; owner applies from docs/legal/2026-10-13-uyum-raporu.md §3.",
     "orta: F4 kinds.written_mandatory second sentence; F5 employment workplace remote work; F6 rental subject; F7 service payment; F8 KVKK 2026/2035 rule line in contract-rules.ts employment. None needs a migration.",
     "düşük: F9 employment final_provisions; F10 NDA term; F11 deposit cap form warning; F12 kinds.notarized general-assembly approval; F13 dead paymentMethod.options.cash key.",
@@ -75,7 +76,8 @@
     "ürün kararı P6/P7 (düşük): employment fixed-term/probation fields; optional NDA penalty clause with TBK 179/180/182-correct wording.",
     "legal.entity.address and phone filled 2026-10-17 on feat/subscription-launch (owner: published while the subscription is on sale). KVKK 10 / Aydınlatma Tebliğ 4/1 do NOT require an address (corrected 2026-10-17). Remaining REQUIRED gaps before subscription sales: (1) address has no il/ilçe/kapı no. — not an açık adres for Abonelik Yön. 6/1-(a), MSY 5/1-(c) (owner must supply); (2) MSY 5/1-(b) MERSİS or vergi kimlik numarası — both empty. See log 2026-10-17.",
     "Rental deposit (TBK 342) and term (TBK 347/1) defects were fixed 2026-10-06 (eae3e95) — docs/open-items.md still lists them; owner cleans that up.",
-    "avukat teyidi: e-ticaret Yönetmeliği (RG 29.12.2022/32058) 5/1 — home-page-reachable \"iletişim\" block with VKN/merkez adresi, KEP, phone; legal.entity.kep empty and /contact shows e-mail only; how 5/1-(a) applies to a non-registered individual seller is unclear (log 2026-10-17)."
+    "avukat teyidi: e-ticaret Yönetmeliği (RG 29.12.2022/32058) 5/1 — home-page-reachable \"iletişim\" block with VKN/merkez adresi, KEP, phone; legal.entity.kep empty and /contact shows e-mail only; how 5/1-(a) applies to a non-registered individual seller is unclear (log 2026-10-17).",
+    "avukat teyidi: transfers.p3 prints KVKK art. 9 with no statutes.md row; the transfer mechanism for Google (previously Resend) is not established (log 2026-12-11)."
   ],
   "pendingMigrations": [],
   "appliedByAgent": [],
