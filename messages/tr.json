@@ -1907,23 +1907,85 @@
     "adminLink": "Yönetici paneli"
   },
   "email": {
+    "common": {
+      "fallbackHint": "Düğme çalışmıyorsa bu adresi tarayıcına yapıştır:",
+      "automated": "Bu e-posta SözleşmeAI tarafından otomatik olarak gönderildi.",
+      "draftNotice": "SözleşmeAI ile hazırlanan belgeler taslaktır ve hukuki geçerlilik garantisi taşımaz; önemli işlemlerde bir hukukçuya danışman önerilir."
+    },
     "pdfReady": {
-      "subject": "Ödemen alındı — {title}"
+      "subject": "Ödemen alındı — {title}",
+      "preheader": "Sözleşmenin PDF'ini artık indirebilirsin.",
+      "heading": "Ödemen alındı",
+      "p1": "Bu sözleşmenin PDF ücreti ödendi. Sözleşme ekranında PDF indir'e bastığında belgen iner.",
+      "p2": "PDF'i istediğin zaman yeniden indirebilirsin; aynı sözleşme için tekrar ödeme istenmez.",
+      "contractLabel": "Sözleşme",
+      "cta": "Sözleşmeye git"
     },
     "share": {
-      "subject": "{sender} seninle bir sözleşme paylaştı: {title}"
+      "subject": "{sender} seninle bir sözleşme paylaştı: {title}",
+      "preheader": "{sender} bir sözleşmeyi seninle paylaştı.",
+      "heading": "{sender} seninle bir sözleşme paylaştı",
+      "p1": "Aşağıdaki bağlantıdan sözleşmenin güncel metnini hesap açmadan görüntüleyebilirsin.",
+      "p2": "Bağlantı, paylaşan kişi iptal edene kadar geçerlidir.",
+      "contractLabel": "Sözleşme",
+      "noteLabel": "{sender} şu notu ekledi:",
+      "cta": "Sözleşmeyi görüntüle",
+      "sentBy": "Bu e-postayı {sender} ({email}) SözleşmeAI üzerinden gönderdi. Yanıtladığında yanıtın doğrudan ona gider."
     },
     "contact": {
-      "subject": "İletişim formu: {name}"
+      "subject": "İletişim formu: {name}",
+      "preheader": "{name} iletişim formundan yazdı.",
+      "heading": "Yeni iletişim mesajı",
+      "p1": "Bu mesaj sozlesmeai.com iletişim formundan geldi. Yanıtla dediğinde yanıt doğrudan gönderene gider.",
+      "nameLabel": "Ad",
+      "emailLabel": "E-posta",
+      "localeLabel": "Arayüz dili",
+      "messageLabel": "Mesaj",
+      "footer": "İletişim formu — SözleşmeAI"
     },
     "subscriptionStarted": {
-      "subject": "Aylık Sınırsız aboneliğin başladı"
+      "subject": "Aylık Sınırsız aboneliğin başladı",
+      "preheader": "Aylık Sınırsız aboneliğin başladı; koşulların bu e-postada.",
+      "heading": "Aboneliğin başladı",
+      "p1": "Aylık Sınırsız aboneliğin başladı. Bu e-posta, abonelik sözleşmenin temel koşullarının kopyasıdır; saklamanı öneririz.",
+      "p2": "Abonelik belirsiz sürelidir: sen iptal edene kadar her ay, başladığı gün yenilenir ve aylık ücret her yenilemede ödeme yönteminden alınır. İlk ay için ayrı bir fiyat gösterildiyse bu fiyat yalnızca ilk aya uygulanır.",
+      "p3": "Abonelik sürerken çalışma alanındaki her sözleşmenin ilk PDF'i sözleşme hakkı kullanılmadan açılır ve abonelik bittikten sonra da açık kalır. “Sınırsız”, PDF'i açılabilecek sözleşme sayısı içindir: günde en fazla 5 yeni sözleşme açılabilir ve yapay zekâ işlemleri her sözleşmede aynı sınırlarla çalışır; bu sınırlar herkes için aynıdır.",
+      "p4": "Aboneliğin hemen başlamasını istediğin için cayma hakkın abonelik başladığında sona erdi.",
+      "p5": "Aboneliğini Planlar ve haklar sayfasından dilediğin zaman sona erdirebilirsin: içinde bulunduğun ayın sonunda ya da hemen sona ermesini seçersin. Hemen sona ererse ödenmiş dönem ücretinin kalan günlere düşen kısmı, sona erme tarihinden itibaren 15 gün içinde kesinti yapılmadan iade edilir. Aboneliğe e-postayla da son verebilirsin.",
+      "p6": "Bir yenileme ücreti tahsil edilemezse ödeme sağlayıcısı tahsilatı bir süre yeniden dener; bu süre içinde tahsil edilemeyen abonelik sona erer. Gecikme faizi veya ek bir ücret uygulanmaz.",
+      "p7": "Uyuşmazlıklarda, parasal sınırlar içinde Tüketici Hakem Heyetlerine, bu sınırları aşan uyuşmazlıklarda dava açmadan önce arabulucuya başvurmak kaydıyla Tüketici Mahkemelerine başvurabilirsin.",
+      "planLabel": "Abonelik",
+      "planValue": "Aylık Sınırsız (belirsiz süreli)",
+      "startLabel": "Başlangıç",
+      "priceLabel": "Ücret",
+      "renewsLabel": "Sonraki yenileme",
+      "sellerLabel": "Satıcı",
+      "addressLabel": "Adres",
+      "phoneLabel": "Telefon",
+      "emailLabel": "E-posta",
+      "cta": "Planlar ve haklar",
+      "termsLine": "Kullanım Koşulları: {terms}",
+      "refundsLine": "İade Politikası: {refunds}"
     },
     "subscriptionCancelled": {
-      "subject": "Aboneliğin iptal edildi"
+      "subject": "Aboneliğin iptal edildi",
+      "preheader": "Aboneliğin iptal edildi.",
+      "heading": "Aboneliğin iptal edildi",
+      "p1": "Aylık Sınırsız aboneliğin iptal edildi. Abonelik aşağıdaki tarihe kadar sürer; sonrasında ücret alınmaz.",
+      "p2": "Abonelik sürerken ilk PDF'i açılan sözleşmeler açık kalır. Kalan sözleşme hakların varsa kullanılmaya devam eder.",
+      "p3": "Aboneliğinin bu tarihten önce, hemen sona ermesini istersen bunu Planlar ve haklar sayfasından seçebilir ya da destek@sozlesmeai.com adresine yazabilirsin; bu durumda ödenmiş dönem ücretinin kalan günlere düşen kısmı, sona erme tarihinden itibaren 15 gün içinde iade edilir.",
+      "endLabel": "Sona erme tarihi",
+      "cta": "Planlar ve haklar"
     },
     "subscriptionEndedNow": {
-      "subject": "Aboneliğin sona erdi"
+      "subject": "Aboneliğin sona erdi",
+      "preheader": "Aboneliğin isteğin üzerine sona erdi.",
+      "heading": "Aboneliğin sona erdi",
+      "p1": "Aylık Sınırsız aboneliğin, isteğin üzerine aşağıdaki tarihte sona erdi.",
+      "p2": "Ödenmiş dönem ücretinin, sona erme tarihinden dönem sonuna kadar olan günlere düşen kısmı, sona erme tarihinden itibaren 15 gün içinde kesinti yapılmadan ödeme yöntemine iade edilir.",
+      "p3": "Abonelik sürerken ilk PDF'i açılan sözleşmeler açık kalır. Kalan sözleşme hakların varsa kullanılmaya devam eder.",
+      "endLabel": "Sona erme tarihi",
+      "cta": "Planlar ve haklar"
     }
   },
   "guided": {

@@ -20,8 +20,7 @@
     "create:admin": "node scripts/create-admin.mjs",
     "close:account": "node scripts/close-account.mjs",
     "export:icons": "node scripts/export-brand-icons.mjs",
-    "export:templates": "node scripts/export-templates.mjs",
-    "seed:email-templates": "node scripts/seed-resend-templates.mjs"
+    "export:templates": "node scripts/export-templates.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",

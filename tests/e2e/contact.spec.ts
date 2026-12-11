@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * /contact formu (2026-09-26, Resend). Yalnızca GÖNDERMEYEN yollar: boş
+ * /contact formu (2026-09-26; e-posta 2026-12-11'den beri Gmail API). Yalnızca GÖNDERMEYEN yollar: boş
  * gönderimde alan hataları. Gerçek bir gönderim destek kutusuna e-posta atar ve
- * kotayı yakar — o yol elle doğrulanır (docs/email-resend.md §4).
+ * kotayı yakar — o yol elle doğrulanır (docs/email-google.md §5).
  */
 test.describe("İletişim formu", () => {
   test("boş gönderim alan hatalarını gösterir, e-posta göndermez", async ({ page }) => {

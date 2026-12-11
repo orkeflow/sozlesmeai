@@ -9,59 +9,55 @@ import {
   formatTry,
 } from "@/lib/billing/price";
 import { siteOrigin } from "@/lib/site-url";
-import { escapeHtml, escapeMultiline } from "./layout";
-import { templateAlias, type TemplateKind, type TemplateVariables } from "./resend-templates";
-import type { EmailTemplateRef } from "./send";
+import { renderEmail, type EmailContent } from "./layout";
 
 /**
- * Uygulama e-postaları. 2026-09-29'dan beri gövde (tasarım + metin) Resend
- * panelindeki şablonlarda; burada yalnızca hangi şablonun seçileceği, değişken
- * değerleri ve konu satırı var. Konu kodda kalıyor, çünkü değişken taşıyor
- * (`{title}`, `{sender}`) ve Resend konuya değişken koydurmuyor. Konular
- * `messages/*.json` → `email.*.subject`; `getTranslations({ locale, namespace })`
- * açık dil biçimiyle çağrılıyor, çünkü çağıranlardan biri `[locale]` segmentinin
- * dışında (ödeme webhook'u) ve alıcının dili isteğin dilinden farklı olabiliyor.
+ * Uygulama e-postaları: konu + HTML + düz metin, gönderim anında burada kurulur
+ * (2026-12-11'den beri; öncesinde gövde Resend panelindeki şablonlardaydı).
+ * Metinler `messages/*.json` → `email.*`; tasarım `layout.ts` → `renderEmail()`.
  *
- * Değişken değerleri ŞABLONA HAM BASILIYOR (`{{{VAR}}}`), bu yüzden kullanıcı
- * metni burada kaçışlanıyor: sözleşme adı, gönderen adı, not, iletişim mesajı.
- * Konu satırı HTML değil, orada kaçışlama yok.
+ * `getTranslations({ locale, namespace })` açık dil biçimiyle çağrılıyor, çünkü
+ * çağıranlardan biri `[locale]` segmentinin dışında (ödeme webhook'u) ve
+ * alıcının dili isteğin dilinden farklı olabiliyor.
+ *
+ * Değerler HAM geçirilir: `renderEmail()` her metni, etiketi, değeri ve
+ * bağlantıyı kendisi kaçışlar (çift kaçış olmasın). Konu satırı HTML değil;
+ * başlık enjeksiyonunu `gmail.ts` engeller.
  *
  * Bağlantılar `siteOrigin()`den kurulur, `getBaseUrl()`den değil: webhook'ta
  * istek başlığı ödeme sağlayıcısının, kullanıcının değil.
  */
 
-export type BuiltEmail = { subject: string; template: EmailTemplateRef };
+export type BuiltEmail = { subject: string; html: string; text: string };
 
-function template<K extends TemplateKind>(
-  kind: K,
-  locale: AppLocale,
-  variables: TemplateVariables<K>,
-): EmailTemplateRef {
-  return { id: templateAlias(kind, locale), variables };
+type Body = Omit<EmailContent, "locale" | "origin">;
+
+function build(locale: AppLocale, subject: string, body: Body): BuiltEmail {
+  return { subject, ...renderEmail({ locale, origin: siteOrigin(), ...body }) };
 }
 
-/**
- * Ödeme alındı — ödeme webhook'u `grant` başarılı olduktan sonra.
- *
- * ÇAĞIRANI YOK (2026-09-30): ödeme sağlayıcısı kaldırıldı ve webhook rotası
- * onunla gitti. Şablon (`pdf-ready-*`) Resend panelinde durduğu için bu da
- * duruyor; yeni sağlayıcının webhook'u buradan gönderecek.
- */
+function common(locale: AppLocale) {
+  return getTranslations({ locale, namespace: "email.common" });
+}
+
+/** Ödeme alındı — ödeme webhook'u, hak bir sözleşmeye harcandıktan sonra. */
 export async function buildPdfReadyEmail(input: {
   locale: AppLocale;
   contractId: string;
   contractTitle: string;
 }): Promise<BuiltEmail> {
   const t = await getTranslations({ locale: input.locale, namespace: "email.pdfReady" });
+  const c = await common(input.locale);
   const url = `${siteOrigin()}/${input.locale}/contracts/${input.contractId}`;
 
-  return {
-    subject: t("subject", { title: input.contractTitle }),
-    template: template("pdfReady", input.locale, {
-      CONTRACT_TITLE: escapeHtml(input.contractTitle),
-      CTA_URL: escapeHtml(url),
-    }),
-  };
+  return build(input.locale, t("subject", { title: input.contractTitle }), {
+    preheader: t("preheader"),
+    heading: t("heading"),
+    paragraphs: [t("p1"), t("p2")],
+    details: [{ label: t("contractLabel"), value: input.contractTitle }],
+    cta: { label: t("cta"), url, fallbackHint: c("fallbackHint") },
+    footer: [c("draftNotice"), c("automated")],
+  });
 }
 
 /** Sözleşmeyi e-postayla paylaş — alıcı, gönderenin seçtiği adres. */
@@ -74,20 +70,19 @@ export async function buildShareEmail(input: {
   note: string | null;
 }): Promise<BuiltEmail> {
   const t = await getTranslations({ locale: input.locale, namespace: "email.share" });
+  const c = await common(input.locale);
   const url = `${siteOrigin()}/${input.locale}/s/${input.token}`;
-  const base = {
-    SENDER: escapeHtml(input.senderName),
-    SENDER_EMAIL: escapeHtml(input.senderEmail),
-    CONTRACT_TITLE: escapeHtml(input.contractTitle),
-    CTA_URL: escapeHtml(url),
-  };
+  const sender = input.senderName;
 
-  return {
-    subject: t("subject", { sender: input.senderName, title: input.contractTitle }),
-    template: input.note
-      ? template("shareNote", input.locale, { ...base, NOTE: escapeMultiline(input.note) })
-      : template("share", input.locale, base),
-  };
+  return build(input.locale, t("subject", { sender, title: input.contractTitle }), {
+    preheader: t("preheader", { sender }),
+    heading: t("heading", { sender }),
+    paragraphs: [t("p1"), t("p2")],
+    details: [{ label: t("contractLabel"), value: input.contractTitle }],
+    quote: input.note ? { label: t("noteLabel", { sender }), text: input.note } : undefined,
+    cta: { label: t("cta"), url, fallbackHint: c("fallbackHint") },
+    footer: [t("sentBy", { sender, email: input.senderEmail }), c("draftNotice")],
+  });
 }
 
 /** İletişim formu — destek kutusuna. Dili sabit: kutuyu okuyan taraf. */
@@ -100,15 +95,18 @@ export async function buildContactEmail(input: {
   const locale: AppLocale = "tr";
   const t = await getTranslations({ locale, namespace: "email.contact" });
 
-  return {
-    subject: t("subject", { name: input.name }),
-    template: template("contact", locale, {
-      NAME: escapeHtml(input.name),
-      VISITOR_EMAIL: escapeHtml(input.email),
-      VISITOR_LOCALE: escapeHtml(input.visitorLocale),
-      MESSAGE: escapeMultiline(input.message),
-    }),
-  };
+  return build(locale, t("subject", { name: input.name }), {
+    preheader: t("preheader", { name: input.name }),
+    heading: t("heading"),
+    paragraphs: [t("p1")],
+    details: [
+      { label: t("nameLabel"), value: input.name },
+      { label: t("emailLabel"), value: input.email },
+      { label: t("localeLabel"), value: input.visitorLocale },
+    ],
+    quote: { label: t("messageLabel"), text: input.message },
+    footer: [t("footer")],
+  });
 }
 
 /* ── Abonelik (2026-10-14, /lawyer hak-ve-abonelik R3) ──────────────────── */
@@ -124,7 +122,7 @@ function formatEmailDate(iso: string | Date, locale: AppLocale): string {
 /**
  * "Aboneliğin başladı" — abonelik sözleşmesinin temel koşullarının KALICI
  * kopyası (6502 m. 52/2; Abonelik Yön. 5/1, 6). Bağlantı tek başına yetmez:
- * koşullar şablonun gövdesinde yazılı; burada yalnızca değişkenler.
+ * koşullar gövdede yazılı (`email.subscriptionStarted.p1…p7`).
  * Satıcı künyesi `legal.entity`ten (adres/telefon boşsa boş gider — açılış
  * engeli). Fiyat satırı ekrandaki kartla aynı mesajdan ve `price.ts`ten.
  */
@@ -134,6 +132,7 @@ export async function buildSubscriptionStartedEmail(input: {
   renewsAt: string | null;
 }): Promise<BuiltEmail> {
   const t = await getTranslations({ locale: input.locale, namespace: "email.subscriptionStarted" });
+  const c = await common(input.locale);
   const tEntity = await getTranslations({ locale: input.locale, namespace: "legal.entity" });
   const tSub = await getTranslations({ locale: input.locale, namespace: "billing.subscription" });
   const origin = siteOrigin();
@@ -149,44 +148,56 @@ export async function buildSubscriptionStartedEmail(input: {
         ? tSub("priceWithIntro", { first: formatTry(first), monthly: formatTry(monthly) })
         : tSub("price", { monthly: formatTry(monthly) });
 
-  return {
-    subject: t("subject"),
-    template: template("subscriptionStarted", input.locale, {
-      SELLER: escapeHtml(seller),
-      SELLER_ADDRESS: escapeHtml(tEntity("address")),
-      SELLER_PHONE: escapeHtml(tEntity("phone")),
-      SELLER_EMAIL: escapeHtml(tEntity("email")),
-      START_DATE: escapeHtml(formatEmailDate(input.startedAt, input.locale)),
-      PRICE_LINE: escapeHtml(priceLine),
-      RENEWS_AT: escapeHtml(input.renewsAt ? formatEmailDate(input.renewsAt, input.locale) : ""),
-      CTA_URL: escapeHtml(`${origin}/${input.locale}/billing`),
-      TERMS_URL: escapeHtml(`${origin}/${input.locale}/terms`),
-      REFUNDS_URL: escapeHtml(`${origin}/${input.locale}/refunds`),
-    }),
-  };
+  return build(input.locale, t("subject"), {
+    preheader: t("preheader"),
+    heading: t("heading"),
+    paragraphs: [t("p1"), t("p2"), t("p3"), t("p4"), t("p5"), t("p6"), t("p7")],
+    details: [
+      { label: t("planLabel"), value: t("planValue") },
+      { label: t("startLabel"), value: formatEmailDate(input.startedAt, input.locale) },
+      { label: t("priceLabel"), value: priceLine },
+      {
+        label: t("renewsLabel"),
+        value: input.renewsAt ? formatEmailDate(input.renewsAt, input.locale) : "",
+      },
+      { label: t("sellerLabel"), value: seller },
+      { label: t("addressLabel"), value: tEntity("address") },
+      { label: t("phoneLabel"), value: tEntity("phone") },
+      { label: t("emailLabel"), value: tEntity("email") },
+    ],
+    cta: { label: t("cta"), url: `${origin}/${input.locale}/billing`, fallbackHint: c("fallbackHint") },
+    footer: [
+      t("termsLine", { terms: `${origin}/${input.locale}/terms` }),
+      t("refundsLine", { refunds: `${origin}/${input.locale}/refunds` }),
+      c("automated"),
+    ],
+  });
 }
 
 /**
  * Sona erdirme bildirimi (Abonelik Yön. 25/1). `now`: abone "hemen sona
- * ersin" dedi — kalan günlerin iadesi şablonun metninde; çağıran destek
- * kutusunu gizli kopyaya ekler (iadeyi operatör yapar).
+ * ersin" dedi — kalan günlerin iadesi metinde; çağıran destek kutusunu gizli
+ * kopyaya ekler (iadeyi operatör yapar).
  */
 export async function buildSubscriptionEndEmail(input: {
   locale: AppLocale;
   mode: "period_end" | "now";
   endsAt: string | Date;
 }): Promise<BuiltEmail> {
-  const kind = input.mode === "now" ? "subscriptionEndedNow" : "subscriptionCancelled";
   const t = await getTranslations({
     locale: input.locale,
     namespace: input.mode === "now" ? "email.subscriptionEndedNow" : "email.subscriptionCancelled",
   });
+  const c = await common(input.locale);
 
-  return {
-    subject: t("subject"),
-    template: template(kind, input.locale, {
-      END_DATE: escapeHtml(formatEmailDate(input.endsAt, input.locale)),
-      CTA_URL: escapeHtml(`${siteOrigin()}/${input.locale}/billing`),
-    }),
-  };
+  return build(input.locale, t("subject"), {
+    preheader: t("preheader"),
+    heading: t("heading"),
+    // subscriptionCancelled p3: "hemen sona ersin + kalan gün iadesi" seçeneği —
+    // LS portalından yapılan iptal dönem sonunda biter (/lawyer 2026-10-15 R13-b).
+    paragraphs: [t("p1"), t("p2"), t("p3")],
+    details: [{ label: t("endLabel"), value: formatEmailDate(input.endsAt, input.locale) }],
+    cta: { label: t("cta"), url: `${siteOrigin()}/${input.locale}/billing`, fallbackHint: c("fallbackHint") },
+    footer: [c("automated")],
+  });
 }

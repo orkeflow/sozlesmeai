@@ -147,7 +147,6 @@ async function sendEndedNowEmail(to: string | null, ref: string): Promise<void> 
       to: to ?? support,
       bcc: to ? support : undefined,
       ...email,
-      idempotencyKey: `subscription-ended-now:${ref}`,
     });
   } catch (error) {
     if (error instanceof EmailConfigError) {

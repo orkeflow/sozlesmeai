@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | i18n, Contract document model, Ready templates, Landing demo, Public pages, Server errors, Product principles | `docs/architecture.md` |
 | AI interview engine, AI clause suggestions, LLM provider, Phase Plan | `docs/ai.md` |
 | Billing model, Payments | `docs/billing.md` (+ `docs/open-items.md` for what the next provider must rebuild) |
-| Email — Resend · Deployment — Vercel · PDF render provider · Brand | `docs/email-resend.md` · `docs/deploy-vercel.md` · `docs/pdf-render.md` · `docs/brand-assets.md` |
+| Email — Google · Deployment — Vercel · PDF render provider · Brand | `docs/email-google.md` · `docs/deploy-vercel.md` · `docs/pdf-render.md` · `docs/brand-assets.md` |
 | Database security (incl. "Append-only audit tables") | `docs/supabase-ops.md` |
 | SEO / GEO / AEO · Form requirements, Legal maintenance | `docs/seo/README.md` · `docs/legal/README.md` |
 | Open items | `docs/open-items.md` |
@@ -43,7 +43,7 @@ npm run check:i18n # tr message keys + ICU token consistency (single locale)
 npm run check:templates # şablon maddelerinin yapısı: ilk madde parties, son madde final_provisions, {{token}} → tanımlı alan, yasak ifade yok
 npm run check:pdf # Chromium bu makinede/sunucuda PDF basabiliyor mu (uygulamaya dokunmaz)
 npm run check:seo # canlı sitede robots/sitemap/canonical/hreflang/noindex/JSON-LD (yalnızca GET)
-npm run check:email # Resend anahtarı + alan adı doğrulaması (yalnızca GET, e-posta göndermez)
+npm run check:email # Gmail API hizmet hesabı token'ı + MX/SPF/DKIM/DMARC (e-posta göndermez; --send-test <adres> yalnızca istenirse)
 npm run check:payments # Lemon Squeezy: mağaza TRY mi, hak varyantı = PRICE_PDF_TRY mi, (varsa) abonelik varyantı/indirim kodu, webhook olayları (yalnızca GET)
 npm run check:statutes # mevzuat izleme: izlenen maddeler mevzuat.gov.tr'de değişti mi + son 8 günün Resmî Gazete'si (yalnızca GET; çıkış 1 = kapsam eksik, 2 = okunacak bulgu)
 
@@ -54,7 +54,6 @@ E2E_BASE_URL=https://sozlesmeai.com npm run test:e2e # aynı paketi canlı sitey
 
 npm run export:icons # ikon üçlüsünü logo-mark.tsx'ten yeniden basar
 npm run export:templates # şablonları + _oneriler'deki revizyon önerilerini okunur markdown'a basar
-npm run seed:email-templates # Resend'de eksik şablon alias'larını oluşturur (panodakini ezmez; RESEND_ADMIN_API_KEY)
 npm run create:admin -- --email <e-posta> # platform admin hesabı (service-role, GoTrue Admin API)
 npm run close:account -- --email <e-posta> --dry-run # hesap kapatma talebi (KVKK m. 13); runbook docs/account-closure.md
 
@@ -89,13 +88,13 @@ src/lib/contracts/interview/         # interview engine core — pure
 src/lib/ai/                          # interview-tool/-turn/-prompts, draft-tool, suggest-tool, provider/
 src/lib/billing/price.ts             # customer prices (right unit price, subscription) — the only copy
 src/lib/payments/                    # Lemon Squeezy (lemonsqueezy/) + consent policy version
-src/lib/email/                       # Resend
+src/lib/email/                       # Gmail API (service account), layout + templates
 supabase/templates/                  # auth email templates (pasted into dashboard by hand)
 messages/tr.json                     # ALL visible text
 ```
 
 ### i18n
-- **Turkish only (`tr`), configured only in `src/i18n/routing.ts`.** `src/proxy.ts` 308-redirects `/en/*` to `/tr/*`. Adding a language back = routing + a messages file + every `Record<AppLocale, …>` (tsc lists them) + templates + Resend `-en` templates.
+- **Turkish only (`tr`), configured only in `src/i18n/routing.ts`.** `src/proxy.ts` 308-redirects `/en/*` to `/tr/*`. Adding a language back = routing + a messages file + every `Record<AppLocale, …>` (tsc lists them) + templates + `email.*` copy in the new messages file.
 - **No visible string in a component** — all in `messages/*.json` (exception: `/style-guide`). Adding text means `messages/tr.json`.
 - In-app links: `Link`/`redirect`/`useRouter` from `@/i18n/navigation`, never `next/link`.
 - `tr.json` is the type schema (`global.d.ts`); `check:i18n` covers cross-locale key and `{arg}`/`<tag>` parity. Key-carrying values are typed in `src/lib/i18n-keys.ts`.
@@ -234,11 +233,11 @@ messages/tr.json                     # ALL visible text
 - **Env (all four or none):** `LEMONSQUEEZY_API_KEY`, `LEMONSQUEEZY_STORE_ID`, `LEMONSQUEEZY_VARIANT_ID`, `LEMONSQUEEZY_WEBHOOK_SECRET` — none `NEXT_PUBLIC_`. Optional subscription group: `LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID` (monthly, no free trial, the only published variant of its product) and `LEMONSQUEEZY_FIRST_MONTH_DISCOUNT_CODE` (`duration: once`, never `custom_price`, limited to the subscription variant; `check:payments` checks both). `next.config.ts` calls `assertLemonSqueezyEnv()`: none set → app runs, checkout 503 → `pdf.errorPaymentUnavailable`; partial or non-numeric ids → dev/build/start refuse (names only). Test-mode and live values are different objects in Lemon Squeezy; Production gets live ones. Never fabricate keys; ask the owner.
 - Tables and RPCs: `contract_payments`, `pdf_payment_consents`, `contract_right_purchases`, `workspace_subscriptions`; `record_contract_payment` / `record_contract_refund` / `record_rights_purchase` / `record_rights_refund` / `record_subscription_state` (service_role only), `record_pdf_consent` / `create_rights_intent` / `spend_contract_right` / `create_subscription_intent` / `unlock_contract_with_subscription` / `mark_pdf_delivered` (Assertions 5, 9, 13). The rights variant must be **299 TRY, tax inclusive** (`PRICE_PDF_TRY`). Copy naming Lemon Squeezy: `pricing.paymentNote`, Terms `plans.p6`, `/refunds` `payment.p1`, Privacy `transfers.p2` / `processors.p1` / `r5*` / `dataCategories.i9`, `pdf.redirectNote` — provider or consent changes are a `/lawyer` edit to all of them. Before live: store tax-inclusive setting on (the test order was `tax_inclusive: false`); the charge drifts a few kuruş from 299 (USD rounding) — `docs/billing.md`.
 
-## Email — Resend
-- Auth mail: Supabase SMTP via Resend, templates `supabase/templates/*.html` pasted into the Supabase dashboard. App mail: `src/lib/email/` REST, no SDK, `EmailConfigError` when unset. Sender `EMAIL_FROM` = `destek@sozlesmeai.com`.
-- **App mail bodies live in Resend Templates (dashboard = source of truth).** Code sends only alias + variables + subject; aliases/variables are the one list in `resend-templates.ts`. No conditionals or locales in Resend → one template per locale, `share-note-*` separate. Variables print raw: escape user text in `templates.ts`. Subjects stay in `messages/*.json` `email.*.subject`. `seed:email-templates` only creates missing aliases (never overwrites the dashboard). `layout.ts` is seed-only now. Max one red button, one image (header logo). Links via `siteOrigin()`.
-- The "payment received" email (`buildPdfReadyEmail`, template `pdf-ready`) is sent by the Lemon Squeezy webhook on a newly written payment (Resend idempotency key `pdf-ready:ls:<order>`). Contact form: no auto-reply.
-- The subscription emails are required by law, not optional notices: `subscription-started` is the durable-medium copy of the contract (6502 m.52/2), and `subscription-cancelled` / `subscription-ended-now` are the termination notice (Abonelik Yön. 25/1). Keep the essential terms in the template body; a link alone is not enough. "Ended now" is Bcc'd to `destek@`, because the operator refunds the remaining days by hand. Like `pdf-ready`, they never throw (`docs/email-resend.md`). Send quotas in DB (`claim_email_send`). Setup: `docs/email-resend.md`.
+## Email — Google
+- **Resend is not used (owner's decision 2026-12-11).** The domain is on Google Workspace. App mail: `src/lib/email/gmail.ts` → Gmail API REST, no SDK, a service account with domain-wide delegation and the **`gmail.send` scope only**, sending as `EMAIL_FROM` = `destek@sozlesmeai.com`. Env `GOOGLE_SA_CLIENT_EMAIL` + `GOOGLE_SA_PRIVATE_KEY` (never in the repo), read lazily; `EmailConfigError` when unset. Auth mail: Supabase SMTP via `smtp.gmail.com` with an App password of `destek@`; templates `supabase/templates/*.html` pasted into the Supabase dashboard.
+- **App mail is built in the repo at send time** (no dashboard copy): design `layout.ts` → `renderEmail()`, copy `messages/*.json` → `email.*`, assembled in `templates.ts`. Pass values **raw**: `renderEmail()` escapes everything itself. `gmail.ts` refuses CR/LF in any header and validates addresses. Max one red button, one image (header logo). Links via `siteOrigin()`.
+- Gmail has no idempotency header: the webhook's `sendOnce()` takes the key with `claim_email_delivery` (service_role only, Assertion 19) and releases it if the send fails. The "payment received" email (`buildPdfReadyEmail`) is sent by the Lemon Squeezy webhook on a newly written payment (key `pdf-ready:ls:<order>`). Contact form: no auto-reply.
+- The subscription emails are required by law, not optional notices: `subscription-started` is the durable-medium copy of the contract (6502 m.52/2), and `subscription-cancelled` / `subscription-ended-now` are the termination notice (Abonelik Yön. 25/1). Keep the essential terms in the body (`email.subscriptionStarted.p1…p7`); a link alone is not enough. "Ended now" is Bcc'd to `destek@`, because the operator refunds the remaining days by hand. Like `pdf-ready`, they never throw. Send quotas in DB (`claim_email_send`). Setup (Google Cloud, Workspace delegation, SMTP, DNS): `docs/email-google.md`.
 
 ## Product principles
 - AI output is never shown as final; draft/review/approved are visually distinct; everything is editable.

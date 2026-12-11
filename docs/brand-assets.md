@@ -34,7 +34,7 @@ and readable on white.
 ## The email logo is a third raster
 
 `public/brand/email-logo.png` (**440 × 90**, ~16 KB, shown at 220 × 45 — 2× for retina) is
-the header of every email: `src/lib/email/layout.ts`, the seven Resend templates and the
+the header of every email: `src/lib/email/layout.ts` (every application email) and the
 three `supabase/templates/*.html` load it from the site origin, so its size is fixed —
 changing it means editing all of those.
 

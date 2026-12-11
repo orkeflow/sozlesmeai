@@ -45,7 +45,7 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
     - **"Dönem sonunda"** → `DELETE /v1/subscriptions/:id`. The subscription stays active until `ends_at`.
     - **"Hemen"** → `request_subscription_end_now` sets `ended_early_at`, so the subscription stops counting as active at once, and Lemon Squeezy is cancelled. The operator refunds the remaining days pro rata, with no use-based deduction, within 15 days of the end date. The `subscription-ended-now` e-mail Bcc'd to `destek@` is that work item.
     - Copy never says "iptalde iade yapılmaz".
-  - **E-mails** (`/lawyer` R3, owner's decision 2026-10-15). We send `subscription-started` (the durable-medium copy of the contract) and `subscription-cancelled` / `subscription-ended-now` ourselves (`docs/email-resend.md`).
+  - **E-mails** (`/lawyer` R3, owner's decision 2026-10-15). We send `subscription-started` (the durable-medium copy of the contract) and `subscription-cancelled` / `subscription-ended-now` ourselves (`docs/email-google.md`).
   - **Intro price.** It is a standing two-part price, "ilk ay X ₺, sonra Y ₺/ay", with no "indirim", no percentage and no dates (owner, 2026-10-15). The Lemon Squeezy discount is named "İlk ay fiyatı".
   - **Price change.** Subscribers get a 30-day notice (Terms `plans.p5`).
   - **Operator termination** of a subscriber refunds the remaining days (Terms `termination.p2`).
@@ -83,7 +83,7 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
    5. cancel in-app, and check `cancelled` → `expired` → 402.
 4. Live: a subscription product with one published variant, a discount code limited to that variant, and webhook events (`npm run check:payments`).
 5. ✅ Subscription prices are set in `src/lib/billing/price.ts`; the launch flag is true on `feat/subscription-launch`, with a Production build guard; deployment still requires the remaining launch prerequisites.
-6. ✅ 2026-10-15: the three `subscription-*` aliases are in Resend. Still open: fill `legal.entity.address` and `legal.entity.phone`.
+6. ✅ 2026-10-15: the three `subscription-*` emails exist (in the repo since 2026-12-11: `email.subscription*`). Still open: fill `legal.entity.address` and `legal.entity.phone`.
 7. ✅ `PDF_CONSENT_POLICY_VERSION`, `legal.refunds.lastUpdated` and `legal.effectiveDate` moved to the deploy day, 2026-10-16. They move again with the next change to the consent or refund text.
 8. ✅ 2026-10-16: deployed. Payment stays closed until the live Lemon Squeezy setup and test run are complete; subscription sales also require prices and seller details.
 

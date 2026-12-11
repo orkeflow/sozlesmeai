@@ -911,6 +911,16 @@ export type Database = {
         Args: { p_kind: string; p_key: string }
         Returns: boolean
       }
+      // 20261211120000: Gmail'de idempotency başlığı yok; webhook bildirimi
+      // anahtar başına bir kez gönderir. Yalnızca service_role.
+      claim_email_delivery: {
+        Args: { p_key: string }
+        Returns: boolean
+      }
+      release_email_delivery: {
+        Args: { p_key: string }
+        Returns: undefined
+      }
       // 20260908120000: sayaç satırı + sürüm yazımını TEK transaction'da
       // birleştiren RPC — contract_versions'ın tek yazma yolu (B6).
       // 20260930120000: dönüşten `balance` kalktı.
