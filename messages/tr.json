@@ -144,11 +144,13 @@
     "closeMenu": "Menüyü kapat"
   },
   "hero": {
-    "titleLead": "Şablon seç ya da soruları cevapla,",
-    "titleHighlight": "yapay zekâ belgeni oluştursun",
-    "description": "SözleşmeAI, bireylerin ve işletmelerin Türkçe sözleşme taslakları hazırlamasına yardımcı olan şablon tabanlı, yapay zekâ destekli bir belge editörüdür. Bilgilerini kontrol et, taslağını düzenle ve PDF olarak indir.",
-    "primaryCta": "Ücretsiz başla",
-    "secondaryCta": "Nasıl çalıştığını gör",
+    "titleLead": "Yapay zekâ ile",
+    "titleHighlight": "dakikalar içinde",
+    "titleTail": "sözleşmeni hazırla.",
+    "description": "İhtiyacını anlat veya hazır bir şablon seç. Yapay zekâ ile sözleşmeni oluştur, düzenle ve PDF olarak indir.",
+    "primaryCta": "Ücretsiz sözleşme oluştur",
+    "secondaryCta": "Nasıl çalışır?",
+    "paymentNote": "Taslak hazırlamak ücretsiz. Ücret yalnızca sözleşmenin ilk PDF'inde söz konusu olur.",
     "video": {
       "label": "SözleşmeAI hizmet sözleşmesi oluşturma demosu",
       "fallback": "Demo: İhtiyacını anlat, soruları cevapla ve hizmet sözleşmesi taslağını gör.",
