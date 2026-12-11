@@ -1,9 +1,19 @@
 # Deploying to Vercel from this machine
 
 The rules live in `CLAUDE.md` → "Deployment — Vercel". This file holds the local traps:
-four of them are Windows-specific, and none is discoverable from the error message alone.
+most of them are Windows-specific, and none is discoverable from the error message alone.
 
-## `vercel` CLI cannot run here without a hostname shim
+## Hostname shim: no longer needed since CLI 56.5.0 (kept for older CLIs)
+
+**Measured 2026-12-11 with Vercel CLI 56.5.0:** the CLI no longer reads `os.hostname()`
+(no call in `dist/`), and `whoami`, `project ls`, `env ls production` and `ls` all succeed
+without the shim. Run `vercel` plainly. `deploy` itself was not run in that check, but the
+only reason it failed was the header built from the hostname, which is gone.
+
+If `Cannot convert argument to a ByteString` ever comes back (an older CLI, e.g. through
+`npx vercel@<old>`), the history and fix below still apply.
+
+### History (CLI versions up to 2026-09)
 
 The computer is named `SeccatBuğra`. The CLI puts the hostname in an HTTP header and
 undici cannot encode `ğ` as latin-1, so every invocation dies with
@@ -24,8 +34,8 @@ where the file is `require("os").hostname = () => "sozlesmeai-dev"`. `NODE_OPTIO
 inherited by the child, so the patch lands where the header is actually built. The
 installed package is never modified.
 
-**Needed for every invocation, not just login** — `whoami`, `env ls`, `deploy` all fail the
-same way without it. The session itself persists (there is no `auth.json` in
+**Was needed for every invocation, not just login** — `whoami`, `env ls`, `deploy` all
+failed the same way without it on the CLI of 2026-09. The session itself persists (there is no `auth.json` in
 `%APPDATA%/com.vercel.cli/Data`; the token lives elsewhere, and `whoami` answers
 `orkeflow`).
 
@@ -90,7 +100,7 @@ Vercel project **`sozlesmeai`** (`prj_TFzY1hFkkvsfVU5HAO8jnvnVVrWD`) on team **O
 **Treat a Vercel alias 404 as a question about whether the *project* still exists**, not just the deployment. `404 DEPLOYMENT_NOT_FOUND` on every candidate alias reads like a dropped deployment and once was not one: the whole team had been deleted underneath it.
 
 - **There is no Git integration.** The project was created with `vercel project add` and ships via `vercel deploy --prod`; a push to `main` deploys **nothing**. Connecting `orkeflow/sozlesmeai` is a separate decision — until then, deploying is a manual step.
-- ⚠️ **The `vercel` CLI does not run on this machine unmodified** — the non-ASCII hostname breaks every invocation, not just login, and the fix must arrive through `NODE_OPTIONS`. That, plus the Git Bash API-path trap, the "Other" framework preset, and `vercel link`'s `.gitignore` damage, are in **`docs/deploy-vercel.md`**. Read it before running any `vercel` command here.
+- The non-ASCII hostname no longer breaks the `vercel` CLI (56.5.0, checked 2026-12-11); the `NODE_OPTIONS` shim is only for older CLIs. The Git Bash API-path trap, the "Other" framework preset, and `vercel link`'s `.gitignore` damage, are in **`docs/deploy-vercel.md`**. Read it before running any `vercel` command here.
 - **Six env vars are needed on `production`**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY`, `PDF_PROVIDER=serverless`, `NEXT_PUBLIC_SITE_URL`. ⚠️ **All six are `type: sensitive` and a sensitive value can never be read back** — not by `vercel env pull`, not by the API, not in the dashboard — so a wrong value is settled by overwriting it (`env rm` + `env add`, idempotent when it was already right) or by measuring the deployed HTML with `check:seo`, never by reading. Both were done on 2026-09-24 and the audit is green.
 - **Obsolete since 2026-10-02 — nothing reads `PADDLE_*` any more, and the ten values (5 × Production/Preview) were deleted with `vercel env rm` on 2026-10-02, after the deploy that removed `assertPaddleEnv()`. Production now holds exactly eight vars: `ANTHROPIC_API_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`, `NEXT_PUBLIC_SITE_URL`, `PDF_PROVIDER` and the three Supabase ones.** **Five `PADDLE_*` vars turn payment on (2026-09-30)**: `PADDLE_ENV` (exactly `sandbox` or `production`), `PADDLE_API_KEY`, `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`, `PADDLE_PRICE_ID_PDF`, `PADDLE_WEBHOOK_SECRET` (renamed 2026-10-01 from `PADDLE_CLIENT_TOKEN` / `PADDLE_PRICE_ID`, which were never set). Only the client token is `NEXT_PUBLIC_*`: it is inlined into the client bundle **at build time**, so it must be set before the build; the environment reaches the client in the checkout route's response. `PADDLE_API_KEY` and `PADDLE_WEBHOOK_SECRET` must never get a `NEXT_PUBLIC_` name. Vercel applies env changes only to new deployments, so set them and then redeploy. **Since 2026-10-01 they are checked when the app starts** (`src/lib/payments/paddle/env-check.ts`, called from `next.config.ts`): a missing var, or a prefix that doesn't match `PADDLE_ENV` (sandbox: `PADDLE_API_KEY` `pdl_sdbx_`, client token `test_`; production: `pdl_live_`, `live_`), fails the build and names the variable, never the value — the bad deployment never goes live. **Preview = sandbox values, Production = live values**, each with its own price id and its own webhook destination/secret; local dev reads sandbox values from `.env.local`. `.vercelignore` keeps every `.env*` file (except `.env.example`) out of the upload — the CLI ignores `.gitignore` and its own default list sends `.env`, which would let a Preview build fall back to whatever keys sit there. The checkout 503 / webhook 503 remain as a second guard. The webhook destination in Paddle is `https://sozlesmeai.com/api/paddle/webhook` with `transaction.completed`, `transaction.payment_failed`, `adjustment.created`, `adjustment.updated`.
 - **The four previous-provider vars are dead since 2026-09-30** (`CREEM_MODE`, `CREEM_API_KEY`, `CREEM_WEBHOOK_SECRET`, `CREEM_PRODUCT_ID_CREDITS_5`): the payment provider was removed and no code reads them. They were set on `production` on 2026-09-26; remove them with `vercel env rm` — until that is done they are inert, not harmful.

@@ -15,7 +15,7 @@ to create at the registrar; they are account-specific, so copy them from that sc
 | `TXT` | `resend._domainkey` | DKIM public key |
 | `CNAME` | `send` | return path → `send.forge.rmta.net` (Resend's own MTA, "Forge") |
 | `CNAME` | `rsend` | second return path → `rsend.forge.rmta.net`; with only one of the two the domain stays *partially verified* |
-| `TXT` | `_dmarc` | **exactly one** record: `v=DMARC1;p=none;rua=mailto:admin@sozlesmeai.com;` |
+| `TXT` | `_dmarc` | **exactly one** record: `v=DMARC1;p=none;rua=mailto:destek@sozlesmeai.com;` |
 
 Resend moved off Amazon SES in 2026: older guides (and this file, before 2026-09-29) list an
 `MX send` + `TXT send` SPF pair pointing at `amazonses.com` — that is the retired setup; the
@@ -23,16 +23,15 @@ two CNAMEs replace it. **GoDaddy adds its own `_dmarc` record** (`p=quarantine`,
 `rua=…@onsecureserver.net`); two DMARC records make receivers ignore DMARC, so delete
 GoDaddy's. State read back 2026-09-29: all four records correct, domain **Verified**.
 
-**Two addresses, two jobs:**
+**One address** (`admin@sozlesmeai.com` was deleted on 2026-12-11; its jobs moved to `destek@`):
 
 | Address | Used for | In the app? |
 | --- | --- | --- |
-| `destek@sozlesmeai.com` | sender (`EMAIL_FROM`, Supabase SMTP) **and** the public contact address (`legal.entity.email`, contact form recipient). A reply to any email we send without a `reply_to` (payment received, auth mails) lands here. | yes |
-| `admin@sozlesmeai.com` | internal only: owner of the Resend / Supabase / Vercel accounts, DMARC aggregate reports | **no** — never in code, copy or env |
+| `destek@sozlesmeai.com` | sender (`EMAIL_FROM`, Supabase SMTP) **and** the public contact address (`legal.entity.email`, contact form recipient). A reply to any email we send without a `reply_to` (payment received, auth mails) lands here. Also receives DMARC aggregate reports (`rua`). | yes |
 
-The domain's **root MX** (where both are received) is not touched: Resend sends, it does not
-host the mailbox. Both must be real mailboxes or forwards at the registrar — `destek@` in
-particular, since it is both the sender and the contact form's recipient.
+The domain's **root MX** (where it is received) is not touched: Resend sends, it does not
+host the mailbox. `destek@` must be a real mailbox or forward at the registrar, since it is the sender, the
+contact form's recipient and the DMARC report address.
 
 When Resend shows **Verified**, create an **API key** (Sending access is enough for the app;
 Full access lets `npm run check:email` read the domain status) and put it in `.env` and Vercel:
@@ -150,7 +149,7 @@ _The sections below were moved verbatim from `CLAUDE.md` on 2026-09-29._
 
 ## Email — Resend (added 2026-09-26)
 
-**Two senders, one provider.** Account email (signup confirmation, password reset, email change) is sent by **Supabase Auth through Resend's SMTP** — a dashboard setting, no code. Application email (payment received, share-by-email, contact form) is sent by **`src/lib/email/`** through Resend's REST API. Both use the same API key and the sender `EMAIL_FROM` (`SözleşmeAI <destek@sozlesmeai.com>` — the same address as `legal.entity.email`, so a reply to any mail we send lands in the support inbox; `admin@sozlesmeai.com` is internal only, account ownership and DMARC reports, and appears nowhere in code or copy); the domain must be verified in Resend (`npm run check:email`, GET only). **DNS records, SMTP settings and how the templates are pasted into the dashboard are in `docs/email-resend.md`** — the dashboard is the only live copy of the auth side.
+**Two senders, one provider.** Account email (signup confirmation, password reset, email change) is sent by **Supabase Auth through Resend's SMTP** — a dashboard setting, no code. Application email (payment received, share-by-email, contact form) is sent by **`src/lib/email/`** through Resend's REST API. Both use the same API key and the sender `EMAIL_FROM` (`SözleşmeAI <destek@sozlesmeai.com>` — the same address as `legal.entity.email`, so a reply to any mail we send lands in the support inbox; DMARC aggregate reports go there too; `admin@sozlesmeai.com` was deleted on 2026-12-11); the domain must be verified in Resend (`npm run check:email`, GET only). **DNS records, SMTP settings and how the templates are pasted into the dashboard are in `docs/email-resend.md`** — the dashboard is the only live copy of the auth side.
 
 - **`src/lib/email/` follows the lazy-client discipline:** no SDK (one `POST /emails`), env read on first call, `EmailConfigError` when unset. Unset means share and contact answer "unavailable" and the payment email is skipped — the app still boots, the same property the lazy LLM client has.
 - _Superseded 2026-09-29 by §4 "Resend Templates": `layout.ts` now only seeds new templates; the dashboard is the live design._ **`layout.ts` is the one visual shell** (pure, no React): table layout with inline styles because email clients ignore `<style>`/flex/grid, `ink-950` brand strip carrying the **logo image** `public/brand/email-logo.png` (440×90, shown at 220×45; replaced the text wordmark on 2026-09-29 at the owner's request). Most clients block remote images by default, so the `<img>`'s `alt` is styled white/bold on the dark strip and reads as the old text wordmark when blocked; it is the only image in any email. **At most one red button per email** with the same URL repeated as text, no gradients/shadows/icons, a plain-text part always. Every dynamic value goes through `escapeHtml` — titles, share notes and contact messages are user text. **`supabase/templates/*.html` copy that shell by hand** (Go templates cannot be generated from TS; `scripts` has no generator), so a visual change is made in both.

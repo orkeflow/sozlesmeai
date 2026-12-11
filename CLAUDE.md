@@ -190,7 +190,7 @@ messages/tr.json                     # ALL visible text
 
 ## Deployment — Vercel
 - Production `https://sozlesmeai.com`, project `sozlesmeai` on team `orke-flow`. **No Git integration** — `vercel deploy --prod` is manual.
-- ⚠️ Read `docs/deploy-vercel.md` before any `vercel` command (the CLI needs a `NODE_OPTIONS` shim here).
+- ⚠️ Read `docs/deploy-vercel.md` before any `vercel` command (Git Bash path trap, `vercel link` `.gitignore` damage; the hostname shim is only for CLIs older than 56.5.0).
 - ⚠️ `NEXT_PUBLIC_SITE_URL=https://sozlesmeai.com` is build-time; set before build. Env values are `sensitive` and unreadable — overwrite, then measure with `check:seo`.
 - A green build is not a working app (no env is checked at build any more). An alias 404 → check the project/team still exists.
 
