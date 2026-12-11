@@ -5,6 +5,7 @@ import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
+import { BrandLockup } from "@/components/brand/brand-lockup";
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { SidebarNavLinks } from "@/components/dashboard/sidebar-nav-links";
 import { WorkspaceSwitcher } from "@/components/dashboard/workspace-switcher";
@@ -29,7 +30,6 @@ function MobileNavDrawer({
   userName: string;
   userEmail: string;
 }) {
-  const tNav = useTranslations("nav");
   const tDashNav = useTranslations("dashboardNav");
   const [open, setOpen] = React.useState(false);
 
@@ -54,9 +54,9 @@ function MobileNavDrawer({
           <Link
             href="/dashboard"
             onClick={() => setOpen(false)}
-            className="text-card-title font-heading text-paper-50"
+            className="text-card-title text-paper-50"
           >
-            {tNav("brand")}
+            <BrandLockup />
           </Link>
           <DialogClose asChild>
             <button

@@ -1,6 +1,6 @@
 /**
- * Marka işareti (chevron-S). Kaynak lockup `brand/sozlesmeai-logo.png`;
- * buradaki yol o rasterdan vektörleştirildi (iki kapalı poligon, delik yok —
+ * Marka işareti (chevron-S). Kaynak lockup `brand/sozlesmeai-logo.png` (arşiv
+ * master); buradaki yol o rasterdan vektörleştirildi (iki kapalı poligon, delik yok —
  * bu yüzden fill-rule'a gerek yok).
  *
  * `currentColor` ile boyanır: koyu yüzeyde (ink-950 navbar/footer/sidebar)

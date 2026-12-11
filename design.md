@@ -35,6 +35,7 @@ The main color system consists of red, charcoal black, warm white, and neutral g
 | `brand-red-600` | `#C62828` | Main CTA, active state, important actions |
 | `brand-red-700` | `#A61B1B` | Hover, pressed state, dark highlight |
 | `brand-red-500` | `#D83A3A` | Secondary highlight, graphic series |
+| `brand-ai` | `#DC2626` | The "AI" suffix of the logo only (`BrandLockup`, `export:brand`, OG image) — never a CTA or decoration |
 | `ink-950` | `#0D0D0F` | Main black, dark hero, titles |
 | `ink-900` | `#151518` | Dark surfaces, sidebar |
 | `ink-800` | `#222226` | Dark cards and borders |

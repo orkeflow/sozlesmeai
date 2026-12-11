@@ -27,6 +27,9 @@
   --color-brand-red-500: #d83a3a; /* ikincil vurgu, grafik serisi */
   --color-brand-red-600: #c62828; /* ana CTA, aktif durum */
   --color-brand-red-700: #a61b1b; /* hover, pressed, koyu vurgu */
+  /* Yalnızca logodaki "AI" eki (BrandLockup, export:brand, OG görseli) — süs ya da
+     CTA rengi değil; CTA brand-red-600 kalır. Kullanıcı kararı 2026-12-11. */
+  --color-brand-ai: #dc2626;
 
   /* --- Marka: kömür siyahı --- */
   --color-ink-800: #222226; /* koyu kartlar ve sınırlar */

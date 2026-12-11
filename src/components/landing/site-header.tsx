@@ -107,14 +107,14 @@ export function SiteHeader() {
         {onLanding ? (
           <a
             href="#main"
-            className="text-card-title font-heading font-bold tracking-tight text-paper-50"
+            className="text-card-title text-paper-50"
           >
             <BrandLockup />
           </a>
         ) : (
           <Link
             href="/"
-            className="text-card-title font-heading font-bold tracking-tight text-paper-50"
+            className="text-card-title text-paper-50"
           >
             <BrandLockup />
           </Link>

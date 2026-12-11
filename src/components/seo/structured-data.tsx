@@ -51,9 +51,9 @@ export async function SiteStructuredData({ locale }: { locale: string }) {
           "@id": ORGANIZATION_ID,
           name: tNav("brand"),
           url: origin,
-          // `public/brand/sozlesmeai-logo.png` DEĞİL: o şeffaf zeminde BEYAZ
-          // wordmark, Google logoyu beyaz zeminde gösterir ve geriye yalnızca
-          // kırmızı "AI" kalırdı. Apple ikonu koyu kare zeminde amblem
+          // Yatay kilit DEĞİL: Google logoyu kare kırpar ve beyaz zeminde
+          // gösterir; şeffaf bir kilitte koyu-zemin varyantından geriye
+          // yalnızca kırmızı "AI" kalırdı. Apple ikonu koyu kare zeminde amblem
           // (180 × 180, Google'ın 112 px alt sınırının üstünde).
           logo: `${origin}/apple-icon.png`,
           ...(email

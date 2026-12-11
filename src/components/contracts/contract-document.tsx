@@ -123,15 +123,15 @@ const BODY_CLASS =
  * prop'u) çizilir. Uygulama içi önizleme ve `lib/pdf/*` ile üretilen gerçek
  * PDF buna hiç uğramaz: ödenmiş belgenin arkasına marka basılmaz.
  *
- * Kaynak `public/brand/sozlesmeai-logo.png` (1403 × 287) BEYAZ wordmark
- * taşıyor — `paper-50` bir sayfada olduğu gibi konsaydı yalnızca kırmızı "AI"
- * görünürdü. `brightness(0)` alfayı koruyup tüm pikselleri siyaha çeviriyor,
- * düşük `opacity` de onu silik gri bir filigrana indiriyor. (`invert(1)`
- * KULLANMAYIN: kırmızıyı camgöbeğine çevirir.) İleride koyu bir türev PNG
- * üretilirse yalnızca bu filtre satırı kalkar.
+ * Kaynak `public/brand/sozlesmeai-logo-light.svg` — `npm run export:brand`
+ * çıktısı, açık zemin kilidi (ink-950 yazı, #DC2626 "AI"). `brightness(0)`
+ * kırmızı "AI"yı da siyaha çeviriyor, düşük `opacity` bütün kilidi tek tonlu
+ * silik gri bir filigrana indiriyor. (`invert(1)` KULLANMAYIN: kırmızıyı
+ * camgöbeğine çevirir.)
  *
- * Oran iki yönden de korunuyor: `aspect-[1403/287]` + `bg-contain` kaynağın
- * 4.889:1 oranını kilitliyor, `w-[62%]` ise boyu sayfa genişliğine bağlıyor —
+ * Oran iki yönden de korunuyor: `aspect-[713.838/130]` (SVG viewBox'ı;
+ * `export:brand` her koşuda bu oranı yazdırır) + `bg-contain` kilidi
+ * kilitliyor, `w-[62%]` ise boyu sayfa genişliğine bağlıyor —
  * zoom değişince belgeyle birlikte ölçekleniyor. Katman `absolute` olduğu için
  * akışa girmez, sayfalama ölçümünü etkilemez.
  */
@@ -142,8 +142,8 @@ function WatermarkLayer() {
       className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
     >
       <div
-        className="aspect-[1403/287] w-[62%] -rotate-[24deg] bg-contain bg-center bg-no-repeat opacity-[0.07] [filter:brightness(0)]"
-        style={{ backgroundImage: "url(/brand/sozlesmeai-logo.png)" }}
+        className="aspect-[713.838/130] w-[62%] -rotate-[24deg] bg-contain bg-center bg-no-repeat opacity-[0.07] [filter:brightness(0)]"
+        style={{ backgroundImage: "url(/brand/sozlesmeai-logo-light.svg)" }}
       />
     </div>
   );

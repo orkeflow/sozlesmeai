@@ -64,7 +64,7 @@ export function SiteFooter() {
               basıyordu, yani aynı wordmark sayfada iki farklı biçimde
               görünüyordu. `BrandLockup` adı hâlâ `nav.brand`tan okur.
             */}
-            <p className="font-heading text-card-title font-bold tracking-tight text-paper-50">
+            <p className="text-card-title text-paper-50">
               <BrandLockup />
             </p>
             <p className="mt-3 max-w-xs text-helper leading-relaxed text-stone-400">

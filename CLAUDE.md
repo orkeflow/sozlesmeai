@@ -54,6 +54,7 @@ npm run test:e2e:report # son koşunun HTML raporu
 E2E_BASE_URL=https://sozlesmeai.com npm run test:e2e # aynı paketi canlı siteye karşı koş
 
 npm run export:icons # ikon üçlüsünü logo-mark.tsx'ten yeniden basar
+npm run export:brand # logo dosyaları (SVG/şeffaf PNG, açık/koyu, sloganlı/slogansız) + e-posta logosu + filigran + Instagram görseli
 npm run export:templates # şablonları + _oneriler'deki revizyon önerilerini okunur markdown'a basar
 npm run create:admin -- --email <e-posta> # platform admin hesabı (service-role, GoTrue Admin API)
 npm run close:account -- --email <e-posta> --dry-run # hesap kapatma talebi (KVKK m. 13); runbook docs/account-closure.md
@@ -203,7 +204,7 @@ messages/tr.json                     # ALL visible text
 - No legal-guarantee or "error-free contract" wording.
 - Finish a screen → walk **design.md §12** QA list.
 - **Dark surfaces are NOT dark mode:** `ink-950`/`ink-900` brand surfaces use plain utilities, never `dark:`. **Don't delete** `@custom-variant dark (&:is(.dark *))` in `globals.css`. `stone` palette is cleared on purpose.
-- **Brand:** `SözleşmeAI` via `nav.brand`. Hardcoded copies: `src/lib/ai/prompts.ts`, `src/lib/email/layout.ts`, `supabase/templates/*.html` — a rename touches all plus `legal.entity.tradeName` and the artwork. Browser icons are generated (`export:icons`), never hand-edited; no `icons` metadata field. Read `docs/brand-assets.md` first.
+- **Brand:** `SözleşmeAI` via `nav.brand`. Hardcoded copies: `src/lib/ai/prompts.ts`, `src/lib/email/layout.ts`, `supabase/templates/*.html` — a rename touches all plus `legal.entity.tradeName` and the artwork. `BrandLockup` is the only on-screen logo; "AI" is `brand-ai` `#DC2626` (logo only). Browser icons (`export:icons`) and logo files (`export:brand`, text outlined) are generated, never hand-edited; no `icons` metadata field. Read `docs/brand-assets.md` first.
 
 ## Billing model
 - **Two ways to pay (owner's decision 2026-10-14, migration `20261015120000`, applied 2026-10-16; `docs/billing.md`):**

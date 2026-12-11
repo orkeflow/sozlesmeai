@@ -1,6 +1,6 @@
-import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
+import { BrandLockup } from "@/components/brand/brand-lockup";
 import { SidebarNavLinks } from "@/components/dashboard/sidebar-nav-links";
 import { WorkspaceSwitcher } from "@/components/dashboard/workspace-switcher";
 import { UserMenu } from "@/components/dashboard/user-menu";
@@ -25,13 +25,11 @@ function Sidebar({
   userName: string;
   userEmail: string;
 }) {
-  const tNav = useTranslations("nav");
-
   return (
     <aside className="hidden bg-ink-950 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-ink-800">
       <div className="flex h-16 shrink-0 items-center px-4">
-        <Link href="/dashboard" className="text-card-title font-heading text-paper-50">
-          {tNav("brand")}
+        <Link href="/dashboard" className="text-card-title text-paper-50">
+          <BrandLockup />
         </Link>
       </div>
       <div className="px-3">
