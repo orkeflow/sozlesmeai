@@ -1,23 +1,22 @@
 import "server-only";
 
-import { createSign, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 
 import { z } from "zod";
 
-import { googleServiceAccount } from "./config";
+import { googleOAuthCredentials } from "./config";
 
 /**
- * Gmail API ile gönderim — SDK yok: bir token isteği (hizmet hesabı JWT'si)
- * ve bir `messages.send`. Bağımlılık eklemek, sürüm yükseltmelerinde taşınacak
- * bir yüzey yaratırdı (Resend döneminin kararı, aynen).
+ * Gmail API ile gönderim — SDK yok: bir token yenileme isteği ve bir
+ * `messages.send`. Bağımlılık eklemek, sürüm yükseltmelerinde taşınacak bir
+ * yüzey yaratırdı (Resend döneminin kararı, aynen).
  *
- * Hizmet hesabı alan geneli yetkiyle `sender` kutusunun kimliğine bürünür
- * (`sub`); kapsam YALNIZCA `gmail.send` — kutuyu okuyamaz.
+ * Yenileme token'ı `destek@` hesabının verdiği izinden gelir; kapsam YALNIZCA
+ * `gmail.send` — kutuyu okuyamaz. İleti o hesabın "Gönderilenler"ine düşer.
  */
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SEND_URL = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send";
-const SCOPE = "https://www.googleapis.com/auth/gmail.send";
 
 export type MimeMessage = {
   /** `EMAIL_FROM` biçimi: `Görünen Ad <adres>` ya da yalnızca adres. */
@@ -99,30 +98,32 @@ export function buildMime(message: MimeMessage): string {
 
 const tokenResponseSchema = z.object({ access_token: z.string().min(1), expires_in: z.number() });
 
-let cached: { sender: string; token: string; expiresAt: number } | null = null;
+let cached: { token: string; expiresAt: number } | null = null;
 
 function base64url(value: string | Buffer): string {
   return Buffer.from(value).toString("base64url");
 }
 
-/** Hizmet hesabının `sender` adına `gmail.send` erişim token'ı. Bellekte, bitimine 60 sn kalana dek tutulur. */
-export async function gmailAccessToken(sender: string): Promise<string> {
+/**
+ * `gmail.send` erişim token'ı, yenileme token'ından. Bellekte, bitimine 60 sn
+ * kalana dek tutulur. `invalid_grant` = izin geri alınmış, hesabın parolası
+ * değişmiş ya da OAuth uygulaması "Testing" durumunda olduğu için token 7 günde
+ * düşmüş: `node scripts/google-oauth-token.mjs` ile yeniden alınır.
+ */
+export async function gmailAccessToken(): Promise<string> {
   const now = Date.now();
-  if (cached && cached.sender === sender && cached.expiresAt - 60_000 > now) return cached.token;
+  if (cached && cached.expiresAt - 60_000 > now) return cached.token;
 
-  const { clientEmail, privateKey } = googleServiceAccount();
-  const iat = Math.floor(now / 1000);
-  const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claims = base64url(
-    JSON.stringify({ iss: clientEmail, sub: sender, scope: SCOPE, aud: TOKEN_URL, iat, exp: iat + 3600 }),
-  );
-  const signature = createSign("RSA-SHA256").update(`${header}.${claims}`).sign(privateKey);
-  const assertion = `${header}.${claims}.${base64url(signature)}`;
-
+  const { clientId, clientSecret, refreshToken } = googleOAuthCredentials();
   const response = await fetch(TOKEN_URL, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }),
+    body: new URLSearchParams({
+      grant_type: "refresh_token",
+      client_id: clientId,
+      client_secret: clientSecret,
+      refresh_token: refreshToken,
+    }),
     cache: "no-store",
   });
   if (!response.ok) {
@@ -132,7 +133,7 @@ export async function gmailAccessToken(sender: string): Promise<string> {
   const parsed = tokenResponseSchema.safeParse(await response.json());
   if (!parsed.success) throw new Error("gmail-token: yanıt beklenen şekilde değil");
 
-  cached = { sender, token: parsed.data.access_token, expiresAt: now + parsed.data.expires_in * 1000 };
+  cached = { token: parsed.data.access_token, expiresAt: now + parsed.data.expires_in * 1000 };
   return cached.token;
 }
 
@@ -142,7 +143,7 @@ const sendResponseSchema = z.object({ id: z.string().min(1) });
 
 export async function sendViaGmail(message: MimeMessage): Promise<{ id: string }> {
   const raw = buildMime(message);
-  const token = await gmailAccessToken(parseMailbox(message.from).address);
+  const token = await gmailAccessToken();
 
   const response = await fetch(SEND_URL, {
     method: "POST",

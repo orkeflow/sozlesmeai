@@ -37,7 +37,7 @@ npm run check:i18n      # tr message keys + ICU token consistency
 npm run check:templates # template structure (parties first, final_provisions last, tokens defined)
 npm run check:pdf       # can Chromium print a PDF on this machine
 npm run check:seo       # robots/sitemap/canonical/JSON-LD on the live site (GET only)
-npm run check:email     # Gmail API service-account token + MX/SPF/DKIM/DMARC (sends nothing)
+npm run check:email     # Gmail API refresh token + MX/SPF/DKIM/DMARC (sends nothing)
 npm run test:e2e        # Playwright end-to-end suite (own dev server on port 3100)
 ```
 

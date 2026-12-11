@@ -6,9 +6,10 @@ import "server-only";
  * Değerler yokken uygulama boot olabilmeli; e-posta yapılandırılmamış bir
  * ortamda paylaşım ve iletişim "kullanılamıyor" döner, ödeme e-postası atlanır.
  *
- * Yetki: Google Cloud hizmet hesabı + Workspace "alan geneli yetki" (yalnızca
- * `gmail.send` kapsamı). Hizmet hesabı `EMAIL_FROM`'daki kutunun
- * (`destek@sozlesmeai.com`) adına gönderir. Kurulum: docs/email-google.md.
+ * Yetki: Google Cloud OAuth istemcisi + `destek@sozlesmeai.com` hesabının bir
+ * kez verdiği izinle alınan YENİLEME TOKEN'ı (kapsam yalnızca `gmail.send`).
+ * Token `node scripts/google-oauth-token.mjs` ile alınır. Kurulum:
+ * docs/email-google.md.
  */
 
 /** E-posta yapılandırması eksik. Çağıranlar bunu 503'e / "kullanılamıyor"a çevirir. */
@@ -25,24 +26,18 @@ function required(name: string): string {
   return value;
 }
 
-/** Gönderen: `SözleşmeAI <destek@sozlesmeai.com>` biçiminde. Adres, hizmet
- *  hesabının adına gönderdiği Workspace kutusudur. */
+/** Gönderen: `SözleşmeAI <destek@sozlesmeai.com>` biçiminde. Yenileme token'ı
+ *  bu kutunun hesabıyla alınmış olmalı. */
 export function emailFrom(): string {
   return required("EMAIL_FROM");
 }
 
-export type GoogleServiceAccount = { clientEmail: string; privateKey: string };
+export type GoogleOAuthCredentials = { clientId: string; clientSecret: string; refreshToken: string };
 
-/**
- * Hizmet hesabının JSON anahtarındaki `client_email` ve `private_key`.
- * Vercel/.env tek satır tuttuğu için anahtardaki satır sonları `\n` olarak
- * yazılır; burada gerçek satır sonuna çevrilir.
- */
-export function googleServiceAccount(): GoogleServiceAccount {
-  const clientEmail = required("GOOGLE_SA_CLIENT_EMAIL");
-  const privateKey = required("GOOGLE_SA_PRIVATE_KEY").replace(/\\n/g, "\n");
-  if (!privateKey.includes("PRIVATE KEY")) {
-    throw new EmailConfigError("GOOGLE_SA_PRIVATE_KEY bir PEM anahtarı değil");
-  }
-  return { clientEmail, privateKey };
+export function googleOAuthCredentials(): GoogleOAuthCredentials {
+  return {
+    clientId: required("GOOGLE_OAUTH_CLIENT_ID"),
+    clientSecret: required("GOOGLE_OAUTH_CLIENT_SECRET"),
+    refreshToken: required("GOOGLE_OAUTH_REFRESH_TOKEN"),
+  };
 }

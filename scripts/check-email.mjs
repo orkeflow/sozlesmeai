@@ -5,9 +5,10 @@
  * Varsayılan olarak HİÇ e-posta göndermez: bir sonda, ölçtüğü şeyi değiştirmemeli.
  * Uygulamaya, veritabanına ve ödemelere dokunmaz.
  *
- *   1. EMAIL_FROM, GOOGLE_SA_CLIENT_EMAIL, GOOGLE_SA_PRIVATE_KEY tanımlı mı?
- *   2. Hizmet hesabı EMAIL_FROM kutusu adına `gmail.send` token'ı alabiliyor mu?
- *      (Alan geneli yetki ve kapsam doğru mu — `unauthorized_client` = DWD eksik.)
+ *   1. EMAIL_FROM, GOOGLE_OAUTH_CLIENT_ID / _SECRET / _REFRESH_TOKEN tanımlı mı?
+ *   2. Yenileme token'ı bir `gmail.send` erişim token'ına çevrilebiliyor mu?
+ *      (`invalid_grant` = izin geri alınmış ya da token düşmüş:
+ *      `node scripts/google-oauth-token.mjs` ile yeniden alınır.)
  *   3. DNS: MX Google'da mı, SPF `_spf.google.com`'u kapsıyor mu, Google DKIM
  *      (`google._domainkey`) yayında mı, TEK bir `_dmarc` kaydı var mı?
  *
@@ -15,11 +16,9 @@
  *
  * Çıkış: 0 hepsi tamam, 1 eksik/hatalı.
  */
-import { createSign } from "node:crypto";
 import { Resolver } from "node:dns/promises";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
-const SCOPE = "https://www.googleapis.com/auth/gmail.send";
 
 // Herkese açık DNS ölçülür: yerel çözümleyici (ör. 127.0.0.1) önbellekli ya da kapalı olabilir.
 const resolver = new Resolver();
@@ -32,22 +31,24 @@ try {
 }
 
 const from = process.env.EMAIL_FROM?.trim() ?? "";
-const clientEmail = process.env.GOOGLE_SA_CLIENT_EMAIL?.trim() ?? "";
-const privateKey = (process.env.GOOGLE_SA_PRIVATE_KEY?.trim() ?? "").replace(/\\n/g, "\n");
+const clientId = process.env.GOOGLE_OAUTH_CLIENT_ID?.trim() ?? "";
+const clientSecret = process.env.GOOGLE_OAUTH_CLIENT_SECRET?.trim() ?? "";
+const refreshToken = process.env.GOOGLE_OAUTH_REFRESH_TOKEN?.trim() ?? "";
 const sendTestIndex = process.argv.indexOf("--send-test");
 const sendTestTo = sendTestIndex > -1 ? process.argv[sendTestIndex + 1] : null;
 
 console.log("Gmail API kurulum sondası");
-console.log(`  from            : ${from || "(boş)"}`);
-console.log(`  hizmet hesabı   : ${clientEmail || "(boş)"}`);
-console.log(`  özel anahtar    : ${privateKey.includes("PRIVATE KEY") ? `PEM (${privateKey.length} karakter)` : "(boş ya da PEM değil)"}`);
+console.log(`  from             : ${from || "(boş)"}`);
+console.log(`  oauth istemcisi  : ${clientId ? `${clientId.slice(0, 12)}…` : "(boş)"}`);
+console.log(`  istemci sırrı    : ${clientSecret ? "var" : "(boş)"}`);
+console.log(`  yenileme token'ı : ${refreshToken ? "var" : "(boş)"}`);
 console.log("");
 
 if (!from) fail('EMAIL_FROM tanımlı değil. Ör: EMAIL_FROM="SözleşmeAI <destek@sozlesmeai.com>"');
-if (!clientEmail) fail("GOOGLE_SA_CLIENT_EMAIL tanımlı değil (hizmet hesabı JSON'undaki client_email).");
-if (!privateKey.includes("PRIVATE KEY")) {
-  fail("GOOGLE_SA_PRIVATE_KEY tanımlı değil ya da PEM değil (JSON'daki private_key, satır sonları \\n olarak).");
+if (!clientId || !clientSecret) {
+  fail("GOOGLE_OAUTH_CLIENT_ID / GOOGLE_OAUTH_CLIENT_SECRET tanımlı değil (Google Cloud → Credentials).");
 }
+if (!refreshToken) fail("GOOGLE_OAUTH_REFRESH_TOKEN yok: node scripts/google-oauth-token.mjs ile al.");
 
 const sender = (from.match(/<([^>]+)>\s*$/)?.[1] ?? from).trim().toLowerCase();
 const domain = sender.split("@")[1];
@@ -65,13 +66,10 @@ console.log("Yetki");
 let token = null;
 try {
   token = await accessToken();
-  ok(`hizmet hesabı ${sender} adına gmail.send token'ı aldı`);
+  ok("yenileme token'ı gmail.send erişim token'ına çevrildi");
 } catch (error) {
   bad(error.message);
-  if (/unauthorized_client/.test(error.message)) {
-    console.log("    → Workspace yönetici paneli → Güvenlik → API denetimleri → Alan geneli yetki:");
-    console.log(`      hizmet hesabının istemci kimliği, kapsam yalnızca ${SCOPE}`);
-  }
+  if (/invalid_grant/.test(error.message)) console.log("    → node scripts/google-oauth-token.mjs ile yeniden izin ver");
 }
 
 /* 2) DNS */
@@ -124,17 +122,14 @@ if (problems) {
 /* ── yardımcılar ─────────────────────────────────────────────────────────── */
 
 async function accessToken() {
-  const iat = Math.floor(Date.now() / 1000);
-  const b64 = (v) => Buffer.from(v).toString("base64url");
-  const head = b64(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claims = b64(JSON.stringify({ iss: clientEmail, sub: sender, scope: SCOPE, aud: TOKEN_URL, iat, exp: iat + 3600 }));
-  const signature = createSign("RSA-SHA256").update(`${head}.${claims}`).sign(privateKey);
   const res = await fetch(TOKEN_URL, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion: `${head}.${claims}.${b64(signature)}`,
+      grant_type: "refresh_token",
+      client_id: clientId,
+      client_secret: clientSecret,
+      refresh_token: refreshToken,
     }),
   });
   const body = await res.json().catch(() => ({}));

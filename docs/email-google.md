@@ -32,37 +32,44 @@ deleted at GoDaddy. The `resend._domainkey` DKIM record was already gone on 2026
 `npm run check:email` checks MX, SPF, Google DKIM and the single DMARC record against
 public resolvers (8.8.8.8 / 1.1.1.1).
 
-## 1. Application email: Gmail API with a service account
+## 1. Application email: Gmail API with an OAuth refresh token
 
-The app sends with the **Gmail API** (`src/lib/email/gmail.ts`, no SDK). A Google Cloud
-**service account** impersonates `destek@` through **domain-wide delegation**, with the
-**`gmail.send` scope only**: it can send as that mailbox and cannot read it.
+The app sends with the **Gmail API** (`src/lib/email/gmail.ts`, no SDK) using an
+**OAuth client** and a **refresh token that `destek@sozlesmeai.com` granted once**, with
+the **`gmail.send` scope only**: it can send as that mailbox and cannot read it. Sent
+messages land in `destek@`'s *Sent* folder. (Owner's choice on 2026-12-11, instead of a
+service account with domain-wide delegation.)
 
-1. **Google Cloud console:** create a project (or use an existing one) → **APIs & Services →
-   Enable APIs** → *Gmail API*.
-2. **IAM & Admin → Service accounts → Create.** No project roles are needed. Open it →
-   **Keys → Add key → JSON**. The file holds `client_email` and `private_key`. It never
-   goes into the repo.
-3. **Workspace admin console** (admin.google.com) → **Security → Access and data control →
-   API controls → Manage domain-wide delegation → Add new**:
-   - Client ID: the service account's numeric **unique ID** (`client_id` in the JSON).
-   - OAuth scopes: `https://www.googleapis.com/auth/gmail.send`, nothing else.
-4. **Env** (`.env` locally, Vercel **Production + Preview**, both `sensitive`):
+1. **Google Cloud console:** a project with the *Gmail API* enabled
+   (**APIs & Services → Library**).
+2. **APIs & Services → OAuth consent screen:** User type **Internal**. ⚠️ An *External* app
+   in *Testing* has its refresh tokens revoked after 7 days, and mail then stops silently
+   (`invalid_grant`).
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID.** *Desktop app*
+   needs nothing else. A *Web application* client needs `http://127.0.0.1:53682` under
+   *Authorized redirect URIs*.
+4. Put `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` into `.env`.
+5. Run `node scripts/google-oauth-token.mjs`. It opens Google's consent page. Sign in as
+   **`destek@sozlesmeai.com`** and allow. The script:
+   - checks that the account which agreed is the `EMAIL_FROM` address, and writes nothing
+     otherwise;
+   - writes `GOOGLE_OAUTH_REFRESH_TOKEN` into `.env` without printing it.
+6. `npm run check:email` → token ✓ and DNS ✓. To send one real message, add
+   `-- --send-test destek@sozlesmeai.com`. In Gmail, **Show original** must show SPF, DKIM
+   and DMARC **PASS**.
+7. **Vercel** (Production + Preview, `sensitive`): the same three `GOOGLE_OAUTH_*` values.
+   `EMAIL_FROM` is unchanged.
 
-   ```
-   GOOGLE_SA_CLIENT_EMAIL=<client_email from the JSON>
-   GOOGLE_SA_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n…\n-----END PRIVATE KEY-----\n"
-   EMAIL_FROM="SözleşmeAI <destek@sozlesmeai.com>"
-   ```
+**When it stops** (`invalid_grant` in `check:email` or in `hata.md`): the grant was
+revoked, `destek@`'s password changed, or the consent screen is not Internal. Run step 5
+again and update Vercel.
 
-   The private key goes on **one line** with its line breaks written as `\n`, exactly as it
-   appears in the JSON. `config.ts` turns them back into real line breaks.
-5. `npm run check:email` → token ✓ and DNS ✓. Then send one real message:
-   `npm run check:email -- --send-test destek@sozlesmeai.com`. In Gmail, **Show original**
-   must show SPF, DKIM and DMARC **PASS**.
+**Rotating the client secret** (Credentials → client → *Reset secret*) does not invalidate
+the refresh token. Update `GOOGLE_OAUTH_CLIENT_SECRET` in `.env` and Vercel.
 
-A token error `unauthorized_client` means step 3 is missing or has the wrong client ID or
-scope. Delegation can take a few minutes to propagate.
+Done locally on 2026-12-11: the refresh token was granted by `destek@`, `check:email` was
+green, and one contact-form email went through the app's own path
+(`templates.ts` → `gmail.ts`) to `destek@`.
 
 **Limits:** a Workspace mailbox sends about 2,000 messages a day. The app's own quotas
 (`claim_email_send`: share 10 per user per day and 300 platform-wide, contact 3 per IP-hash
