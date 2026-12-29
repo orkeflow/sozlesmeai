@@ -9,9 +9,9 @@
 | Surface | Key(s) | Claim |
 | --- | --- | --- |
 | Signup/login brand panel (`auth-shell.tsx`) | `auth.brandPanel.bullets.b4` | C3 |
-| `/contracts/new` "Yapay zekâ ile" tab (`describe-panel.tsx`) | `dataTrust.ai.*` | C4 |
+| `/contracts/new` below the input (`new-contract-workbench.tsx`) | `dataTrust.ai.*` | C4 |
 | Dark interview panel (`interview-panel.tsx`, compact) | `dataTrust.ai.title` | C4 |
-| `/contracts/new` "Hazır şablonla" tab (`new-contract-workbench.tsx`) | `dataTrust.templates.*` | C5 |
+| `/contracts/new` "Hazır şablonla başla" area (`new-contract-workbench.tsx`) | `dataTrust.templates.*` | C5 |
 | Template form page (`templates/[templateId]/page.tsx`, compact) | `dataTrust.templates.title` | C5 |
 | Privacy Policy "Kısaca" box (`legal.privacy.summary.*`, `LegalDocument`) | i1–i6 | C1, C4, C5, C3, —, C7, — |
 

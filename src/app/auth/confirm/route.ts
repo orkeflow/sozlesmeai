@@ -11,7 +11,7 @@ import { authNextPathSchema } from "@/lib/db/schemas";
  * bilerek muaf tutar (bkz. proxy.ts üstündeki yorum).
  *
  * `next` sorgu parametresi actions/auth.ts tarafından ZATEN locale önekli
- * üretilir (`/${locale}/dashboard` gibi); burada yalnızca hata durumunda
+ * üretilir (`/${locale}/contracts/new` gibi); burada yalnızca hata durumunda
  * locale'i `next`den çıkarmamız gerekiyor.
  *
  * İKİ ŞABLON DA DESTEKLENİR — hangisinin geldiği Supabase Dashboard'daki

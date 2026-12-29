@@ -56,7 +56,7 @@ export async function signupAction(
         terms_accepted_at: consentedAt,
         privacy_accepted_at: consentedAt,
       },
-      emailRedirectTo: `${baseUrl}/auth/confirm?next=/${locale}/dashboard`,
+      emailRedirectTo: `${baseUrl}/auth/confirm?next=/${locale}/contracts/new`,
     },
   });
 
@@ -76,7 +76,7 @@ export async function signupAction(
   // hijyeni korunur (bkz. loginAction'daki aynı gerekçe).
   if (data.session) {
     revalidatePath("/", "layout");
-    redirect({ href: "/dashboard", locale });
+    redirect({ href: "/contracts/new", locale });
   }
 
   redirect({
@@ -106,7 +106,7 @@ export async function loginAction(
   }
 
   revalidatePath("/", "layout");
-  redirect({ href: "/dashboard", locale });
+  redirect({ href: "/contracts/new", locale });
 }
 
 export async function requestPasswordResetAction(
@@ -151,7 +151,7 @@ export async function updatePasswordAction(
     return { formError: authErrorKey(error) };
   }
 
-  redirect({ href: "/dashboard", locale });
+  redirect({ href: "/contracts/new", locale });
 }
 
 export async function resendConfirmationAction(
@@ -170,7 +170,7 @@ export async function resendConfirmationAction(
   const { error } = await supabase.auth.resend({
     type: "signup",
     email,
-    options: { emailRedirectTo: `${baseUrl}/auth/confirm?next=/${locale}/dashboard` },
+    options: { emailRedirectTo: `${baseUrl}/auth/confirm?next=/${locale}/contracts/new` },
   });
 
   if (error) {

@@ -32,7 +32,7 @@ type WorkspaceSummary = {
 };
 
 /**
- * design.md §7.4 — "Üst navigasyon ve workspace seçici: ink-900." Workspace
+ * design.md §7.1 — açık yan menünün çalışma alanı seçicisi. Workspace
  * değiştirme çerez yazan bir Server Action'dır (form YOK, doğrudan çağrı);
  * yeni workspace oluşturma ayrı bir Dialog'a taşınır çünkü aynı anda hem
  * DropdownMenu hem Dialog açık tutmak Radix'in odak tuzağını karıştırır.
@@ -66,11 +66,11 @@ function WorkspaceSwitcher({
   return (
     <>
       <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
-        <DropdownMenuTrigger className="flex w-full items-center justify-between gap-2 rounded-[var(--radius)] bg-ink-900 px-3 py-2 text-left text-body text-paper-50 outline-none hover:bg-ink-800 focus-visible:ring-2 focus-visible:ring-brand-red-600">
+        <DropdownMenuTrigger className="flex w-full items-center justify-between gap-2 rounded-[var(--radius)] border border-stone-200 bg-paper-50 px-3 py-2 text-left text-body text-ink-950 outline-none hover:bg-stone-200/60 focus-visible:ring-2 focus-visible:ring-brand-red-600">
           <span className="truncate">
             {active ? (active.isPersonal ? t("personal") : active.name) : ""}
           </span>
-          <ChevronDown className="size-4 shrink-0 text-stone-400" aria-hidden="true" />
+          <ChevronDown className="size-4 shrink-0 text-stone-600" aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-64">
           <DropdownMenuLabel>{t("label")}</DropdownMenuLabel>

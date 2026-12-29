@@ -34,7 +34,7 @@ The right-hand panel is an A4 document, and **preview and PDF are fed by the sam
 
 ## Ready templates
 
-`/contracts/new` is the single entry point for creating a contract: ready-made templates on top, "start from scratch" below. `/templates` **redirects** there (the route was kept so old links don't die); `/templates/[templateId]` is still the fill-in screen.
+`/contracts/new` is the single entry point for creating a contract: a centred input starts the AI interview, and ready-made templates open below it. It is also the first screen after login. `/templates` **redirects** there (the route was kept so old links don't die); `/templates/[templateId]` is still the fill-in screen.
 
 - The registry is `src/lib/contracts/templates/` — four templates (`nda`, `rental`, `employment`, `service`), each of them **data**: `TemplateArticle.body` is plain text carrying `{{fieldName}}` placeholders, not a function.
 - `content` is keyed per locale but is **not** in `messages/*.json`: it is document text written to the DB once and frozen there, not interface copy — the same reasoning as `RULES_TR`/`RULES_EN` in `src/lib/ai/prompts.ts`.
@@ -144,7 +144,7 @@ When you finish a screen, go through the **QA list in design.md §12** one by on
 
 ## Dark surfaces are NOT dark mode
 
-The `ink-950` / `ink-900` fields in design.md (navbar, hero, sidebar, final CTA, left panel of the contract screen) are **brand surfaces** that live inside the open theme. Write them with open utilities like `bg-ink-950`; not with `dark:`.
+The `ink-950` / `ink-900` fields in design.md (navbar, hero, final CTA, left panel of the contract screen) are **brand surfaces** that live inside the open theme. Write them with open utilities like `bg-ink-950`; not with `dark:`.
 
 The line `@custom-variant dark (&:is(.dark *))` in `globals.css` is intentionally left: it binds the `dark:` variant to a `.dark` class that is never added, so `dark:` classes from shadcn components remain dead. **Do not delete** — if deleted, Tailwind v4 falls back to `prefers-color-scheme` and the palette silently breaks for visitors whose OS is in dark mode.
 

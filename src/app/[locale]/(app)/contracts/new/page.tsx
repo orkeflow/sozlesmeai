@@ -14,14 +14,13 @@ import { getWorkspaceContext } from "@/lib/dal";
  * İki yol da aynı yere çıkar (`/contracts/[id]`); tek fark şablon yolunun ilk
  * sürümü de yazması. Bu yüzden çatallanma yalnızca burada, oluşturmadan önce.
  *
- * design.md §5 (ekran başına tek birincil aksiyon): ekrandaki tek kırmızı
- * düğme "Anlatarak" sekmesindeki "Başla". Şablon sekmesinde hiç kırmızı yok —
- * galeri kartlarının CTA'ları bilerek `secondary` ve PageHeader'a `action`
- * verilmiyor.
+ * Girişten sonraki ilk ekran burası. design.md §5 (ekran başına tek birincil
+ * aksiyon): tek kırmızı düğme giriş kutusundaki gönder; galeri kartlarının
+ * CTA'ları bilerek `secondary`.
  */
 
 /**
- * "Başla" düğmesi bir sunucu eylemi tetikliyor ve o eylem ilk görüşme turunu
+ * Gönder düğmesi bir sunucu eylemi tetikliyor ve o eylem ilk görüşme turunu
  * koşturuyor (bkz. `createContractAction`), yani sağlayıcı gecikmesi 5-30 sn.
  * Varsayılan sınırda istek model cevap vermeden kesilir ve kullanıcı sebebi
  * anlaşılmayan bir hata görür — `/interview` ve `/draft` rotalarındaki
@@ -37,19 +36,16 @@ export default async function NewContractPage({ params }: PageProps<"/[locale]/c
   const tErrors = await getTranslations("errors");
   const { workspace } = await getWorkspaceContext();
 
-  return (
-    <>
-      <PageHeader
-        title={t("pages.newContract.title")}
-        description={t("pages.newContract.description")}
-      />
-      {workspace.role === "viewer" ? (
+  if (workspace.role === "viewer") {
+    return (
+      <>
+        <PageHeader title={t("pages.newContract.title")} />
         <Alert variant="neutral" className="max-w-lg">
           <AlertDescription>{tErrors("unauthorized")}</AlertDescription>
         </Alert>
-      ) : (
-        <NewContractWorkbench templateSlot={<TemplateGallery />} />
-      )}
-    </>
-  );
+      </>
+    );
+  }
+
+  return <NewContractWorkbench templateSlot={<TemplateGallery />} />;
 }

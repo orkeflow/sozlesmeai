@@ -5,7 +5,7 @@
 /*
   KOYU YÜZEYLER DARK MODE DEĞİLDİR.
 
-  design.md'deki ink-950 / ink-900 alanlar (navbar, hero, sidebar, final CTA,
+  design.md'deki ink-950 / ink-900 alanlar (navbar, hero, final CTA,
   sözleşme ekranının sol paneli) açık temanın içinde yaşayan MARKA YÜZEYLERİDİR.
   Bunları `bg-ink-950` gibi açık utility'lerle yazın; asla `dark:` ile değil.
 
@@ -33,7 +33,7 @@
 
   /* --- Marka: kömür siyahı --- */
   --color-ink-800: #222226; /* koyu kartlar ve sınırlar */
-  --color-ink-900: #151518; /* koyu yüzeyler, sidebar */
+  --color-ink-900: #151518; /* koyu yüzeyler, admin sidebar */
   --color-ink-950: #0d0d0f; /* ana siyah, dark hero, başlıklar */
 
   /* --- Nötr --- */

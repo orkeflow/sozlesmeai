@@ -19,7 +19,7 @@ function TemplateGallery({ limit }: { limit?: number }) {
   const templates = limit ? getActiveTemplates().slice(0, limit) : getActiveTemplates();
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2">
       {templates.map((template) => {
         const Icon = CATEGORY_ICONS[template.category];
         return (

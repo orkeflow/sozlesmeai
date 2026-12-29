@@ -1083,6 +1083,7 @@
     "overview": "Genel bakış",
     "contracts": "Sözleşmeler",
     "newContract": "Yeni sözleşme oluştur",
+    "recent": "Son sözleşmeler",
     "archive": "Arşiv",
     "settings": "Ayarlar",
     "mainNavLabel": "Ana navigasyon",
@@ -1103,8 +1104,7 @@
         "description": "Tüm sözleşmelerin."
       },
       "newContract": {
-        "title": "Yeni sözleşme oluştur",
-        "description": "Hazır bir şablonla başla ya da sıfırdan oluştur."
+        "title": "Nereden başlayalım?"
       },
       "archive": {
         "title": "Arşiv",
@@ -1229,6 +1229,7 @@
       "signOut": "Çıkış yap"
     },
     "newContract": {
+      "templatesToggle": "Hazır şablonla başla",
       "fromTemplateDescription": "Bilgileri doldur, sözleşmen kendiliğinden oluşsun.",
       "types": {
         "service": "Hizmet sözleşmesi",
@@ -1506,10 +1507,6 @@
       }
     },
     "describe": {
-      "tabs": {
-        "template": "Hazır şablonla",
-        "describe": "Yapay zekâ ile"
-      },
       "intro": "İhtiyacını birkaç cümleyle anlat; eksik kalan bilgileri sorularla tamamlayalım.",
       "titleLabel": "Sözleşme adı",
       "titlePlaceholder": "Örneğin: Meridyen Mimarlık bakım anlaşması",
@@ -2052,7 +2049,7 @@
     "link": "Verilerin nasıl işleniyor?",
     "ai": {
       "title": "Yapay zekâya yalnızca senin işleminle",
-      "body": "Yazdıkların ve sözleşme metnin, yapay zekâ sağlayıcısına (Anthropic) yalnızca sen bir yapay zekâ işlemi başlattığında iletilir: “Yapay zekâ ile” sekmesinde ilk cevabını gönderdiğinde, bir soruyu yanıtladığında, taslak oluşturduğunda ya da kontrol veya öneri istediğinde. Her seferinde yalnızca o sözleşmenin içeriği iletilir."
+      "body": "Yazdıkların ve sözleşme metnin, yapay zekâ sağlayıcısına (Anthropic) yalnızca sen bir yapay zekâ işlemi başlattığında iletilir: “Nereden başlayalım?” kutusundan ilk cevabını gönderdiğinde, bir soruyu yanıtladığında, taslak oluşturduğunda ya da kontrol veya öneri istediğinde. Her seferinde yalnızca o sözleşmenin içeriği iletilir."
     },
     "templates": {
       "title": "Hazır şablonda yapay zekâ yok",

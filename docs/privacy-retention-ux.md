@@ -120,7 +120,7 @@ Kural `CLAUDE.md` "Public pages" bölümünde de yazılı.
 - (e) Güven rozetleri eklendi ve "Kısaca" kutusu `docs/trust-claims.md`'ye bağlandı.
 - O-1…O-4 düzeltmeleri yapıldı.
 
-Bir sapma: AI rozetindeki "“Sıfırdan oluştur”" etiketi uygulamada yok. Yerine gerçek sekme adı ("“Yapay zekâ ile” sekmesinde ilk cevabını gönderdiğinde") yazıldı.
+Bir sapma: AI rozetindeki "“Sıfırdan oluştur”" etiketi uygulamada yok. Yerine gerçek sekme adı ("“Yapay zekâ ile” sekmesinde ilk cevabını gönderdiğinde") yazıldı. 2026-12-29'da sekme kalktı; metin "“Nereden başlayalım?” kutusundan ilk cevabını gönderdiğinde" oldu.
 
 ## 6. Kapsam dışı / sonraki adımlar
 

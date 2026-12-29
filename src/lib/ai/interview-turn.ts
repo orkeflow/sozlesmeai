@@ -35,7 +35,7 @@ import type { AppLocale } from "@/i18n/routing";
  *
  * Bu modül `POST /api/contracts/[id]/interview`in gövdesiydi; rota artık ince
  * bir HTTP sarmalayıcı. Çıkarılmasının sebebi `createContractAction`:
- * `/contracts/new`in "Anlatarak" sekmesinde yazılan ilk cümlenin
+ * `/contracts/new`in giriş kutusunda yazılan ilk cümlenin
  * `/contracts/[id]`ye taşınması gerekiyor ve denenen iki yol da eleniyor.
  *
  * 1. TRANSCRIPT'E TOHUMLAYIP İSTEMCİDE OTOMATİK GÖNDERMEK: `mergeInterviewStep`
