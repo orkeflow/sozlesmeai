@@ -35,8 +35,9 @@ The main color system consists of red, charcoal black, warm white, and neutral g
 | `brand-red-600` | `#C62828` | Main CTA, active state, important actions |
 | `brand-red-700` | `#A61B1B` | Hover, pressed state, dark highlight |
 | `brand-red-500` | `#D83A3A` | Secondary highlight, graphic series |
+| `brand-ai` | `#DC2626` | The "AI" suffix of the logo only (`BrandLockup`, `export:brand`, OG image) — never a CTA or decoration |
 | `ink-950` | `#0D0D0F` | Main black, dark hero, titles |
-| `ink-900` | `#151518` | Dark surfaces, sidebar |
+| `ink-900` | `#151518` | Dark surfaces, admin sidebar |
 | `ink-800` | `#222226` | Dark cards and borders |
 
 ### Neutral colors
@@ -270,8 +271,8 @@ have been doing.
 
 ### 7.1 Common Dashboard Structure
 
-- Sidebar: `ink-950`
-- Sidebar Active Item: `brand-red-600`
+- Sidebar: `paper-100`, `stone-200` border, `stone-800` text
+- Sidebar Active Item: `stone-200` surface, `ink-950` text — never red
 - Main Content: `paper-50`
 - Card Surface: `paper-50`
 - Border: `stone-200`
@@ -283,13 +284,20 @@ have been doing.
 
 Common Menu:
 
+- Create New Contract
 - Overview
 - Contracts
-- Create New Contract
-- Templates
 - Archive
-- Reminders
+- Plans and rights
 - Settings
+
+Below the menu: the ten most recently updated contracts, one truncated line each, scrolling
+with the menu while the user menu stays pinned to the bottom. The section is hidden when the
+list is empty or cannot be read.
+
+`/contracts/new` is the first screen after login: one centred question, one bordered input
+(12 px radius) with a round `brand-red-600` send button — the only red on the screen —
+example rows that fill the input without sending, and ready templates that open in place.
 
 Signature features are out of scope and not planned, so they never appear in the menu. The general rule stands on its own: do not highlight a feature in the main navigation that is not active in the product.
 
@@ -440,7 +448,7 @@ The admin panel should be more robust and operational than the end-user dashboar
 
 ### Mobile
 
-- Sidebar bottom navigation or dropdown drawer should be enabled. - Contract creation screen should switch to a single-column flow. - Draft and AI chat should be separated by a tabbed view. - The price card should stretch to full width. - Admin tables should be converted to card view.
+- The sidebar becomes a left drawer with the same light surface, menu and recent contracts. - Contract creation screen should switch to a single-column flow. - Draft and AI chat should be separated by a tabbed view. - The price card should stretch to full width. - Admin tables should be converted to card view.
 
 ### Tablet
 

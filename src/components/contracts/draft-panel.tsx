@@ -13,7 +13,6 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { Link } from "@/i18n/navigation";
-import { RightsQuantityPicker } from "@/components/billing/rights-quantity-picker";
 import { ContractDocument } from "@/components/contracts/contract-document";
 import { SuggestionPanel, type SuggestState } from "@/components/contracts/suggestion-panel";
 import { A4 } from "@/lib/contracts/document-model";
@@ -22,11 +21,9 @@ import { subscriptionPriced } from "@/lib/billing/price";
 import type { ContractSection } from "@/lib/contracts/schema";
 
 /** PDF üretiminin ayrı başarısızlık sebepleri — bkz. aşağıdaki render.
- *  `paymentUnavailable` = ödeme sayfası açılamadı (Lemon Squeezy
- *  yapılandırılmamış ya da API'si cevap vermedi); tekrar denemek çoğu zaman
- *  işe yaramaz. `paymentPending` = ödeme sayfasından dönüldü ama webhook
+ *  `paymentPending` = eski ödeme sayfasından dönüldü ama webhook
  *  henüz gelmedi; PDF birazdan hazır olur. */
-export type PdfErrorKind = "paymentUnavailable" | "paymentPending" | "busy" | "generic" | null;
+export type PdfErrorKind = "paymentPending" | "busy" | "generic" | null;
 
 export type VersionEntry = {
   id: string;
@@ -114,9 +111,7 @@ function DraftPanel({
   pdfFree,
   paymentConsentOpen,
   rightsBalance,
-  subscriptionAvailable,
   onSpendRight,
-  onProceedToPayment,
   verifyingPayment,
   formRequirement,
 }: {
@@ -152,14 +147,10 @@ function DraftPanel({
   pdfFree: boolean;
   /** PDF bir hak gerektirdi (402): onay adımı açık. */
   paymentConsentOpen: boolean;
-  /** 402'deki kalan sözleşme hakkı. > 0 ise adım satın alma yerine "1 hak kullan" olur. */
+  /** 402'deki kalan sözleşme hakkı. > 0 ise "1 hak kullan" onayı gösterilir. */
   rightsBalance: number;
-  /** Aylık Sınırsız satılabilir mi — adımda /billing bağlantısı. */
-  subscriptionAvailable: boolean;
   /** Yalnızca onay kutusu işaretliyken çağrılır; havuzdan bir hak harcar. */
   onSpendRight: () => void;
-  /** Yalnızca onay kutuları işaretliyken çağrılır; `quantity` adet hak satın alır. */
-  onProceedToPayment: (quantity: number) => void;
   /** Ödeme sayfasından dönüldü, webhook/PDF yoklanıyor — düğme metni "Hazırlanıyor"dan ayrışır. */
   verifyingPayment: boolean;
   /** `contract_types.form_requirement` — null: tür yok ya da sözlükte değil. */
@@ -598,17 +589,14 @@ function DraftPanel({
             <RightSpendConsent balance={rightsBalance} onProceed={onSpendRight} pending={downloadingPdf} />
           )}
           {status === "ready" && paymentConsentOpen && rightsBalance <= 0 && (
-            <RightsPurchaseStep
-              onProceed={onProceedToPayment}
-              pending={downloadingPdf}
-              subscriptionAvailable={subscriptionAvailable}
-            />
-          )}
-          {/* Ayrı sebep, ayrı mesaj: "tekrar deneyin" ödemesi kapalı bir
-              ortamda ASLA işe yaramaz; 503 ise sunucunun o anki kapasitesi —
-              beklemek işe yarar. */}
-          {status === "ready" && pdfError === "paymentUnavailable" && (
-            <p className="w-full text-helper text-state-error">{t("pdf.errorPaymentUnavailable")}</p>
+            <Alert variant="neutral" className="flex w-full flex-col items-start gap-3">
+              <AlertDescription>
+                {t(subscriptionPriced() ? "pdf.billingRequired" : "pdf.billingRequiredRightsOnly")}
+              </AlertDescription>
+              <Button asChild variant="secondary" size="sm">
+                <Link href="/billing">{t("pdf.openBilling")}</Link>
+              </Button>
+            </Alert>
           )}
           {status === "ready" && pdfError === "paymentPending" && (
             <p className="w-full text-helper text-stone-600">{t("pdf.paymentPending")}</p>
@@ -640,100 +628,9 @@ function RefundsLink({ chunks, newTabLabel }: { chunks: React.ReactNode; newTabL
   );
 }
 
-/** Satın alma öncesi bilgilendirme maddeleri (MSY m. 5/1, 6/2-a, 6/2-b) — düğmenin hemen üstünde. */
-const PURCHASE_INFO_KEYS = [
-  "pdf.purchaseInfo.i1",
-  "pdf.purchaseInfo.i2",
-  "pdf.purchaseInfo.i3",
-  "pdf.purchaseInfo.i4",
-  "pdf.purchaseInfo.i5",
-  "pdf.purchaseInfo.i6",
-] as const;
-
 /**
- * Hak SATIN ALMA adımı (kalan hak 0 iken; 2026-10-14). Adet seçilir (varsayılan
- * 1), toplam anında görünür; iki ZORUNLU kutu işaretlenmeden düğme kapalı:
- * (1) satın alma öncesi bilgilendirme ve iade koşulları, (2) haklardan birinin
- * ödeme anında BU sözleşmeye kullanılmasına ve PDF'in hemen sunulmasına onay
- * (anında ifa, MSY m. 15/1-h). Kutular ve bilgilendirme düğmenin HEMEN
- * ÜSTÜNDE. Düğme `secondary` — ekranın tek birincil eylemi hâlâ "PDF indir"
- * (design.md §3).
- *
- * Ayrı bileşen, çünkü kutuların durumu adımla birlikte doğup ölmeli: adım her
- * açıldığında kutular BOŞ başlar, onay önceki bir denemeden devralınmaz.
- *
- * Onay yalnızca burada değil: checkout rotası `consent: true` ve politika
- * sürümü gelmeden ödeme sayfasını açmaz ve onayları kaydeder. Metin değişirse
- * `PDF_CONSENT_POLICY_VERSION` da değişir (src/lib/payments/consent.ts).
- */
-function RightsPurchaseStep({
-  onProceed,
-  pending,
-  subscriptionAvailable,
-}: {
-  onProceed: (quantity: number) => void;
-  pending: boolean;
-  subscriptionAvailable: boolean;
-}) {
-  const t = useTranslations("dashboard.contractScreen");
-  const [quantity, setQuantity] = React.useState<number | null>(1);
-  const [infoConsent, setInfoConsent] = React.useState(false);
-  const [immediateConsent, setImmediateConsent] = React.useState(false);
-  const newTab = t("pdf.opensInNewTab");
-
-  return (
-    <div className="w-full space-y-3 rounded-[var(--radius)] border border-stone-200 bg-paper-50 p-3">
-      <div>
-        <p className="font-heading text-card-title text-ink-950">{t("pdf.purchaseTitle")}</p>
-        <p className="text-helper text-stone-600">{t("pdf.purchaseLead")}</p>
-      </div>
-      <RightsQuantityPicker id="pdf-rights-quantity" value={quantity} onChange={setQuantity} />
-      <ul className="list-disc space-y-1 pl-5 text-helper text-stone-800">
-        {PURCHASE_INFO_KEYS.map((key) => (
-          <li key={key}>{t(key)}</li>
-        ))}
-      </ul>
-      <CheckboxField
-        id="pdf-purchase-consent"
-        required
-        label={t.rich("pdf.purchaseConsentLabel", {
-          link: (chunks) => <RefundsLink chunks={chunks} newTabLabel={newTab} />,
-        })}
-      >
-        <Checkbox checked={infoConsent} onCheckedChange={(checked) => setInfoConsent(checked === true)} />
-      </CheckboxField>
-      <CheckboxField id="pdf-immediate-consent" required label={t("pdf.immediateConsentLabel")}>
-        <Checkbox checked={immediateConsent} onCheckedChange={(checked) => setImmediateConsent(checked === true)} />
-      </CheckboxField>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => quantity !== null && onProceed(quantity)}
-          disabled={quantity === null || !infoConsent || !immediateConsent || pending}
-        >
-          {t("pdf.purchaseAction", { count: quantity ?? 1 })}
-        </Button>
-        <p className="text-helper text-stone-600">{t("pdf.redirectNote")}</p>
-      </div>
-      {subscriptionAvailable && (
-        <p className="text-helper text-stone-600">
-          {t.rich("pdf.subscriptionHint", {
-            link: (chunks) => (
-              <Link href="/billing" className="font-medium text-ink-950 underline underline-offset-2">
-                {chunks}
-              </Link>
-            ),
-          })}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/**
- * Havuzdan hak HARCAMA onayı (kalan hak ≥ 1 iken). `RightsPurchaseStep`in
- * kardeşi, aynı kurallarla: kutu işaretlenmeden düğme kapalı, kutu her
+ * Havuzdan hak HARCAMA onayı (kalan hak ≥ 1 iken).
+ * Kutu işaretlenmeden düğme kapalı, kutu her
  * açılışta boş, düğme `secondary`. Sunucu tarafı kapı spend-right rotasında
  * (`consent: true` + politika sürümü; onay `pdf_payment_consents`e kaydedilir
  * ve harcamaya bağlanır).

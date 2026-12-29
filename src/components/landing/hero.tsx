@@ -27,7 +27,8 @@ export function Hero() {
         <div data-enter>
           <h1 className="font-heading text-[2.5rem] font-bold leading-[1.08] tracking-tight text-paper-50 sm:text-[3.25rem] lg:text-hero">
             {t("titleLead")}{" "}
-            <span className="text-brand-red-500">{t("titleHighlight")}</span>
+            <span className="text-brand-red-500">{t("titleHighlight")}</span>{" "}
+            {t("titleTail")}
           </h1>
 
           <p className="mt-6 max-w-xl text-stone-400">{t("description")}</p>
@@ -41,6 +42,8 @@ export function Hero() {
               <a href="#how-it-works">{t("secondaryCta")}</a>
             </Button>
           </div>
+
+          <p className="mt-4 text-sm text-stone-400">{t("paymentNote")}</p>
         </div>
 
         <HeroVideo />

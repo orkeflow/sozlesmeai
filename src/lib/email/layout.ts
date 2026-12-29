@@ -1,16 +1,10 @@
 /**
- * E-posta kabuğu — 2026-09-29'dan beri UYGULAMA ÇALIŞIRKEN KULLANILMIYOR.
+ * E-posta kabuğu — uygulama e-postalarının TEK tasarım kaynağı (2026-12-11'den
+ * beri gönderim anında; öncesinde Resend panelindeki şablonlar buradan
+ * tohumlanıyordu). `templates.ts` metni `messages/*.json` → `email.*`ten alıp
+ * buraya ham değerlerle verir; kaçışlama yalnızca burada yapılır.
  *
- * Uygulama e-postaları artık Resend Templates'ten gidiyor ve tasarımın canlı
- * kopyası Resend panelinde (bkz. docs/email-resend.md "Resend Templates"). Bu
- * dosyanın iki işi kaldı: `scripts/seed-resend-templates.mjs` panelde henüz
- * olmayan bir şablonu buradan tohumlar (değişkenler `{{{VAR}}}` olarak
- * geçirilir), `escapeHtml`/`escapeMultiline` ise gönderimde değişken
- * değerlerini kaçışlar (`templates.ts`). Burada yapılan bir tasarım değişikliği
- * panelde VAR OLAN şablonlara yansımaz.
- *
- * Saf modül (React yok, `server-only` yok, next-intl yok, import yok): düz
- * Node seed betiği bu dosyayı TypeScript olarak doğrudan içe aktarıyor.
+ * Saf modül (React yok, `server-only` yok, next-intl yok, import yok).
  * `supabase/templates/*.html` (hesap e-postaları) AYNI görsel dili elle taşır;
  * orada Go şablonu var, buradan üretilemiyor.
  *

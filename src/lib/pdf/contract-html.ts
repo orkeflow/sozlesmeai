@@ -97,9 +97,9 @@ export async function buildContractHtml(params: {
   const signatureColumn = (party: string) => `
         <div class="sign-col">
           <p class="sign-party">${escapeHtml(party)}</p>
-          <div class="sign-line"></div><p class="sign-caption">${escapeHtml(t("document.signatureName"))}</p>
-          <div class="sign-line"></div><p class="sign-caption">${escapeHtml(t("document.signatureSignature"))}</p>
-          <div class="sign-line"></div><p class="sign-caption">${escapeHtml(t("document.signatureDate"))}</p>
+          <p class="sign-row"><span>${escapeHtml(t("document.signatureName"))}:</span><span class="sign-fill" aria-hidden="true"></span></p>
+          <p class="sign-row"><span>${escapeHtml(t("document.signatureSignature"))}:</span><span class="sign-fill" aria-hidden="true"></span></p>
+          <p class="sign-row"><span>${escapeHtml(t("document.signatureDate"))}:</span><span class="sign-fill" aria-hidden="true"></span></p>
         </div>`;
 
   return `<!doctype html>
@@ -207,6 +207,7 @@ export async function buildContractHtml(params: {
   }
   .sign-col {
     flex: 1;
+    color: #0d0d0f;
   }
   .sign-party {
     font-family: "ContractHeading", sans-serif;
@@ -216,17 +217,19 @@ export async function buildContractHtml(params: {
     text-transform: uppercase;
     color: #0d0d0f;
     text-align: left;
-    margin: 0 0 18px;
+    margin: 0 0 24px;
   }
-  .sign-line {
-    border-bottom: 1px solid #aaa49d;
-    height: 26px;
-  }
-  .sign-caption {
-    font-size: 8.5pt;
-    color: #6d6862;
+  /* İmza tarihi boş bırakılır: imzanın günü belgede bilinmez (FR-04). */
+  .sign-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
     text-align: left;
-    margin: 3px 0 18px;
+    margin: 0 0 28px;
+  }
+  .sign-fill {
+    flex: 1;
+    border-bottom: 1px dotted currentColor;
   }
   .disclaimer {
     margin-top: 32px;

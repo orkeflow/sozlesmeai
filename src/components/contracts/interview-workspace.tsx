@@ -40,8 +40,8 @@ import type { AppLocale } from "@/i18n/routing";
  *
  * DÖRT FAZ: `prompt → interview → generating → done`.
  *
- * `prompt` olağan giriş DEĞİL — ilk cümle `/contracts/new`in "Anlatarak"
- * sekmesinde yazılıyor ve ilk tur sunucuda, yönlendirmeden önce koşuyor
+ * `prompt` olağan giriş DEĞİL — ilk cümle `/contracts/new`in giriş
+ * kutusunda yazılıyor ve ilk tur sunucuda, yönlendirmeden önce koşuyor
  * (bkz. `createContractAction` ve `lib/ai/interview-turn.ts`). Bu faz iki
  * durum için duruyor: bu değişiklikten önce açılmış sözleşmeler ve ilk turu
  * başarısız olup yine de yaratılmış olanlar. Silinmesi onları çıkmaza sokardı.

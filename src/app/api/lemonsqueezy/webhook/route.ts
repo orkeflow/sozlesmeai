@@ -11,7 +11,7 @@ import { hasLocale } from "next-intl";
 
 import { routing } from "@/i18n/routing";
 import { EmailConfigError } from "@/lib/email/config";
-import { sendEmail } from "@/lib/email/send";
+import { sendEmail, type EmailMessage } from "@/lib/email/send";
 import {
   buildPdfReadyEmail,
   buildSubscriptionEndEmail,
@@ -41,6 +41,24 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 type AdminClient = ReturnType<typeof createAdminClient>;
+
+/**
+ * Bir bildirimi anahtar başına EN FAZLA BİR KEZ gönderir. Gmail'de idempotency
+ * başlığı yok; Lemon Squeezy ise olayları yeniden teslim eder. Anahtar
+ * gönderimden önce alınır (`claim_email_delivery`, yalnızca service_role);
+ * gönderim düşerse bırakılır ki bir sonraki teslim yeniden denesin.
+ */
+async function sendOnce(supabase: AdminClient, key: string, message: EmailMessage): Promise<void> {
+  const { data: claimed, error } = await supabase.rpc("claim_email_delivery", { p_key: key });
+  if (error) throw new Error(`claim_email_delivery: ${error.message}`);
+  if (!claimed) return;
+  try {
+    await sendEmail(message);
+  } catch (sendError) {
+    await supabase.rpc("release_email_delivery", { p_key: key });
+    throw sendError;
+  }
+}
 
 /**
  * `paddle_transaction_id` / `order_ref`e yazılan değer (kolon adı Paddle'dan
@@ -347,7 +365,7 @@ async function handleSubscriptionState(
 /**
  * Abonelik e-postası — aboneye (niyet satırındaki kullanıcının profil
  * adresi). HİÇBİR KOŞULDA fırlatmaz: e-posta bir bildirim; durum zaten yazıldı.
- * Resend `Idempotency-Key` tekrar teslimleri tek e-postaya indirir.
+ * `sendOnce` tekrar teslimleri tek e-postaya indirir.
  */
 async function sendSubscriptionEmail(
   supabase: AdminClient,
@@ -358,7 +376,7 @@ async function sendSubscriptionEmail(
   try {
     const { data: profile } = await supabase.from("profiles").select("email").eq("id", userId).maybeSingle();
     if (!profile?.email) return;
-    await sendEmail({ to: profile.email, ...(await build()), idempotencyKey });
+    await sendOnce(supabase, idempotencyKey, { to: profile.email, ...(await build()) });
   } catch (error) {
     if (error instanceof EmailConfigError) {
       console.info("[lemonsqueezy/webhook] e-posta yapılandırılmamış, abonelik bildirimi atlandı");
@@ -457,9 +475,9 @@ async function handleLegacyRefund(supabase: AdminClient, order: LemonSqueezyOrde
 /* ── E-posta ─────────────────────────────────────────────────────────────── */
 
 /**
- * "Ödemen alındı" e-postası (Resend). Ödeme YAZILDIKTAN sonra çalışır ve HİÇBİR
- * KOŞULDA fırlatmaz: e-posta bir bildirim, ödemenin parçası değil. Resend
- * `Idempotency-Key` aynı sipariş için ikinci gönderimi yutar.
+ * "Ödemen alındı" e-postası. Ödeme YAZILDIKTAN sonra çalışır ve HİÇBİR
+ * KOŞULDA fırlatmaz: e-posta bir bildirim, ödemenin parçası değil.
+ * `sendOnce` aynı sipariş için ikinci gönderimi yutar.
  *
  * Alıcı, checkout'ta sunucunun yazdığı `user_id`nin profil e-postası — ödeme
  * formunda girilen e-posta değil. Buraya yalnızca RPC kullanıcıyı onay/niyet
@@ -481,7 +499,7 @@ async function sendPdfReadyEmail(
 
     const locale = hasLocale(routing.locales, data.locale) ? data.locale : routing.defaultLocale;
     const email = await buildPdfReadyEmail({ locale, contractId: data.contractId, contractTitle: contract.title });
-    await sendEmail({ to: profile.email, ...email, idempotencyKey: `pdf-ready:${ref}` });
+    await sendOnce(supabase, `pdf-ready:${ref}`, { to: profile.email, ...email });
   } catch (error) {
     if (error instanceof EmailConfigError) {
       console.info("[lemonsqueezy/webhook] e-posta yapılandırılmamış, bildirim atlandı");

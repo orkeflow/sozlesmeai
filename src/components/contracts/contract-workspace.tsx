@@ -24,7 +24,7 @@ type ContractStatus = "draft" | "review" | "ready" | "shared" | "error";
 /** Ödeme sayfasından dönünce webhook'u bekleme: 10 × 2 sn. */
 const PAYMENT_CONFIRM_ATTEMPTS = 10;
 const PAYMENT_CONFIRM_DELAY_MS = 2000;
-/** Checkout rotasının `redirect_url`ine eklediği işaret (bkz. checkout/route.ts). */
+/** Eski sözleşme checkout'larının `redirect_url` işareti; dönüşleri desteklenir. */
 const PAYMENT_RETURN_PARAM = "payment";
 
 type TurnEvent =
@@ -164,13 +164,10 @@ function ContractWorkspace({
 
   const [downloadingPdf, setDownloadingPdf] = React.useState(false);
   const [pdfError, setPdfError] = React.useState<PdfErrorKind>(null);
-  /** 402'den sonra açılan ödeme öncesi onay adımı (bkz. handleDownloadPdf). */
+  /** 402'den sonra hak kullanma onayı ya da /billing bağlantısı açılır. */
   const [paymentConsentOpen, setPaymentConsentOpen] = React.useState(false);
-  /** 402 gövdesindeki kalan sözleşme hakkı: > 0 ise onay adımı satın alma
-   *  yerine "1 hak kullan" olur. */
+  /** 402 gövdesindeki kalan sözleşme hakkı: > 0 ise "1 hak kullan" onayı. */
   const [rightsBalance, setRightsBalance] = React.useState(0);
-  /** 402 gövdesi: Aylık Sınırsız satılabilir mi (adımda /billing bağlantısı). */
-  const [subscriptionAvailable, setSubscriptionAvailable] = React.useState(false);
   /** Ödeme sayfasından dönüldü, webhook/PDF yoklanıyor — ayrı metin için. */
   const [verifyingPayment, setVerifyingPayment] = React.useState(false);
 
@@ -436,13 +433,12 @@ function ContractWorkspace({
       });
       const data = await res.json();
       /* Sunucu KODU değil, HTTP DURUMU okunuyor: 402 → bu sözleşmenin ilk
-         PDF'i bir hak istiyor (gövde kalan hakkı ve aboneliğin satılıp
-         satılmadığını taşır; onay adımı buna göre açılır); 503 geçici
+         PDF'i bir hak istiyor (gövde kalan hakkı taşır;
+         hak onayı ya da /billing bağlantısı açılır); 503 geçici
          kapasite. */
       if (!res.ok || !data.url) {
         if (res.status === 402) {
           setRightsBalance(typeof data.balance === "number" && data.balance > 0 ? data.balance : 0);
-          setSubscriptionAvailable(data.subscriptionAvailable === true);
           return "payment";
         }
         return res.status === 503 ? "busy" : "generic";
@@ -474,7 +470,7 @@ function ContractWorkspace({
    *
    * 402 (bu sözleşmenin ilk PDF'i açılmadı) bir hak gerektiği anlamına gelir:
    * zorunlu onay adımı açılır — kalan hak varsa "1 hak kullan"
-   * (handleSpendRight), yoksa satın alma (handleProceedToPayment). Ücretsiz
+   * (handleSpendRight), yoksa Planlar ve haklar bağlantısı. Ücretsiz
    * geçen yollar (açılmış sözleşmenin sonraki PDF'i, etkin abonelik, muaf
    * hesap) 402 almadığı için onayı hiç görmez.
    *
@@ -500,57 +496,12 @@ function ContractWorkspace({
   };
 
   /**
-   * Sözleşme ekranından hak satın almanın TEK yeri — yalnızca onay kutuları
-   * işaretlendikten sonra çağrılır (düğme o zamana kadar kapalı, bkz.
-   * draft-panel.tsx).
-   *
-   * Checkout rotası onayları KAYDEDER ve Lemon Squeezy'de `quantity` adetlik
-   * ödeme sayfasını oluşturur (onay `consent: true` + politika sürümü olmadan
-   * sunucu reddeder); tarayıcı o sayfaya yönlenir. Ödeme gelince haklardan
-   * biri bu sözleşmeye harcanır. Dönüş `?payment=return` ile bu ekrana olur
-   * (bkz. aşağıdaki efekt).
-   */
-  const handleProceedToPayment = async (quantity: number) => {
-    setPdfError(null);
-    setDownloadingPdf(true);
-    let leaving = false;
-    try {
-      const res = await fetch(`/api/contracts/${contractId}/checkout`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ quantity, consent: true, policyVersion: PDF_CONSENT_POLICY_VERSION, locale }),
-      });
-
-      if (res.status === 409) {
-        // Başka bir sekmede ödenmiş: doğrudan indir.
-        setPaymentConsentOpen(false);
-        const result = await requestPdf();
-        if (result !== "ok") setPdfError(result === "payment" ? "generic" : result);
-        return;
-      }
-      const data = (await res.json().catch(() => null)) as { checkoutUrl?: string } | null;
-      if (!res.ok || !data?.checkoutUrl) {
-        setPaymentConsentOpen(false);
-        setPdfError(res.status === 503 ? "paymentUnavailable" : "generic");
-        return;
-      }
-      leaving = true;
-      window.location.assign(data.checkoutUrl);
-    } catch {
-      setPdfError("generic");
-    } finally {
-      // Sayfadan ayrılırken düğme "Hazırlanıyor"da kalsın; çift tıklama yeni bir checkout açmasın.
-      if (!leaving) setDownloadingPdf(false);
-    }
-  };
-
-  /**
    * Havuzdan bir sözleşme hakkı harcar (kalan hak ≥ 1 iken onay adımının
    * düğmesi). Rota onayı kaydeder ve `spend_contract_right` bu sözleşmeye bir
    * ödeme satırı yazar; ardından PDF normal yoldan istenir.
    *
    * 402: havuz bu arada bitti (başka bir sözleşme, başka sekme) — adım açık
-   * kalır ve satın almaya döner (kalan 0). 409: sözleşme zaten açılmış,
+   * kalır ve /billing bağlantısına döner (kalan 0). 409: sözleşme zaten açılmış,
    * doğrudan indir.
    */
   const handleSpendRight = async () => {
@@ -707,9 +658,7 @@ function ContractWorkspace({
           pdfFree={pdfFree}
           paymentConsentOpen={paymentConsentOpen}
           rightsBalance={rightsBalance}
-          subscriptionAvailable={subscriptionAvailable}
           onSpendRight={handleSpendRight}
-          onProceedToPayment={handleProceedToPayment}
           verifyingPayment={verifyingPayment}
         />
       </div>

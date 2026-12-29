@@ -21,7 +21,6 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { TEMPLATE_LOCALES, templateAlias, type TemplateKind } from "@/lib/email/resend-templates";
 
 /**
  * DAHİLİ GELİŞTİRİCİ REFERANSI — son kullanıcıya yönelik bir sayfa değildir.
@@ -140,15 +139,6 @@ function Swatches({
     </div>
   );
 }
-
-/**
- * E-postalar (2026-09-29'dan beri Resend Templates). Tasarımın canlı kopyası
- * Resend panelinde; burada yalnızca uygulamanın hangi alias'ları beklediği
- * listeleniyor (resend-templates.ts). Önizleme Resend → Templates'te.
- */
-const EMAIL_TEMPLATES = (Object.keys(TEMPLATE_LOCALES) as TemplateKind[]).flatMap((kind) =>
-  TEMPLATE_LOCALES[kind].map((locale) => templateAlias(kind, locale)),
-);
 
 export default function StyleGuidePage() {
   return (
@@ -510,20 +500,12 @@ export default function StyleGuidePage() {
         <section className="mt-16">
           <h2 className="font-heading text-subsection text-ink-950">E-postalar</h2>
           <p className="mt-2 max-w-[68ch] text-body leading-relaxed text-stone-600">
-            Uygulama e-postaları Resend → Templates&apos;te düzenlenir ve önizlenir; kod
-            yalnızca aşağıdaki alias&apos;ları ve değişkenleri gönderir. Hesap e-postaları
-            (kayıt, parola, e-posta değişikliği) Supabase panelindedir:{" "}
+            Uygulama e-postaları gönderim anında kurulur: tasarım{" "}
+            <code>src/lib/email/layout.ts</code>, metin <code>messages/tr.json</code> →{" "}
+            <code>email.*</code>, gönderim Gmail API. Hesap e-postaları (kayıt, parola,
+            e-posta değişikliği) Supabase panelindedir:{" "}
             <code>supabase/templates/*.html</code>.
           </p>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {EMAIL_TEMPLATES.map((alias) => (
-              <li key={alias}>
-                <code className="rounded-[var(--radius)] border border-stone-200 bg-paper-50 px-2 py-1 text-helper text-ink-950">
-                  {alias}
-                </code>
-              </li>
-            ))}
-          </ul>
         </section>
       </Container>
     </main>

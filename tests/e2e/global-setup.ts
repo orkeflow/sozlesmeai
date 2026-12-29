@@ -20,6 +20,7 @@ const ROUTES = [
   "/tr/privacy",
   "/tr/acceptable-use",
   "/tr/refunds",
+  "/tr/guides/kira-sozlesmesi-hazirlama",
   "/tr/login",
   "/tr/signup",
   "/tr/dashboard",

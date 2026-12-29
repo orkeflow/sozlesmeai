@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import {
   PRICE_PDF_TRY,
+  PRICE_SUBSCRIPTION_FIRST_MONTH_TRY,
   PRICE_SUBSCRIPTION_MONTHLY_TRY,
   RIGHTS_MAX_PER_ORDER,
   RIGHTS_QUICK_PICKS,
@@ -149,5 +150,29 @@ test.describe("Fiyatlandırma", () => {
     expect(cardText).toContain("/ ay, KDV dahil");
     // "Sınırsız" adının yanında adil kullanım satırı (/lawyer R4).
     expect(cardText).toContain("“Sınırsız”, PDF'i açılabilecek sözleşme sayısı içindir.");
+    if (PRICE_SUBSCRIPTION_FIRST_MONTH_TRY !== null) {
+      expect(cardText).toContain(
+        `İlk ay ${formatTry(PRICE_SUBSCRIPTION_FIRST_MONTH_TRY)} ₺, sonra her ay ${formatTry(PRICE_SUBSCRIPTION_MONTHLY_TRY)} ₺ (KDV dahil).`,
+      );
+    }
+    await expect(pricing.getByRole("link", { name: "Aboneliği incele" })).toHaveAttribute(
+      "href",
+      "/tr/billing#subscription",
+    );
+
+    // Kart görünüyorsa abonelik her yerde anılır: SSS, /llms.txt, JSON-LD.
+    const faq = (await page.locator("#faq").textContent()) ?? "";
+    expect(faq).toContain("aylık aboneliğin varsa");
+    const llms = await (await page.request.get("/llms.txt")).text();
+    expect(llms).toContain("adetli sözleşme hakkı ve aylık abonelik");
+    const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(schemas.some((schema) => schema.includes('"category":"Subscription"'))).toBe(true);
+
+    // Abonelik sözleşmesinin zorunlu içeriği: satıcı adresi ve telefonu (Abonelik Yön. 6/1-a).
+    // Künye satırı (`dt`) yalnızca değer doluysa çizilir (documents.ts).
+    await page.goto("/tr/terms");
+    const labels = (await page.locator("main dt").allInnerTexts()).map((label) => label.trim());
+    expect(labels).toContain("Adres");
+    expect(labels).toContain("Telefon");
   });
 });

@@ -77,7 +77,7 @@ function pdfFileName(title: string, versionNo: number): string {
  * ödenmiş (iade edilmemiş) bir `contract_payments` satırı var mı diye bakar.
  * Yoksa ve abonelik etkinse satırı `unlock_contract_with_subscription` yazar
  * (hak düşmez); değilse 402 `{ balance, subscriptionAvailable }` — ekran hak
- * harcama onayını ya da satın alma seçeneklerini açar. Satırı olan
+ * harcama onayını ya da /billing bağlantısını açar. Satırı olan
  * sözleşmelerin ve muaf hesapların PDF'i çalışır. Satır `refunded` olursa
  * kapı yeniden kapanır.
  *

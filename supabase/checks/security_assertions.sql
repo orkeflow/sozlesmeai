@@ -371,3 +371,24 @@ begin
   raise notice 'Append-only istisnası API rollerine kapalı.';
 end $$;
 rollback;
+
+-- 19) E-posta teslim kilidi yalnızca service_role'e açık (20261211120000).
+--     authenticated çağırabilseydi başkasının yasal bildirimini (abonelik
+--     başladı/iptal) anahtarını önceden alarak bastırabilirdi.
+do $$
+declare
+  v_fn   text;
+  v_role text;
+begin
+  foreach v_fn in array array['public.claim_email_delivery(text)', 'public.release_email_delivery(text)'] loop
+    foreach v_role in array array['anon', 'authenticated'] loop
+      if has_function_privilege(v_role, v_fn, 'execute') then
+        raise exception 'İDDİA BAŞARISIZ: % rolü % fonksiyonunu çağırabiliyor', v_role, v_fn;
+      end if;
+    end loop;
+    if not has_function_privilege('service_role', v_fn, 'execute') then
+      raise exception 'İDDİA BAŞARISIZ: service_role % fonksiyonunu çağıramıyor', v_fn;
+    end if;
+  end loop;
+  raise notice 'E-posta teslim kilidi yalnızca service_role''e açık.';
+end $$;

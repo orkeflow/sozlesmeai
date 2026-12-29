@@ -71,7 +71,7 @@ The Privacy Policy `retention` table states the same periods, and `docs/privacy-
 
 Also outside the script:
 - Supabase's own auth logs and `auth.flow_state`.
-- Copies held by providers (Anthropic, Resend, Lemon Squeezy, Vercel), which follow each provider's terms. Whether Yönetmelik 12/1-(b) requires a notice to them per closure is an open lawyer question (R7).
+- Copies held by providers (Anthropic, Google for email (Resend until 2026-12-11), Lemon Squeezy, Vercel), which follow each provider's terms. Whether Yönetmelik 12/1-(b) requires a notice to them per closure is an open lawyer question (R7).
 
 ## Never
 

@@ -1,92 +1,51 @@
 "use client";
 
 import * as React from "react";
-import { FileText, MessageSquare } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { DataTrustNote } from "@/components/contracts/data-trust-note";
 import { DescribePanel } from "@/components/dashboard/describe-panel";
-import { cnType } from "@/lib/utils";
+
+const TEMPLATES_ID = "new-contract-templates";
 
 /**
- * `/contracts/new`in iki yolu artık üst üste iki bölüm değil, iki sekme —
- * landing tezgâhının (`demo-workbench.tsx`) uygulama içindeki karşılığı ve
- * aynı ARIA iskeleti.
+ * `/contracts/new` — ortada tek soru, tek giriş kutusu (design.md §7.1).
+ * Hazır şablonlar ikinci bir sekme değil, kutunun altında açılan bir alan;
+ * böylece şablonlara bakmak yazılmış metni silmez.
  *
- * `tabs.tsx` PRIMITIVE'İ EKLENMİYOR. Repo'da bilerek yok; iki düğmelik bir
- * geçiş için kit'e yeni bir bileşen borcu çıkarmaya değmez ve bir primitive
- * eklemek üç mevcut çağrı yerini (template-builder, interview-workspace,
- * demo-workbench) da taşımak demekti.
- *
- * ŞABLON SEKMESİ BİR PROP. `TemplateGallery` sunucuda render ediliyor
- * (`getActiveTemplates()` + `useTranslations`); `templateSlot` olarak
- * geçirilmesi onu sunucu bileşeni olarak bırakıyor, yani şablon yoluna hiç
- * dokunulmamış oluyor.
- *
- * Sekme değiştirmek diğer paneli unmount eder: "Anlatarak"ta yazılmış metin
- * şablon sekmesine geçilince kaybolur. Demodakiyle aynı kabul — iki yolu aynı
- * anda canlı tutmak saklanacak bir şey olduğunu ima ederdi.
+ * ŞABLON GALERİSİ BİR PROP: `TemplateGallery` sunucuda render ediliyor ve
+ * `templateSlot` olarak geçirilmesi onu sunucu bileşeni olarak bırakıyor.
  */
-
-const MODES = [
-  { id: "template", Icon: FileText },
-  { id: "describe", Icon: MessageSquare },
-] as const;
-
-type Mode = (typeof MODES)[number]["id"];
-
 function NewContractWorkbench({ templateSlot }: { templateSlot: React.ReactNode }) {
-  const t = useTranslations("dashboard.describe");
+  const t = useTranslations("dashboard.pages.newContract");
   const tNew = useTranslations("dashboard.newContract");
-  const [mode, setMode] = React.useState<Mode>("describe");
+  const [templatesOpen, setTemplatesOpen] = React.useState(false);
 
   return (
-    <div className="overflow-hidden rounded-[var(--radius)] border border-stone-200 bg-paper-50">
-      <div role="tablist" aria-label={t("tabs.describe")} className="flex border-b border-stone-200">
-        {MODES.map(({ id, Icon }) => {
-          const active = mode === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              id={`new-contract-tab-${id}`}
-              aria-selected={active}
-              aria-controls={`new-contract-panel-${id}`}
-              onClick={() => setMode(id)}
-              className={cnType(
-                "text-body",
-                "flex flex-1 items-center justify-center gap-2 border-b-2 px-4 py-3.5 transition-colors sm:flex-none sm:px-8",
-                active
-                  ? "border-brand-red-600 font-medium text-ink-950"
-                  : "border-transparent text-stone-600 hover:bg-paper-100",
-              )}
-            >
-              <Icon className="size-4" aria-hidden="true" />
-              {id === "template" ? t("tabs.template") : t("tabs.describe")}
-            </button>
-          );
-        })}
+    // Çıkarılan yükseklik: (app) kabuğunun dikey boşluğu + mobil üst çubuk.
+    <div className="flex min-h-[calc(100dvh-7rem)] flex-col items-center justify-center gap-6 lg:min-h-[calc(100dvh-4rem)]">
+      <h1 className="text-center text-page-title font-heading text-ink-950">{t("title")}</h1>
+
+      <div className="w-full max-w-2xl">
+        <DescribePanel
+          templatesId={TEMPLATES_ID}
+          templatesOpen={templatesOpen}
+          onToggleTemplates={() => setTemplatesOpen((open) => !open)}
+        />
       </div>
 
-      <div
-        role="tabpanel"
-        id={`new-contract-panel-${mode}`}
-        aria-labelledby={`new-contract-tab-${mode}`}
-        className="min-h-0"
+      <section
+        id={TEMPLATES_ID}
+        hidden={!templatesOpen}
+        aria-label={tNew("templatesToggle")}
+        className="w-full max-w-2xl space-y-4"
       >
-        {mode === "template" ? (
-          <div className="space-y-4 p-5">
-            <p className="text-body leading-relaxed text-stone-800">
-              {tNew("fromTemplateDescription")}
-            </p>
-            <DataTrustNote claim="templates" />
-            {templateSlot}
-          </div>
-        ) : (
-          <DescribePanel />
-        )}
-      </div>
+        <p className="text-body leading-relaxed text-stone-800">{tNew("fromTemplateDescription")}</p>
+        <DataTrustNote claim="templates" />
+        {templateSlot}
+      </section>
+
+      <DataTrustNote claim="ai" className="w-full max-w-2xl" />
     </div>
   );
 }

@@ -29,13 +29,13 @@ function UserMenu({ name, email }: { name: string; email: string }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-[var(--radius)] p-2 text-left outline-none hover:bg-paper-50/10 focus-visible:ring-2 focus-visible:ring-brand-red-600">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink-800 text-helper font-semibold text-paper-50">
+      <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-[var(--radius)] p-2 text-left outline-none hover:bg-stone-200/60 focus-visible:ring-2 focus-visible:ring-brand-red-600">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-stone-200 text-helper font-semibold text-ink-950">
           {initials(name)}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-body font-medium text-paper-50">{name}</span>
-          <span className="block truncate text-helper text-stone-400">{email}</span>
+          <span className="block truncate text-body font-medium text-ink-950">{name}</span>
+          <span className="block truncate text-helper text-stone-600">{email}</span>
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="w-56">

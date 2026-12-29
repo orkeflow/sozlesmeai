@@ -24,8 +24,8 @@ export function SidebarNavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
 
   const items = [
-    { href: "/dashboard" as const, label: t("overview"), icon: LayoutDashboard },
     { href: "/contracts/new" as const, label: t("newContract"), icon: FilePlus },
+    { href: "/dashboard" as const, label: t("overview"), icon: LayoutDashboard },
     { href: "/contracts" as const, label: t("contracts"), icon: FileText },
     { href: "/archive" as const, label: t("archive"), icon: Archive },
     { href: "/billing" as const, label: t("billing"), icon: CreditCard },
@@ -34,7 +34,7 @@ export function SidebarNavLinks({ onNavigate }: { onNavigate?: () => void }) {
 
   // En uzun (en özgül) eşleşen tek href aktif sayılır — aksi halde
   // /contracts/new hem "Sözleşmeler" hem "Yeni sözleşme oluştur"u birlikte
-  // kırmızıya boyardı (ikisi de /contracts ile başlıyor).
+  // aktif gösterirdi (ikisi de /contracts ile başlıyor).
   const activeHref = items
     .map((item) => item.href)
     .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
@@ -52,10 +52,10 @@ export function SidebarNavLinks({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-2.5 rounded-[var(--radius)] px-3 py-2 text-body transition-colors",
+              "flex items-center gap-2.5 rounded-[var(--radius)] px-3 py-2 text-[0.9688rem] text-stone-800 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-red-600",
               active
-                ? "bg-brand-red-600 text-paper-50"
-                : "text-stone-400 hover:bg-paper-50/10 hover:text-paper-50",
+                ? "bg-stone-200 font-medium text-ink-950"
+                : "hover:bg-stone-200/60 hover:text-ink-950",
             )}
           >
             <item.icon className="size-4 shrink-0" aria-hidden="true" />

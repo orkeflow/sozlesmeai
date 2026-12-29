@@ -137,7 +137,7 @@ export default async function proxy(request: NextRequest) {
       return redirectTo("/login", { next: request.nextUrl.pathname });
     }
     if (isAuthOnly && claims?.sub) {
-      return redirectTo("/dashboard");
+      return redirectTo("/contracts/new");
     }
   }
 

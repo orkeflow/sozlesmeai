@@ -133,6 +133,7 @@
     "breadcrumbLabel": "Sayfa yolu",
     "skipToContent": "İçeriğe geç",
     "brand": "SözleşmeAI",
+    "brandTagline": "Akıllı Sözleşme Çözümleri",
     "product": "Ürün",
     "how": "Nasıl çalışır",
     "pricing": "Fiyatlandırma",
@@ -143,11 +144,13 @@
     "closeMenu": "Menüyü kapat"
   },
   "hero": {
-    "titleLead": "Şablon seç ya da soruları cevapla,",
-    "titleHighlight": "yapay zekâ belgeni oluştursun",
-    "description": "SözleşmeAI, bireylerin ve işletmelerin Türkçe sözleşme taslakları hazırlamasına yardımcı olan şablon tabanlı, yapay zekâ destekli bir belge editörüdür. Bilgilerini kontrol et, taslağını düzenle ve PDF olarak indir.",
-    "primaryCta": "Ücretsiz başla",
-    "secondaryCta": "Nasıl çalıştığını gör",
+    "titleLead": "Yapay zekâ ile",
+    "titleHighlight": "dakikalar içinde",
+    "titleTail": "sözleşmeni hazırla.",
+    "description": "İhtiyacını anlat veya hazır bir şablon seç. Yapay zekâ ile sözleşmeni oluştur, düzenle ve PDF olarak indir.",
+    "primaryCta": "Ücretsiz sözleşme oluştur",
+    "secondaryCta": "Nasıl çalışır?",
+    "paymentNote": "Taslak hazırlamak ücretsiz. Ücret yalnızca sözleşmenin ilk PDF'inde söz konusu olur.",
     "video": {
       "label": "SözleşmeAI hizmet sözleşmesi oluşturma demosu",
       "fallback": "Demo: İhtiyacını anlat, soruları cevapla ve hizmet sözleşmesi taslağını gör.",
@@ -548,7 +551,7 @@
     "backHome": "Ana sayfaya dön",
     "tocTitle": "İçindekiler",
     "effectiveDateLabel": "Yürürlük tarihi",
-    "effectiveDate": "16 Ekim 2026",
+    "effectiveDate": "17 Ekim 2026",
     "entity": {
       "ownerNameLabel": "Ad soyad",
       "ownerName": "Seccat Buğra Aygün",
@@ -557,11 +560,11 @@
       "tradeNameLabel": "İşletme adı",
       "tradeName": "SözleşmeAI",
       "addressLabel": "Adres",
-      "address": "",
+      "address": "Muratbey Mahallesi 3530. Sokak Yesil Vadi 37/2 Blok: D Kat: 2 Daire: 5 Torbalı / İzmir",
       "mersisLabel": "MERSİS numarası",
       "mersis": "",
       "taxOfficeLabel": "Vergi dairesi ve numarası",
-      "taxOffice": "",
+      "taxOffice": "Kazımkarabekir VD, VKN: 1200659467",
       "emailLabel": "E-posta",
       "email": "destek@sozlesmeai.com",
       "kepLabel": "KEP adresi",
@@ -569,7 +572,7 @@
       "websiteLabel": "Web sitesi",
       "website": "sozlesmeai.com",
       "phoneLabel": "Telefon",
-      "phone": ""
+      "phone": "0544 108 96 76"
     },
     "terms": {
       "title": "Kullanım Koşulları",
@@ -1080,6 +1083,7 @@
     "overview": "Genel bakış",
     "contracts": "Sözleşmeler",
     "newContract": "Yeni sözleşme oluştur",
+    "recent": "Son sözleşmeler",
     "archive": "Arşiv",
     "settings": "Ayarlar",
     "mainNavLabel": "Ana navigasyon",
@@ -1100,8 +1104,7 @@
         "description": "Tüm sözleşmelerin."
       },
       "newContract": {
-        "title": "Yeni sözleşme oluştur",
-        "description": "Hazır bir şablonla başla ya da sıfırdan oluştur."
+        "title": "Nereden başlayalım?"
       },
       "archive": {
         "title": "Arşiv",
@@ -1226,6 +1229,7 @@
       "signOut": "Çıkış yap"
     },
     "newContract": {
+      "templatesToggle": "Hazır şablonla başla",
       "fromTemplateDescription": "Bilgileri doldur, sözleşmen kendiliğinden oluşsun.",
       "types": {
         "service": "Hizmet sözleşmesi",
@@ -1503,10 +1507,6 @@
       }
     },
     "describe": {
-      "tabs": {
-        "template": "Hazır şablonla",
-        "describe": "Yapay zekâ ile"
-      },
       "intro": "İhtiyacını birkaç cümleyle anlat; eksik kalan bilgileri sorularla tamamlayalım.",
       "titleLabel": "Sözleşme adı",
       "titlePlaceholder": "Örneğin: Meridyen Mimarlık bakım anlaşması",
@@ -1670,6 +1670,9 @@
       },
       "pdf": {
         "download": "PDF indir",
+        "billingRequired": "PDF indirmek için sözleşme hakkın veya etkin aboneliğin olmalı. Planlar ve haklar sayfasından hak alabilir veya abonelik başlatabilirsin.",
+        "billingRequiredRightsOnly": "PDF indirmek için sözleşme hakkın olmalı. Planlar ve haklar sayfasından hak alabilirsin.",
+        "openBilling": "Planlar ve haklara git",
         "preparing": "Hazırlanıyor…",
         "error": "PDF hazırlanamadı. Lütfen tekrar dene.",
         "errorBusy": "Sunucu şu anda başka bir PDF üretiyor. Birkaç saniye sonra tekrar dene; ücret alınmadı.",
@@ -1904,23 +1907,85 @@
     "adminLink": "Yönetici paneli"
   },
   "email": {
+    "common": {
+      "fallbackHint": "Düğme çalışmıyorsa bu adresi tarayıcına yapıştır:",
+      "automated": "Bu e-posta SözleşmeAI tarafından otomatik olarak gönderildi.",
+      "draftNotice": "SözleşmeAI ile hazırlanan belgeler taslaktır ve hukuki geçerlilik garantisi taşımaz; önemli işlemlerde bir hukukçuya danışman önerilir."
+    },
     "pdfReady": {
-      "subject": "Ödemen alındı — {title}"
+      "subject": "Ödemen alındı — {title}",
+      "preheader": "Sözleşmenin PDF'ini artık indirebilirsin.",
+      "heading": "Ödemen alındı",
+      "p1": "Bu sözleşmenin PDF ücreti ödendi. Sözleşme ekranında PDF indir'e bastığında belgen iner.",
+      "p2": "PDF'i istediğin zaman yeniden indirebilirsin; aynı sözleşme için tekrar ödeme istenmez.",
+      "contractLabel": "Sözleşme",
+      "cta": "Sözleşmeye git"
     },
     "share": {
-      "subject": "{sender} seninle bir sözleşme paylaştı: {title}"
+      "subject": "{sender} seninle bir sözleşme paylaştı: {title}",
+      "preheader": "{sender} bir sözleşmeyi seninle paylaştı.",
+      "heading": "{sender} seninle bir sözleşme paylaştı",
+      "p1": "Aşağıdaki bağlantıdan sözleşmenin güncel metnini hesap açmadan görüntüleyebilirsin.",
+      "p2": "Bağlantı, paylaşan kişi iptal edene kadar geçerlidir.",
+      "contractLabel": "Sözleşme",
+      "noteLabel": "{sender} şu notu ekledi:",
+      "cta": "Sözleşmeyi görüntüle",
+      "sentBy": "Bu e-postayı {sender} ({email}) SözleşmeAI üzerinden gönderdi. Yanıtladığında yanıtın doğrudan ona gider."
     },
     "contact": {
-      "subject": "İletişim formu: {name}"
+      "subject": "İletişim formu: {name}",
+      "preheader": "{name} iletişim formundan yazdı.",
+      "heading": "Yeni iletişim mesajı",
+      "p1": "Bu mesaj sozlesmeai.com iletişim formundan geldi. Yanıtla dediğinde yanıt doğrudan gönderene gider.",
+      "nameLabel": "Ad",
+      "emailLabel": "E-posta",
+      "localeLabel": "Arayüz dili",
+      "messageLabel": "Mesaj",
+      "footer": "İletişim formu — SözleşmeAI"
     },
     "subscriptionStarted": {
-      "subject": "Aylık Sınırsız aboneliğin başladı"
+      "subject": "Aylık Sınırsız aboneliğin başladı",
+      "preheader": "Aylık Sınırsız aboneliğin başladı; koşulların bu e-postada.",
+      "heading": "Aboneliğin başladı",
+      "p1": "Aylık Sınırsız aboneliğin başladı. Bu e-posta, abonelik sözleşmenin temel koşullarının kopyasıdır; saklamanı öneririz.",
+      "p2": "Abonelik belirsiz sürelidir: sen iptal edene kadar her ay, başladığı gün yenilenir ve aylık ücret her yenilemede ödeme yönteminden alınır. İlk ay için ayrı bir fiyat gösterildiyse bu fiyat yalnızca ilk aya uygulanır.",
+      "p3": "Abonelik sürerken çalışma alanındaki her sözleşmenin ilk PDF'i sözleşme hakkı kullanılmadan açılır ve abonelik bittikten sonra da açık kalır. “Sınırsız”, PDF'i açılabilecek sözleşme sayısı içindir: günde en fazla 5 yeni sözleşme açılabilir ve yapay zekâ işlemleri her sözleşmede aynı sınırlarla çalışır; bu sınırlar herkes için aynıdır.",
+      "p4": "Aboneliğin hemen başlamasını istediğin için cayma hakkın abonelik başladığında sona erdi.",
+      "p5": "Aboneliğini Planlar ve haklar sayfasından dilediğin zaman sona erdirebilirsin: içinde bulunduğun ayın sonunda ya da hemen sona ermesini seçersin. Hemen sona ererse ödenmiş dönem ücretinin kalan günlere düşen kısmı, sona erme tarihinden itibaren 15 gün içinde kesinti yapılmadan iade edilir. Aboneliğe e-postayla da son verebilirsin.",
+      "p6": "Bir yenileme ücreti tahsil edilemezse ödeme sağlayıcısı tahsilatı bir süre yeniden dener; bu süre içinde tahsil edilemeyen abonelik sona erer. Gecikme faizi veya ek bir ücret uygulanmaz.",
+      "p7": "Uyuşmazlıklarda, parasal sınırlar içinde Tüketici Hakem Heyetlerine, bu sınırları aşan uyuşmazlıklarda dava açmadan önce arabulucuya başvurmak kaydıyla Tüketici Mahkemelerine başvurabilirsin.",
+      "planLabel": "Abonelik",
+      "planValue": "Aylık Sınırsız (belirsiz süreli)",
+      "startLabel": "Başlangıç",
+      "priceLabel": "Ücret",
+      "renewsLabel": "Sonraki yenileme",
+      "sellerLabel": "Satıcı",
+      "addressLabel": "Adres",
+      "phoneLabel": "Telefon",
+      "emailLabel": "E-posta",
+      "cta": "Planlar ve haklar",
+      "termsLine": "Kullanım Koşulları: {terms}",
+      "refundsLine": "İade Politikası: {refunds}"
     },
     "subscriptionCancelled": {
-      "subject": "Aboneliğin iptal edildi"
+      "subject": "Aboneliğin iptal edildi",
+      "preheader": "Aboneliğin iptal edildi.",
+      "heading": "Aboneliğin iptal edildi",
+      "p1": "Aylık Sınırsız aboneliğin iptal edildi. Abonelik aşağıdaki tarihe kadar sürer; sonrasında ücret alınmaz.",
+      "p2": "Abonelik sürerken ilk PDF'i açılan sözleşmeler açık kalır. Kalan sözleşme hakların varsa kullanılmaya devam eder.",
+      "p3": "Aboneliğinin bu tarihten önce, hemen sona ermesini istersen bunu Planlar ve haklar sayfasından seçebilir ya da destek@sozlesmeai.com adresine yazabilirsin; bu durumda ödenmiş dönem ücretinin kalan günlere düşen kısmı, sona erme tarihinden itibaren 15 gün içinde iade edilir.",
+      "endLabel": "Sona erme tarihi",
+      "cta": "Planlar ve haklar"
     },
     "subscriptionEndedNow": {
-      "subject": "Aboneliğin sona erdi"
+      "subject": "Aboneliğin sona erdi",
+      "preheader": "Aboneliğin isteğin üzerine sona erdi.",
+      "heading": "Aboneliğin sona erdi",
+      "p1": "Aylık Sınırsız aboneliğin, isteğin üzerine aşağıdaki tarihte sona erdi.",
+      "p2": "Ödenmiş dönem ücretinin, sona erme tarihinden dönem sonuna kadar olan günlere düşen kısmı, sona erme tarihinden itibaren 15 gün içinde kesinti yapılmadan ödeme yöntemine iade edilir.",
+      "p3": "Abonelik sürerken ilk PDF'i açılan sözleşmeler açık kalır. Kalan sözleşme hakların varsa kullanılmaya devam eder.",
+      "endLabel": "Sona erme tarihi",
+      "cta": "Planlar ve haklar"
     }
   },
   "guided": {
@@ -1984,7 +2049,7 @@
     "link": "Verilerin nasıl işleniyor?",
     "ai": {
       "title": "Yapay zekâya yalnızca senin işleminle",
-      "body": "Yazdıkların ve sözleşme metnin, yapay zekâ sağlayıcısına (Anthropic) yalnızca sen bir yapay zekâ işlemi başlattığında iletilir: “Yapay zekâ ile” sekmesinde ilk cevabını gönderdiğinde, bir soruyu yanıtladığında, taslak oluşturduğunda ya da kontrol veya öneri istediğinde. Her seferinde yalnızca o sözleşmenin içeriği iletilir."
+      "body": "Yazdıkların ve sözleşme metnin, yapay zekâ sağlayıcısına (Anthropic) yalnızca sen bir yapay zekâ işlemi başlattığında iletilir: “Nereden başlayalım?” kutusundan ilk cevabını gönderdiğinde, bir soruyu yanıtladığında, taslak oluşturduğunda ya da kontrol veya öneri istediğinde. Her seferinde yalnızca o sözleşmenin içeriği iletilir."
     },
     "templates": {
       "title": "Hazır şablonda yapay zekâ yok",

@@ -11,7 +11,7 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
 - **Spend point.** A right is spent at a contract's **first PDF**, not when the contract is created. Drafting, editing and AI stay free, and later PDFs of an unlocked contract stay free.
 - **Price and display.** One right costs `PRICE_PDF_TRY` (299 ₺), whatever the quantity. Prices are shown **KDV dahil** only; "KDV hariç" was rejected under Ticari Reklam Yön. m.13/2. There is **no struck-through "old" price** (m.14/3, in force 01.08.2026: for a service the old price must be the price actually applied just before, with dated start and end).
 - **"Sınırsız" means fair use.** There is no monthly cap. The per-contract AI limits stay, and so does the 24-hour limit of 5 new contracts **for everyone**. The copy carries no "öncelikli destek" (we make no response-time claim) and no "sınırsız risk analizi".
-- **Subscription prices.** Initially deferred; the 2026-10-16 pricing work sets `PRICE_SUBSCRIPTION_MONTHLY_TRY` / `_FIRST_MONTH_TRY` in `src/lib/billing/price.ts`. `SUBSCRIPTION_LAUNCH_READY` stays false until panel setup, test payments and seller details are complete (`docs/open-items.md`). `subscriptionPriced()` requires launch readiness and a monthly price; `lemonSqueezySubscriptionConfigured()` also requires checkout env, a subscription variant and a first-month discount code matching the price configuration.
+- **Subscription prices.** Initially deferred; the 2026-10-16 pricing work sets `PRICE_SUBSCRIPTION_MONTHLY_TRY` / `_FIRST_MONTH_TRY` in `src/lib/billing/price.ts`. `SUBSCRIPTION_LAUNCH_READY` is true on `feat/subscription-launch`, temporarily deployed with test-mode credentials (2026-10-17); the Production build guard requires complete payment env. Final live activation remains gated on the payment test scenarios and live Production setup (`docs/open-items.md`). `subscriptionPriced()` requires launch readiness and a monthly price; `lemonSqueezySubscriptionConfigured()` also requires checkout env, a subscription variant and a first-month discount code matching the price configuration.
 - **Rules carried over from the pack decisions:**
   - rights never expire;
   - refund within 14 days of purchase: refund = paid − used × unit price (a full refund when nothing was used). Since 2026-10-15 (`/lawyer` R9, Option 1) the copy calls this **cayma kept for the unused rights**: a spent right ends cayma only for that right. Under reading A (one order = one contract) this is contractual, under reading B it is the law; either way the text is correct. It replaces the 2026-10-14 label "orantılı iade, not cayma". No code or migration change: `record_rights_refund(partial)` already closes the unused rights and keeps the spent ones;
@@ -26,11 +26,13 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
   - `tests/e2e/pricing.spec.ts` asserts there is no "abone" on the pricing section, the FAQ or `/llms.txt`, and no subscription JSON-LD offer, while launch readiness is false or the monthly price is absent.
 
 **Model:**
+- **Purchase screen (owner's decision 2026-10-18).** All rights and subscription purchases start on `/billing` (Planlar ve haklar). The contract's PDF area only downloads an entitled PDF, asks to spend an existing right, or links to `/billing` when there are no rights. The contract checkout endpoint and inline purchase form are removed. Existing order/webhook handling and previously issued checkout return links remain supported; no payment, consent or refund terms were changed.
+  - Validation: production build/TypeScript, changed-file ESLint, i18n (1430 keys), four-template validation, PDF renderer and 19 payment tests pass. The 70-test anonymous browser suite passed 69 initially; the incorrect-login case failed because the sandboxed application server could not reach Supabase, then passed alone with the same build on a network-enabled server. A local render check confirms the no-rights billing link, existing-right spend consent, and absence of purchase controls; POST to the removed contract checkout returns 404.
 - **Purchase (intent).** `create_rights_intent(ws, quantity 1..100, policy_version, contract?, consent?)` writes a `pending` row before the checkout. That row is also the record of the pre-purchase consent. Checkout is the rights variant (`LEMONSQUEEZY_VARIANT_ID`) with `checkout_data.variant_quantities = [{variant_id, quantity}]` and `custom = { purchase_id, user_id, locale }`.
 - **Paid.** On `order_created` the webhook reads quantity and unit price from `GET /v1/order-items?filter[order_id]=`, because the webhook's `first_order_item` has no quantity. It then calls `record_rights_purchase`:
   - the quantity must equal the intent, otherwise `purchase_mismatch`, answered with 200 + log;
   - the unit price is stored in kuruş (`unit_price_kurus`) for the refund formula;
-  - if the intent carries a contract (a purchase from the contract screen), one right is spent on that contract **in the same transaction** and the `pdf-ready` email goes out.
+  - if an older intent carries a contract (a checkout created before the 2026-10-18 flow change), one right is spent on that contract **in the same transaction** and the `pdf-ready` email goes out. New purchases from `/billing` leave all rights in the pool until the user explicitly spends one.
 - **Spend.** `POST /api/contracts/[id]/spend-right` → `record_pdf_consent` + `spend_contract_right`. It runs under the advisory lock `contract_rights:<ws>`, spends FIFO across purchases, and writes `contract_payments.right_purchase_id`.
 - **Subscription.** `create_subscription_intent` (refused with `already_subscribed` if one is live) → checkout of `LEMONSQUEEZY_SUBSCRIPTION_VARIANT_ID`, with `discount_code` = `LEMONSQUEEZY_FIRST_MONTH_DISCOUNT_CODE` (`duration: once`). We never use `custom_price`, because it would lower every renewal. The `subscription_*` events → `record_subscription_state`:
   - the row is bound to the intent on first sight;
@@ -43,7 +45,7 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
     - **"Dönem sonunda"** → `DELETE /v1/subscriptions/:id`. The subscription stays active until `ends_at`.
     - **"Hemen"** → `request_subscription_end_now` sets `ended_early_at`, so the subscription stops counting as active at once, and Lemon Squeezy is cancelled. The operator refunds the remaining days pro rata, with no use-based deduction, within 15 days of the end date. The `subscription-ended-now` e-mail Bcc'd to `destek@` is that work item.
     - Copy never says "iptalde iade yapılmaz".
-  - **E-mails** (`/lawyer` R3, owner's decision 2026-10-15). We send `subscription-started` (the durable-medium copy of the contract) and `subscription-cancelled` / `subscription-ended-now` ourselves (`docs/email-resend.md`).
+  - **E-mails** (`/lawyer` R3, owner's decision 2026-10-15). We send `subscription-started` (the durable-medium copy of the contract) and `subscription-cancelled` / `subscription-ended-now` ourselves (`docs/email-google.md`).
   - **Intro price.** It is a standing two-part price, "ilk ay X ₺, sonra Y ₺/ay", with no "indirim", no percentage and no dates (owner, 2026-10-15). The Lemon Squeezy discount is named "İlk ay fiyatı".
   - **Price change.** Subscribers get a 30-day notice (Terms `plans.p5`).
   - **Operator termination** of a subscriber refunds the remaining days (Terms `termination.p2`).
@@ -80,8 +82,8 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
    4. subscribe with the first-month code;
    5. cancel in-app, and check `cancelled` → `expired` → 402.
 4. Live: a subscription product with one published variant, a discount code limited to that variant, and webhook events (`npm run check:payments`).
-5. ✅ Subscription prices are set in `src/lib/billing/price.ts`; `SUBSCRIPTION_LAUNCH_READY` stays false until the remaining launch prerequisites are met.
-6. ✅ 2026-10-15: the three `subscription-*` aliases are in Resend. Still open: fill `legal.entity.address` and `legal.entity.phone`.
+5. ✅ Subscription prices are set in `src/lib/billing/price.ts`; the launch flag is true on `feat/subscription-launch`, with a Production build guard; deployment still requires the remaining launch prerequisites.
+6. ✅ 2026-10-15: the three `subscription-*` emails exist (in the repo since 2026-12-11: `email.subscription*`). Still open: fill `legal.entity.address` and `legal.entity.phone`.
 7. ✅ `PDF_CONSENT_POLICY_VERSION`, `legal.refunds.lastUpdated` and `legal.effectiveDate` moved to the deploy day, 2026-10-16. They move again with the next change to the consent or refund text.
 8. ✅ 2026-10-16: deployed. Payment stays closed until the live Lemon Squeezy setup and test run are complete; subscription sales also require prices and seller details.
 
@@ -103,6 +105,51 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
 - The separate `/discounts/:id/variants` endpoint returned 403 with this key. `GET /discounts/:id?include=variants` returns the related variant IDs successfully, so the probe uses that relationship without weakening the restriction check.
 - Validation: `node --test scripts/check-payments.test.mjs` passes 9 cases without external calls, covering the valid default variant and rejection of draft products/codes, wrong first-month amounts, recurring/store-wide codes, wrong variant links, missing codes and multiple available variants. Build/TypeScript and lint excluding the existing local `scratch/` files pass; 4/4 pricing E2E tests pass against the production build with subscription env configured and launch readiness still false.
 
+### Temporary Production test window - 2026-10-17
+
+- Owner explicitly approved the webhook update and temporary test window. Test webhook 141910 now has all ten required events and the test signing secret; duplicate 141034 was removed. Full test-mode check:payments passes.
+- Six LEMONSQUEEZY_* test values were added to Production as sensitive variables. No payment variables existed there before the window. Live credentials in local env files were preserved.
+- Test deployment dpl_GYEs19EeitxTDQv7c3EXU6hmRtWo (https://sozlesmeai-7aaeryolr-orke-flow.vercel.app) is READY and aliased to https://sozlesmeai.com. Remote build and TypeScript pass.
+- Runtime smoke: signed unsupported test event returned 200/ignored before any database/payment operation; published Terms include Torbali / Izmir (Turkish spelling) and 17 Ekim 2026. This does not prove purchase, entitlement, refund, email or cancellation behavior.
+- Post-deploy checks pass: pricing E2E 4/4; SEO 7 pages plus all 12 sitemap URLs; local i18n (1427 keys), templates (4) and payment guard/probe unit tests (19/19).
+- The window remains ACTIVE for the owner-run payment scenarios in Task 4. No purchase or refund has been submitted in this resume. After the test: remove the six test variables and restore previous Production deployment dpl_2Bp99VvhTK7xehnvgs1HnLYJGxKh. Scratch helper subscription-test-window.mjs cleanup removes only the added variables; use Vercel rollback separately.
+
+### Resume audit - 2026-10-18
+
+- GitHub `feat/subscription-launch` still points to `5723423`, matching the local HEAD. The unrelated untracked `image.png` was preserved.
+- Vercel inspection confirms `https://sozlesmeai.com` still aliases READY test deployment `dpl_GYEs19EeitxTDQv7c3EXU6hmRtWo`. No deployment or environment setting was changed in this audit.
+- The GET-only test-mode payment probe passes again: rights 299 TRY, subscription 999 TRY/month, first-month code deducting 400 TRY once, and all ten webhook events present. This does not prove a checkout charge or entitlement delivery.
+- Lemon Squeezy lists two older test orders and zero test subscriptions. There are no orders created since `2026-10-17T00:00:00Z`. The live project's `contract_right_purchases`, `workspace_subscriptions` and `contract_payments` likewise contain no rows created since that timestamp.
+- The owner signed in. `/tr/billing#subscription` shows zero remaining rights, no active subscription, and first-month/monthly prices of 599/999 TRY. On ready contract `c3030874-8c9d-42c0-833d-5f7bc0726d9b`, the PDF action shows the rights purchase step. Five rights were selected; the application shows 1,495 TRY including tax. The owner was asked to read and give the two consents and complete the test checkout using the provider's documented test card. Task 4 remains pending; the checkout charge, entitlement and PDF delivery are not yet proved. No purchase, refund, cancellation or email was initiated by the agent. The temporary test window remains active; cleanup and rollback are still required after the run.
+
+### Purchase screen update - 2026-10-18
+
+- The owner then required purchases to start outside the contract's PDF area. App commit `5deab71` was pushed to `feat/subscription-launch` and deployed within the existing approved test window as READY deployment `dpl_8m1MX7MM82NUYWpj8h3ohxgTakxo` (`https://sozlesmeai-g5f4b68n1-orke-flow.vercel.app`), aliased to `https://sozlesmeai.com`. Payment environment variables were not changed; Production is still in test mode.
+- Logged-in browser verification with zero rights: PDF download shows the informational message and `Planlar ve haklara git`, with no quantity picker or purchase consents. Clicking that link reaches `/tr/billing`, where purchases remain available. The owner's separate Lemon test checkout tab was kept open; no payment was submitted by the agent.
+- Post-deployment SEO passes: seven pages and all 12 sitemap URLs. The removed contract checkout returns 404 on the local production server; Vercel instead serves the site's not-found HTML with HTTP 200. Its response has no `checkoutUrl`, and the route is absent from the deployed build. The actual purchase/PDF/refund/subscription scenarios remain pending, followed by removal of the six test variables and rollback to `dpl_2Bp99VvhTK7xehnvgs1HnLYJGxKh`.
+
+### Resume verification and seller details - 2026-10-17
+
+- Owner supplied Torbali / Izmir; legal.entity.address now includes the Turkish spelling alongside the previously supplied door, block, floor and apartment. Phone and tax-office/VKN remain as supplied. This factual correction changes no contract clauses or consent/refund terms. legal.effectiveDate is set to 17 Ekim 2026 for the approved temporary test deployment.
+- Local payment guard/probe tests pass 19/19; i18n passes with 1427 keys.
+- Fresh GET-only test-mode check confirms the store, rights/subscription prices and once-only first-month code. The initial probe exited 1 for missing subscription events; after updating test webhook 141910 to all ten events, aligning its signing secret and deleting duplicate 141034, the probe exits 0.
+- Owner explicitly approved updating the test webhook and starting a temporary Production test window. The test is not yet completed.
+
+### Test-mode subscription objects — 2026-10-17
+
+- On the owner's request, test-mode equivalents of the live subscription objects were created for the test-mode run (go-live checklist item 3):
+  - product `1447694` **SözleşmeAI Aylık Sınırsız** (published, storefront off), with sole variant `2259883`: 99900 kuruş monthly, no trial, setup fee or metering;
+  - discount `1186809` **İlk ay fiyatı**, code `ILKAY599`: fixed 40000 kuruş, `duration: once`, limited to `2259883`, created through the API because the dashboard tab froze.
+- An empty test-mode discount draft `1186798`, left by the frozen form, is still pending. It is harmless, and deleting it is the owner's call.
+- `.env` holds these IDs under the commented test block, and holds the live subscription variant/code under the live block.
+- `check:payments`, run with the test values injected as process env, passes:
+  - the store;
+  - the rights variant;
+  - the subscription variant (99900, 1 month);
+  - the code (40000, once).
+
+  Initial webhook check failed because both test webhooks listened only to order events. Resolved during the approved resume: test webhook `141910` has all required events and the test signing secret, duplicate `141034` was removed, and the full probe passes.
+
 ### Release verification — 2026-10-16
 
 - `3e32384` closed the security-review and consent changes and was pushed with the feature branch and `main`. `0575b4f` shortened only the refund page's meta description after the first live SEO check found it too long.
@@ -115,7 +162,7 @@ Moved verbatim out of `CLAUDE.md` on 2026-09-29, when that file was cut down to 
 
 ## Payments — Lemon Squeezy (since 2026-10-09)
 
-**Current design; the Paddle sections below are history it was rebuilt from.** Code is in `src/lib/payments/lemonsqueezy/*`, `src/app/api/contracts/[id]/checkout/route.ts`, `src/app/api/lemonsqueezy/webhook/route.ts`; no DB change was needed (the payment tables and RPCs were provider-independent).
+**Initial implementation (historical); the current rights/subscription model is described above.** The old contract checkout route was removed on 2026-10-18. Current checkout code is in `src/app/api/billing/*`; provider and webhook code remain in `src/lib/payments/lemonsqueezy/*` and `src/app/api/lemonsqueezy/webhook/route.ts`.
 
 - **Checkout.** After a 402 the screen opens the consent step (checkbox + `PRICE_PDF_TRY`). The checkout route repeats the PDF route's gates, answers 409 if the contract is already paid and 503 if Lemon Squeezy is not configured, records the consent (`record_pdf_consent`, policy version `2026-10-09`), then `POST /v1/checkouts` with `checkout_data.custom = { contract_id, consent_id, user_id, locale }`, the account email as prefill, `enabled_variants = [variant]`, `redirect_url = <request origin>/<locale>/contracts/<id>?payment=return`, expiry 24 h. The browser goes to the returned hosted URL. No Lemon.js overlay — no third-party script on our pages.
 - **Return.** The `?payment=return` flag is removed from the address at once; the screen retries the PDF 10 × 2 s (webhook latency), then shows `pdf.paymentPending`. Returning grants nothing by itself.
