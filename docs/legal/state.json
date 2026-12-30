@@ -1,9 +1,9 @@
 {
   "lastRun": "2026-12-30",
-  "lastRunMode": "owner-approved narrow verification (via main session): Aydınlatma Tebliği and Başvuru Tebliği moved from gazette-only to article-level watching; docs/legal only",
+  "lastRunMode": "watch catch-up 2026-10-14..2026-12-30: 63 gazette items triaged, 0 relevant; docs/legal only",
   "draftingFlow": "docs/legal/drafting-flow.md",
   "engineSpec": "ai-contract-interview-engine.md (restored 2026-09-24 from cb8a260; deleted in 134eb0a; cited by section number from src/lib/contracts/interview/*)",
-  "lastGateResult": "2026-12-30: check:templates (4) and check:i18n (1423) green; check:statutes --skip-gazette clean (96 the same)",
+  "lastGateResult": "2026-12-30: check:templates (4) and check:i18n (1423) green; check:statutes --since 2026-10-14 exit 2 (15 hits, 48 review, all triaged; 96 articles the same)",
   "sectionKeysVerifiedAt": "2026-10-14",
   "jurisdiction": "TR",
   "templates": {
@@ -65,7 +65,7 @@
     }
   },
   "openItems": [
-    "LIVE AT CUTOVER (2026-12-11, feat/email-google): processors.r6Label/r6Value still name Resend; apply Hazır Şablonlar/_oneriler/2026-12-11-eposta-saglayici-google.md in the same deploy as the Gmail cutover. Owner must first choose Sent-copy retention periods (Option B recommended) and add the monthly-deletion and closure-runbook steps; then move legal.effectiveDate. No changes.p2 notice; PDF_CONSENT_POLICY_VERSION unaffected.",
+    "LIVE DEFECT (confirmed 2026-12-30: Gmail code is on main, live /tr/privacy still names Resend). LIVE AT CUTOVER (2026-12-11, feat/email-google): processors.r6Label/r6Value still name Resend; apply Hazır Şablonlar/_oneriler/2026-12-11-eposta-saglayici-google.md in the same deploy as the Gmail cutover. Owner must first choose Sent-copy retention periods (Option B recommended) and add the monthly-deletion and closure-runbook steps; then move legal.effectiveDate. No changes.p2 notice; PDF_CONSENT_POLICY_VERSION unaffected.",
     "LIVE: F1, F2, F3 shared-copy defects (see sharedCopyLiveDefects) — copy/prompt edits only, no migration; owner applies from docs/legal/2026-10-13-uyum-raporu.md §3.",
     "orta: F4 kinds.written_mandatory second sentence; F5 employment workplace remote work; F6 rental subject; F7 service payment; F8 KVKK 2026/2035 rule line in contract-rules.ts employment. None needs a migration.",
     "düşük: F9 employment final_provisions; F10 NDA term; F11 deposit cap form warning; F12 kinds.notarized general-assembly approval; F13 dead paymentMethod.options.cash key.",
@@ -396,13 +396,14 @@
     "caveat": "MSY letters now confirmed: 15/1-(ğ),(h), 5/1-(h); Danıştay 6/5/2026 annulled 15/1-(ı),(j),(k)."
   },
   "watch": {
-    "lastCheckedThrough": "2026-10-13",
+    "lastCheckedThrough": "2026-12-30",
     "lastExit": 2,
-    "lastExitNote": "gazette 2026-10-05..13: 9 issues, 3 hits, 0 review, 0 unreachable — all triaged 2026-10-14; articles: 66 aynı (exit 0 with --skip-gazette)",
+    "lastExitNote": "gazette 2026-10-14..2026-12-30: 79 issues, 15 hits, 48 review, 0 unreachable — all triaged 2026-12-30, 0 relevant, 0 unreadable (table in log.md); articles: 96 the same",
     "openFindings": [],
     "dismissed": [
       "2026-10-10 TTK 376 Tebliğ amendment (transitional date 1/1/2027 → 1/1/2028) — irrelevant",
-      "2026-10-11 VUK Genel Tebliği 596 (e-tebligat, VUK 107/A) — irrelevant"
+      "2026-10-11 VUK Genel Tebliği 596 (e-tebligat, VUK 107/A) — irrelevant",
+      "2026-10-14..2026-12-30: all 63 items irrelevant, one reason each in log.md 2026-12-30"
     ],
     "watchlistChanges2026-10-14": "added TBK 322, 341, 343, 348; İş K. 14, 32, 37, 63; Noterlik K. 61/A; nothing removed",
     "watchlistChanges2026-10-15": "added sources abonelik-yon, reklam-yon, mohuk; tkhk + 3, 52, 73/A; msy + 4, 6-10, 12, 12/A; nothing removed; snapshots 91 articles, --skip-gazette exit 0 (gazette range not re-run; lastCheckedThrough unchanged)",
