@@ -24,6 +24,8 @@ function subscribeWide(onChange: () => void) {
 export function DemoAiPanel({ locale }: { locale: AppLocale }) {
   const t = useTranslations("guided");
   const ti = useTranslations("dashboard.interview");
+  const td = useTranslations("demo");
+  const [today] = useState(() => new Date());
   const [purpose, setPurpose] = useState("");
   const [picked, setPicked] = useState<typeof PURPOSES[number] | null>(null);
   const [state, setState] = useState<InterviewState | null>(null);
@@ -36,8 +38,10 @@ export function DemoAiPanel({ locale }: { locale: AppLocale }) {
   const sampleId: DemoScenarioId = picked && picked !== "other" ? picked : "service";
   const sampleSections = useMemo(() => {
     const scenario = getScenario(sampleId);
-    return renderDemoSections(scenario, seedScenarioState(scenario, locale), locale, fieldLabels(sampleId), "[{label}]");
-  }, [sampleId, locale, fieldLabels]);
+    const seeded = seedScenarioState(scenario, locale);
+    for (const { field, value } of scenario.sample(today)) seeded.facts[field] = { value, source: "system_default", confidence: 1 };
+    return renderDemoSections(scenario, seeded, locale, fieldLabels(sampleId), "[{label}]");
+  }, [sampleId, locale, fieldLabels, today]);
   const start = (id: DemoScenarioId, answer: string) => {
     const scenario = getScenario(id);
     const seeded = seedScenarioState(scenario, locale);
@@ -82,6 +86,7 @@ export function DemoAiPanel({ locale }: { locale: AppLocale }) {
     </div> : null}
   </div>;
   return <GuidedInterview state={state} locale={locale} demo onOperation={operate} sections={sections} done={done}
+    questionFor={id => { const key = getScenario(state.contractType as DemoScenarioId).questionKeys[id]; return key && td(key); }}
     onReset={() => { setState(null); setSections([]); setDone(false); setPicked(null); setPurpose(""); }}
     onGenerate={() => {
       const scenario = getScenario(state.contractType as DemoScenarioId);

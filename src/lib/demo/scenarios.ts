@@ -3,6 +3,8 @@ import type { useTranslations } from "next-intl";
 import type { AppLocale } from "@/i18n/routing";
 import type { ContractTypeCode } from "@/lib/contracts/interview";
 
+import { nextMonthStart } from "./template-samples";
+
 /**
  * Landing demosunun YZ yolundaki iki senaryo — SAF VERİ.
  *
@@ -20,7 +22,7 @@ import type { ContractTypeCode } from "@/lib/contracts/interview";
  * cevapta `computeReadiness().requiredComplete` gerçekten true olur ve çubuk
  * %100'e uydurmadan ulaşır. `interview/registry.ts`e alan eklenirse buradaki
  * tohumlar da güncellenmeli; yoksa demo senaryo dışı bir soru sorar —
- * kırılmaz, `demo.ai.questionFallback` devreye girer.
+ * kırılmaz, `guided.question` kalıbı devreye girer.
  *
  * Madde metinleri `messages/*.json`'da DEĞİL: bu arayüz kopyası değil BELGE
  * İÇERİĞİ. Aynı gerekçe şablonların `content` alanı ve `lib/ai/prompts.ts`teki
@@ -60,7 +62,12 @@ export type DemoScenario = {
   extracted: Record<AppLocale, readonly DemoFact[]>;
   /** "Varsayılan olarak eklendi" diye gösterilenler — ürünün `assumptions` kavramı. */
   defaults: Record<AppLocale, readonly DemoFact[]>;
-  /** alan kimliği → soru metninin TAM yolu. Eksikse `ai.questionFallback`. */
+  /**
+   * Ziyaretçiye sorulan alanların örnek değerleri. YALNIZCA amaç ekranındaki
+   * örnek belgeyi doldurur; görüşme tohumuna girmez, yoksa sorular atlanırdı.
+   */
+  sample: (today: Date) => readonly DemoFact[];
+  /** alan kimliği → soru metninin TAM yolu. Eksikse `guided.question` kalıbı. */
   questionKeys: Readonly<Record<string, DemoMessageKey>>;
   articles: Record<AppLocale, readonly DemoArticle[]>;
 };
@@ -98,7 +105,14 @@ const SERVICE: DemoScenario = {
       { field: "governing_law", value: "Türk hukuku" },
     ],
   },
+  sample: () => [
+    { field: "price", value: "18.000 TL" },
+    { field: "payment_terms", value: "Aylık" },
+    { field: "term_duration", value: "1 yıl" },
+  ],
   questionKeys: {
+    provider: "ai.questions.service.provider",
+    client: "ai.questions.service.client",
     price: "ai.questions.service.price",
     payment_terms: "ai.questions.service.paymentTerms",
     term_duration: "ai.questions.service.termDuration",
@@ -200,7 +214,14 @@ const RENTAL: DemoScenario = {
       { field: "termination_notice", value: "Kanuni fesih ve tahliye koşulları uygulanır" },
     ],
   },
+  sample: (today) => [
+    { field: "monthly_rent", value: "24.500 TL" },
+    { field: "lease_start", value: nextMonthStart(today) },
+    { field: "lease_duration", value: "1 yıl" },
+  ],
   questionKeys: {
+    landlord: "ai.questions.rental.landlord",
+    tenant: "ai.questions.rental.tenant",
     monthly_rent: "ai.questions.rental.monthlyRent",
     lease_start: "ai.questions.rental.leaseStart",
     lease_duration: "ai.questions.rental.leaseDuration",
@@ -273,7 +294,25 @@ const RENTAL: DemoScenario = {
 
 const EMPLOYMENT: DemoScenario = {
   id: "employment", contractTypeCode: "employment", labelKey: "ai.examples.employment.label", promptKey: "ai.examples.employment.text",
-  title: { tr: "İş Sözleşmesi" }, extracted: { tr: [] }, questionKeys: {},
+  title: { tr: "İş Sözleşmesi" }, extracted: { tr: [] },
+  sample: (today) => [
+    { field: "employer", value: "Meridyen Mimarlık Ltd. Şti." },
+    { field: "employee", value: "Selin Aydın" },
+    { field: "position_title", value: "Proje Mimarı" },
+    { field: "start_date", value: nextMonthStart(today) },
+    { field: "salary", value: "68.000 TL" },
+    { field: "employment_duration", value: "Belirsiz süreli" },
+    { field: "working_hours", value: "Haftada 45 saat" },
+  ],
+  questionKeys: {
+    employer: "ai.questions.employment.employer",
+    employee: "ai.questions.employment.employee",
+    position_title: "ai.questions.employment.positionTitle",
+    start_date: "ai.questions.employment.startDate",
+    salary: "ai.questions.employment.salary",
+    employment_duration: "ai.questions.employment.employmentDuration",
+    working_hours: "ai.questions.employment.workingHours",
+  },
   defaults: { tr: [
     { field: "workplace_address", value: "Çankaya / Ankara" }, { field: "probation_period", value: "Deneme süresi kararlaştırılmamıştır" },
     { field: "annual_leave", value: "Kanuni süreler uygulanır" }, { field: "confidentiality", value: "Evet" },
@@ -289,7 +328,21 @@ const EMPLOYMENT: DemoScenario = {
 };
 const NDA: DemoScenario = {
   id: "nda", contractTypeCode: "nda", labelKey: "ai.examples.nda.label", promptKey: "ai.examples.nda.text",
-  title: { tr: "Gizlilik Sözleşmesi" }, extracted: { tr: [] }, questionKeys: {},
+  title: { tr: "Gizlilik Sözleşmesi" }, extracted: { tr: [] },
+  sample: () => [
+    { field: "disclosing_party", value: "Meridyen Mimarlık Ltd. Şti." },
+    { field: "receiving_party", value: "Deniz Yılmaz" },
+    { field: "purpose", value: "Bir konut projesinin dijital altyapısı konusunda olası iş birliğinin değerlendirilmesi" },
+    { field: "confidential_scope", value: "Proje çizimleri, maliyet tabloları, müşteri listeleri ve yayımlanmamış görsel malzeme" },
+    { field: "term_duration", value: "3 yıl" },
+  ],
+  questionKeys: {
+    disclosing_party: "ai.questions.nda.disclosingParty",
+    receiving_party: "ai.questions.nda.receivingParty",
+    purpose: "ai.questions.nda.purpose",
+    confidential_scope: "ai.questions.nda.confidentialScope",
+    term_duration: "ai.questions.nda.termDuration",
+  },
   defaults: { tr: [
     { field: "mutual", value: "Hayır" }, { field: "exceptions", value: "Kamuya açık ve bağımsız olarak geliştirilen bilgiler" },
     { field: "remedies", value: "Kanuni haklar saklıdır" }, { field: "governing_law", value: "Türk hukuku" },

@@ -26,7 +26,7 @@ function iso(date: Date): string {
 }
 
 /** Bir sonraki ayın ilk günü — örnek sözleşmelerin başlangıç tarihi. */
-function nextMonthStart(today: Date): string {
+export function nextMonthStart(today: Date): string {
   return iso(new Date(today.getFullYear(), today.getMonth() + 1, 1));
 }
 

@@ -80,12 +80,14 @@ function AnswerField({ field, initialValue, initialCurrency, disabled, onAnswer 
   </form>;
 }
 
-export function GuidedInterview({ state, locale, pending = false, disabled = false, error, onOperation, onGenerate, sections = [], generating = false, done = false, onOpen, onReset, demo = false, onReload }: {
+export function GuidedInterview({ state, locale, pending = false, disabled = false, error, onOperation, onGenerate, sections = [], generating = false, done = false, onOpen, onReset, demo = false, onReload, questionFor }: {
   state: InterviewState; locale: AppLocale; pending?: boolean; disabled?: boolean;
   error?: "generic" | "stale" | "limit" | "invalid" | "notReady" | null;
   onOperation: (operation: GuidedOperation) => void | Promise<boolean | void>; onGenerate: () => void;
   sections?: ContractSection[]; generating?: boolean; done?: boolean; onOpen?: () => void;
   onReset?: () => void; demo?: boolean; onReload?: () => void;
+  /** Alana özel soru cümlesi; dönmezse etiketten kurulan genel kalıp sorulur. */
+  questionFor?: (fieldId: string) => string | undefined;
 }) {
   const t = useTranslations("guided");
   const ti = useTranslations("dashboard.interview");
@@ -107,8 +109,11 @@ export function GuidedInterview({ state, locale, pending = false, disabled = fal
   const review = guided.confirmed && !currentField && !editingPurpose;
   const score = code ? computeReadiness(code, state).score : 0;
   const asking = Boolean(currentField && guided.confirmed && !editingPurpose && !generating && !done);
-  const counter = asking ? { count: fields.findIndex(f => f.id === currentField!.id) + 1, max: fields.length } : undefined;
-  useEffect(() => { headingRef.current?.focus(); }, [guided.currentField, guided.confirmed, editingPurpose]);
+  // Yalnızca gerçekten sorulanlar sayılır; önceden dolu gelen alanlar sayacı atlatırdı.
+  const asked = fields.filter(f => f.id === currentField?.id || guided.history.includes(f.id) || !hasValue(state.facts[f.id]?.value));
+  const counter = asking ? { count: asked.findIndex(f => f.id === currentField!.id) + 1, max: asked.length } : undefined;
+  // Soru sorulurken odak cevap alanında kalır (AnswerField `autoFocus`); başlığı `aria-live` duyurur.
+  useEffect(() => { if (!asking) headingRef.current?.focus(); }, [asking, guided.currentField, guided.confirmed, editingPurpose]);
   const displayValue = (field: InterviewField): string => {
     const value = state.facts[field.id]?.value;
     if (!hasValue(value)) return t("missing");
@@ -116,7 +121,7 @@ export function GuidedInterview({ state, locale, pending = false, disabled = fal
     const option = field.options?.find(o => o.value === value);
     if (option) return ti(option.labelKey);
     if (value && typeof value === "object" && !Array.isArray(value) && typeof value.amount === "number") {
-      return `${value.amount.toLocaleString("tr-TR")} ${value.currency ?? "TL"}`;
+      return `${value.amount.toLocaleString("tr-TR")} ${!value.currency || value.currency === "TRY" ? "TL" : value.currency}`;
     }
     return formatFactValue(field.inputType, String(value), locale);
   };
@@ -136,13 +141,14 @@ export function GuidedInterview({ state, locale, pending = false, disabled = fal
   const previousIndex = guided.history.indexOf(guided.currentField ?? "");
   const previousField = previousIndex > 0 ? guided.history[previousIndex - 1]
     : previousIndex < 0 ? guided.history.at(-1) : undefined;
-  return <div className="flex flex-col overflow-hidden rounded-[var(--radius)] border border-stone-200 bg-paper-50 lg:h-[40rem] lg:flex-row" data-guided-interview>
+  return <div className={`flex flex-col overflow-hidden bg-paper-50 lg:h-[40rem] lg:flex-row ${demo ? "" : "rounded-[var(--radius)] border border-stone-200"}`} data-guided-interview>
     <section className="flex min-h-0 min-w-0 flex-col gap-5 p-5 lg:w-1/2 lg:border-r lg:border-stone-200 sm:p-6" aria-busy={pending || generating}>
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto">
+      <div className="-m-1 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-1">
       <GuidedProgress score={score} ready={guidedReady(state)} counter={counter} />
-      <h2 ref={headingRef} tabIndex={-1} className="text-section-title font-heading text-ink-950 outline-none" aria-live="polite">
+      <h2 ref={headingRef} tabIndex={-1} className="text-subsection font-heading text-ink-950 outline-none" aria-live="polite">
         {done ? t("done") : generating ? t("generating") : review ? t("reviewTitle") : currentField && !editingPurpose && guided.confirmed
-          ? t("question", { label: ti(currentField.labelKey) }) : t("purposeQuestion")}
+          ? questionFor?.(currentField.id) ?? t("question", { label: ti(currentField.labelKey) })
+          : state.contractType && !guided.confirmed && !editingPurpose ? t("confirmQuestion") : t("purposeQuestion")}
       </h2>
       {editingPurpose || !state.contractType ? <>
         <PurposeQuestion disabled={busy} onChange={(answer, id) => { setPurpose(answer); setPurposeId(id); }} />
@@ -201,10 +207,10 @@ export function GuidedInterview({ state, locale, pending = false, disabled = fal
       </div>
       <p className="text-helper text-stone-600">{demo ? t("demoNote") : t("saved")}</p>
     </section>
-    <aside className="min-h-0 min-w-0 overflow-y-auto bg-paper-100 lg:w-1/2">
-      {sections.length ? <div className="h-[40rem]"><DocumentPreview title={guided.title} sections={sections} watermark={demo} /></div>
+    <aside className="min-h-0 min-w-0 overflow-y-auto bg-paper-100 lg:flex lg:w-1/2 lg:flex-col">
+      {sections.length ? <div className="h-[40rem] lg:h-auto lg:min-h-0 lg:flex-1"><DocumentPreview title={guided.title} sections={sections} watermark={demo} /></div>
       : <>
-        <div className="hidden flex-col gap-5 p-6 lg:flex"><h2 className="text-section-title font-heading">{t("summary")}</h2>
+        <div className="hidden flex-col gap-5 p-6 lg:flex"><h2 className="text-card-title font-heading text-ink-950">{t("summary")}</h2>
           <p className="text-body text-stone-600">{guided.purpose}</p>
           {review || Object.keys(state.facts).length ? summary(review) : <p className="text-helper text-stone-600">{t("emptySummary")}</p>}
         </div>
