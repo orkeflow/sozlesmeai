@@ -2,6 +2,98 @@
 
 Newest first.
 
+## 2026-12-30 — `watch` catch-up, 2026-10-14 → 2026-12-30: nothing relevant
+
+**Scope.** `npm run check:statutes -- --json --since 2026-10-14` on `legal/watch-2026-12-30`. Exit 2: 79 issues, 15 HIT, 48 REVIEW, 0 unreachable. All 96 watched articles are unchanged. Only this log and `state.json` were edited.
+
+**Gates.** `check:templates` green (4), `check:i18n` green (1423).
+
+**Result.** 63 items: 0 relevant, 63 irrelevant, 0 unreadable. No proposal file, no `changed` mark in `statutes.md`, no snapshot moved.
+
+**How the items were read.** 14 are HTML. The 48 REVIEW items and item 1 are PDFs, nearly all scans, so their text comes from local OCR (Windows, Turkish). For court decisions the subject and the operative part were read, not every page of reasoning. Check the PDF before quoting any of them.
+
+**In force on 1 January 2027, checked against shipped text.** Searched: `messages/tr.json`, `src/lib` (templates, prompts, landing samples), `src/app`.
+- **6502 art. 68** ([RG 25.12.2026/33471](https://www.resmigazete.gov.tr/eskiler/2026/12/20261225-8.htm)): "2027 yılı için yapılacak başvurularda değeri 237.000 (iki yüz otuz yedi bin) Türk Lirasının altında bulunan uyuşmazlıklarda, İl veya İlçe Tüketici Hakem Heyetleri görevlidir." Both sentences that mention the committees (Terms and `/refunds`) say "parasal sınırlar" with no figure, so they stay correct. Keep the figure out.
+- **6502 art. 77, 6563 art. 12 and TTK fines; HMK tariffs:** none is printed anywhere.
+- **Minimum wage** ([RG 25.12.2026/33471](https://www.resmigazete.gov.tr/eskiler/2026/12/20261225-6-1.pdf), not flagged by the script): 1.432,20 TL a day, i.e. 42.966 TL for 30 days. The landing employment sample (68.000 TL gross) and the form placeholder (90.000) are above it.
+
+**Also opened, not flagged by the script.** All irrelevant.
+- [Off-premises contracts limit](https://www.resmigazete.gov.tr/eskiler/2026/12/20261225-10.htm), 400 TL: the product sells at a distance.
+- [Vehicle sale and registration regulation](https://www.resmigazete.gov.tr/eskiler/2026/12/20261211-9.htm): plate dimensions; notary form untouched.
+- [Motor-vehicle trade regulation](https://www.resmigazete.gov.tr/eskiler/2026/12/20261225-4.htm): transitional dates.
+- [2027 mediation fee tariff](https://www.resmigazete.gov.tr/eskiler/2026/12/20261229-4.htm): no fee is printed.
+- Laws 7596, 7598 and 7599: searched for the main watched law numbers; no amendment to them found.
+
+**Live defect, known since 2026-12-11, not from this range.** The Gmail code is on `main`, which deploys automatically, and `src/` on `main` mentions Resend only in comments. The live `/tr/privacy` still names Resend as the e-mail processor (checked today). The fix is `Hazır Şablonlar/_oneriler/2026-12-11-eposta-saglayici-google.md`; it waits for the owner's choice of retention period for Sent copies. Production's mail settings were not checked. **Resolved later the same day:** the copy went live with PR #13.
+
+**Script gap.** The minimum-wage decision matches no keyword. Adding "asgari ücret" to `watchlist.json` would catch it, along with unrelated fee tariffs. Not changed here.
+
+| # | Date | Item | Kind | Why irrelevant |
+| --- | --- | --- | --- | --- |
+| 1 | 2026-10-16 | [20261016-1.pdf](https://www.resmigazete.gov.tr/eskiler/2026/10/20261016-1.pdf) | HIT | TBMM elects two KVKK Board members (Karar 1513). Not a Board decision. |
+| 2 | 2026-10-27 | [20261027-2.htm](https://www.resmigazete.gov.tr/eskiler/2026/10/20261027-2.htm) | HIT | Tourism-rental permit: 30 days to complete missing documents (Yön. 12/4). No rule on the TBK rental contract the product prints. |
+| 3 | 2026-11-10 | [20261110-6.htm](https://www.resmigazete.gov.tr/eskiler/2026/11/20261110-6.htm) | HIT | Yearly disclosure of tax debtors (VUK 5). VUK 253 untouched. |
+| 4 | 2026-11-12 | [20261112-3.htm](https://www.resmigazete.gov.tr/eskiler/2026/11/20261112-3.htm) | HIT | Distance insurance contracts only. MSY untouched. |
+| 5 | 2026-11-24 | [20261124-2.htm](https://www.resmigazete.gov.tr/eskiler/2026/11/20261124-2.htm) | HIT | e-Belge rules for new-generation cash registers, from 1/1/2027. VUK 253 retention untouched. |
+| 6 | 2026-11-24 | [20261124-3.htm](https://www.resmigazete.gov.tr/eskiler/2026/11/20261124-3.htm) | HIT | 2026 revaluation rate, 27.83%. No shipped text prints it. |
+| 7 | 2026-12-10 | [20261210-11.htm](https://www.resmigazete.gov.tr/eskiler/2026/12/20261210-11.htm) | HIT | 2027 fines under TTK 33, 38, 51, 562. Watched TTK 12, 22, 82, 595 untouched; no fine is printed. |
+| 8 | 2026-12-16 | [20261216-5.htm](https://www.resmigazete.gov.tr/eskiler/2026/12/20261216-5.htm) | HIT | Paper printout of e-Belge from cash registers. |
+| 9 | 2026-12-16 | [20261216-6.htm](https://www.resmigazete.gov.tr/eskiler/2026/12/20261216-6.htm) | HIT | Cash-register registration lists and service rules. |
+| 10 | 2026-12-16 | [20261216-7.htm](https://www.resmigazete.gov.tr/eskiler/2026/12/20261216-7.htm) | HIT | 2027 fines under 6563 art. 12. No fine is printed. |
+| 11 | 2026-12-18 | [20261218-9.htm](https://www.resmigazete.gov.tr/eskiler/2026/12/20261218-9.htm) | HIT | TCMB method for setting bank fee caps. Financial consumers only. |
+| 12 | 2026-12-25 | [20261225-8.htm](https://www.resmigazete.gov.tr/eskiler/2026/12/20261225-8.htm) | HIT | Arbitration-committee limit is 237.000 TL for 2027. Art. 68 is not watched, and Terms and /refunds say only "parasal sınırlar". See below. |
+| 13 | 2026-12-25 | [20261225-9.htm](https://www.resmigazete.gov.tr/eskiler/2026/12/20261225-9.htm) | HIT | 2027 fines under 6502 art. 77. No fine is printed. |
+| 14 | 2026-12-26 | [20261226-7.htm](https://www.resmigazete.gov.tr/eskiler/2026/12/20261226-7.htm) | HIT | HMK 120 advance on costs. HMK 12, 17, 200 untouched. |
+| 15 | 2026-12-26 | [20261226-8.htm](https://www.resmigazete.gov.tr/eskiler/2026/12/20261226-8.htm) | HIT | HMK 265 witness fees. HMK 12, 17, 200 untouched. |
+| 16 | 2026-10-22 | [20261022-6.pdf](https://www.resmigazete.gov.tr/eskiler/2026/10/20261022-6.pdf) | REVIEW | AYM: transfer of contracted health staff (KHK 663 art. 45/A). Rejected. |
+| 17 | 2026-10-23 | [20261023-9.pdf](https://www.resmigazete.gov.tr/eskiler/2026/10/20261023-9.pdf) | REVIEW | 4. HD: a dispute over an insurer's SİSBİS record belongs to the consumer court (6502 art. 73). Watched 73/A untouched. |
+| 18 | 2026-11-06 | [20261106-4.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261106-4.pdf) | REVIEW | AYM: TMK 734/2 (pre-emption price deposit) annulled, effective nine months after publication. Watched TMK 705 and 706 untouched. |
+| 19 | 2026-11-17 | [20261117-3.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261117-3.pdf) | REVIEW | AYM: Umumi Hıfzıssıhha K. 128 annulled. |
+| 20 | 2026-11-21 | [20261121-8.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261121-8.pdf) | REVIEW | 4. D.: eviction from Vakıflar housing let by tender (2886 art. 75). Public-tender leases, not the printed rental type. |
+| 21 | 2026-11-24 | [20261124-5.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261124-5.pdf) | REVIEW | 4. D.: demolition of unpermitted building work (İmar K. 32). |
+| 22 | 2026-11-26 | [20261126-5.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261126-5.pdf) | REVIEW | AYM: spectator ban, 6222 art. 18/3 and 18/8. Annulled. |
+| 23 | 2026-11-26 | [20261126-6.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261126-6.pdf) | REVIEW | AYM: civil servants' on-call pay (657 ek 33). Annulled in part. |
+| 24 | 2026-11-26 | [20261126-12.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261126-12.pdf) | REVIEW | 2. HD: divorce, law applicable to dual nationals (MÖHUK 4; watched art. is 26). 3. HD: an eviction suit for housing need is in time when notice was served under TBK 353. It restates the yearly renewal under TBK 347; no new rule. |
+| 25 | 2026-11-27 | [20261127-1.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261127-1.pdf) | REVIEW | HSK elects five Yargıtay members. |
+| 26 | 2026-11-27 | [20261127-23.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261127-23.pdf) | REVIEW | AYM: disciplinary powers of the valuers' union (6362 arts. 75, 76). Annulled. |
+| 27 | 2026-11-27 | [20261127-24.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261127-24.pdf) | REVIEW | AYM: one TOKİ post created by CBK 196. Rejected. |
+| 28 | 2026-11-27 | [20261127-25.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261127-25.pdf) | REVIEW | AYM: replotting after annulled zoning works (İmar K. 18/23). Annulled. |
+| 29 | 2026-11-27 | [20261127-26.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261127-26.pdf) | REVIEW | AYM: 7542 (TÜBİTAK, KOSGEB). The annulled "bilgi ve verileri" is KOSGEB's data collection (3624 ek 2), not KVKK. |
+| 30 | 2026-11-28 | [20261128-22.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261128-22.pdf) | REVIEW | 9. HD: counsel's excuse and right to be heard; scope of a voluntary mediation agreement. Procedure. |
+| 31 | 2026-11-30 | [20261130-6.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261130-6.pdf) | REVIEW | AYM: DSB post created by CBK 197. Rejected. |
+| 32 | 2026-11-30 | [20261130-7.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261130-7.pdf) | REVIEW | AYM: no appeal against interim measures in konkordato (İİK 287/6). Annulled in part. |
+| 33 | 2026-11-30 | [20261130-8.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261130-8.pdf) | REVIEW | AYM: compelled attendance of witnesses (HMK 245/1). Rejected. |
+| 34 | 2026-11-30 | [20261130-9.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261130-9.pdf) | REVIEW | AYM: severance-pay ceiling (1475 art. 14/13). Rejected, so the ceiling stands. No shipped text mentions it. |
+| 35 | 2026-11-30 | [20261130-10.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261130-10.pdf) | REVIEW | AYM: police training centres, admission and dismissal (3201 ek 24). Annulled. |
+| 36 | 2026-11-30 | [20261130-11.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261130-11.pdf) | REVIEW | AYM: liability of the head of household (TMK 369). Rejected. |
+| 37 | 2026-11-30 | [20261130-12.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261130-12.pdf) | REVIEW | AYM: content of the fast-track judgment (CMK 250). Rejected. |
+| 38 | 2026-11-30 | [20261130-13.pdf](https://www.resmigazete.gov.tr/eskiler/2026/11/20261130-13.pdf) | REVIEW | AYM: termination of public procurement contracts (4735 geçici 6). Rejected. Public works only. |
+| 39 | 2026-12-01 | [20261201-3.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261201-3.pdf) | REVIEW | AYM: inherited farmland (5403 art. 8/B). Annulled in part. |
+| 40 | 2026-12-01 | [20261201-4.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261201-4.pdf) | REVIEW | AYM: minimum pension amount (5510 ek 19). No ruling needed. |
+| 41 | 2026-12-01 | [20261201-5.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261201-5.pdf) | REVIEW | AYM: third party refusing to produce a document (HMK 221/3). Rejected. |
+| 42 | 2026-12-01 | [20261201-6.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261201-6.pdf) | REVIEW | AYM: disaster housing entitlement (7269 geçici madde). Rejected. |
+| 43 | 2026-12-01 | [20261201-7.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261201-7.pdf) | REVIEW | AYM: gender reassignment (TMK 40). Rejected. |
+| 44 | 2026-12-01 | [20261201-8.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261201-8.pdf) | REVIEW | AYM: suits against general-meeting resolutions (TTK 446). Rejected. |
+| 45 | 2026-12-01 | [20261201-9.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261201-9.pdf) | REVIEW | AYM: "disiplin" rules for police trainees (3201 ek 24). Annulled. |
+| 46 | 2026-12-01 | [20261201-10.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261201-10.pdf) | REVIEW | 9. HD: ilave tediye for public work-programme staff; severance pay when a worker is dismissed for absence while in prison (İş K. 25). İş K. 25 is not watched and the template lists no grounds. |
+| 47 | 2026-12-02 | [20261202-2.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261202-2.pdf) | REVIEW | AYM: expropriation without process (2942 geçici 6/11). Annulled. |
+| 48 | 2026-12-02 | [20261202-3.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261202-3.pdf) | REVIEW | AYM: liability in mining royalty contracts (3213 ek 7). Rejected. |
+| 49 | 2026-12-02 | [20261202-4.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261202-4.pdf) | REVIEW | AYM: TMSF claims against owners of savings-finance firms (6361 geçici 9). Annulled. |
+| 50 | 2026-12-02 | [20261202-5.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261202-5.pdf) | REVIEW | AYM: guardianship on medical report (TMK 409). Rejected. |
+| 51 | 2026-12-02 | [20261202-6.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261202-6.pdf) | REVIEW | AYM: joinder of actions (HMK 166). Rejected. |
+| 52 | 2026-12-02 | [20261202-7.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261202-7.pdf) | REVIEW | AYM: 6331 ek 1 (occupational safety). Rejected for lack of jurisdiction. |
+| 53 | 2026-12-03 | [20261203-32.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261203-32.pdf) | REVIEW | 9. HD: expert report and notice of suit not served; right to be heard. Procedure. |
+| 54 | 2026-12-05 | [20261205-13.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261205-13.pdf) | REVIEW | 9. HD: public client's liability for a contractor's unpaid wages (İş K. 36). Not watched. |
+| 55 | 2026-12-09 | [20261209-3.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261209-3.pdf) | REVIEW | 4. D.: same Vakıflar eviction as item 20, another tenant. |
+| 56 | 2026-12-12 | [20261212-6.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261212-6.pdf) | REVIEW | 7. D.: motor-vehicle tax claimed from a company partner (6183 art. 35). |
+| 57 | 2026-12-15 | [20261215-10.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261215-10.pdf) | REVIEW | 4. D.: occupation charge (ecrimisil) on Vakıflar land. |
+| 58 | 2026-12-17 | [20261217-5.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261217-5.pdf) | REVIEW | AYM: crypto-asset rules in 7518 (6362 arts. 35/B, 35/C, 99). Annulled in part. |
+| 59 | 2026-12-17 | [20261217-6.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261217-6.pdf) | REVIEW | AYM: land readjustment by actual use (İmar K. 18/14). Annulled in part. |
+| 60 | 2026-12-17 | [20261217-7.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261217-7.pdf) | REVIEW | AYM: motor-trade operators' insurer (KTK 104). Rejected. Watched KTK 20 untouched. |
+| 61 | 2026-12-18 | [20261218-13.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261218-13.pdf) | REVIEW | 9. HD: security for costs from a foreign claimant (MÖHUK 48); which side ended the employment contract. No new rule for the template. |
+| 62 | 2026-12-24 | [20261224-9.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261224-9.pdf) | REVIEW | 13. D.: municipal right-of-way fee charged to Türk Telekom. |
+| 63 | 2026-12-29 | [20261229-7.pdf](https://www.resmigazete.gov.tr/eskiler/2026/12/20261229-7.pdf) | REVIEW | 4. D.: time limit for damages after a gecekondu demolition. |
+
 ## 2026-12-30 — Two KVKK communiqués moved to article-level watching (narrow verification)
 
 **Scope.** Main session on `feat/statute-watch`, owner-approved. Only `docs/legal/` edited. The Resmî Gazete range was not scanned; a separate triage run follows.
