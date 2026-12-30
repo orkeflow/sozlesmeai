@@ -26,7 +26,8 @@
    npm run close:account -- --email <registered address> --requested-at <YYYY-MM-DD> --out <outside-the-repo>/closure-<date>.txt
    ```
    `--requested-at` is the day the request arrived, and it is required. The script asks you to type the address. `--confirm <address>` gives the same answer non-interactively. `--out` writes a summary (uuid, dates, counts; no e-mail) for your KVKK file. Keep it outside the repository.
-6. **Reply** to the registered address. Say the account is closed and list what was deleted. Say which records are kept, why, and for how long (Privacy Policy "Saklama süreleri"). Say that Lemon Squeezy, as a separate controller, answers for its own copy of the payment data.
+6. **Delete the mailbox copies.** In `destek@`, search Sent for the registered address. Delete the account mail (confirmation, password reset, e-mail change) sent to it and the share mail the user sent (`Reply-To` or the "Bu e-postayı … gönderdi" line names them), then empty the Trash. **Keep** the payment and subscription notices: they stay 3 years from sending (Privacy `retention.r6Value`, `p3`).
+7. **Reply** to the registered address. Say the account is closed and list what was deleted. Say which records are kept, why, and for how long (Privacy Policy "Saklama süreleri"). Say that Lemon Squeezy, as a separate controller, answers for its own copy of the payment data.
 
 ## What the script does
 
@@ -65,13 +66,14 @@ Rows that name the user only by uuid (and an order number on payment rows) stay 
 | `llm_usage` | 90 days |
 | `admin_audit_log` (incl. this closure record and each purge record) | 3 years |
 | `private.contract_creations` | 2 days (also deleted inline on every new contract) |
-| Support mailbox (manual, same day each month) | general threads 12 months after the last message; KVKK requests 3 years after the reply |
+| Support mailbox (manual, same day each month) | general threads 12 months after the last message; KVKK requests 3 years after the reply. Contact-form messages sit in both Inbox and Sent: delete both copies |
+| Sent copies in `destek@` (manual, same day each month; owner's decision 2026-12-30) | payment and subscription notices (`pdf-ready`, `subscription-*`) 3 years after sending; account mail and share mail 12 months after sending. Empty the Trash afterwards |
 
 The Privacy Policy `retention` table states the same periods, and `docs/privacy-retention-ux.md` §1 records them.
 
 Also outside the script:
 - Supabase's own auth logs and `auth.flow_state`.
-- Copies held by providers (Anthropic, Google for email (Resend until 2026-12-11), Lemon Squeezy, Vercel), which follow each provider's terms. Whether Yönetmelik 12/1-(b) requires a notice to them per closure is an open lawyer question (R7).
+- Copies held by providers (Anthropic, Lemon Squeezy, Vercel; Resend for mail sent before the move to Google), which follow each provider's terms. The `destek@` mailbox at Google is **not** one of these: the operator controls it (step 6 and the table above). Whether Yönetmelik 12/1-(b) requires a notice to them per closure is an open lawyer question (R7).
 
 ## Never
 
