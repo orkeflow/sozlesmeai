@@ -65,7 +65,7 @@
     }
   },
   "openItems": [
-    "LIVE DEFECT (confirmed 2026-12-30: Gmail code is on main, live /tr/privacy still names Resend). LIVE AT CUTOVER (2026-12-11, feat/email-google): processors.r6Label/r6Value still name Resend; apply Hazır Şablonlar/_oneriler/2026-12-11-eposta-saglayici-google.md in the same deploy as the Gmail cutover. Owner must first choose Sent-copy retention periods (Option B recommended) and add the monthly-deletion and closure-runbook steps; then move legal.effectiveDate. No changes.p2 notice; PDF_CONSENT_POLICY_VERSION unaffected.",
+    "RESOLVED 2026-12-30 (PR #13, live): processors.r6 names Google (Google Workspace), Sent-copy retention periods and legal.effectiveDate updated per Hazır Şablonlar/_oneriler/2026-12-11-eposta-saglayici-google.md. The optional processors.p3 sentence about Resend was not applied. Not verified: Supabase SMTP host and acceptance of the Google Cloud Data Processing Addendum.",
     "LIVE: F1, F2, F3 shared-copy defects (see sharedCopyLiveDefects) — copy/prompt edits only, no migration; owner applies from docs/legal/2026-10-13-uyum-raporu.md §3.",
     "orta: F4 kinds.written_mandatory second sentence; F5 employment workplace remote work; F6 rental subject; F7 service payment; F8 KVKK 2026/2035 rule line in contract-rules.ts employment. None needs a migration.",
     "düşük: F9 employment final_provisions; F10 NDA term; F11 deposit cap form warning; F12 kinds.notarized general-assembly approval; F13 dead paymentMethod.options.cash key.",

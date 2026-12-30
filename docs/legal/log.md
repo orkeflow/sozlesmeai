@@ -24,7 +24,7 @@ Newest first.
 - [2027 mediation fee tariff](https://www.resmigazete.gov.tr/eskiler/2026/12/20261229-4.htm): no fee is printed.
 - Laws 7596, 7598 and 7599: searched for the main watched law numbers; no amendment to them found.
 
-**Live defect, known since 2026-12-11, not from this range.** The Gmail code is on `main`, which deploys automatically, and `src/` on `main` mentions Resend only in comments. The live `/tr/privacy` still names Resend as the e-mail processor (checked today). The fix is `Hazır Şablonlar/_oneriler/2026-12-11-eposta-saglayici-google.md`; it waits for the owner's choice of retention period for Sent copies. Production's mail settings were not checked.
+**Live defect, known since 2026-12-11, not from this range.** The Gmail code is on `main`, which deploys automatically, and `src/` on `main` mentions Resend only in comments. The live `/tr/privacy` still names Resend as the e-mail processor (checked today). The fix is `Hazır Şablonlar/_oneriler/2026-12-11-eposta-saglayici-google.md`; it waits for the owner's choice of retention period for Sent copies. Production's mail settings were not checked. **Resolved later the same day:** the copy went live with PR #13.
 
 **Script gap.** The minimum-wage decision matches no keyword. Adding "asgari ücret" to `watchlist.json` would catch it, along with unrelated fee tariffs. Not changed here.
 
