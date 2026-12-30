@@ -1,5 +1,7 @@
 # E-mail provider Resend → Google (Gmail API + Gmail SMTP): Privacy copy proposal (2026-12-11)
 
+**Status 2026-12-30:** applied to `messages/tr.json` with Option B, owner's periods: three years for payment and subscription notices, twelve months for the other copies. Not applied: the optional `processors.p3` sentence (the exact cutover day is not recorded).
+
 Mode: `/lawyer`, narrow question from the main session on `feat/email-google`. This is a proposal, not an edit.
 Nothing outside `docs/legal/*` and this file was edited: no `messages/tr.json`, template, prompt, migration or doc.
 
