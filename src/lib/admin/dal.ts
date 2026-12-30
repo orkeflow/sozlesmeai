@@ -25,7 +25,7 @@ export const requirePlatformAdmin = cache(async () => {
     .maybeSingle();
 
   if (!data) {
-    redirect({ href: "/dashboard", locale: (await getLocale()) as AppLocale });
+    redirect({ href: "/contracts/new", locale: (await getLocale()) as AppLocale });
   }
 
   return { userId };

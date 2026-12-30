@@ -264,10 +264,8 @@ subscription either (`*RightsOnly` keys; a product that is not sold is not adver
 
 ## 7. Dashboard design
 
-There is one dashboard for everyone. Packages are gone, so there is no tier to express;
-what the dashboard has to make legible instead is the wallet — *what is my balance, and
-where did it go* — plus, in shared workspaces only, who is in the workspace and what they
-have been doing.
+The signed-in app has no overview screen: it opens on `/contracts/new`. This section defines
+the shell every signed-in screen shares.
 
 ### 7.1 Common Dashboard Structure
 
@@ -285,7 +283,6 @@ have been doing.
 Common Menu:
 
 - Create New Contract
-- Overview
 - Contracts
 - Archive
 - Plans and rights
@@ -301,34 +298,16 @@ example rows that fill the input without sending, and ready templates that open 
 
 Signature features are out of scope and not planned, so they never appear in the menu. The general rule stands on its own: do not highlight a feature in the main navigation that is not active in the product.
 
-### 7.2 Overview — everyone
+### 7.2 Overview — removed
 
-Purpose: to make the balance and where it went legible, and to keep the path to a new
-contract one click away.
+Removed on 2026-12-30 (owner's decision): the sidebar lists the recent contracts and
+`/contracts/new` is the first screen. `/dashboard` redirects there. The number is kept because
+code comments cite these sections.
 
-- Tone: calm, low-density; no upsell surface anywhere, because there is nothing to upsell to
-- Metric row: 3–4 key numbers only (total contracts, drafts, ready, and contracts left —
-  the fourth card is denominated in contracts like the other three, falling back to credits
-  only when the per-PDF cost cannot be read)
-- Credit summary: `ink-950` card — balance and spend over the last 30 days side by side, the
-  two large figures unchanged. Under the balance figure, one auxiliary line converting it to
-  contracts ("enough for 3 contracts"). That line also carries the out-of-credit state, so
-  there is no separate low-balance branch
-- Under the balance, one auxiliary line: normally what a contract costs; when the balance
-  runs low, a **calm inline message**, never an aggressive banner
-- Spending graph: `brand-red-600` single emphasis series, other series gray
-- Credit history: simple table view; sign-coloured amounts (red out, green in)
-- Empty states: white surface, simple icon, single CTA
-- Document status: green for completed, amber for pending, red for error
+### 7.3 Shared workspace additions — removed
 
-### 7.3 Shared workspace additions
-
-In a workspace that is not personal, two more cards follow the credit history. Nothing else
-about the screen changes — this is the same dashboard with one extra block, not a variant.
-
-- Team activity: gray background, red only for significant actions
-- Role and authority badges: neutral tones; for the admin `ink-900`, for the editor
-  `brand-red-100` (a light red surface), for the viewer `paper-100`
+The team and activity cards went with the overview. The records stay in the database, but no
+screen shows them.
 
 ### 7.4 Reserved
 

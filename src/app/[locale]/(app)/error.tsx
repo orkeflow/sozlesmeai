@@ -37,7 +37,7 @@ export default function AppError({
       primaryAction={<Button onClick={() => retry()}>{tCommon("retry")}</Button>}
       secondaryAction={
         <Button variant="secondary" asChild>
-          <Link href="/dashboard">{t("actions.dashboard")}</Link>
+          <Link href="/contracts/new">{t("actions.dashboard")}</Link>
         </Button>
       }
       reference={

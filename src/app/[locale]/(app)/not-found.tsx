@@ -23,7 +23,7 @@ export default async function AppNotFound() {
       description={t("notFound.description")}
       primaryAction={
         <Button asChild>
-          <Link href="/dashboard">{t("actions.dashboard")}</Link>
+          <Link href="/contracts/new">{t("actions.dashboard")}</Link>
         </Button>
       }
       secondaryAction={<BackButton label={t("actions.back")} />}
@@ -34,11 +34,6 @@ export default async function AppNotFound() {
             <li>
               <Link href="/contracts" className="text-stone-600 hover:text-ink-950">
                 {tDashboard("contracts")}
-              </Link>
-            </li>
-            <li>
-              <Link href="/contracts/new" className="text-stone-600 hover:text-ink-950">
-                {tDashboard("newContract")}
               </Link>
             </li>
             <li>

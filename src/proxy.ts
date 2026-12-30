@@ -39,7 +39,7 @@ const intlMiddleware = createMiddleware(routing);
 const PROTECTED = ["/dashboard", "/contracts", "/templates", "/archive", "/settings", "/admin", "/style-guide"];
 // `/reset-password` BURADA DEĞİL: kurtarma bağlantısı (/auth/confirm) önce oturum
 // açar, sonra buraya yönlendirir. Listede olduğunda oturumlu kullanıcı formu
-// hiç görmeden /dashboard'a atılıyordu (güvenlik denetimi 2026-10-09).
+// hiç görmeden uygulamaya atılıyordu (güvenlik denetimi 2026-10-09).
 const AUTH_ONLY = ["/login", "/signup", "/forgot-password", "/verify-email"];
 
 export default async function proxy(request: NextRequest) {

@@ -985,7 +985,7 @@
       },
       "actions": {
         "home": "Ana sayfaya dön",
-        "dashboard": "Panele dön",
+        "dashboard": "Başlangıç ekranına dön",
         "back": "Önceki sayfaya git"
       },
       "quickLinksTitle": "Sık kullanılan sayfalar",
@@ -1080,7 +1080,6 @@
     }
   },
   "dashboardNav": {
-    "overview": "Genel bakış",
     "contracts": "Sözleşmeler",
     "newContract": "Yeni sözleşme oluştur",
     "recent": "Son sözleşmeler",
@@ -1093,12 +1092,7 @@
     "billing": "Planlar ve haklar"
   },
   "dashboard": {
-    "greeting": "Merhaba, {name}",
     "pages": {
-      "overview": {
-        "title": "Genel bakış",
-        "description": "Çalışma alanının özeti."
-      },
       "contracts": {
         "title": "Sözleşmeler",
         "description": "Tüm sözleşmelerin."
@@ -1125,13 +1119,6 @@
         }
       }
     },
-    "metrics": {
-      "total": "Toplam sözleşme",
-      "drafts": "Taslak",
-      "ready": "Hazır",
-      "createdThisMonth": "Bu ay oluşturulan",
-      "activeMembers": "Aktif üye"
-    },
     "empty": {
       "contracts": {
         "title": "Henüz sözleşme yok",
@@ -1141,16 +1128,6 @@
       "archive": {
         "title": "Arşiv boş",
         "body": "Arşivlediğin belgeler burada görünür. Arşivlenen belge silinmez; istediğin zaman buradan geri alabilirsin.",
-        "cta": "Sözleşmelere git"
-      },
-      "activity": {
-        "title": "Henüz aktivite yok",
-        "body": "Ekip aktiviteleri burada listelenecek.",
-        "cta": "Sözleşmelere git"
-      },
-      "members": {
-        "title": "Henüz üye yok",
-        "body": "Çalışma alanına katılan üyeler burada listelenecek.",
         "cta": "Sözleşmelere git"
       }
     },
@@ -1181,26 +1158,6 @@
       "ready": "Hazır",
       "shared": "Paylaşıldı",
       "error": "Hata"
-    },
-    "team": {
-      "title": "Ekip",
-      "role": {
-        "admin": "Yönetici",
-        "editor": "Editör",
-        "viewer": "Görüntüleyici"
-      },
-      "memberSince": "Katılım: {date}"
-    },
-    "activity": {
-      "title": "Aktivite",
-      "kinds": {
-        "member_joined": "{name} çalışma alanına katıldı",
-        "contract_created": "{name} yeni bir sözleşme oluşturdu",
-        "contract_status_changed": "Bir sözleşmenin durumu değişti",
-        "plan_changed": "Abonelik durumu değişti",
-        "pdf_refunded": "Bir sözleşmenin PDF hakkı iade nedeniyle kapandı",
-        "pdf_paid": "Bir sözleşmenin PDF'i açıldı"
-      }
     },
     "filters": {
       "title": "Filtreler",
@@ -1246,10 +1203,7 @@
     "templates": {
       "gallery": {
         "title": "Hazır sözleşmeler",
-        "start": "Oluşturmaya başla",
-        "seeAll": "Tümünü gör",
-        "stripTitle": "Hazır sözleşmeler",
-        "stripDescription": "Sıfırdan başlamak yerine hazır bir şablonla devam et."
+        "start": "Oluşturmaya başla"
       },
       "categories": {
         "lease": "Kira",

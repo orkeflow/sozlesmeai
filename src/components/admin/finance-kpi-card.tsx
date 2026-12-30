@@ -4,8 +4,7 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 /**
- * /admin finans grubunun KPI kartı — `MetricCard`'ın (design.md §7.4 "açık
- * yüzey, güçlü tipografi, az dekorasyon") bir adım genişletilmiş hali: önceki
+ * /admin finans grubunun KPI kartı (design.md §9): etiket ve değerin yanında önceki
  * pencereye göre değişim rozeti, bir alt satır ve isteğe bağlı mini grafik.
  *
  * Renk kuralları (design.md §3, ekranda tek kırmızı):
