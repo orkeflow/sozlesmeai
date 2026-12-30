@@ -102,7 +102,7 @@ rewrites template or copy text by itself.
   3. `/lawyer clause <template> <article>`, or a copy edit, applies the text and
      re-verifies the row (`verified <date>`). The same commit runs
      `check:statutes -- --update-snapshots`.
-  4. Gates → merge → `vercel deploy --prod` (`docs/deploy-vercel.md`).
+  4. Gates → merge; the merge to `main` deploys to production (`docs/deploy-vercel.md`).
 - **Catch-up after a missed week:** `npm run check:statutes -- --since <date>`.
 
 ## Out of scope for this notebook
