@@ -28,8 +28,9 @@ Metinler bu tabloya dayanır. Tablo değişirse bütün yüzeyler birlikte deği
 | YZ kullanım ölçümleri (token sayıları, içerik yok) | `llm_usage` | **90 gün** | Hayır | Silinmez; süresi dolunca imha |
 | Günlük sözleşme sınırı sayacı | `private.contract_creations` | **2 gün** (yeni sözleşme insert'inde ve aylık imhada) | — | — |
 | İletişim formu mesajı ve destek e-postaları | DB'ye yazılmaz; Gmail API → destek kutusu (2026-12-11'e kadar Resend) | Genel yazışma: talep sonuçlandıktan **12 ay**; KVKK başvurusu ve kapatma talebi: yanıtla birlikte **3 yıl** (elle, aylık) | — | — |
+| Gönderilen e-postaların kopyaları | `destek@` Gönderilmiş klasörü (Google Workspace) | Ödeme ve abonelik bildirimleri: gönderimden itibaren **3 yıl**; hesap ve paylaşım e-postaları: **12 ay** (sahibin kararı 2026-12-30; elle, aylık) | Hayır | Hesap ve paylaşım e-postalarının kopyaları silinir; ödeme ve abonelik bildirimleri süresi dolana kadar kalır |
 | İletişim formu IP özeti, paylaşım e-postası alıcı özeti | `private.email_sends` (tuzsuz sha256 — ters çevrilebilir, yani takma adlı veri) | 2 günden eski satırlar, `claim_email_send`'in **bir sonraki herhangi bir çağrısında** (iletişim veya paylaşım, kota reddi dahil) silinir | — | — |
-| Sağlayıcılardaki kopyalar | Anthropic, Google (e-posta; 2026-12-11'e kadar Resend), Lemon Squeezy, Vercel, Supabase | Sağlayıcının şartlarına tabi | — | Sağlayıcının şartlarına tabi |
+| Sağlayıcılardaki kopyalar | Anthropic, Lemon Squeezy, Vercel, Supabase | Sağlayıcının şartlarına tabi | — | Sağlayıcının şartlarına tabi |
 
 Append-only tablolardan yalnızca imha fonksiyonu silebilir (tek istisna, `docs/supabase-ops.md` "Retention purge and account closure").
 

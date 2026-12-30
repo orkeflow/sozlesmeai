@@ -66,7 +66,7 @@ test.describe("Güven iddiaları", () => {
       "Ödeme ve cayma hakkı onayı kayıtları",
       "İşlem ve kullanım kayıtları",
       "Yapay zekâ kullanım ölçümleri",
-      "İletişim formu ve destek e-postaları",
+      "İletişim formu, destek e-postaları ve gönderilen e-postaların kopyaları",
     ]) {
       await expect(retention.getByText(label, { exact: true })).toBeVisible();
     }
