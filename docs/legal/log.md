@@ -11,8 +11,13 @@ Newest first.
 **Final text.** "6698 sayılı Kanun'un 11. maddesi kapsamındaki başvurunuzda adınızın ve soyadınızın, T.C. kimlik numaranızın (yabancılar için uyruğunuzun ve pasaport numaranızın veya varsa kimlik numaranızın), tebligata esas yerleşim yeri veya iş yeri adresinizin, varsa bildirime esas e-posta adresiniz ile telefon ve faks numaranızın ve talep konusunun bulunması zorunludur. Yazılı başvurularda imzanız da gerekir."
 
 **Open, not edited.**
-- **orta:** `dataCategories` does not list the identity number, postal address, phone and fax now asked for, and `collection.p1` omits e-mail and the contact form.
+- **düşük:** `collection.p2` says "elektronik ortamda" only, but a written application arrives on paper. The owner has to say how paper applications are kept.
+- **düşük:** general support messages have no named purpose or legal basis in `purposes.*`, and support e-mails sent outside the contact form have no data category.
 - **düşük:** `docs/account-closure.md` step 7 omits the reply contents required by Tebliğ 6/4, and no step covers an application that lacks 5/2 items.
+
+**Follow-up, same day: `dataCategories.i10` and `collection.p1`.** Both additions were approved by the owner; the caller edits `messages/tr.json` and `documents.ts`.
+- `i10` accepted unchanged: "Başvuru bilgileri: kişisel verilerinize ilişkin bir başvuru yaptığınızda başvurunuzda yer alan kimlik ve iletişim bilgileri, talep konusu ve verilen yanıt."
+- `collection.p1` shipped with the owner-approved wording: "Veriler iki yolla toplanır: doğrudan sizin tarafınızdan kayıt formu, hesap ekranları, sözleşme hazırlama ekranı, iletişim formu ve e-posta üzerinden iletilen bilgiler; bir de Hizmet'i kullanmanız sırasında otomatik olarak oluşan çerezler ve sunucu kayıtları." **Open (orta), proposed and not applied:** its closed list ("iki yolla") left out written applications (`contact.p2`), records received from Lemon Squeezy (`i9`) and usage records (`i5`). Proposed: "Veriler üç yolla toplanır: doğrudan sizin tarafınızdan kayıt formu, hesap ekranları, sözleşme hazırlama ekranı, iletişim formu, e-posta veya yazılı başvuru yoluyla iletilen bilgiler; Hizmet'i kullanmanız sırasında otomatik olarak oluşan çerezler, sunucu kayıtları ile işlem ve kullanım kayıtları; ödeme ve aboneliklere ilişkin olarak Lemon Squeezy'den alınan kayıtlar."
 
 **Effective date.** Stays 30 Aralık 2026 if published today; otherwise it moves to the publication date (`changes.p1`).
 

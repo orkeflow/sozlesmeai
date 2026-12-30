@@ -756,11 +756,12 @@
           "i7": "Kabul ve beyan kayıtları: Kullanım Koşulları'nı kabul ettiğiniz ve Gizlilik Politikası'nı okuyup anladığınızı beyan ettiğiniz ana ilişkin zaman bilgisi.",
           "i8": "İletişim formu verileri: iletişim formu üzerinden gönderdiğiniz ad, e-posta adresi ve mesaj; kötüye kullanımı önlemek için IP adresiniz ham hâliyle değil, özetlenmiş biçimde kısa süreyle tutulur.",
           "i9": "Ödeme, sözleşme hakkı, abonelik ve onay kayıtları: Lemon Squeezy'den alınan ödeme kayıtları (işlem numarası, ödendi veya iade edildi durumu ve ilgili tarihler; kart bilgisi içermez); sözleşme hakkı satın alımlarının kayıtları (çalışma alanı, satın alan kullanıcı, adet, kullanılan hak sayısı, bir hak için ödenen fiyat, sipariş numarası, durum ve ilgili tarihler); abonelik kayıtları (çalışma alanı, abone olan kullanıcı, Lemon Squeezy abonelik numarası, abonelik durumu, yenileme ve sona erme tarihleri); satın alma veya abonelik öncesinde verdiğiniz bilgilendirme onayının kaydı (onay zamanı ve onaylanan metnin sürümü) ile PDF belgesinin hemen açılmasına ve cayma hakkına ilişkin onayın kaydı (kullanıcı, sözleşme, onay zamanı, onaylanan metnin sürümü ve ilgili ödeme ya da satın alma).",
+          "i10": "Başvuru bilgileri: kişisel verilerinize ilişkin bir başvuru yaptığınızda başvurunuzda yer alan kimlik ve iletişim bilgileri, talep konusu ve verilen yanıt.",
           "p2": "Hizmet, özel nitelikli kişisel veri toplamayı amaçlamaz. Sözleşme metinlerine bu nitelikte veri girilmemesi önerilir; girilen içeriğin denetimi Kullanıcı'ya aittir."
         },
         "collection": {
           "title": "Verilerin toplanma yöntemi",
-          "p1": "Veriler iki yolla toplanır: doğrudan sizin tarafınızdan kayıt formu, hesap ekranları ve sözleşme hazırlama ekranı üzerinden iletilen bilgiler; bir de Hizmet'i kullanmanız sırasında otomatik olarak oluşan çerezler ve sunucu kayıtları.",
+          "p1": "Veriler iki yolla toplanır: doğrudan sizin tarafınızdan kayıt formu, hesap ekranları, sözleşme hazırlama ekranı, iletişim formu ve e-posta üzerinden iletilen bilgiler; bir de Hizmet'i kullanmanız sırasında otomatik olarak oluşan çerezler ve sunucu kayıtları.",
           "p2": "Veriler tamamen veya kısmen otomatik yollarla, elektronik ortamda işlenir."
         },
         "purposes": {
