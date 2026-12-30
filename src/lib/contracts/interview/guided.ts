@@ -1,3 +1,4 @@
+import { stripNul } from "@/lib/strip-nul";
 import { z } from "zod";
 import { getField, getFields } from "./registry";
 import { computeReadiness, toContractTypeCode } from "./engine";
@@ -8,12 +9,12 @@ export const PURPOSES = ["service", "rental", "employment", "nda", "other"] as c
 export const guidedOperationSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("confirm") }),
   z.object({ action: z.literal("navigate"), field: z.string().max(120).nullable() }),
-  z.object({ action: z.literal("answer"), field: z.string().min(1).max(120), value: z.union([z.string().trim().min(1).max(4000), z.number().finite(), z.boolean()]), currency: z.enum(["TRY", "USD", "EUR", "GBP"]).optional(), returnToReview: z.boolean().optional() }),
+  z.object({ action: z.literal("answer"), field: z.string().min(1).max(120), value: z.union([z.string().overwrite(stripNul).trim().min(1).max(4000), z.number().finite(), z.boolean()]), currency: z.enum(["TRY", "USD", "EUR", "GBP"]).optional(), returnToReview: z.boolean().optional() }),
   z.object({ action: z.literal("defer"), field: z.string().min(1).max(120) }),
-  z.object({ action: z.literal("title"), title: z.string().trim().min(1).max(200) }),
+  z.object({ action: z.literal("title"), title: z.string().overwrite(stripNul).trim().min(1).max(200) }),
   z.object({ action: z.literal("assumption"), field: z.string().min(1).max(120) }),
-  z.object({ action: z.literal("clarify"), index: z.number().int().min(0), value: z.string().trim().min(1).max(4000) }),
-  z.object({ action: z.literal("purpose"), answer: z.string().trim().min(1).max(4000), purpose: z.enum(PURPOSES).optional() }),
+  z.object({ action: z.literal("clarify"), index: z.number().int().min(0), value: z.string().overwrite(stripNul).trim().min(1).max(4000) }),
+  z.object({ action: z.literal("purpose"), answer: z.string().overwrite(stripNul).trim().min(1).max(4000), purpose: z.enum(PURPOSES).optional() }),
 ]);
 export type GuidedOperation = z.infer<typeof guidedOperationSchema>;
 

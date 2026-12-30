@@ -21,6 +21,7 @@ import { validateContractTitle, type FieldErrors } from "@/lib/validation";
 import type { AppErrorKey } from "@/lib/i18n-keys";
 import { createContractVersionResultSchema } from "@/lib/db/schemas";
 import { dbRpc } from "@/lib/db/safe";
+import { stripNul } from "@/lib/strip-nul";
 import { logAppError } from "@/lib/dev/error-log";
 
 export type TemplateFormState = {
@@ -42,7 +43,7 @@ function buildValuesSchema(template: ContractTemplate) {
   const shape: Record<string, z.ZodType<string>> = {};
 
   for (const field of template.fields) {
-    let schema = z.string().max(Math.min(field.maxLength ?? MAX_FIELD_LENGTH, MAX_FIELD_LENGTH));
+    let schema = z.string().max(Math.min(field.maxLength ?? MAX_FIELD_LENGTH, MAX_FIELD_LENGTH)).overwrite(stripNul);
 
     if (field.type === "select" && field.options) {
       const allowed = field.options.map((option) => option.value);

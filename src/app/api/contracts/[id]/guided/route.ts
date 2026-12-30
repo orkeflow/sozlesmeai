@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { uuidSchema } from "@/lib/db/schemas";
+import { DbError } from "@/lib/db/errors";
 import { withApiErrors } from "@/lib/db/safe";
 import { interviewStateSchema } from "@/lib/contracts/interview";
 import { applyGuidedOperation, guidedOperationSchema } from "@/lib/contracts/interview/guided";
@@ -20,12 +21,15 @@ export const POST = withApiErrors("contracts/guided", async (request: Request, c
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub;
   if (!userId) return Response.json({ error: "unauthorized" }, { status: 401 });
-  const { data: contract } = await supabase.from("contracts").select("workspace_id").eq("id", id.data).maybeSingle();
+  const { data: contract, error: contractError } = await supabase.from("contracts").select("workspace_id").eq("id", id.data).maybeSingle();
+  if (contractError) throw new DbError("contracts/guided: contract read", contractError);
   if (!contract) return Response.json({ error: "not_found" }, { status: 404 });
-  const { data: membership } = await supabase.from("workspace_members").select("role")
+  const { data: membership, error: membershipError } = await supabase.from("workspace_members").select("role")
     .eq("workspace_id", contract.workspace_id).eq("user_id", userId).maybeSingle();
+  if (membershipError) throw new DbError("contracts/guided: membership read", membershipError);
   if (!membership || !["admin", "editor"].includes(membership.role)) return Response.json({ error: "unauthorized" }, { status: 403 });
-  const { data: row } = await supabase.from("contract_interviews").select("state, revision").eq("contract_id", id.data).maybeSingle();
+  const { data: row, error: rowError } = await supabase.from("contract_interviews").select("state, revision").eq("contract_id", id.data).maybeSingle();
+  if (rowError) throw new DbError("contracts/guided: interview read", rowError);
   if (!row) return Response.json({ error: "not_found" }, { status: 404 });
   if (row.revision !== revision) return Response.json({ error: "stale_state" }, { status: 409 });
   const parsed = interviewStateSchema.safeParse(row.state);

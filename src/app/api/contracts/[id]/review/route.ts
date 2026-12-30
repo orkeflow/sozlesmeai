@@ -9,6 +9,7 @@ import {
   contractOperationQuotaResultSchema,
   replaceContractFindingsResultSchema,
 } from "@/lib/db/schemas";
+import { DbError } from "@/lib/db/errors";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
 
@@ -50,32 +51,35 @@ export const POST = withApiErrors("contracts/review", async function POST(
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  const { data: contract } = await supabase
+  const { data: contract, error: contractError } = await supabase
     .from("contracts")
     .select("id, workspace_id")
     .eq("id", contractId)
     .maybeSingle();
+  if (contractError) throw new DbError("contracts/review: contract read", contractError);
   if (!contract) {
     return Response.json({ error: "not_found" }, { status: 404 });
   }
 
-  const { data: membership } = await supabase
+  const { data: membership, error: membershipError } = await supabase
     .from("workspace_members")
     .select("role")
     .eq("workspace_id", contract.workspace_id)
     .eq("user_id", userId)
     .maybeSingle();
+  if (membershipError) throw new DbError("contracts/review: membership read", membershipError);
   if (!membership || !["admin", "editor"].includes(membership.role)) {
     return Response.json({ error: "unauthorized" }, { status: 403 });
   }
 
-  const { data: latestVersion } = await supabase
+  const { data: latestVersion, error: versionError } = await supabase
     .from("contract_versions")
     .select("id, sections")
     .eq("contract_id", contractId)
     .order("version_no", { ascending: false })
     .limit(1)
     .maybeSingle();
+  if (versionError) throw new DbError("contracts/review: version read", versionError);
 
   const sections = latestVersion ? (sectionsSchema.safeParse(latestVersion.sections).data ?? []) : [];
   if (!latestVersion || sections.length === 0) {
@@ -177,7 +181,13 @@ export const POST = withApiErrors("contracts/review", async function POST(
     detail: f.detail,
   }));
 
-  await supabase.from("contracts").update({ status: "review" }).eq("id", contractId);
+  // Kontrol metni değiştirmez: onaylı sözleşmenin onayına ve paylaşımına dokunmaz.
+  const { error: statusError } = await supabase
+    .from("contracts")
+    .update({ status: "review" })
+    .eq("id", contractId)
+    .eq("status", "draft");
+  if (statusError) logAppError("contracts/review: status", statusError.code, statusError.message);
 
   return Response.json({ findings: saved });
 });

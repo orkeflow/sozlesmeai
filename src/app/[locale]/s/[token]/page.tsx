@@ -8,7 +8,7 @@ import { shareTokenSchema, sharedContractResultSchema } from "@/lib/db/schemas";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { logAppError } from "@/lib/dev/error-log";
+import { DbError } from "@/lib/db/errors";
 import { NOINDEX } from "@/lib/seo/noindex";
 
 /**
@@ -51,10 +51,8 @@ export default async function SharedContractPage({ params }: PageProps<"/[locale
   const row = parsedToken.success
     ? await (async () => {
         const { data, error } = await supabase.rpc("get_shared_contract", { p_token: parsedToken.data });
-        if (error) {
-          logAppError("s/token: get_shared_contract", error.code, error.message);
-          return null;
-        }
+        // Okuma hatası "geçersiz bağlantı" DEĞİL: hata ekranı tekrar denemeyi sunar.
+        if (error) throw new DbError("s/token: get_shared_contract", error);
         const parsed = sharedContractResultSchema.safeParse(data);
         return parsed.success ? (parsed.data[0] ?? null) : null;
       })()
@@ -91,7 +89,7 @@ export default async function SharedContractPage({ params }: PageProps<"/[locale
       <header className="border-b border-stone-200 bg-paper-50 px-6 py-4">
         <span className="text-card-title font-heading text-ink-950">{tNav("brand")}</span>
       </header>
-      <main className="mx-auto max-w-3xl px-6 py-10">
+      <main className="mx-auto max-w-3xl px-6 py-10 [overflow-wrap:anywhere]">
         <Alert variant="neutral" className="mb-6">
           <AlertDescription>{t("readOnlyNote")}</AlertDescription>
         </Alert>

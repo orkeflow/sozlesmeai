@@ -96,6 +96,7 @@ The right-hand panel is an A4 document, and **preview and PDF are fed by the sam
 
 ## Product principles
 
+- **An edit withdraws approval** (owner's decision 2026-12-31): `src/lib/contracts/approval.ts` sets `ready` → `draft` before each version write, so a failed write costs a re-approval and never leaves unseen text approved. The risk check only moves `draft` → `review`.
 - **AI output is never shown as automatically "final".** Draft / review / approved states are visually distinct (design.md §8); every output is editable and subject to user approval.
 - Unknown information is **never fabricated**; missing or ambiguous fields are marked explicitly (PRD FR-04).
 - The risk/consistency check is not legal advice or a validity guarantee (PRD FR-07).

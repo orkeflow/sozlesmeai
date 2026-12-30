@@ -7,7 +7,7 @@ import {
   spendContractRightResultSchema,
   workspaceBillingStateResultSchema,
 } from "@/lib/db/schemas";
-import { toPublicError } from "@/lib/db/errors";
+import { DbError, toPublicError } from "@/lib/db/errors";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { PDF_CONSENT_POLICY_VERSION } from "@/lib/payments/consent";
 
@@ -63,11 +63,12 @@ export const POST = withApiErrors("contracts/spend-right", async function POST(
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  const { data: contract } = await supabase
+  const { data: contract, error: contractError } = await supabase
     .from("contracts")
     .select("id, status, workspace_id")
     .eq("id", contractId)
     .maybeSingle();
+  if (contractError) throw new DbError("contracts/spend-right: contract read", contractError);
   if (!contract) {
     return Response.json({ error: "not_found" }, { status: 404 });
   }
@@ -75,23 +76,25 @@ export const POST = withApiErrors("contracts/spend-right", async function POST(
     return Response.json({ error: "not_ready" }, { status: 400 });
   }
 
-  const { data: membership } = await supabase
+  const { data: membership, error: membershipError } = await supabase
     .from("workspace_members")
     .select("role")
     .eq("workspace_id", contract.workspace_id)
     .eq("user_id", userId)
     .maybeSingle();
+  if (membershipError) throw new DbError("contracts/spend-right: membership read", membershipError);
   if (!membership || !["admin", "editor"].includes(membership.role)) {
     return Response.json({ error: "unauthorized" }, { status: 403 });
   }
 
-  const { data: payment } = await supabase
+  const { data: payment, error: paymentError } = await supabase
     .from("contract_payments")
     .select("id")
     .eq("contract_id", contractId)
     .eq("status", "paid")
     .limit(1)
     .maybeSingle();
+  if (paymentError) throw new DbError("contracts/spend-right: payment read", paymentError);
   if (payment) {
     return Response.json({ error: "already_paid" }, { status: 409 });
   }
@@ -99,10 +102,13 @@ export const POST = withApiErrors("contracts/spend-right", async function POST(
   /* Havuz boşsa onay KAYDEDİLMEDEN 402: aksi hâlde tüketilmemiş bir onay satırı
      kalır ve close:account onu 24 saat "devam eden ödeme" sayar. (Arada biten
      havuz yine RPC'de yakalanır; o dar yarışta onay 30 gün sonra imha edilir.) */
-  const state = workspaceBillingStateResultSchema.safeParse(
-    (await supabase.rpc("workspace_billing_state", { p_workspace_id: contract.workspace_id })).data,
+  const state = await dbRpc(
+    "contracts/spend-right:workspace_billing_state",
+    () => supabase.rpc("workspace_billing_state", { p_workspace_id: contract.workspace_id }),
+    workspaceBillingStateResultSchema,
   );
-  if (!state.success || state.data[0].balance < 1) {
+  if (!state.ok) return dbResultToResponse(state);
+  if (state.data[0].balance < 1) {
     return Response.json({ error: "payment_required", balance: 0 }, { status: 402 });
   }
 
