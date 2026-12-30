@@ -59,13 +59,16 @@ service account with domain-wide delegation.)
    and DMARC **PASS**.
 7. **Vercel** (Production + Preview, `sensitive`): the same three `GOOGLE_OAUTH_*` values.
    `EMAIL_FROM` is unchanged.
+8. **Railway** (project `sozlesmeai-mevzuat`, service `mevzuat-izleme`): the same three
+   values plus `EMAIL_FROM` and `STATUTE_WATCH_TO`. The weekly legislation mail uses them
+   (`docs/legal/README.md`, "Legislation watch"). Same scope, `gmail.send` only.
 
 **When it stops** (`invalid_grant` in `check:email` or in `hata.md`): the grant was
 revoked, `destek@`'s password changed, or the consent screen is not Internal. Run step 5
-again and update Vercel.
+again and update Vercel and Railway.
 
 **Rotating the client secret** (Credentials → client → *Reset secret*) does not invalidate
-the refresh token. Update `GOOGLE_OAUTH_CLIENT_SECRET` in `.env` and Vercel.
+the refresh token. Update `GOOGLE_OAUTH_CLIENT_SECRET` in `.env`, Vercel and Railway.
 
 Done locally on 2026-12-11: the refresh token was granted by `destek@`, `check:email` was
 green, and one contact-form email went through the app's own path

@@ -47,6 +47,7 @@ npm run check:email # Gmail API yenileme token'ı + MX/SPF/DKIM/DMARC (e-posta g
 node scripts/google-oauth-token.mjs # destek@ ile bir kez Google izni → GOOGLE_OAUTH_REFRESH_TOKEN .env'ye (token basılmaz)
 npm run check:payments # Lemon Squeezy: mağaza TRY mi, hak varyantı = PRICE_PDF_TRY mi, (varsa) abonelik varyantı/indirim kodu, webhook olayları (yalnızca GET)
 npm run check:statutes # mevzuat izleme: izlenen maddeler mevzuat.gov.tr'de değişti mi + son 8 günün Resmî Gazete'si (yalnızca GET; çıkış 1 = kapsam eksik, 2 = okunacak bulgu)
+npm run mail:statutes -- --dry-run # aynı kontrolün haftalık e-posta özeti (Railway, pazartesi 07:30); --dry-run olmadan destek@'e GERÇEK posta atar
 
 npm run test:e2e # Playwright: 58 uçtan uca test, 13 dosya (kendi dev sunucusunu 3100'de kaldırır)
 npm run test:e2e:ui # aynı paket, Playwright UI modunda
@@ -164,7 +165,7 @@ messages/tr.json                     # ALL visible text
 - Four form-bound codes have **no template**, ever. Warnings are factual, never guarantees; `written_mandatory` copy stays conditional.
 - Three surfaces only: workbench alert, one sentence on the disclaimer line (preview + PDF), `ConfirmDialog` via `requiresExternalForm()` (a type predicate — keep it).
 - Legal edits go through `/lawyer` (`.claude/agents/contract-lawyer.md`, notebook `docs/legal/`). **A correct clause > no clause > a clause contradicting a mandatory provision.** Nothing is cited in shipped text unless `statutes.md` marks it `verified`. Audit output is a proposal file in `Hazır Şablonlar/_oneriler/`. The agent never applies migrations or deploys.
-- **Legislation watch** (`npm run check:statutes`, `docs/legal/watchlist.json`, weekly routine running `/lawyer watch`): detection is automatic, applying a change is not. The routine may only open `legal/watch-*` PRs; it never edits templates/messages/prompts, never runs `--update-snapshots`, never deploys. A `changed <date>` row in `statutes.md` is not cited until re-verified; a snapshot moves only in the commit that re-verifies its row.
+- **Legislation watch** (`npm run check:statutes`, `docs/legal/watchlist.json`, weekly Railway job mailing the result to `destek@` with `npm run mail:statutes`; no Monday mail = the job is broken): detection is automatic, applying a change is not. Findings are read with `/lawyer watch`, which may only open `legal/watch-*` PRs; it never edits templates/messages/prompts, never runs `--update-snapshots`, never deploys. A `changed <date>` row in `statutes.md` is not cited until re-verified; a snapshot moves only in the commit that re-verifies its row.
 
 ### AI clause suggestions
 - Not persisted; accepting writes a version via `applySuggestionAction`, which re-reads sections server-side. `status` always `draft`, `lastEditedBy` always `ai`; `rationale` not accepted.

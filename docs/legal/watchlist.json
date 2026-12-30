@@ -175,8 +175,9 @@
       "short": "Aydınlatma Tebliği",
       "name": "Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ",
       "number": null,
-      "mevzuat": null,
-      "articles": [],
+      "mevzuat": { "tur": 9, "no": "24454", "tertip": 5 },
+      "expectTitle": "AYDINLATMA YÜKÜMLÜLÜĞÜNÜN YERİNE GETİRİLMESİNDE UYULACAK USUL VE ESASLAR HAKKINDA TEBLİĞ",
+      "articles": ["4", "5"],
       "usedBy": "/privacy, legal.entity.address"
     },
     {
@@ -184,8 +185,9 @@
       "short": "Başvuru Tebliği",
       "name": "Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ",
       "number": null,
-      "mevzuat": null,
-      "articles": [],
+      "mevzuat": { "tur": 9, "no": "24455", "tertip": 5 },
+      "expectTitle": "VERİ SORUMLUSUNA BAŞVURU USUL VE ESASLARI HAKKINDA TEBLİĞ",
+      "articles": ["5", "6", "7"],
       "usedBy": "/privacy rights, /contact, Settings data card"
     }
   ],

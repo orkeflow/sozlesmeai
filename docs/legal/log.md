@@ -2,6 +2,24 @@
 
 Newest first.
 
+## 2026-12-30 — Two KVKK communiqués moved to article-level watching (narrow verification)
+
+**Scope.** Main session on `feat/statute-watch`, owner-approved. Only `docs/legal/` edited. The Resmî Gazete range was not scanned; a separate triage run follows.
+
+**Gates.** `check:templates` green (4), `check:i18n` green (1423).
+
+**Verified.** Consolidated texts on mevzuat.gov.tr, compared word for word with the RG 10.03.2018/30356 originals.
+- **Aydınlatma Tebliği** (`9/24454/5`): one amendment, RG 28.04.2019/30758. It replaced 3/1-(f) and (ğ) and repealed 5/1-(c). Art. 4 and the rest of art. 5 are unchanged.
+- **Başvuru Tebliği** (`9/24455/5`): arts. 1–7 identical to the original; no amendment notes.
+
+**Changed.** `watchlist.json`: `aydinlatma-teblig` 4, 5 and `basvuru-teblig` 5, 6, 7 are watched; `silme-yon` stays gazette-only. `statutes.md`: three rows re-verified, three added (Başvuru Tebliği 5/2–5, 6/2–6, 7). Snapshots written for these two sources only; full run 96 the same, exit 0.
+
+**Shipped copy.**
+- Consistent: `rights.p3`, `summary.i6` and `retention.p3` (30 days, reasoned refusal: 6/2, 6/5); registered e-mail address (5/1); `collection.p2` (5/1-(i)). No surface mentions a fee.
+- **düşük:** `legal.privacy.articles.contact.p2` says identity information speeds the request up. Tebliğ 5/2 makes the listed contents compulsory, and no surface lists them. Text returned to the caller, not applied.
+
+**Open.** `docs/legal/README.md` "Gazette-only sources" still names all three; only Silme Yönetmeliği is left (outside this run's files).
+
 ## 2026-12-11 — E-mail provider Resend → Google: Privacy copy (narrow question)
 
 **Scope.** Main session on `feat/email-google`. The owner decided on 2026-12-11 that app mail goes through the Gmail API (a service account acting as `destek@`, `gmail.send`) and auth mail through Supabase → Gmail SMTP. Every sent message is kept in `destek@` Sent. Proposal only: `Hazır Şablonlar/_oneriler/2026-12-11-eposta-saglayici-google.md`. Nothing outside `docs/legal/` and that file was edited.
