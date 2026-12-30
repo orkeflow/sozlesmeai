@@ -173,8 +173,9 @@ product flow: first the five steps are named, then they can be tried.
 - Background: `paper-100`; the workbench inside it is `paper-50` with a `stone-200` border.
   The band below (§6.6) is `paper-50`, so the surfaces alternate and the two sections never
   merge into one block
-- Two tabs, not two sections: the template path is the default because it shows a filled
-  document immediately, while the AI path first asks for a sentence
+- Two tabs, not two sections. The AI path is the default. From `lg` up its first screen puts
+  a watermarked sample document beside the purpose question, and the sample follows the
+  chosen purpose, so the section never opens half empty. Below `lg` the sample is not rendered
 - Layout mirrors the real product screen — interaction on the left (2/5 from `lg` up), the
   A4 document on the right — so the demo teaches the screen the user will actually meet
 - **One red in view, and it is the "generate draft" button** inside the AI path (§3). The
@@ -196,10 +197,9 @@ which is where both paths are actually tried; here the full list of templates is
 matters, because this is an entry path, not a feature.
 
 - Background: `paper-50`
-- Cards: `paper-100`, card border: `stone-200` — the inverse of §6.7's recipe, so the two
-  card sections never merge into one block
+- Cards: `paper-100`, card border: `stone-200`
 - Icon: `ink-900`, a line icon per template category
-- Category label: `stone-600`; card title: `ink-950`; card text: `stone-600`
+- Card title: `ink-950`; card text: `stone-600`. No category label: it repeated the card title
 - **No red inside the cards.** The cards are not links — templates live behind signup, and
   five card CTAs would be five competing actions (§3, §5). The section carries one secondary
   action instead.
@@ -210,11 +210,17 @@ matters, because this is an entry path, not a feature.
 
 #### 6.7 Features
 
+Features and trust messages in one section (§6.9 merged here, 2026-12-30): both listed version
+history and the archive.
+
 - Background: `paper-100`
-- Cards: `paper-50`
-- Card border: `stone-200`
-- Icon: `ink-900`
-- Featured card: `ink-950` background, `paper-50` text and small red highlight
+- Two columns from `lg` up, no card grid
+- Left: one `ink-950` panel for editing by request, with a small before/after example. The
+  changed line uses the `draft-ai-changed` surface, as in the product
+- Right: six plain rows separated by `stone-200` lines, icon `ink-900`, title `ink-950`, text
+  `stone-600`: sectioned draft, consistency check, version history, PDF and archive, data
+  control, user approval
+- No red. No legal guarantee or "completely error-free contract" claim
 
 #### 6.8 Price
 
@@ -246,11 +252,10 @@ subscription either (`*RightsOnly` keys; a product that is not sold is not adver
 - Below the cards, one plain line names the payment provider and links the refund policy;
   under it, a `ghost` "start free" link — drafting stays free.
 
-#### 6.9 Trust Section
+#### 6.9 Trust Section — merged into §6.7
 
-- Background: `paper-50`
-- Trust messages: data control, version history, document archive, user confirmation
-- Red should only be used for critical emphasis. - Avoid claims such as legal guarantees or “completely error-free contract”.
+The number stays reserved so the other §6.x citations do not shift. The FAQ, which now follows
+§6.8 directly, uses `paper-100` so it does not merge with the `paper-50` price section.
 
 #### 6.10 Final CTA
 

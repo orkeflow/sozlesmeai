@@ -291,10 +291,6 @@
     "title": "Taslağı sen yönetirsin",
     "description": "Ürün, işi senin adına bitirmeye değil; her adımda kontrolü sende bırakmaya göre kurgulandı.",
     "items": {
-      "naturalLanguage": {
-        "title": "Doğal dille bilgi toplama",
-        "body": "Uzun formlar yerine kısa ve sıralı sorular. Aynı bilgi iki kez sorulmaz."
-      },
       "sectioned": {
         "title": "Bölümlere ayrılmış taslak",
         "body": "Taraflar, bedel, teslim, sorumluluk ve fesih ayrı bölümler hâlinde gelir; tek tek düzenlenir."
@@ -302,7 +298,14 @@
       "editing": {
         "title": "Yazarak düzenleme",
         "body": "\"Fesih süresini 30 güne çıkar\" yazman yeterli. Değişiklik öncesi ve sonrasıyla gösterilir; kabul edebilir ya da geri alabilirsin.",
-        "badge": "Öne çıkan"
+        "example": {
+          "requestLabel": "İsteğin",
+          "request": "Teslim tarihini 30 Eylül yap",
+          "beforeLabel": "Önce",
+          "before": "Teslim tarihi: 15 Eylül",
+          "afterLabel": "Sonra",
+          "after": "Teslim tarihi: 30 Eylül"
+        }
       },
       "riskCheck": {
         "title": "Tutarlılık kontrolü",
@@ -315,6 +318,14 @@
       "archive": {
         "title": "PDF ve arşiv",
         "body": "Belgeler tutarlı dosya adlarıyla üretilir ve çalışma alanının arşivinde durur."
+      },
+      "control": {
+        "title": "Veri kontrolü",
+        "body": "Belgelerin hangi çalışma alanına ait olduğu bellidir; yalnızca yetkili olduğun verilere erişirsin."
+      },
+      "approval": {
+        "title": "Kullanıcı onayı",
+        "body": "Hiçbir çıktı otomatik olarak nihai sayılmaz; taslak, inceleme ve onay birbirinden ayrıdır."
       }
     }
   },
@@ -353,28 +364,6 @@
       "cta": "Aboneliği incele"
     },
     "freeStart": "Taslağını ücretsiz hazırla"
-  },
-  "trust": {
-    "title": "Kontrol sende kalır",
-    "description": "Ürün, taslağı hazırlamana yardım eder; belgenin sorumluluğu ve son sözü sana aittir.",
-    "items": {
-      "control": {
-        "title": "Veri kontrolü",
-        "body": "Belgelerin hangi çalışma alanına ait olduğu bellidir; yalnızca yetkili olduğun verilere erişirsin."
-      },
-      "history": {
-        "title": "Sürüm geçmişi",
-        "body": "Hangi bölümün ne zaman ve nasıl değiştiği geriye dönük izlenebilir."
-      },
-      "archive": {
-        "title": "Belge arşivi",
-        "body": "Üretilen her PDF, kaynaklandığı sürümle birlikte saklanır."
-      },
-      "approval": {
-        "title": "Kullanıcı onayı",
-        "body": "Hiçbir çıktı otomatik olarak nihai sayılmaz; taslak, inceleme ve onay birbirinden ayrıdır."
-      }
-    }
   },
   "faq": {
     "title": "Sık sorulan sorular",

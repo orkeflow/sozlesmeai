@@ -12,7 +12,6 @@ import { PricingSection } from "@/components/landing/pricing-section";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
 import { TemplatesSection } from "@/components/landing/templates-section";
-import { TrustSection } from "@/components/landing/trust-section";
 import { localeAlternates } from "@/lib/seo/alternates";
 import {
   LandingStructuredData,
@@ -32,7 +31,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">): Prom
 /**
  * Landing page — design.md §6'daki bölüm sırası.
  * Navbar → Hero → Problem → Ürün akışı → Canlı demo → Hazır şablonlar
- * → Özellikler → Fiyat → Güven → SSS → Final CTA.
+ * → Özellikler (güven mesajları dahil) → Fiyat → SSS → Final CTA.
  */
 export default async function LandingPage({
   params,
@@ -53,7 +52,6 @@ export default async function LandingPage({
         <TemplatesSection />
         <FeaturesSection />
         <PricingSection />
-        <TrustSection />
         <FaqSection />
         <FinalCta />
       </main>

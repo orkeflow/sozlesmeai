@@ -1,8 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { GuidedInterview, GuidedProgress } from "@/components/contracts/guided-interview";
 import { PurposeQuestion } from "@/components/contracts/purpose-question";
+import { DocumentPreview } from "@/components/templates/document-preview";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { applyGuidedOperation, fieldStage, nextGuidedField, type GuidedOperation, type PURPOSES } from "@/lib/contracts/interview/guided";
@@ -12,6 +13,14 @@ import { seedScenarioState, renderDemoSections } from "@/lib/demo/render";
 import type { AppLocale } from "@/i18n/routing";
 import type { ContractSection } from "@/lib/contracts/schema";
 
+/** Tailwind `lg`: örnek belge bunun altında hiç çizilmez, telefonda sayfa uzamaz. */
+const WIDE_QUERY = "(min-width: 1024px)";
+function subscribeWide(onChange: () => void) {
+  const query = window.matchMedia(WIDE_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
 export function DemoAiPanel({ locale }: { locale: AppLocale }) {
   const t = useTranslations("guided");
   const ti = useTranslations("dashboard.interview");
@@ -20,6 +29,15 @@ export function DemoAiPanel({ locale }: { locale: AppLocale }) {
   const [state, setState] = useState<InterviewState | null>(null);
   const [sections, setSections] = useState<ContractSection[]>([]);
   const [done, setDone] = useState(false);
+  const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE_QUERY).matches, () => false);
+  const fieldLabels = useCallback((id: DemoScenarioId) =>
+    Object.fromEntries(getFields(getScenario(id).contractTypeCode).map(f => [f.id, ti(f.labelKey)])), [ti]);
+  // Amaç ekranındaki örnek belge: seçilen amacı izler, seçim yokken hizmet.
+  const sampleId: DemoScenarioId = picked && picked !== "other" ? picked : "service";
+  const sampleSections = useMemo(() => {
+    const scenario = getScenario(sampleId);
+    return renderDemoSections(scenario, seedScenarioState(scenario, locale), locale, fieldLabels(sampleId), "[{label}]");
+  }, [sampleId, locale, fieldLabels]);
   const start = (id: DemoScenarioId, answer: string) => {
     const scenario = getScenario(id);
     const seeded = seedScenarioState(scenario, locale);
@@ -48,7 +66,8 @@ export function DemoAiPanel({ locale }: { locale: AppLocale }) {
     }
     setState(applyGuidedOperation(state, operation));
   };
-  if (!state) return <div className="flex flex-col gap-5 p-5 lg:max-w-2xl sm:p-6">
+  if (!state) return <div className="flex flex-col lg:h-[40rem] lg:flex-row">
+    <div className="flex min-h-0 min-w-0 flex-col gap-5 overflow-y-auto p-5 sm:p-6 lg:w-1/2 lg:border-r lg:border-stone-200">
     <GuidedProgress score={0} ready={false} />
     <p className="text-body text-stone-600">{t("purposeHint")}</p>
     <PurposeQuestion onChange={(answer, id) => { setPurpose(answer); setPicked(id); }} />
@@ -57,12 +76,16 @@ export function DemoAiPanel({ locale }: { locale: AppLocale }) {
       <Button asChild><Link href="/contracts/new">{t("goToApp")}</Link></Button>
     </> : <Button disabled={!picked || !purpose.trim()} onClick={() => start(picked as DemoScenarioId, purpose)}>{t("continue")}</Button>}
     <p className="text-helper text-stone-600">{t("demoNote")}</p>
+    </div>
+    {wide ? <div className="min-h-0 min-w-0 lg:w-1/2">
+      <DocumentPreview title={getScenario(sampleId).title[locale]} sections={sampleSections} watermark />
+    </div> : null}
   </div>;
   return <GuidedInterview state={state} locale={locale} demo onOperation={operate} sections={sections} done={done}
     onReset={() => { setState(null); setSections([]); setDone(false); setPicked(null); setPurpose(""); }}
     onGenerate={() => {
       const scenario = getScenario(state.contractType as DemoScenarioId);
-      const labels = Object.fromEntries(getFields(scenario.contractTypeCode).map(f => [f.id, ti(f.labelKey)]));
+      const labels = fieldLabels(scenario.id);
       const documentState = { ...state, facts: Object.fromEntries(Object.entries(state.facts).map(([id, fact]) => {
         const field = getFields(scenario.contractTypeCode).find(f => f.id === id);
         const option = field?.options?.find(o => o.value === fact.value);

@@ -38,17 +38,18 @@ export function faqAnswerKey(key: (typeof FAQ_ITEMS)[number]) {
  * ayrı bir bölüm olarak sayılmıyor, ancak §6.1'deki menü ona işaret ediyor).
  *
  * `details/summary` kullanılıyor: JavaScript olmadan da açılır ve klavye ile
- * erişilebilir. design.md §5 gereği border tabanlı, gölgesiz.
+ * erişilebilir. design.md §5 gereği border tabanlı, gölgesiz. Zemin paper-100:
+ * bir önceki bölüm (fiyat, §6.8) paper-50.
  */
 export function FaqSection() {
   const t = useTranslations("faq");
 
   return (
-    <section id="faq" className="bg-paper-50 py-20 sm:py-28">
+    <section id="faq" className="bg-paper-100 py-14 sm:py-28">
       <Container>
         <SectionHeading title={t("title")} />
 
-        <div className="mt-14 max-w-3xl divide-y divide-stone-200 border-y border-stone-200">
+        <div className="mt-10 max-w-3xl sm:mt-14 divide-y divide-stone-200 border-y border-stone-200">
           {FAQ_ITEMS.map((key) => (
             <details key={key} className="group py-5">
               <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-card-title text-ink-950 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red-600">

@@ -62,7 +62,7 @@ const BOUNDARY_ITEMS = ["signature", "compliance"] as const;
  * İPTAL, dolayısıyla hiçbir yüzeyde gelecek vaadi yok.
  *
  * KIRMIZI DAĞILIMI (design.md §3): sayfa gövdesindeki tek kırmızı, sınırlar
- * bloğunun sol çizgisi — CTA değil önem işareti, aynı kalıp `trust-section` ve
+ * bloğunun sol çizgisi — CTA değil önem işareti, aynı kalıp
  * `ContactView`te de bu iş için kullanılıyor. Kapanış butonu `secondary`,
  * çünkü ekranın birincil aksiyonu zaten navbar'daki kırmızı `/signup`.
  *

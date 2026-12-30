@@ -17,24 +17,24 @@ export function FlowSection() {
   const t = useTranslations("flow");
 
   return (
-    <section id="how-it-works" className="bg-paper-50 pb-20 sm:pb-28">
+    <section id="how-it-works" className="bg-paper-50 pb-14 sm:pb-28">
       <Container>
         <SectionHeading title={t("title")} description={t("description")} />
 
-        <ol className="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
+        <ol className="mt-10 grid gap-x-8 sm:mt-14 sm:gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
           {STEPS.map((step, index) => {
             const isFirst = index === 0;
             return (
-              <li key={step} className="relative">
-                {/* Bağlantı çizgisi (yalnızca masaüstü, son adımda yok). */}
+              <li key={step} className="relative flex gap-4 pb-8 last:pb-0 sm:block sm:pb-0">
+                {/* Bağlantı çizgisi: telefonda dikey, masaüstünde yatay; son adımda yok. */}
                 {index < STEPS.length - 1 ? (
                   <div
-                    className="absolute left-9 right-0 top-4 hidden h-px bg-stone-200 lg:block"
+                    className="absolute bottom-0 left-4 top-8 w-px bg-stone-200 sm:hidden lg:bottom-auto lg:left-9 lg:right-0 lg:top-4 lg:block lg:h-px lg:w-auto"
                     aria-hidden="true"
                   />
                 ) : null}
 
-                <div className="relative flex items-center">
+                <div className="relative flex shrink-0 items-start">
                   <span
                     className={cnType(
                       "text-helper",
@@ -54,12 +54,14 @@ export function FlowSection() {
                   numarayı taşıyor, iki numaralandırma aynı bilgiyi iki kez
                   söylüyordu. Adımın kendi adı etiketin işini görür.
                 */}
-                <h3 className="mt-5 text-card-title text-ink-950">
-                  {t(`steps.${step}.title`)}
-                </h3>
-                <p className="mt-2 text-body leading-relaxed text-stone-600">
-                  {t(`steps.${step}.body`)}
-                </p>
+                <div>
+                  <h3 className="mt-1 text-card-title text-ink-950 sm:mt-5">
+                    {t(`steps.${step}.title`)}
+                  </h3>
+                  <p className="mt-2 text-body leading-relaxed text-stone-600">
+                    {t(`steps.${step}.body`)}
+                  </p>
+                </div>
               </li>
             );
           })}

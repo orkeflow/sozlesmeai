@@ -32,7 +32,7 @@ const CHANNELS = [
  *
  * KIRMIZI DAĞILIMI (design.md §3): sayfanın tek kırmızı eylemi formun
  * "Gönder"i; adres bu yüzden kırmızı değil, altı çizili koyu metin. Uyarı notundaki sol çizgi CTA değil önem işareti — aynı kalıp
- * `trust-section.tsx`te de bu iş için kullanılıyor. Ana sayfa dönüş linki
+ * `about-view.tsx`te de bu iş için kullanılıyor. Ana sayfa dönüş linki
  * `/terms` ve `/privacy` ile aynı biçimde bırakıldı.
  *
  * Navbar'a EKLENMEDİ: design.md §6.1 menüyü dört başlıkta sabitliyor.
