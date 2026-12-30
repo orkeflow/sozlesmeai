@@ -92,7 +92,7 @@ function paymentRef(order: LemonSqueezyOrder): string {
  *   400 — imza geçerli ama gövde bozuk. Hiçbir şey yazılmaz.
  *   200 — ilgilenmediğimiz olay, başka bir ürün, kalıcı bir uyuşmazlık
  *         (günlüğe yazılır, operatör inceler) ya da işlendi.
- *   500 — para alındı ama yazılamadı. Tekrar denemesini İSTİYORUZ; eksik bir
+ *   500 — para alındı ama yazılamadı ya da zorunlu abonelik e-postası gitmedi. Tekrar denemesini İSTİYORUZ; eksik bir
  *         env eklenip dağıtılırsa ödeme kendini tamamlar.
  *   503 — webhook sırrı tanımlı değil (kurulum eksiği).
  *
@@ -333,38 +333,47 @@ async function handleSubscriptionState(
     return Response.json({ error: "subscription_write_failed" }, { status: 500 });
   }
 
-  /* Abonelik e-postaları (Abonelik Yön. 5/1, 25/1). Durum YAZILDIKTAN sonra
-     ve yalnızca geçişte: niyetten etkine → "başladı" (sözleşmenin kalıcı
+  /* Abonelik e-postaları (Abonelik Yön. 5/1, 25/1). YASAL olarak zorunlular:
+     gönderim düşerse 500 → Lemon Squeezy olayı yeniden teslim eder (sahip
+     kararı 2026-12-31). Yeniden teslimde durum artık "geçiş" değildir, bu
+     yüzden koşul olay ADINA da bakar; `sendOnce` ikinci kopyayı engeller.
+     Durum YAZILDIKTAN sonra: niyetten etkine → "başladı" (sözleşmenin kalıcı
      kopyası); iptale → "iptal edildi" (dönem sonu). "Hemen" sona erdirmenin
      e-postasını iptal rotası atar (ended_early) — burada tekrar gönderilmez. */
   const parsed = recordSubscriptionStateResultSchema.safeParse(rows);
-  if (parsed.success && parsed.data[0].changed) {
+  let emailed = true;
+  if (parsed.success) {
     const row = parsed.data[0];
     const status = subscription.attributes.status;
     const ref = subscriptionRef(subscription.id);
     const locale = custom.success && hasLocale(routing.locales, custom.data.locale) ? custom.data.locale : routing.defaultLocale;
-    if (row.previous_status === "pending" && (status === "active" || status === "on_trial")) {
-      await sendSubscriptionEmail(supabase, row.subscriber_id, `subscription-started:${ref}`, () =>
-        buildSubscriptionStartedEmail({ locale, startedAt: new Date(), renewsAt: subscription.attributes.renews_at }),
+    // `subscription_created` bayat kalsa da (arada yeni olay geldi) sözleşmenin kopyası borçtur.
+    const started = event.eventName === "subscription_created" || (row.changed && row.previous_status === "pending");
+    if (started && (status === "active" || status === "on_trial")) {
+      emailed = await sendSubscriptionEmail(supabase, row.subscriber_id, `subscription-started:${ref}`, () =>
+        buildSubscriptionStartedEmail({ locale, startedAt: new Date(subscription.attributes.updated_at), renewsAt: subscription.attributes.renews_at }),
       );
     } else if (
+      row.changed &&
       status === "cancelled" &&
-      row.previous_status !== "cancelled" &&
+      (row.previous_status !== "cancelled" || event.eventName === "subscription_cancelled") &&
       !row.ended_early &&
       subscription.attributes.ends_at
     ) {
       const endsAt = subscription.attributes.ends_at;
-      await sendSubscriptionEmail(supabase, row.subscriber_id, `subscription-cancelled:${ref}:${endsAt}`, () =>
+      emailed = await sendSubscriptionEmail(supabase, row.subscriber_id, `subscription-cancelled:${ref}:${endsAt}`, () =>
         buildSubscriptionEndEmail({ locale, mode: "period_end", endsAt }),
       );
     }
   }
+  if (!emailed) return Response.json({ error: "email_failed" }, { status: 500 });
   return Response.json({ ok: true });
 }
 
 /**
  * Abonelik e-postası — aboneye (niyet satırındaki kullanıcının profil
- * adresi). HİÇBİR KOŞULDA fırlatmaz: e-posta bir bildirim; durum zaten yazıldı.
+ * adresi). Fırlatmaz; `false` = gönderilemedi, yeniden denenmeli. E-postanın hiç
+ * yapılandırılmamış olması yeniden denemeyle çözülmez, `true` döner.
  * `sendOnce` tekrar teslimleri tek e-postaya indirir.
  */
 async function sendSubscriptionEmail(
@@ -372,20 +381,23 @@ async function sendSubscriptionEmail(
   userId: string,
   idempotencyKey: string,
   build: () => Promise<Awaited<ReturnType<typeof buildSubscriptionStartedEmail>>>,
-): Promise<void> {
+): Promise<boolean> {
   try {
-    const { data: profile } = await supabase.from("profiles").select("email").eq("id", userId).maybeSingle();
-    if (!profile?.email) return;
+    const { data: profile, error } = await supabase.from("profiles").select("email").eq("id", userId).maybeSingle();
+    if (error) throw new Error(`profiles: ${error.message}`);
+    if (!profile?.email) return true;
     await sendOnce(supabase, idempotencyKey, { to: profile.email, ...(await build()) });
+    return true;
   } catch (error) {
     if (error instanceof EmailConfigError) {
       console.info("[lemonsqueezy/webhook] e-posta yapılandırılmamış, abonelik bildirimi atlandı");
-      return;
+      return true;
     }
     logAppError("lemonsqueezy/webhook: abonelik e-postası gönderilemedi", {
       key: idempotencyKey,
       message: error instanceof Error ? error.message : String(error),
     });
+    return false;
   }
 }
 

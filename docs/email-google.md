@@ -211,7 +211,11 @@ next redelivery retries. Rows are pruned after 30 days. Granting these functions
   - A link alone does not count, so the essential terms stay **in the body**
     (`email.subscriptionStarted.p1…p7`).
   - "Ended now" is Bcc'd to `destek@`, and that copy is the operator's refund work item.
-  - None of them throws or changes a status code.
+  - **A failed webhook send answers 500** (owner's decision 2026-12-31), so Lemon Squeezy
+    redelivers the event and the mail is tried again; `sendOnce()` keeps it to one copy.
+    Redelivery is limited to a few attempts, so a long Gmail outage still needs the operator
+    (error log). Unconfigured e-mail is not retried.
+  - "Ended now" is sent by the cancel route, not the webhook: a failure there is only logged.
 - **Share by email** (`sendShareEmailAction`): the share row must be active and belong to
   this contract, and `Reply-To` is the sender.
 - **Contact form** (`sendContactAction`): mail goes to `legal.entity.email` with `Reply-To`
