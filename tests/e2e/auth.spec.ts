@@ -35,7 +35,7 @@ test.describe("Kimlik doğrulama", () => {
     await expect(page.getByRole("heading", { name: "Giriş yap" })).toBeVisible();
 
     // Panel içeriğinden hiçbir iz olmamalı.
-    await expect(page.getByText("Toplam sözleşme")).toHaveCount(0);
+    await expect(page.getByText("Nereden başlayalım?")).toHaveCount(0);
     await expect(page.getByRole("navigation")).toHaveCount(0);
   });
 

@@ -35,7 +35,7 @@ export function TemplatesSection() {
   if (templates.length === 0) return null;
 
   return (
-    <section id="templates" className="bg-paper-50 py-20 sm:py-28">
+    <section id="templates" className="bg-paper-50 py-14 sm:py-28">
       <Container>
         <SectionHeading title={t("title")} description={t("description")} />
 
@@ -46,25 +46,22 @@ export function TemplatesSection() {
           (CLAUDE.md zaten şablon değişikliğinin bir metin düzenlemesi de
           olduğunu söylüyor).
         */}
-        <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-10 grid gap-4 sm:mt-14 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {templates.map((template) => {
             const Icon = CATEGORY_ICONS[template.category];
             const guide = guides.find((item) => item.templateId === template.id);
             return (
               <li
                 key={template.id}
-                className="rounded-[var(--radius)] border border-stone-200 bg-paper-100 p-6"
+                className="rounded-[var(--radius)] border border-stone-200 bg-paper-100 p-5 sm:p-6"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <Icon className="size-6 text-ink-900" aria-hidden="true" />
-                  <span className="rounded-full bg-paper-50 px-2.5 py-1 text-helper text-stone-600">
-                    {tTemplates(`categories.${template.category}`)}
-                  </span>
+                {/* Kategori etiketi yok: kartın adını tekrar ediyordu. */}
+                <div className="flex items-center gap-3 sm:block">
+                  <Icon className="size-6 shrink-0 text-ink-900" aria-hidden="true" />
+                  <h3 className="text-card-title text-ink-950 sm:mt-4">
+                    {tTemplates(template.nameKey)}
+                  </h3>
                 </div>
-
-                <h3 className="mt-4 text-card-title text-ink-950">
-                  {tTemplates(template.nameKey)}
-                </h3>
                 <p className="mt-2 text-body leading-relaxed text-stone-600">
                   {tTemplates(template.descriptionKey)}
                 </p>

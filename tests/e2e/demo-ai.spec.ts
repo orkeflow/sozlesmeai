@@ -31,7 +31,7 @@ test("varsayılan soru akışı, son kontrol ve tarihin belgeye aktarılması", 
   await expect(demo).toContainText("1. soru / en fazla");
   await demo.screenshot({ path: "test-results/guided-desktop-question.png" });
   await rental(demo);
-  await expect(demo.getByRole("heading", { name: "Bilgileri kontrol edin" })).toBeVisible();
+  await expect(demo.getByRole("heading", { name: "Bilgileri kontrol et" })).toBeVisible();
   await expect(demo).not.toContainText("soru / en fazla");
   await expect(demo.locator("aside").getByText("1 Ekim 2026", { exact: true }).first()).toBeVisible();
   await expect(documentDesk(demo)).toHaveCount(0);
@@ -51,7 +51,7 @@ test("ertelenen zorunlu cevap son kontrolde tamamlanır", async ({ page }) => {
   await expect(demo.getByRole("button", { name: "Taslağı oluştur", exact: true })).toBeDisabled();
   await demo.getByRole("button", { name: "Kiraya veren: Düzenle" }).first().click();
   await answer(demo, "Kiraya veren", "Yeni Kiraya Veren");
-  await expect(demo.getByRole("heading", { name: "Bilgileri kontrol edin" })).toBeVisible();
+  await expect(demo.getByRole("heading", { name: "Bilgileri kontrol et" })).toBeVisible();
   await expect(demo.getByRole("button", { name: "Taslağı oluştur", exact: true })).toBeEnabled();
 });
 test("geri dönüş ve başlık düzeltmesi belgeye yansır", async ({ page }) => {
@@ -74,10 +74,10 @@ for (const scenario of [
 ]) test(scenario.title + " örneği onayla tamamlanır", async ({ page }) => {
   const demo = await begin(page, scenario.purpose);
   for (const [label, value] of scenario.answers) await answer(demo, label, value);
-  await expect(demo.getByRole("heading", { name: "Bilgileri kontrol edin" })).toBeVisible();
+  await expect(demo.getByRole("heading", { name: "Bilgileri kontrol et" })).toBeVisible();
   await demo.getByRole("button", { name: "Taslağı oluştur", exact: true }).click();
   await expect(documentDesk(demo)).toContainText("Deniz Yılmaz");
-  await expect(demo.getByRole("heading", { name: "Taslağınız hazır" })).toBeVisible();
+  await expect(demo.getByRole("heading", { name: "Taslağın hazır" })).toBeVisible();
 });
 test("amaç değişikliği eski türe ait cevapları kaldırır", async ({ page }) => {
   const demo = await begin(page);

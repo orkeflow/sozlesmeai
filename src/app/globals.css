@@ -54,11 +54,9 @@
   --color-state-error-surface: #fdeae8;
   --color-state-info-surface: #e8eef5;
 
-  /* design.md §7.4 editör rol rozeti "brand-red-100 benzeri açık kırmızı
-     yüzey" der ama bu token §2'de tanımlı değildi. Aynı hex'i (state-error-
-     surface ile birebir) bilinçli olarak takma adla tekrar tanımlıyoruz:
-     bir editör hata değildir, hata yüzeyleri kontrast için koyulaştığında
-     rol rozetinin bundan etkilenmemesi gerekir. */
+  /* Hata anlamı taşımayan açık kırmızı yüzey. state-error-surface ile aynı hex
+     ama ayrı ad: hata yüzeyi koyulaşırsa bu etkilenmesin. Rol rozeti
+     2026-12-30'da kalktı; bugün yalnızca /style-guide gösteriyor. */
   --color-brand-red-100: #fdeae8;
 
   /* Badge metin tonları (design.md §10) */

@@ -291,10 +291,6 @@
     "title": "Taslağı sen yönetirsin",
     "description": "Ürün, işi senin adına bitirmeye değil; her adımda kontrolü sende bırakmaya göre kurgulandı.",
     "items": {
-      "naturalLanguage": {
-        "title": "Doğal dille bilgi toplama",
-        "body": "Uzun formlar yerine kısa ve sıralı sorular. Aynı bilgi iki kez sorulmaz."
-      },
       "sectioned": {
         "title": "Bölümlere ayrılmış taslak",
         "body": "Taraflar, bedel, teslim, sorumluluk ve fesih ayrı bölümler hâlinde gelir; tek tek düzenlenir."
@@ -302,7 +298,14 @@
       "editing": {
         "title": "Yazarak düzenleme",
         "body": "\"Fesih süresini 30 güne çıkar\" yazman yeterli. Değişiklik öncesi ve sonrasıyla gösterilir; kabul edebilir ya da geri alabilirsin.",
-        "badge": "Öne çıkan"
+        "example": {
+          "requestLabel": "İsteğin",
+          "request": "Teslim tarihini 30 Eylül yap",
+          "beforeLabel": "Önce",
+          "before": "Teslim tarihi: 15 Eylül",
+          "afterLabel": "Sonra",
+          "after": "Teslim tarihi: 30 Eylül"
+        }
       },
       "riskCheck": {
         "title": "Tutarlılık kontrolü",
@@ -315,6 +318,14 @@
       "archive": {
         "title": "PDF ve arşiv",
         "body": "Belgeler tutarlı dosya adlarıyla üretilir ve çalışma alanının arşivinde durur."
+      },
+      "control": {
+        "title": "Veri kontrolü",
+        "body": "Belgelerin hangi çalışma alanına ait olduğu bellidir; yalnızca yetkili olduğun verilere erişirsin."
+      },
+      "approval": {
+        "title": "Kullanıcı onayı",
+        "body": "Hiçbir çıktı otomatik olarak nihai sayılmaz; taslak, inceleme ve onay birbirinden ayrıdır."
       }
     }
   },
@@ -353,28 +364,6 @@
       "cta": "Aboneliği incele"
     },
     "freeStart": "Taslağını ücretsiz hazırla"
-  },
-  "trust": {
-    "title": "Kontrol sende kalır",
-    "description": "Ürün, taslağı hazırlamana yardım eder; belgenin sorumluluğu ve son sözü sana aittir.",
-    "items": {
-      "control": {
-        "title": "Veri kontrolü",
-        "body": "Belgelerin hangi çalışma alanına ait olduğu bellidir; yalnızca yetkili olduğun verilere erişirsin."
-      },
-      "history": {
-        "title": "Sürüm geçmişi",
-        "body": "Hangi bölümün ne zaman ve nasıl değiştiği geriye dönük izlenebilir."
-      },
-      "archive": {
-        "title": "Belge arşivi",
-        "body": "Üretilen her PDF, kaynaklandığı sürümle birlikte saklanır."
-      },
-      "approval": {
-        "title": "Kullanıcı onayı",
-        "body": "Hiçbir çıktı otomatik olarak nihai sayılmaz; taslak, inceleme ve onay birbirinden ayrıdır."
-      }
-    }
   },
   "faq": {
     "title": "Sık sorulan sorular",
@@ -985,7 +974,7 @@
       },
       "actions": {
         "home": "Ana sayfaya dön",
-        "dashboard": "Panele dön",
+        "dashboard": "Başlangıç ekranına dön",
         "back": "Önceki sayfaya git"
       },
       "quickLinksTitle": "Sık kullanılan sayfalar",
@@ -1080,7 +1069,6 @@
     }
   },
   "dashboardNav": {
-    "overview": "Genel bakış",
     "contracts": "Sözleşmeler",
     "newContract": "Yeni sözleşme oluştur",
     "recent": "Son sözleşmeler",
@@ -1093,12 +1081,7 @@
     "billing": "Planlar ve haklar"
   },
   "dashboard": {
-    "greeting": "Merhaba, {name}",
     "pages": {
-      "overview": {
-        "title": "Genel bakış",
-        "description": "Çalışma alanının özeti."
-      },
       "contracts": {
         "title": "Sözleşmeler",
         "description": "Tüm sözleşmelerin."
@@ -1125,13 +1108,6 @@
         }
       }
     },
-    "metrics": {
-      "total": "Toplam sözleşme",
-      "drafts": "Taslak",
-      "ready": "Hazır",
-      "createdThisMonth": "Bu ay oluşturulan",
-      "activeMembers": "Aktif üye"
-    },
     "empty": {
       "contracts": {
         "title": "Henüz sözleşme yok",
@@ -1141,16 +1117,6 @@
       "archive": {
         "title": "Arşiv boş",
         "body": "Arşivlediğin belgeler burada görünür. Arşivlenen belge silinmez; istediğin zaman buradan geri alabilirsin.",
-        "cta": "Sözleşmelere git"
-      },
-      "activity": {
-        "title": "Henüz aktivite yok",
-        "body": "Ekip aktiviteleri burada listelenecek.",
-        "cta": "Sözleşmelere git"
-      },
-      "members": {
-        "title": "Henüz üye yok",
-        "body": "Çalışma alanına katılan üyeler burada listelenecek.",
         "cta": "Sözleşmelere git"
       }
     },
@@ -1181,26 +1147,6 @@
       "ready": "Hazır",
       "shared": "Paylaşıldı",
       "error": "Hata"
-    },
-    "team": {
-      "title": "Ekip",
-      "role": {
-        "admin": "Yönetici",
-        "editor": "Editör",
-        "viewer": "Görüntüleyici"
-      },
-      "memberSince": "Katılım: {date}"
-    },
-    "activity": {
-      "title": "Aktivite",
-      "kinds": {
-        "member_joined": "{name} çalışma alanına katıldı",
-        "contract_created": "{name} yeni bir sözleşme oluşturdu",
-        "contract_status_changed": "Bir sözleşmenin durumu değişti",
-        "plan_changed": "Abonelik durumu değişti",
-        "pdf_refunded": "Bir sözleşmenin PDF hakkı iade nedeniyle kapandı",
-        "pdf_paid": "Bir sözleşmenin PDF'i açıldı"
-      }
     },
     "filters": {
       "title": "Filtreler",
@@ -1246,10 +1192,7 @@
     "templates": {
       "gallery": {
         "title": "Hazır sözleşmeler",
-        "start": "Oluşturmaya başla",
-        "seeAll": "Tümünü gör",
-        "stripTitle": "Hazır sözleşmeler",
-        "stripDescription": "Sıfırdan başlamak yerine hazır bir şablonla devam et."
+        "start": "Oluşturmaya başla"
       },
       "categories": {
         "lease": "Kira",
@@ -1989,8 +1932,8 @@
     }
   },
   "guided": {
-    "purposeQuestion": "Bu sözleşmeyle neyi düzenlemek istiyorsunuz?",
-    "purposeHint": "Amacınızı seçin; uygun sözleşmeyi birlikte hazırlayalım.",
+    "purposeQuestion": "Bu sözleşmeyle neyi düzenlemek istiyorsun?",
+    "purposeHint": "Amacını seç; uygun sözleşmeyi birlikte hazırlayalım.",
     "purposes": {
       "service": "Bir hizmet vermek veya almak",
       "rental": "Bir taşınmaz kiralamak",
@@ -1998,18 +1941,18 @@
       "nda": "Gizli bilgi paylaşmak",
       "other": "Başka bir amaç"
     },
-    "purposeDetails": "Neyi düzenlemek istiyorsunuz?",
+    "purposeDetails": "Neyi düzenlemek istiyorsun?",
     "continue": "Devam et",
     "back": "Geri",
     "defer": "Bilmiyorum / Sonra tamamlayacağım",
-    "confirmType": "Size {type} uygun görünüyor.",
+    "confirmType": "Sana {type} uygun görünüyor.",
     "confirm": "Evet, devam et",
     "changePurpose": "Amacımı değiştir",
     "changeType": "Sözleşme türü",
     "summary": "Cevap özeti",
-    "emptySummary": "Cevaplarınız burada birikecek.",
-    "reviewTitle": "Bilgileri kontrol edin",
-    "reviewHint": "Cevapları ve başlığı düzenleyebilir, ardından taslağı oluşturabilirsiniz.",
+    "emptySummary": "Cevapların burada birikecek.",
+    "reviewTitle": "Bilgileri kontrol et",
+    "reviewHint": "Cevapları ve başlığı düzenleyebilir, ardından taslağı oluşturabilirsin.",
     "edit": "Düzenle",
     "missing": "Henüz cevaplanmadı",
     "required": "Zorunlu",
@@ -2017,31 +1960,31 @@
     "saveTitle": "Başlığı kaydet",
     "generate": "Taslağı oluştur",
     "generating": "Taslak oluşturuluyor…",
-    "done": "Taslağınız hazır",
+    "done": "Taslağın hazır",
     "open": "Düzenlemeye geç",
     "yes": "Evet",
     "no": "Hayır",
-    "select": "Seçin",
+    "select": "Seç",
     "question": "{label} bilgisi nedir?",
-    "currencyHint": "Tutarı ve para birimini belirtin.",
+    "currencyHint": "Tutarı ve para birimini belirt.",
     "currency": "Para birimi",
-    "requiredMissing": "Zorunlu eksikleri ve çelişkileri tamamlayın.",
-    "assumption": "Bu varsayımı onaylayın: {label} — {value}",
+    "requiredMissing": "Zorunlu eksikleri ve çelişkileri tamamla.",
+    "assumption": "Bu varsayımı onayla: {label} — {value}",
     "confirmAssumption": "Onayla",
     "clarify": "Hangi bilgi geçerli?",
     "suggested": "Önerilen değer",
     "example": "Örnek bilgi",
-    "saved": "Gönderdiğiniz cevaplar kaydedilir. Daha sonra devam edebilirsiniz.",
-    "demoNote": "Örnek verilerle çalışan demo. Gerçek sözleşmeniz uygulamada hazırlanır.",
+    "saved": "Gönderdiğin cevaplar kaydedilir. Daha sonra devam edebilirsin.",
+    "demoNote": "Örnek verilerle çalışan demo. Gerçek sözleşmen uygulamada hazırlanır.",
     "demoOther": "Bu demoda hizmet, kira, iş ve gizlilik örnekleri bulunur.",
     "goToApp": "Kendi sözleşmeni oluştur",
     "reset": "Yeniden başla",
     "errors": {
-      "generic": "İşlem tamamlanamadı. Cevabınız korunuyor; tekrar deneyin.",
-      "stale": "Bu görüşme başka bir sekmede güncellendi. Güncel kaydı yükleyin.",
-      "limit": "Yapay zekâ işlem sınırına ulaşıldı. Mevcut cevapları düzenleyebilirsiniz.",
-      "invalid": "Geçerli bir cevap girin.",
-      "notReady": "Taslak için zorunlu bilgileri tamamlayın.",
+      "generic": "İşlem tamamlanamadı. Cevabın korunuyor; tekrar dene.",
+      "stale": "Bu görüşme başka bir sekmede güncellendi. Güncel kaydı yükle.",
+      "limit": "Yapay zekâ işlem sınırına ulaşıldı. Mevcut cevapları düzenleyebilirsin.",
+      "invalid": "Geçerli bir cevap gir.",
+      "notReady": "Taslak için zorunlu bilgileri tamamla.",
       "reload": "Güncel kaydı yükle"
     }
   },

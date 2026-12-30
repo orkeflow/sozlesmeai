@@ -13,7 +13,6 @@ import { isFormRequirement } from "@/lib/contracts/form-requirement";
 import { logAppError } from "@/lib/dev/error-log";
 
 type WorkspaceRole = Database["public"]["Enums"]["workspace_role"];
-type ContractStatus = Database["public"]["Enums"]["contract_status"];
 
 export const ACTIVE_WORKSPACE_COOKIE = "active_workspace";
 
@@ -100,65 +99,6 @@ export const getWorkspaceContext = cache(async () => {
     workspace: active,
     workspaces,
   };
-});
-
-export const getWorkspaceMembers = cache(async (workspaceId: string) => {
-  await verifySession();
-  const supabase = await createClient();
-
-  const { data, error } = await supabase
-    .from("workspace_members")
-    .select("user_id, role, created_at, profiles(full_name, email)")
-    .eq("workspace_id", workspaceId)
-    .order("created_at", { ascending: true });
-
-  if (error) throw new DbError("dal:getWorkspaceMembers", error);
-
-  return (data ?? []).map((row) => ({
-    userId: row.user_id,
-    role: row.role as WorkspaceRole,
-    createdAt: row.created_at,
-    fullName: row.profiles?.full_name ?? "",
-    email: row.profiles?.email ?? "",
-  }));
-});
-
-export const getContractStats = cache(async (workspaceId: string) => {
-  await verifySession();
-  const supabase = await createClient();
-
-  const countFor = async (status?: ContractStatus) => {
-    let query = supabase
-      .from("contracts")
-      .select("id", { count: "exact", head: true })
-      .eq("workspace_id", workspaceId)
-      .is("archived_at", null);
-    if (status) query = query.eq("status", status);
-    const { count, error } = await query;
-    if (error) throw new DbError("dal:getContractStats", error);
-    return count ?? 0;
-  };
-
-  const startOfMonth = new Date();
-  startOfMonth.setDate(1);
-  startOfMonth.setHours(0, 0, 0, 0);
-
-  const [total, drafts, ready, createdThisMonth] = await Promise.all([
-    countFor(),
-    countFor("draft"),
-    countFor("ready"),
-    supabase
-      .from("contracts")
-      .select("id", { count: "exact", head: true })
-      .eq("workspace_id", workspaceId)
-      .gte("created_at", startOfMonth.toISOString())
-      .then(({ count, error }) => {
-        if (error) throw new DbError("dal:getContractStats", error);
-        return count ?? 0;
-      }),
-  ]);
-
-  return { total, drafts, ready, createdThisMonth };
 });
 
 export const getRecentContracts = cache(async (workspaceId: string, limit = 10) => {
@@ -431,28 +371,6 @@ export const getContractFindings = cache(async (contractId: string) => {
 
   if (error) throw new DbError("dal:getContractFindings", error);
   return data ?? [];
-});
-
-export const getWorkspaceActivity = cache(async (workspaceId: string, limit = 12) => {
-  await verifySession();
-  const supabase = await createClient();
-
-  const { data, error } = await supabase
-    .from("workspace_activity")
-    .select("id, kind, is_important, created_at, actor_id, profiles(full_name)")
-    .eq("workspace_id", workspaceId)
-    .order("created_at", { ascending: false })
-    .limit(limit);
-
-  if (error) throw new DbError("dal:getWorkspaceActivity", error);
-
-  return (data ?? []).map((row) => ({
-    id: row.id,
-    kind: row.kind,
-    isImportant: row.is_important,
-    createdAt: row.created_at,
-    actorName: row.profiles?.full_name ?? "",
-  }));
 });
 
 /** Server Action kapısı: rol yeterli değilse çağıran taraf hatayı işler. */

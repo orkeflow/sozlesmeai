@@ -173,8 +173,9 @@ product flow: first the five steps are named, then they can be tried.
 - Background: `paper-100`; the workbench inside it is `paper-50` with a `stone-200` border.
   The band below (§6.6) is `paper-50`, so the surfaces alternate and the two sections never
   merge into one block
-- Two tabs, not two sections: the template path is the default because it shows a filled
-  document immediately, while the AI path first asks for a sentence
+- Two tabs, not two sections. The AI path is the default. From `lg` up its first screen puts
+  a watermarked sample document beside the purpose question, and the sample follows the
+  chosen purpose, so the section never opens half empty. Below `lg` the sample is not rendered
 - Layout mirrors the real product screen — interaction on the left (2/5 from `lg` up), the
   A4 document on the right — so the demo teaches the screen the user will actually meet
 - **One red in view, and it is the "generate draft" button** inside the AI path (§3). The
@@ -196,10 +197,9 @@ which is where both paths are actually tried; here the full list of templates is
 matters, because this is an entry path, not a feature.
 
 - Background: `paper-50`
-- Cards: `paper-100`, card border: `stone-200` — the inverse of §6.7's recipe, so the two
-  card sections never merge into one block
+- Cards: `paper-100`, card border: `stone-200`
 - Icon: `ink-900`, a line icon per template category
-- Category label: `stone-600`; card title: `ink-950`; card text: `stone-600`
+- Card title: `ink-950`; card text: `stone-600`. No category label: it repeated the card title
 - **No red inside the cards.** The cards are not links — templates live behind signup, and
   five card CTAs would be five competing actions (§3, §5). The section carries one secondary
   action instead.
@@ -210,11 +210,17 @@ matters, because this is an entry path, not a feature.
 
 #### 6.7 Features
 
+Features and trust messages in one section (§6.9 merged here, 2026-12-30): both listed version
+history and the archive.
+
 - Background: `paper-100`
-- Cards: `paper-50`
-- Card border: `stone-200`
-- Icon: `ink-900`
-- Featured card: `ink-950` background, `paper-50` text and small red highlight
+- Two columns from `lg` up, no card grid
+- Left: one `ink-950` panel for editing by request, with a small before/after example. The
+  changed line uses the `draft-ai-changed` surface, as in the product
+- Right: six plain rows separated by `stone-200` lines, icon `ink-900`, title `ink-950`, text
+  `stone-600`: sectioned draft, consistency check, version history, PDF and archive, data
+  control, user approval
+- No red. No legal guarantee or "completely error-free contract" claim
 
 #### 6.8 Price
 
@@ -246,11 +252,10 @@ subscription either (`*RightsOnly` keys; a product that is not sold is not adver
 - Below the cards, one plain line names the payment provider and links the refund policy;
   under it, a `ghost` "start free" link — drafting stays free.
 
-#### 6.9 Trust Section
+#### 6.9 Trust Section — merged into §6.7
 
-- Background: `paper-50`
-- Trust messages: data control, version history, document archive, user confirmation
-- Red should only be used for critical emphasis. - Avoid claims such as legal guarantees or “completely error-free contract”.
+The number stays reserved so the other §6.x citations do not shift. The FAQ, which now follows
+§6.8 directly, uses `paper-100` so it does not merge with the `paper-50` price section.
 
 #### 6.10 Final CTA
 
@@ -264,10 +269,8 @@ subscription either (`*RightsOnly` keys; a product that is not sold is not adver
 
 ## 7. Dashboard design
 
-There is one dashboard for everyone. Packages are gone, so there is no tier to express;
-what the dashboard has to make legible instead is the wallet — *what is my balance, and
-where did it go* — plus, in shared workspaces only, who is in the workspace and what they
-have been doing.
+The signed-in app has no overview screen: it opens on `/contracts/new`. This section defines
+the shell every signed-in screen shares.
 
 ### 7.1 Common Dashboard Structure
 
@@ -285,7 +288,6 @@ have been doing.
 Common Menu:
 
 - Create New Contract
-- Overview
 - Contracts
 - Archive
 - Plans and rights
@@ -301,34 +303,16 @@ example rows that fill the input without sending, and ready templates that open 
 
 Signature features are out of scope and not planned, so they never appear in the menu. The general rule stands on its own: do not highlight a feature in the main navigation that is not active in the product.
 
-### 7.2 Overview — everyone
+### 7.2 Overview — removed
 
-Purpose: to make the balance and where it went legible, and to keep the path to a new
-contract one click away.
+Removed on 2026-12-30 (owner's decision): the sidebar lists the recent contracts and
+`/contracts/new` is the first screen. `/dashboard` redirects there. The number is kept because
+code comments cite these sections.
 
-- Tone: calm, low-density; no upsell surface anywhere, because there is nothing to upsell to
-- Metric row: 3–4 key numbers only (total contracts, drafts, ready, and contracts left —
-  the fourth card is denominated in contracts like the other three, falling back to credits
-  only when the per-PDF cost cannot be read)
-- Credit summary: `ink-950` card — balance and spend over the last 30 days side by side, the
-  two large figures unchanged. Under the balance figure, one auxiliary line converting it to
-  contracts ("enough for 3 contracts"). That line also carries the out-of-credit state, so
-  there is no separate low-balance branch
-- Under the balance, one auxiliary line: normally what a contract costs; when the balance
-  runs low, a **calm inline message**, never an aggressive banner
-- Spending graph: `brand-red-600` single emphasis series, other series gray
-- Credit history: simple table view; sign-coloured amounts (red out, green in)
-- Empty states: white surface, simple icon, single CTA
-- Document status: green for completed, amber for pending, red for error
+### 7.3 Shared workspace additions — removed
 
-### 7.3 Shared workspace additions
-
-In a workspace that is not personal, two more cards follow the credit history. Nothing else
-about the screen changes — this is the same dashboard with one extra block, not a variant.
-
-- Team activity: gray background, red only for significant actions
-- Role and authority badges: neutral tones; for the admin `ink-900`, for the editor
-  `brand-red-100` (a light red surface), for the viewer `paper-100`
+The team and activity cards went with the overview. The records stay in the database, but no
+screen shows them.
 
 ### 7.4 Reserved
 

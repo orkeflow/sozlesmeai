@@ -62,7 +62,7 @@ export function AdminNavLinks() {
       })}
       <div className="my-2 border-t border-ink-800" />
       <Link
-        href="/dashboard"
+        href="/contracts/new"
         className="border-l-2 border-transparent px-3 py-2 text-body text-stone-400 transition-colors hover:text-paper-50"
       >
         {t("backToApp")}

@@ -29,12 +29,12 @@ export function DemoSection() {
 
   return (
     // `scroll-mt-16`: rehberler buraya `#demo` ile iner; sabit başlık 64 px.
-    <section id="demo" className="scroll-mt-16 bg-paper-100 py-20 sm:py-28">
+    <section id="demo" className="scroll-mt-16 bg-paper-100 py-14 sm:py-28">
       <Container>
         <SectionHeading title={t("title")} description={t("description")} />
         <p className="mt-4 max-w-2xl text-helper leading-relaxed text-stone-600">{t("note")}</p>
 
-        <div className="mt-12">
+        <div className="mt-10 sm:mt-12">
           <DemoWorkbench locale={locale} />
         </div>
 
