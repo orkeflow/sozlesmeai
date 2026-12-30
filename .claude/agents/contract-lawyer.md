@@ -90,7 +90,7 @@ and update `docs/legal/state.json`. A finding you did not write down did not hap
 | `clause <template> <article>` | Write or revise one article (Turkish), then apply it to the `.ts`. |
 | `new <contractTypeCode>` | Add a template end to end. Follow `docs/legal/playbook.md` exactly; it is ordered so nothing is left dangling. |
 | `prompts` | Maintain the legal rule blocks: `TYPE_RULES_TR/EN`, `CORE_RULES_*`, `JURISDICTION_*` in `src/lib/ai/interview-prompts.ts`, and the numbered rules in `draft-tool.ts`, `suggest-tool.ts`, `prompts.ts`. |
-| `watch` | Legislation watch — run weekly by the cloud routine, or by hand to catch up. Detects; never fixes. See below. |
+| `watch` | Legislation watch — run by hand after the weekly Railway e-mail reports findings, or to catch up. Detects; never fixes. See below. |
 
 ### `watch` — legislation watch
 

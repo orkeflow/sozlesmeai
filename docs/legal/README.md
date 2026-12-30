@@ -85,18 +85,32 @@ rewrites template or copy text by itself.
     shell, which is why every source carries an `expectTitle`.
   - DNS for `.gov.tr` is flaky from this machine (`ENOTFOUND`, then fine), which is why
     every request is retried four times.
-- **Gazette-only sources:** Silme Yönetmeliği, Aydınlatma Tebliği and Başvuru Tebliği
-  have `mevzuat: null`. No reliable mevzuat.gov.tr address was found on 2026-10-13, and
-  guessed numbers returned unrelated regulations. An amendment to them still appears in
-  the Resmî Gazete by name.
-- **Weekly routine:** a cloud routine runs `/lawyer watch` every Monday at 07:30 TR. Its
-  limits mirror the SEO routine's:
-  - it may only open a `legal/watch-YYYY-MM-DD` PR;
-  - it never edits templates, messages, prompts or migrations, never runs
-    `--update-snapshots`, never pushes to `main` and never deploys;
-  - a clean run (exit 0) writes nothing.
+- **Gazette-only source:** Silme Yönetmeliği has `mevzuat: null`. No mevzuat.gov.tr
+  address was found (2026-10-13, again 2026-12-30), and guessed numbers return unrelated
+  regulations. An amendment to it still appears in the Resmî Gazete by name. Aydınlatma
+  Tebliği (9/24454/5) and Başvuru Tebliği (9/24455/5) moved to article level on
+  2026-12-30.
+- **Weekly run (Railway):** project `sozlesmeai-mevzuat`, service `mevzuat-izleme`, every
+  Monday 07:30 TR (cron `30 4 * * 1`, UTC). It runs `npm run mail:statutes`
+  (`scripts/statute-watch-mail.mjs`), which runs the check and mails a Turkish summary to
+  `destek@`. **It only reports**: no write access to the repo, no AI, no legal reading.
+  - A mail comes **every** week, also when clean. **No mail on Monday = the job is
+    broken**; look at the service's logs. "eksik kontrol" in the subject = some source was
+    not read, so the week is not covered.
+  - The image (`infra/statute-watch/Dockerfile`) holds three scripts, `watchlist.json` and
+    `statute-snapshots.json`, nothing else. The service follows `main` and rebuilds when
+    one of those files changes. Its settings (cron, region, restart `NEVER`, watch paths)
+    live in Railway, not in the repo.
+  - Variables: the three `GOOGLE_OAUTH_*` values, `EMAIL_FROM`, `STATUTE_WATCH_TO`
+    (`docs/email-google.md`).
+  - Until 2026-12-30 this file described a weekly cloud routine; it was never created, so
+    no weekly check ran between 2026-10-14 and 2026-12-30.
+- **After a mail with findings**, run `/lawyer watch --since <date>` (the mail names the
+  date). That run may only open a `legal/watch-YYYY-MM-DD` PR; it never edits templates,
+  messages, prompts or migrations, never runs `--update-snapshots`, never pushes to
+  `main` and never deploys.
 - **How a law change reaches the site:**
-  1. The routine's PR carries `Hazır Şablonlar/_oneriler/<date>-mevzuat-izleme.md` and
+  1. The watch PR carries `Hazır Şablonlar/_oneriler/<date>-mevzuat-izleme.md` and
      the `changed <date>` marks in `statutes.md`.
   2. The owner reads it and says which findings to apply.
   3. `/lawyer clause <template> <article>`, or a copy edit, applies the text and
