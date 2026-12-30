@@ -18,7 +18,7 @@
  */
 import { Resolver } from "node:dns/promises";
 
-const TOKEN_URL = "https://oauth2.googleapis.com/token";
+import { gmailAccessToken, sendTextMail } from "./gmail-send.mjs";
 
 // Herkese açık DNS ölçülür: yerel çözümleyici (ör. 127.0.0.1) önbellekli ya da kapalı olabilir.
 const resolver = new Resolver();
@@ -65,7 +65,7 @@ const bad = (line) => {
 console.log("Yetki");
 let token = null;
 try {
-  token = await accessToken();
+  token = await gmailAccessToken({ clientId, clientSecret, refreshToken });
   ok("yenileme token'ı gmail.send erişim token'ına çevrildi");
 } catch (error) {
   bad(error.message);
@@ -103,7 +103,12 @@ if (sendTestTo) {
   if (!token) bad("token yok, gönderilmedi");
   else {
     try {
-      const id = await sendTest(sendTestTo);
+      const id = await sendTextMail(token, {
+        from,
+        to: sendTestTo,
+        subject: "SözleşmeAI e-posta denemesi — ğüşıöç",
+        text: "Bu, npm run check:email -- --send-test ile gönderilen deneme postasıdır. Türkçe: ğüşıöç ĞÜŞİÖÇ",
+      });
       ok(`${sendTestTo} adresine gönderildi (id ${id}). Gmail'de "Orijinali göster" → SPF/DKIM/DMARC PASS olmalı.`);
     } catch (error) {
       bad(error.message);
@@ -120,48 +125,6 @@ if (problems) {
 }
 
 /* ── yardımcılar ─────────────────────────────────────────────────────────── */
-
-async function accessToken() {
-  const res = await fetch(TOKEN_URL, {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "refresh_token",
-      client_id: clientId,
-      client_secret: clientSecret,
-      refresh_token: refreshToken,
-    }),
-  });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok || !body.access_token) {
-    throw new Error(`token alınamadı: ${res.status} ${body.error ?? ""} ${body.error_description ?? ""}`.trim());
-  }
-  return body.access_token;
-}
-
-async function sendTest(to) {
-  if (/[\r\n]/.test(to) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) throw new Error(`geçersiz adres: ${to}`);
-  const word = (v) => `=?UTF-8?B?${Buffer.from(v, "utf8").toString("base64")}?=`;
-  const body = "Bu, npm run check:email -- --send-test ile gönderilen deneme postasıdır. Türkçe: ğüşıöç ĞÜŞİÖÇ";
-  const raw = [
-    `From: ${word("SözleşmeAI")} <${sender}>`,
-    `To: ${to}`,
-    `Subject: ${word("SözleşmeAI e-posta denemesi — ğüşıöç")}`,
-    "MIME-Version: 1.0",
-    "Content-Type: text/plain; charset=UTF-8",
-    "Content-Transfer-Encoding: base64",
-    "",
-    Buffer.from(body, "utf8").toString("base64"),
-  ].join("\r\n");
-  const res = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
-    method: "POST",
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-    body: JSON.stringify({ raw: Buffer.from(raw).toString("base64url") }),
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`gönderilemedi: ${res.status} ${json.error?.message ?? ""}`);
-  return json.id;
-}
 
 function fail(message) {
   console.error(`✗ ${message}`);
