@@ -1,9 +1,10 @@
 import { Archive } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 
-import { archiveContractAction } from "@/actions/contracts";
+import { archiveContractAction, restoreContractAction } from "@/actions/contracts";
 import { isContractTypeCode } from "@/lib/contracts/interview/codes";
 import { Link } from "@/i18n/navigation";
+import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -12,7 +13,8 @@ type ContractRow = {
   title: string;
   contract_type: string | null;
   status: "draft" | "review" | "ready" | "shared" | "error";
-  updated_at: string;
+  updated_at?: string;
+  archived_at?: string | null;
 };
 
 /**
@@ -24,16 +26,25 @@ type ContractRow = {
  */
 
 /**
- * design.md §7.3 — "Her belge satırında net durum ve sonraki aksiyon
- * bulunmalı." `canArchive`, viewer rolüne arşivleme butonu göstermemek için
- * (contracts_update RLS politikası zaten reddeder — burada yalnızca UI'ı
- * temiz tutuyoruz).
+ * design.md §7.5 — Sözleşmeler ve Arşiv aynı tabloyu kullanır. Satırın tek
+ * bağlantısı sözleşmenin adı; kırmızı yok. `md` altında tür ve tarih sütunları
+ * adın altına iner, tablo yana kaymaz.
+ *
+ * `canManage`: arşivleme / geri alma düğmesi viewer'a gösterilmez (RLS zaten
+ * reddeder — burada yalnızca arayüz temiz tutuluyor).
  */
-function ContractsTable({ contracts, canArchive }: { contracts: ContractRow[]; canArchive: boolean }) {
+function ContractsTable({
+  contracts,
+  canManage,
+  archived = false,
+}: {
+  contracts: ContractRow[];
+  canManage: boolean;
+  archived?: boolean;
+}) {
   const t = useTranslations("dashboard.contracts");
   const tStatus = useTranslations("dashboard.status");
   const tTypes = useTranslations("dashboard.newContract.types");
-  const tActions = useTranslations("dashboard.contracts.actions");
   const format = useFormatter();
 
   return (
@@ -41,53 +52,78 @@ function ContractsTable({ contracts, canArchive }: { contracts: ContractRow[]; c
       <TableHeader>
         <TableRow>
           <TableHead>{t("table.title")}</TableHead>
-          <TableHead>{t("table.type")}</TableHead>
+          <TableHead className="hidden md:table-cell">{t("table.type")}</TableHead>
           <TableHead>{t("table.status")}</TableHead>
-          <TableHead>{t("table.updated")}</TableHead>
-          <TableHead>{t("table.nextAction")}</TableHead>
-          {canArchive && <TableHead className="sr-only">{tActions("archive")}</TableHead>}
+          <TableHead className="hidden md:table-cell">{t(archived ? "table.archivedAt" : "table.updated")}</TableHead>
+          {canManage && (
+            /* `sr-only` hücrenin KENDİSİNE verilmez: mutlak konumlanan hücre
+               kaydırma kabından çıkıp telefonda sayfayı yana taşırıyordu. */
+            <TableHead className="relative">
+              <span className="sr-only">{t(archived ? "actions.restore" : "actions.archive")}</span>
+            </TableHead>
+          )}
         </TableRow>
       </TableHeader>
       <TableBody>
-        {contracts.map((contract) => (
-          <TableRow key={contract.id}>
-            <TableCell className="font-medium text-ink-950">
-              {contract.title || t("untitled")}
-            </TableCell>
-            <TableCell>
-              {contract.contract_type && isContractTypeCode(contract.contract_type)
-                ? tTypes(contract.contract_type)
-                : "—"}
-            </TableCell>
-            <TableCell>
-              <StatusBadge status={contract.status}>{tStatus(contract.status)}</StatusBadge>
-            </TableCell>
-            <TableCell data-numeric>
-              <time dateTime={contract.updated_at}>
-                {format.dateTime(new Date(contract.updated_at), { dateStyle: "medium" })}
-              </time>
-            </TableCell>
-            <TableCell>
-              <Link href={`/contracts/${contract.id}`} className="text-brand-red-600 hover:underline">
-                {t(`nextAction.${contract.status}`)}
-              </Link>
-            </TableCell>
-            {canArchive && (
-              <TableCell>
-                <form action={archiveContractAction}>
-                  <input type="hidden" name="contractId" value={contract.id} />
-                  <button
-                    type="submit"
-                    aria-label={tActions("archive")}
-                    className="flex size-8 items-center justify-center rounded-[var(--radius)] text-stone-600 outline-none hover:bg-paper-100 hover:text-ink-950 focus-visible:ring-2 focus-visible:ring-brand-red-600"
-                  >
-                    <Archive className="size-4" aria-hidden="true" />
-                  </button>
-                </form>
+        {contracts.map((contract) => {
+          const type =
+            contract.contract_type && isContractTypeCode(contract.contract_type)
+              ? tTypes(contract.contract_type)
+              : null;
+          const at = archived ? contract.archived_at : contract.updated_at;
+          const date = at ? (
+            <time dateTime={at} data-numeric>
+              {format.dateTime(new Date(at), { dateStyle: "medium" })}
+            </time>
+          ) : null;
+
+          return (
+            <TableRow key={contract.id}>
+              <TableCell className="font-medium text-ink-950">
+                <Link
+                  href={`/contracts/${contract.id}`}
+                  className="rounded-[var(--radius-sm)] underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-red-600"
+                >
+                  {contract.title || t("untitled")}
+                </Link>
+                <p className="mt-1 text-helper font-normal text-stone-600 md:hidden">
+                  {type}
+                  {type && date ? " · " : null}
+                  {date}
+                </p>
               </TableCell>
-            )}
-          </TableRow>
-        ))}
+              <TableCell className="hidden md:table-cell">{type ?? "—"}</TableCell>
+              <TableCell>
+                <StatusBadge status={contract.status} className="whitespace-nowrap">
+                  {tStatus(contract.status)}
+                </StatusBadge>
+              </TableCell>
+              <TableCell className="hidden whitespace-nowrap md:table-cell">{date}</TableCell>
+              {canManage && (
+                <TableCell className="text-right">
+                  <form action={archived ? restoreContractAction : archiveContractAction}>
+                    <input type="hidden" name="contractId" value={contract.id} />
+                    {archived ? (
+                      <Button type="submit" variant="ghost" size="sm">
+                        {t("actions.restore")}
+                      </Button>
+                    ) : (
+                      <Button
+                        type="submit"
+                        variant="ghost"
+                        size="sm"
+                        className="w-9 px-0 text-stone-600"
+                        aria-label={t("actions.archive")}
+                      >
+                        <Archive aria-hidden="true" />
+                      </Button>
+                    )}
+                  </form>
+                </TableCell>
+              )}
+            </TableRow>
+          );
+        })}
       </TableBody>
     </Table>
   );

@@ -3,7 +3,7 @@ import * as React from "react";
 import { cn, cnType } from "@/lib/utils";
 
 /**
- * design.md §7.3/§7.4 — sade tablo görünümü: border tabanlı satır ayrımı,
+ * design.md §7.5 — sade tablo görünümü: border tabanlı satır ayrımı,
  * zebra YOK. §4 gereği sayısal hücrelerde `data-numeric` kullanın.
  */
 function Table({ className, ...props }: React.ComponentProps<"table">) {

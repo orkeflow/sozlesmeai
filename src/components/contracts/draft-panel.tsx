@@ -100,6 +100,7 @@ function DraftPanel({
   onRunReview,
   reviewing,
   reviewError,
+  reviewClean,
   fix,
   suggest,
   onApprove,
@@ -130,6 +131,8 @@ function DraftPanel({
   onRunReview: () => void;
   reviewing: boolean;
   reviewError: "limit" | "generic" | null;
+  /** Son kontrol GÜNCEL sürümde bulgusuz bitti (yalnızca bu oturumda bilinir). */
+  reviewClean: boolean;
   fix: FixState;
   /**
    * Öneri akışının yedi alanı TEK prop olarak geliyor. Bu imza zaten 20 düz
@@ -269,6 +272,45 @@ function DraftPanel({
    * gevşetilen bir şey yok.
    */
   const canApprove = status === "draft" || status === "review";
+  const canAct = canEdit && sections.length > 0;
+  const reviewLabel = reviewing
+    ? t("review.running")
+    : findings.length > 0 || reviewClean
+      ? t("review.rerun")
+      : t("review.run");
+
+  /**
+   * Bulgular ve öneriler A4 belgenin ALTINDA çıkıyor; iş bitince oraya
+   * kaydırılmazsa kullanıcı sonucu görmez. `scrollIntoView` değil: o, sayfanın
+   * kendisini de kaydırırdı.
+   */
+  const findingsRef = React.useRef<HTMLDivElement>(null);
+  const suggestionsRef = React.useRef<HTMLDivElement>(null);
+  const wasReviewing = React.useRef(false);
+  const wasSuggesting = React.useRef(false);
+  const suggesting = suggest.running || fix.fixingId !== null;
+
+  const scrollDeskTo = (target: HTMLElement | null) => {
+    const desk = deskRef.current;
+    if (!desk || !target) return;
+    desk.scrollTo({
+      top: desk.scrollTop + target.getBoundingClientRect().top - desk.getBoundingClientRect().top,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  };
+
+  React.useEffect(() => {
+    if (wasReviewing.current && !reviewing && !editMode) scrollDeskTo(findingsRef.current);
+    wasReviewing.current = reviewing;
+  }, [reviewing, editMode]);
+
+  React.useEffect(() => {
+    // Onarım başarısızsa mesajı bulgu kutusunda durur, öneri panelinde değil.
+    if (wasSuggesting.current && !suggesting && !editMode) {
+      scrollDeskTo(fix.error ? findingsRef.current : suggestionsRef.current);
+    }
+    wasSuggesting.current = suggesting;
+  }, [suggesting, editMode, fix.error]);
 
   return (
     // `w-full min-w-0`: tezgâh genişliği ResizeObserver ile ölçülüp belgenin
@@ -280,7 +322,7 @@ function DraftPanel({
           <h2 className="text-card-title font-heading text-ink-950">{t("draft.title")}</h2>
           <StatusBadge status={status}>{tStatus(status)}</StatusBadge>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full items-center gap-2 sm:w-auto">
           {!editMode && (
             <>
               <span className="rounded-[var(--radius-sm)] border border-stone-200 px-1.5 py-0.5 text-helper text-stone-600">
@@ -316,19 +358,21 @@ function DraftPanel({
             </>
           )}
           {versions.length > 0 && (
-            <Select
-              className="h-9 w-auto min-w-[10rem]"
-              value={viewingVersionId ?? "latest"}
-              onChange={(e) => onSelectVersion(e.target.value === "latest" ? null : e.target.value)}
-              aria-label={t("versions.title")}
-            >
-              <option value="latest">{t("versions.current")}</option>
-              {versions.map((v) => (
-                <option key={v.id} value={v.id}>
-                  v{v.versionNo} — {tVersions(v.source)}
-                </option>
-              ))}
-            </Select>
+            <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
+              <Select
+                className="h-9"
+                value={viewingVersionId ?? "latest"}
+                onChange={(e) => onSelectVersion(e.target.value === "latest" ? null : e.target.value)}
+                aria-label={t("versions.title")}
+              >
+                <option value="latest">{t("versions.current")}</option>
+                {versions.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    v{v.versionNo} — {tVersions(v.source)}
+                  </option>
+                ))}
+              </Select>
+            </div>
           )}
         </div>
       </div>
@@ -428,69 +472,81 @@ function DraftPanel({
           </div>
         )}
 
-        {findings.length > 0 && !isViewingHistory && (
-          <div className="contract-findings mx-auto mt-6 max-w-[794px] rounded-[var(--radius)] border border-stone-200 bg-paper-50 p-4">
-            <h3 className="text-card-title font-heading text-ink-950">{t("review.title")}</h3>
-            <p className="mt-1 text-helper text-stone-600">{t("review.disclaimer")}</p>
-            <ul className="mt-3 space-y-2">
-              {findings.map((f) => (
-                <li key={f.id} className="flex items-start gap-2 text-body text-stone-800">
-                  <span
-                    className={cn(
-                      "mt-1.5 size-1.5 shrink-0 rounded-full",
-                      f.severity === "error" && "bg-state-error",
-                      f.severity === "warning" && "bg-state-warning",
-                      f.severity === "info" && "bg-stone-400",
-                    )}
-                    aria-hidden="true"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="font-medium">
-                      {tFindings(FINDING_CODES.includes(f.code as (typeof FINDING_CODES)[number]) ? (f.code as (typeof FINDING_CODES)[number]) : "other")}
+        <div ref={findingsRef}>
+          {reviewClean && !isViewingHistory && (
+            <div
+              role="status"
+              className="contract-findings mx-auto mt-6 max-w-[794px] rounded-[var(--radius)] border border-stone-200 bg-paper-50 p-4"
+            >
+              <p className="text-body font-medium text-ink-950">{t("review.empty")}</p>
+              <p className="mt-1 text-helper text-stone-600">{t("review.disclaimer")}</p>
+            </div>
+          )}
+          {findings.length > 0 && !isViewingHistory && (
+            <div className="contract-findings mx-auto mt-6 max-w-[794px] rounded-[var(--radius)] border border-stone-200 bg-paper-50 p-4">
+              <h3 className="text-card-title font-heading text-ink-950">{t("review.title")}</h3>
+              <p className="mt-1 text-helper text-stone-600">{t("review.disclaimer")}</p>
+              <ul className="mt-3 space-y-2">
+                {findings.map((f) => (
+                  <li key={f.id} className="flex items-start gap-2 text-body text-stone-800">
+                    <span
+                      className={cn(
+                        "mt-1.5 size-1.5 shrink-0 rounded-full",
+                        f.severity === "error" && "bg-state-error",
+                        f.severity === "warning" && "bg-state-warning",
+                        f.severity === "info" && "bg-stone-400",
+                      )}
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="font-medium">
+                        {tFindings(FINDING_CODES.includes(f.code as (typeof FINDING_CODES)[number]) ? (f.code as (typeof FINDING_CODES)[number]) : "other")}
+                      </span>
+                      {f.detail && <span className="text-stone-600"> — {f.detail}</span>}
+                      {fix.fixedIds.includes(f.id) && (
+                        <span className="mt-1 block text-helper text-stone-600">{t("review.fixRecheck")}</span>
+                      )}
                     </span>
-                    {f.detail && <span className="text-stone-600"> — {f.detail}</span>}
-                    {fix.fixedIds.includes(f.id) && (
-                      <span className="mt-1 block text-helper text-stone-600">{t("review.fixRecheck")}</span>
+                    {/* Ghost, asla primary: ekranın tek birincil aksiyonu alt
+                        çubukta (design.md §1/§3). */}
+                    {canEdit && isFixable(f) && !fix.fixedIds.includes(f.id) && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="shrink-0"
+                        onClick={() => fix.onFix(f.id)}
+                        disabled={fix.fixingId !== null || fix.locked || reviewing}
+                      >
+                        {fix.fixingId === f.id ? t("review.fixing") : t("review.fix")}
+                      </Button>
                     )}
-                  </span>
-                  {/* Ghost, asla primary: ekranın tek birincil aksiyonu alt
-                      çubukta (design.md §1/§3). */}
-                  {canEdit && isFixable(f) && !fix.fixedIds.includes(f.id) && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="shrink-0"
-                      onClick={() => fix.onFix(f.id)}
-                      disabled={fix.fixingId !== null || fix.locked || reviewing}
-                    >
-                      {fix.fixingId === f.id ? t("review.fixing") : t("review.fix")}
-                    </Button>
+                  </li>
+                ))}
+              </ul>
+              {fix.error && (
+                <p className={cn("mt-3 text-helper", fix.error === "empty" ? "text-stone-600" : "text-state-error")}>
+                  {t(
+                    fix.error === "limit"
+                      ? "suggest.limitReached"
+                      : fix.error === "stale"
+                        ? "review.fixStale"
+                        : fix.error === "empty"
+                          ? "review.fixEmpty"
+                          : "review.fixError",
                   )}
-                </li>
-              ))}
-            </ul>
-            {fix.error && (
-              <p className={cn("mt-3 text-helper", fix.error === "empty" ? "text-stone-600" : "text-state-error")}>
-                {t(
-                  fix.error === "limit"
-                    ? "suggest.limitReached"
-                    : fix.error === "stale"
-                      ? "review.fixStale"
-                      : fix.error === "empty"
-                        ? "review.fixEmpty"
-                        : "review.fixError",
-                )}
-              </p>
-            )}
-          </div>
-        )}
-        {reviewError && (
-          <p className="mt-3 text-helper text-state-error">
-            {t(reviewError === "limit" ? "review.limitReached" : "review.error")}
-          </p>
-        )}
+                </p>
+              )}
+            </div>
+          )}
+          {reviewError && (
+            <p className="mt-3 text-helper text-state-error">
+              {t(reviewError === "limit" ? "review.limitReached" : "review.error")}
+            </p>
+          )}
 
-        {!isViewingHistory && <SuggestionPanel state={suggest} />}
+        </div>
+
+        <div ref={suggestionsRef}>{!isViewingHistory && <SuggestionPanel state={suggest} />}</div>
       </div>
 
       {!isViewingHistory && (
@@ -505,36 +561,38 @@ function DraftPanel({
               </Button>
             </div>
           ) : (
-            <Button variant="secondary" size="sm" onClick={startEdit} disabled={!canEdit || sections.length === 0}>
-              {t("draft.editToggle")}
-            </Button>
+            /* Araçlar: hepsi `ghost`. Karar düğmeleri sağdaki grupta; birincil
+               eylem en sonda durur (design.md §8). */
+            <div className="flex flex-wrap items-center gap-1">
+              <Button variant="ghost" size="sm" onClick={startEdit} disabled={!canEdit || sections.length === 0}>
+                {t("draft.editToggle")}
+              </Button>
+              {canAct && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={suggest.onRun}
+                  disabled={suggest.running || suggest.applyingId !== null || fix.fixingId !== null}
+                >
+                  {suggest.running
+                    ? t("suggest.running")
+                    : suggest.items.length > 0
+                      ? t("suggest.rerun")
+                      : t("suggest.run")}
+                </Button>
+              )}
+              {canAct && !reviewIsPrimary && (
+                <Button variant="ghost" size="sm" onClick={onRunReview} disabled={reviewing}>
+                  {reviewLabel}
+                </Button>
+              )}
+            </div>
           )}
 
-          {!editMode && canEdit && sections.length > 0 && (
-            <div className="flex items-center gap-2">
-              {/* Madde önerisi her zaman `secondary`: ekranın tek birincil
-                  aksiyonu risk kontrolü (taslakta), onay (review'da) ya da
-                  PDF'tir (design.md §5/§12). */}
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={suggest.onRun}
-                disabled={suggest.running || suggest.applyingId !== null || fix.fixingId !== null}
-              >
-                {suggest.running
-                  ? t("suggest.running")
-                  : suggest.items.length > 0
-                    ? t("suggest.rerun")
-                    : t("suggest.run")}
-              </Button>
-              <Button
-                variant={reviewIsPrimary ? "primary" : "secondary"}
-                size="sm"
-                onClick={onRunReview}
-                disabled={reviewing}
-              >
-                {reviewing ? t("review.running") : findings.length > 0 ? t("review.rerun") : t("review.run")}
-              </Button>
+          {!editMode && canAct && (
+            /* Dar ekranda satırı doldurur ve sarar: eskiden sarmıyor, "Onayla"
+               ve "PDF indir" 390 px'te panelin dışında kesiliyordu. */
+            <div className="flex w-full flex-wrap items-center gap-2 *:grow sm:w-auto sm:*:grow-0">
               {canApprove && (
                 <Button
                   variant={status === "review" ? "primary" : "secondary"}
@@ -545,8 +603,14 @@ function DraftPanel({
                   {t("approve")}
                 </Button>
               )}
+              {reviewIsPrimary && (
+                <Button size="sm" onClick={onRunReview} disabled={reviewing}>
+                  {reviewLabel}
+                </Button>
+              )}
               {status === "ready" && (
                 <>
+                  {shareSlot}
                   {/* TEK düğme, tek adım: istek atılır, dosya iner. Ayrı bir
                       "oluştur" adımı yok — üretim kullanıcının derdi değil
                       (bkz. contract-workspace.tsx → handleDownloadPdf). */}
@@ -580,7 +644,6 @@ function DraftPanel({
                       {pdfButtonLabel}
                     </Button>
                   )}
-                  {shareSlot}
                 </>
               )}
             </div>

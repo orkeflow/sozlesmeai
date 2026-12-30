@@ -55,7 +55,7 @@ function ChatPanel({
   };
 
   return (
-    <div className="flex h-full flex-col bg-ink-950">
+    <div className="flex h-full w-full min-w-0 flex-col bg-ink-950">
       <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-4">
         {messages.length === 0 && !isStreaming && (
           <p className="text-body text-stone-400">{t("empty")}</p>
