@@ -33,8 +33,7 @@ import type { AppLocale } from "@/i18n/routing";
 
 /**
  * Görüşme ekranının orkestratörü — `contract-workspace.tsx`in görüşme
- * aşamasındaki karşılığı, ama artık landing tezgâhıyla (`demo-ai-panel.tsx`)
- * AYNI YERLEŞİMDE: solda görüşme, sağda gerçek A4 belge. Eskiden sağ sütun bir
+ * aşamasındaki karşılığı. Solda görüşme, sağda gerçek A4 belge. Eskiden sağ sütun bir
  * "hazırlık" paneliydi, yani kullanıcı görüşme boyunca ürettiği belgeyi hiç
  * görmüyordu; o panelin parçaları sol sütunun aksiyon çubuğuna taşındı.
  *
@@ -418,7 +417,7 @@ function LegacyInterviewWorkspace({
       </div>
 
       {/* Filigran YOK: `watermark` hiç geçilmiyor, varsayılanı `false`.
-          Marka yalnızca landing demosunun çıktısında duruyor. */}
+          Marka yalnızca landing'deki örnek sözleşmelerde duruyor. */}
       <div
         className={`h-[32rem] min-h-0 lg:h-auto lg:flex-1 ${
           mobileTab === "preview" ? "flex-1" : "hidden lg:flex"

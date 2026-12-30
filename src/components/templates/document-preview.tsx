@@ -42,7 +42,7 @@ function DocumentPreview({
 }: {
   title: string;
   sections: ContractSection[];
-  /** Landing demosu için marka filigranı; uygulama içinde her zaman kapalı. */
+  /** Landing'deki örnek sözleşmeler için marka filigranı; uygulama içinde her zaman kapalı. */
   watermark?: boolean;
 }) {
   const t = useTranslations("dashboard.contractScreen");

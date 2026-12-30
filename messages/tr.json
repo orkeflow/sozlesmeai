@@ -21,7 +21,7 @@
     "explanationLabel": "Neyi açıklar?",
     "adaptLabel": "Neyi uyarlamalı?",
     "workflowTitle": "SözleşmeAI ile taslağa nasıl geçilir?",
-    "workflowNote": "Hazır şablonu doldurabilir veya yapay zekâ ile aşağıdaki görüşme aşamalarını izleyebilirsin. Ana sayfadaki demo örnek verilerle çalışır; gerçek uygulama taslağını verdiğin bilgilerden oluşturur.",
+    "workflowNote": "Hazır şablonu doldurabilir veya yapay zekâ ile aşağıdaki görüşme aşamalarını izleyebilirsin. Ana sayfadaki örnek sözleşmeler temsilî bilgilerle doldurulmuştur; kendi taslağın verdiğin bilgilerden oluşturulur.",
     "steps": {
       "purpose": "Amaç: neyi düzenlemek istediğini anlat, önerilen sözleşme türünü onayla.",
       "parties": "Taraflar: taraf adlarını ve istenen diğer bilgileri gir.",
@@ -29,7 +29,7 @@
       "review": "Son kontrol: cevaplarını ve başlığı gözden geçir, gerekenleri değiştir ve taslak oluşturmayı onayla."
     },
     "cta": "Bu bilgilerle taslak hazırlamaya başla",
-    "demoLink": "Örnek demoyu dene",
+    "demoLink": "Örnek sözleşmeyi gör",
     "faqTitle": "Sık sorulan sorular",
     "methodTitle": "Bu rehber nasıl hazırlandı?",
     "methodBody": "Bu rehber, SözleşmeAI'nin aktif şablon alanları ve uygulamadaki hazırlama akışı esas alınarak yapay zekâ desteğiyle hazırlanmıştır. Alan tablosu doğrudan güncel şablondan okunur. Örnekler temsilîdir. Bir avukat incelemesi veya onayı iddia edilmez.",
@@ -221,83 +221,12 @@
     }
   },
   "demo": {
-    "title": "Ürünü burada dene",
-    "description": "Hazır bir şablon doldur veya amacını seçip soruları cevapla. Cevaplarını kontrol ederek taslağı oluştur; kaydolman gerekmez.",
-    "note": "Bu bölüm temsilî bir örnektir: taslak metni önceden yazılmıştır, canlı bir yapay zekâ çağrısı yapılmaz. Gerçek üründe her sözleşme, verdiğin bilgilerden baştan yazılır. Örnek çıktıların arkasındaki logo da bunu işaret eder.",
-    "modes": {
-      "template": "Hazır şablonla",
-      "ai": "Yapay zekâ ile"
-    },
-    "template": {
-      "pick": "Şablon seç",
-      "editHint": "Alanları değiştir; belge anında yeniden yazılır. Zorunlu bir alanı boşaltırsan uydurulmuş bir bilgi değil, eksik işareti görürsün."
-    },
-    "ai": {
-      "intro": "İhtiyacını birkaç cümleyle anlat ya da aşağıdaki örneklerden birini seç.",
-      "promptLabel": "İhtiyacını anlat",
-      "promptPlaceholder": "Örneğin: Bir yazılımcıyla aylık bakım anlaşması yapacağım…",
-      "start": "Başla",
-      "restart": "Baştan dene",
-      "previewEmpty": "Sorular tamamlanınca taslak burada belirecek.",
-      "extractedTitle": "İlk mesajından çıkarıldı",
-      "defaultsTitle": "Varsayılan olarak eklendi",
-      "collectedTitle": "Toplanan bilgiler",
-      "questionFallback": "{label} nedir?",
-      "capped": "Soru sınırına ulaşıldı. Taslağı yine de oluşturabilirsin; eksik kalan bilgiler belgede açıkça işaretlenir.",
-      "examples": {
-        "service": {
-          "label": "Hizmet anlaşması",
-          "text": "Meridyen Mimarlık Ltd. Şti. için kurumsal web sitesinin bakımını üstleneceğim. Güvenlik güncellemelerini uygulayacağım, içerikleri güncelleyeceğim ve her ay performans raporu hazırlayacağım."
-        },
-        "rental": {
-          "label": "Kira sözleşmesi",
-          "text": "Çankaya'daki daireyi Mert Şahin'e kiraya veriyorum. Taşınmaz konut olarak kullanılacak."
-        },
-        "employment": {
-          "label": "İş sözleşmesi",
-          "text": "Bir çalışanı işe almak istiyorum."
-        },
-        "nda": {
-          "label": "Gizlilik sözleşmesi",
-          "text": "Gizli bilgilerin paylaşılmasını düzenlemek istiyorum."
-        }
-      },
-      "questions": {
-        "service": {
-          "provider": "Hizmeti kim verecek?",
-          "client": "Hizmeti kim alacak?",
-          "price": "Hizmet bedeli ne kadar olacak?",
-          "paymentTerms": "Ödeme nasıl yapılacak? Örneğin aylık, fatura tarihinden itibaren on beş gün içinde.",
-          "termDuration": "Sözleşme ne kadar sürecek?"
-        },
-        "rental": {
-          "landlord": "Kiraya veren kim?",
-          "tenant": "Kiracı kim?",
-          "monthlyRent": "Aylık kira bedeli ne kadar?",
-          "leaseStart": "Kira hangi tarihte başlıyor?",
-          "leaseDuration": "Kira süresi ne kadar?"
-        },
-        "employment": {
-          "employer": "İşveren kim?",
-          "employee": "İşe alınacak kişi kim?",
-          "positionTitle": "Çalışan hangi görevde çalışacak?",
-          "startDate": "İşe hangi tarihte başlayacak?",
-          "salary": "Aylık brüt ücret ne kadar?",
-          "employmentDuration": "Sözleşme belirsiz süreli mi, belirli süreli mi olacak?",
-          "workingHours": "Çalışma saatleri nasıl olacak? Örneğin haftada 40 saat."
-        },
-        "nda": {
-          "disclosingParty": "Gizli bilgiyi kim paylaşacak?",
-          "receivingParty": "Gizli bilgiyi kim alacak?",
-          "purpose": "Bilgiler hangi amaçla paylaşılacak?",
-          "confidentialScope": "Hangi bilgiler gizli sayılacak?",
-          "termDuration": "Gizlilik ne kadar sürecek?"
-        }
-      }
-    },
-    "result": {
-      "cta": "Hesap oluştur"
-    }
+    "title": "Örnek sözleşmelere göz at",
+    "description": "Bir sözleşme türü seç, hazır şablondan çıkan belgeyi doldurulmuş hâliyle gör. Kaydolman gerekmez.",
+    "note": "Örneklerdeki kişi, şirket ve tutarlar temsilîdir. Belgenin arkasındaki logo bunun bir örnek olduğunu gösterir.",
+    "pick": "Sözleşme türü seç",
+    "contents": "Bu belgede",
+    "cta": "Hesap oluştur"
   },
   "readyTemplates": {
     "title": "Hazır şablonlarla başla",
@@ -401,8 +330,8 @@
         "answer": "Evet. Yapay zekâ ile hazırlama akışı Amaç → Taraflar → Koşullar → Son kontrol aşamalarından oluşur. Son kontrolde cevaplarını ve başlığı gözden geçirip düzenleyebilir, ardından taslak oluşturmayı onaylayabilirsin. Oluşturulan taslağı da düzenleyebilirsin."
       },
       "demo": {
-        "question": "Ana sayfadaki demo gerçek bir yapay zekâ çağrısı yapıyor mu?",
-        "answer": "Hayır. Ana sayfadaki demo, hesap açmadan süreci görmek için örnek veriler ve önceden yazılmış taslaklarla çalışır. Gerçek uygulamada taslak, verdiğin bilgilerle yapay zekâ tarafından oluşturulur."
+        "question": "Ana sayfadaki örnek sözleşmeler nasıl hazırlandı?",
+        "answer": "Uygulamadaki hazır şablonların temsilî kişi, şirket ve tutarlarla doldurulmuş hâlleridir; canlı bir yapay zekâ çağrısı yapılmaz. Kendi sözleşmen, verdiğin bilgilerle hazırlanır."
       },
       "signature": {
         "question": "Elektronik imza var mı?",
@@ -1987,12 +1916,7 @@
     "confirmAssumption": "Onayla",
     "clarify": "Hangi bilgi geçerli?",
     "suggested": "Önerilen değer",
-    "example": "Örnek bilgi",
     "saved": "Gönderdiğin cevaplar kaydedilir. Daha sonra devam edebilirsin.",
-    "demoNote": "Örnek verilerle çalışan demo. Gerçek sözleşmen uygulamada hazırlanır.",
-    "demoOther": "Bu demoda hizmet, kira, iş ve gizlilik örnekleri bulunur.",
-    "goToApp": "Kendi sözleşmeni oluştur",
-    "reset": "Yeniden başla",
     "errors": {
       "generic": "İşlem tamamlanamadı. Cevabın korunuyor; tekrar dene.",
       "stale": "Bu görüşme başka bir sekmede güncellendi. Güncel kaydı yükle.",

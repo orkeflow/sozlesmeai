@@ -1,5 +1,9 @@
 # Görev: "Anlatarak" — landing'de oturumsuz canlı sözleşme demosu
 
+> **Geçmiş kayıt.** Bu panel 2026-12-30'da kaldırıldı; yerine örnek sözleşme vitrini
+> geldi (design.md §6.5). Aşağıda anılan `demo-ai-panel.tsx`, `scenarios.ts` ve
+> `render.ts` artık repoda yok.
+
 > Bu dosya bir **prompt**tur: başka bir ajana/araca olduğu gibi verildiğinde
 > `src/components/landing/demo/demo-ai-panel.tsx` panelini yeniden üretebilecek,
 > kendi kendine yeten bir tarif. Kaynağı mevcut koddur; kod değişirse burası da

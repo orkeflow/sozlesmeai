@@ -48,7 +48,7 @@ node scripts/google-oauth-token.mjs # destek@ ile bir kez Google izni → GOOGLE
 npm run check:payments # Lemon Squeezy: mağaza TRY mi, hak varyantı = PRICE_PDF_TRY mi, (varsa) abonelik varyantı/indirim kodu, webhook olayları (yalnızca GET)
 npm run check:statutes # mevzuat izleme: izlenen maddeler mevzuat.gov.tr'de değişti mi + son 8 günün Resmî Gazete'si (yalnızca GET; çıkış 1 = kapsam eksik, 2 = okunacak bulgu)
 
-npm run test:e2e # Playwright: 72 uçtan uca test, 14 dosya (kendi dev sunucusunu 3100'de kaldırır)
+npm run test:e2e # Playwright: 58 uçtan uca test, 13 dosya (kendi dev sunucusunu 3100'de kaldırır)
 npm run test:e2e:ui # aynı paket, Playwright UI modunda
 npm run test:e2e:report # son koşunun HTML raporu
 E2E_BASE_URL=https://sozlesmeai.com npm run test:e2e # aynı paketi canlı siteye karşı koş
@@ -123,10 +123,10 @@ messages/tr.json                     # ALL visible text
 - Adding a landing section shifts design.md §6 numbering — move every `design.md §6.x` comment (and `globals.css`) with it.
 
 ### Landing demo (`demo-section.tsx`, design.md §6.5)
-- The AI path is **scripted** (cost); question order/readiness/lock come from the real engine. Nothing persisted, nothing fetched.
-- Scenarios must seed every `recommended` field so the engine completes at 100%; adding a registry field means revisiting the seeds.
+- A **sample contract showcase**: pick a type, see the filled-in A4 document. No questions, no form, no AI call; nothing persisted, nothing fetched.
+- Documents come from the template registry; sample values live in `src/lib/demo/template-samples.ts`. A new template or a new required field needs sample values there, otherwise the sample prints `[… girilmedi]`.
 - `watermark` is preview-only — never in `src/lib/pdf/*`, never on the live interview screen.
-- Both panels are `next/dynamic` with `ssr: false`. One red: "Taslağı oluştur".
+- The panel is `next/dynamic` with `ssr: false`. No red in the section. Guides link to `/?demo=<template>#demo`; keep both the param and the anchor.
 
 ### SEO / GEO / AEO
 - `robots.ts` / `sitemap.ts` sit at `src/app/`, never under `[locale]`; sitemap URLs absolute.

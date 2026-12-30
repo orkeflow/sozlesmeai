@@ -100,7 +100,7 @@ export async function ProductGuideView({ locale, guide }: { locale: string; guid
             <ol className="mt-5 flex list-decimal flex-col gap-3 pl-5 text-body leading-relaxed text-stone-800">{STEPS.map((key) => <li key={key}>{t(`steps.${key}`)}</li>)}</ol>
             <div className="mt-6 flex flex-wrap items-center gap-5">
               <Button variant="secondary" asChild><Link href="/signup">{t("cta")}</Link></Button>
-              {/* `#product` problem bölümüydü; demo `#demo`. `?demo=` demoyu bu
+              {/* `#product` problem bölümüydü; örnekler `#demo`. `?demo=` vitrini bu
                   rehberin şablonuyla açar (demo-workbench.tsx). Canonical `/tr`. */}
               <Link href={{ pathname: "/", query: { demo: guide.templateId }, hash: "demo" }} className="text-body text-ink-900 underline underline-offset-4">{t("demoLink")}</Link>
             </div>

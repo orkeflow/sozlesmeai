@@ -8,12 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Link } from "@/i18n/navigation";
 import { DocumentPreview } from "@/components/templates/document-preview";
 import { PurposeQuestion } from "./purpose-question";
 import { computeReadiness, getField, toContractTypeCode, type InterviewField, type InterviewState } from "@/lib/contracts/interview";
 import { guidedFields, guidedReady, hasValue, type GuidedOperation, type PURPOSES } from "@/lib/contracts/interview/guided";
-import { formatFactValue } from "@/lib/demo/render";
+import { formatFactValue } from "@/lib/contracts/interview/format";
 import type { ContractSection } from "@/lib/contracts/schema";
 import type { AppLocale } from "@/i18n/routing";
 
@@ -80,14 +79,12 @@ function AnswerField({ field, initialValue, initialCurrency, disabled, onAnswer 
   </form>;
 }
 
-export function GuidedInterview({ state, locale, pending = false, disabled = false, error, onOperation, onGenerate, sections = [], generating = false, done = false, onOpen, onReset, demo = false, onReload, questionFor }: {
+export function GuidedInterview({ state, locale, pending = false, disabled = false, error, onOperation, onGenerate, sections = [], generating = false, done = false, onOpen, onReload }: {
   state: InterviewState; locale: AppLocale; pending?: boolean; disabled?: boolean;
   error?: "generic" | "stale" | "limit" | "invalid" | "notReady" | null;
   onOperation: (operation: GuidedOperation) => void | Promise<boolean | void>; onGenerate: () => void;
   sections?: ContractSection[]; generating?: boolean; done?: boolean; onOpen?: () => void;
-  onReset?: () => void; demo?: boolean; onReload?: () => void;
-  /** Alana özel soru cümlesi; dönmezse etiketten kurulan genel kalıp sorulur. */
-  questionFor?: (fieldId: string) => string | undefined;
+  onReload?: () => void;
 }) {
   const t = useTranslations("guided");
   const ti = useTranslations("dashboard.interview");
@@ -129,7 +126,6 @@ export function GuidedInterview({ state, locale, pending = false, disabled = fal
     {fields.filter(f => full || hasValue(state.facts[f.id]?.value)).map(field => <div key={field.id} className="flex items-start justify-between gap-3 border-b border-stone-200 pb-3">
       <div className="min-w-0"><dt className="text-helper text-stone-600">{ti(field.labelKey)}{field.requirement === "required" ? " *" : ""}
         {state.facts[field.id]?.source === "system_default" && <span className="ml-2 text-stone-600">({t("suggested")})</span>}
-        {demo && state.facts[field.id]?.source === "ai_extraction" && <span className="ml-2 text-stone-600">({t("example")})</span>}
       </dt>
         <dd className={`mt-1 whitespace-pre-wrap break-words text-body ${hasValue(state.facts[field.id]?.value) ? "text-stone-800" : "text-state-warning-text"}`}>{displayValue(field)}</dd></div>
       {guided.confirmed && <Button variant="ghost" size="sm" disabled={busy} aria-label={`${ti(field.labelKey)}: ${t("edit")}`} onClick={() => {
@@ -141,30 +137,27 @@ export function GuidedInterview({ state, locale, pending = false, disabled = fal
   const previousIndex = guided.history.indexOf(guided.currentField ?? "");
   const previousField = previousIndex > 0 ? guided.history[previousIndex - 1]
     : previousIndex < 0 ? guided.history.at(-1) : undefined;
-  return <div className={`flex flex-col overflow-hidden bg-paper-50 lg:h-[40rem] lg:flex-row ${demo ? "" : "rounded-[var(--radius)] border border-stone-200"}`} data-guided-interview>
+  return <div className="flex flex-col overflow-hidden rounded-[var(--radius)] border border-stone-200 bg-paper-50 lg:h-[40rem] lg:flex-row" data-guided-interview>
     <section className="flex min-h-0 min-w-0 flex-col gap-5 p-5 lg:w-1/2 lg:border-r lg:border-stone-200 sm:p-6" aria-busy={pending || generating}>
       <div className="-m-1 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-1">
       <GuidedProgress score={score} ready={guidedReady(state)} counter={counter} />
       <h2 ref={headingRef} tabIndex={-1} className="text-subsection font-heading text-ink-950 outline-none" aria-live="polite">
         {done ? t("done") : generating ? t("generating") : review ? t("reviewTitle") : currentField && !editingPurpose && guided.confirmed
-          ? questionFor?.(currentField.id) ?? t("question", { label: ti(currentField.labelKey) })
+          ? t("question", { label: ti(currentField.labelKey) })
           : state.contractType && !guided.confirmed && !editingPurpose ? t("confirmQuestion") : t("purposeQuestion")}
       </h2>
       {editingPurpose || !state.contractType ? <>
         <PurposeQuestion disabled={busy} onChange={(answer, id) => { setPurpose(answer); setPurposeId(id); }} />
-        {demo && purposeId === "other" ? <><p className="text-helper text-stone-600">{t("demoOther")}</p>
-          <Button asChild><Link href="/contracts/new">{t("goToApp")}</Link></Button></>
-        : <Button disabled={busy || !purpose.trim()} onClick={async () => {
+        <Button disabled={busy || !purpose.trim()} onClick={async () => {
           const result = await onOperation({ action: "purpose", answer: purpose, purpose: purposeId });
           if (result !== false) { setEditingPurpose(false); setTitleDraft(null); }
-        }}>{t("continue")}</Button>}
+        }}>{t("continue")}</Button>
       </> : !guided.confirmed ? <>
         <p className="text-body text-stone-800">{t("confirmType", { type: tt(code!) })}</p>
         <Button disabled={busy} onClick={() => onOperation({ action: "confirm" })}>{t("confirm")}</Button>
         <Button variant="ghost" disabled={busy} onClick={() => setEditingPurpose(true)}>{t("changePurpose")}</Button>
       </> : done ? <>
         {onOpen && <Button onClick={onOpen}>{t("open")}</Button>}
-        {onReset && <Button variant="secondary" onClick={onReset}>{t("reset")}</Button>}
       </> : generating ? <p role="status" className="text-body text-stone-600">{t("generating")}</p>
       : currentField ? <>
         <AnswerField key={`${currentField.id}:${JSON.stringify(state.facts[currentField.id]?.value)}`} field={currentField}
@@ -205,10 +198,10 @@ export function GuidedInterview({ state, locale, pending = false, disabled = fal
         {error === "stale" && onReload && <Button variant="secondary" onClick={onReload}>{t("errors.reload")}</Button>}
       </div>}
       </div>
-      <p className="text-helper text-stone-600">{demo ? t("demoNote") : t("saved")}</p>
+      <p className="text-helper text-stone-600">{t("saved")}</p>
     </section>
     <aside className="min-h-0 min-w-0 overflow-y-auto bg-paper-100 lg:flex lg:w-1/2 lg:flex-col">
-      {sections.length ? <div className="h-[40rem] lg:h-auto lg:min-h-0 lg:flex-1"><DocumentPreview title={guided.title} sections={sections} watermark={demo} /></div>
+      {sections.length ? <div className="h-[40rem] lg:h-auto lg:min-h-0 lg:flex-1"><DocumentPreview title={guided.title} sections={sections} /></div>
       : <>
         <div className="hidden flex-col gap-5 p-6 lg:flex"><h2 className="text-card-title font-heading text-ink-950">{t("summary")}</h2>
           <p className="text-body text-stone-600">{guided.purpose}</p>
@@ -218,7 +211,6 @@ export function GuidedInterview({ state, locale, pending = false, disabled = fal
           <div className="mt-4">{summary(false)}</div>
         </details>
       </>}
-      {demo && done && <div className="p-5"><Button asChild variant="secondary"><Link href="/contracts/new">{t("goToApp")}</Link></Button></div>}
     </aside>
   </div>;
 }

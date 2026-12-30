@@ -71,9 +71,9 @@ Bu bölüm, ürüne olmayan bir yetenek atfedilmemesi için vardır.
 
 ## Sayfalar
 
-- [Ana sayfa](${origin}/tr): ürün tanıtımı, hesap açmadan denenebilen temsilî
-  demo (örnek verilerle çalışır, canlı yapay zekâ çağrısı yapmaz), sık sorulan
-  sorular.
+- [Ana sayfa](${origin}/tr): ürün tanıtımı, hesap açmadan görülebilen örnek
+  sözleşmeler (hazır şablonların temsilî bilgilerle doldurulmuş hâlleri), sık
+  sorulan sorular.
 - [Hakkında](${origin}/tr/about): ürünün hangi yaklaşımı seçtiği ve neyi
   bilerek yapmadığı.
 - [Fiyatlandırma](${origin}/tr#pricing): ${subscriptionPriced() ? "adetli sözleşme hakkı ve aylık abonelik" : "adetli sözleşme hakkı"}; ücret yalnızca bir sözleşmenin ilk PDF'i açılırken söz konusu olur. Güncel fiyatlar yalnızca burada yazar.

@@ -162,39 +162,32 @@ Four or five-step horizontal/vertical process:
 - Connecting lines: `stone-200`
 - Each step should include a short, concrete description.
 
-#### 6.5 Live demo
+#### 6.5 Sample contracts
 
-The page describes the product everywhere and shows it nowhere: the hero panel is a static
-mock and the template cards are deliberately not links. This section is where a visitor
-produces a real A4 document without an account, on both paths — fill in a ready-made
-template, or describe the need and answer a few questions. It sits directly after the
-product flow: first the five steps are named, then they can be tried.
+This section shows the product's output: a visitor picks a contract type and sees a real,
+filled-in A4 document without an account. Until 2026-12-30 it was a live demo with two tabs
+(a form and a scripted interview); it asked visitors to work before showing them anything,
+and the hero video already shows the interview.
 
 - Background: `paper-100`; the workbench inside it is `paper-50` with a `stone-200` border.
   The band below (§6.6) is `paper-50`, so the surfaces alternate and the two sections never
   merge into one block
-- Two tabs, not two sections. The AI path is the default. From `lg` up its first screen puts
-  a watermarked sample document beside the purpose question, and the sample follows the
-  chosen purpose, so the section never opens half empty. The sample is fully filled in: no placeholder and
-  no missing-field note. Below `lg` the sample is not rendered
-- Layout mirrors the real product screen — interaction on the left (2/5 from `lg` up), the
-  A4 document on the right — so the demo teaches the screen the user will actually meet
-- **One red in view, and it is the "generate draft" button** inside the AI path (§3). The
-  signup call below the workbench is `secondary`; a second red here would make the section
-  argue with the hero and with §6.8
-- The output carries a brand watermark behind the text. It marks the document as a sample
-  and it is the demo's only decorative use of the logo; the paid PDF never carries it
-- The section text must state that the output is representative — a written sample, not a
-  live model call — and, like every other surface, must claim no legal validity (§1)
-- Both lists come from the product itself: templates from the registry, interview fields
-  and their order from the field registry (only the demo's question wording is written by hand). Hand-written copies of either would drift, which is the same
-  reason §6.6 exists
+- Left (2/5 from `lg` up): the contract types, a short description, the article titles and one
+  `secondary` signup button. Right: the A4 document. Below `lg` the document comes second
+- No question, no form field, no tabs and **no red**
+- The sample is fully filled in: no placeholder and no missing-field note
+- The document carries a brand watermark behind the text. It marks the document as a sample
+  and it is the section's only decorative use of the logo; the paid PDF never carries it
+- One line under the workbench states that the people and figures are representative. Like
+  every other surface, the section claims no legal validity (§1)
+- Names, descriptions and articles come from the template registry; only the sample values
+  are written by hand
 
 #### 6.6 Ready templates
 
 There are two ways into a contract, not one: fill in a ready-made template, or describe the
-need in your own words. This section names the first one. It sits after the demo (§6.5),
-which is where both paths are actually tried; here the full list of templates is what
+need in your own words. This section names the first one. It sits after the sample
+contracts (§6.5), which show what a template produces; here the full list of templates is what
 matters, because this is an entry path, not a feature.
 
 - Background: `paper-50`
