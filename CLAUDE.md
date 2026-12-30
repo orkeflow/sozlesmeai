@@ -190,7 +190,7 @@ messages/tr.json                     # ALL visible text
 - No monitoring. Dev-only `hata.md` via `onRequestError` + `logAppError` (use it instead of `console.error` in swallowed catches). Error pages must not claim "our team has been notified".
 
 ## Deployment — Vercel
-- Production `https://sozlesmeai.com`, project `sozlesmeai` on team `orke-flow`. **No Git integration** — `vercel deploy --prod` is manual.
+- Production `https://sozlesmeai.com`, project `sozlesmeai` on team `orke-flow`. ⚠️ **Git integration is on: a merge or push to `main` deploys to production automatically**; pushing any other branch builds a Preview only. Finish the pre-deploy checks (env, migrations, `messages/tr.json` legal text) **before** merging. `vercel deploy --prod` still works by hand.
 - ⚠️ Read `docs/deploy-vercel.md` before any `vercel` command (Git Bash path trap, `vercel link` `.gitignore` damage; the hostname shim is only for CLIs older than 56.5.0).
 - ⚠️ `NEXT_PUBLIC_SITE_URL=https://sozlesmeai.com` is build-time; set before build. Env values are `sensitive` and unreadable — overwrite, then measure with `check:seo`.
 - A green build is not a working app (no env is checked at build any more). An alias 404 → check the project/team still exists.
