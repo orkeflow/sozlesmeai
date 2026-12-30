@@ -264,14 +264,34 @@
       },
       "questions": {
         "service": {
-          "price": "Hizmet bedeli ne kadar olacak? Para birimiyle birlikte yaz.",
+          "provider": "Hizmeti kim verecek?",
+          "client": "Hizmeti kim alacak?",
+          "price": "Hizmet bedeli ne kadar olacak?",
           "paymentTerms": "Ödeme nasıl yapılacak? Örneğin aylık, fatura tarihinden itibaren on beş gün içinde.",
           "termDuration": "Sözleşme ne kadar sürecek?"
         },
         "rental": {
-          "monthlyRent": "Aylık kira bedeli ne kadar? Para birimiyle birlikte yaz.",
+          "landlord": "Kiraya veren kim?",
+          "tenant": "Kiracı kim?",
+          "monthlyRent": "Aylık kira bedeli ne kadar?",
           "leaseStart": "Kira hangi tarihte başlıyor?",
           "leaseDuration": "Kira süresi ne kadar?"
+        },
+        "employment": {
+          "employer": "İşveren kim?",
+          "employee": "İşe alınacak kişi kim?",
+          "positionTitle": "Çalışan hangi görevde çalışacak?",
+          "startDate": "İşe hangi tarihte başlayacak?",
+          "salary": "Aylık brüt ücret ne kadar?",
+          "employmentDuration": "Sözleşme belirsiz süreli mi, belirli süreli mi olacak?",
+          "workingHours": "Çalışma saatleri nasıl olacak? Örneğin haftada 40 saat."
+        },
+        "nda": {
+          "disclosingParty": "Gizli bilgiyi kim paylaşacak?",
+          "receivingParty": "Gizli bilgiyi kim alacak?",
+          "purpose": "Bilgiler hangi amaçla paylaşılacak?",
+          "confidentialScope": "Hangi bilgiler gizli sayılacak?",
+          "termDuration": "Gizlilik ne kadar sürecek?"
         }
       }
     },
@@ -1945,6 +1965,7 @@
     "continue": "Devam et",
     "back": "Geri",
     "defer": "Bilmiyorum / Sonra tamamlayacağım",
+    "confirmQuestion": "Sözleşme türünü onayla",
     "confirmType": "Sana {type} uygun görünüyor.",
     "confirm": "Evet, devam et",
     "changePurpose": "Amacımı değiştir",

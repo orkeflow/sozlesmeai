@@ -48,7 +48,7 @@ node scripts/google-oauth-token.mjs # destek@ ile bir kez Google izni → GOOGLE
 npm run check:payments # Lemon Squeezy: mağaza TRY mi, hak varyantı = PRICE_PDF_TRY mi, (varsa) abonelik varyantı/indirim kodu, webhook olayları (yalnızca GET)
 npm run check:statutes # mevzuat izleme: izlenen maddeler mevzuat.gov.tr'de değişti mi + son 8 günün Resmî Gazete'si (yalnızca GET; çıkış 1 = kapsam eksik, 2 = okunacak bulgu)
 
-npm run test:e2e # Playwright: 70 uçtan uca test, 14 dosya (kendi dev sunucusunu 3100'de kaldırır)
+npm run test:e2e # Playwright: 72 uçtan uca test, 14 dosya (kendi dev sunucusunu 3100'de kaldırır)
 npm run test:e2e:ui # aynı paket, Playwright UI modunda
 npm run test:e2e:report # son koşunun HTML raporu
 E2E_BASE_URL=https://sozlesmeai.com npm run test:e2e # aynı paketi canlı siteye karşı koş

@@ -175,7 +175,8 @@ product flow: first the five steps are named, then they can be tried.
   merge into one block
 - Two tabs, not two sections. The AI path is the default. From `lg` up its first screen puts
   a watermarked sample document beside the purpose question, and the sample follows the
-  chosen purpose, so the section never opens half empty. Below `lg` the sample is not rendered
+  chosen purpose, so the section never opens half empty. The sample is fully filled in: no placeholder and
+  no missing-field note. Below `lg` the sample is not rendered
 - Layout mirrors the real product screen — interaction on the left (2/5 from `lg` up), the
   A4 document on the right — so the demo teaches the screen the user will actually meet
 - **One red in view, and it is the "generate draft" button** inside the AI path (§3). The
@@ -185,8 +186,8 @@ product flow: first the five steps are named, then they can be tried.
   and it is the demo's only decorative use of the logo; the paid PDF never carries it
 - The section text must state that the output is representative — a written sample, not a
   live model call — and, like every other surface, must claim no legal validity (§1)
-- Both lists come from the product itself: templates from the registry, interview questions
-  from the field registry. Hand-written copies of either would drift, which is the same
+- Both lists come from the product itself: templates from the registry, interview fields
+  and their order from the field registry (only the demo's question wording is written by hand). Hand-written copies of either would drift, which is the same
   reason §6.6 exists
 
 #### 6.6 Ready templates

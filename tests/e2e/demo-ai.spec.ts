@@ -28,11 +28,14 @@ async function rental(demo: Locator) {
 test("varsayılan soru akışı, son kontrol ve tarihin belgeye aktarılması", async ({ page }) => {
   const demo = await begin(page);
   await expect(demo).toContainText("Hazırlık");
-  await expect(demo).toContainText("1. soru / en fazla");
+  await expect(demo).toContainText("1. soru / en fazla 5");
+  await expect(demo.getByRole("heading", { name: "Kiraya veren kim?" })).toBeVisible();
   await demo.screenshot({ path: "test-results/guided-desktop-question.png" });
   await rental(demo);
   await expect(demo.getByRole("heading", { name: "Bilgileri kontrol et" })).toBeVisible();
   await expect(demo).not.toContainText("soru / en fazla");
+  await expect(demo.locator("aside")).toContainText("18.500 TL");
+  await expect(demo.locator("aside")).not.toContainText("TRY");
   await expect(demo.locator("aside").getByText("1 Ekim 2026", { exact: true }).first()).toBeVisible();
   await expect(documentDesk(demo)).toHaveCount(0);
   await demo.screenshot({ path: "test-results/guided-desktop-review.png" });
@@ -40,6 +43,29 @@ test("varsayılan soru akışı, son kontrol ve tarihin belgeye aktarılması", 
   await expect(documentDesk(demo)).toContainText("Ayşe Korkmaz");
   await expect(documentDesk(demo)).toContainText("18.500");
   await expect(documentDesk(demo)).toContainText("1 Ekim 2026");
+});
+test("sayaç yalnızca sorulan alanları sayar, odak cevap alanına geçer", async ({ page }) => {
+  const demo = await begin(page);
+  await expect(demo.getByRole("textbox", { name: "Kiraya veren", exact: false })).toBeFocused();
+  await answer(demo, "Kiraya veren", "Ayşe Korkmaz");
+  await expect(demo.getByRole("textbox", { name: "Kiracı", exact: false })).toBeFocused();
+  await answer(demo, "Kiracı", "Mert Şahin");
+  await expect(demo).toContainText("3. soru / en fazla 5");
+});
+test("örnek belge her amaçta dolu, onay ekranı amacı yeniden sormaz", async ({ page }) => {
+  await page.goto("/tr");
+  const demo = demoSection(page);
+  for (const [purpose, sample] of [
+    ["Bir hizmet vermek veya almak", "18.000 TL"], ["Bir taşınmaz kiralamak", "24.500 TL"],
+    ["Bir çalışanı işe almak", "Selin Aydın"], ["Gizli bilgi paylaşmak", "3 yıl"],
+  ]) {
+    await demo.getByRole("radio", { name: purpose, exact: true }).click();
+    await expect(documentDesk(demo)).toContainText(sample);
+    await expect(documentDesk(demo)).not.toContainText("Eksik:");
+    await expect(documentDesk(demo)).not.toContainText("[");
+  }
+  await demo.getByRole("button", { name: "Devam et", exact: true }).click();
+  await expect(demo.getByRole("heading", { name: "Sözleşme türünü onayla" })).toBeVisible();
 });
 test("ertelenen zorunlu cevap son kontrolde tamamlanır", async ({ page }) => {
   const demo = await begin(page);
