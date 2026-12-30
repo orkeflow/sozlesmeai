@@ -7,10 +7,6 @@ import { ContractsTable } from "@/components/dashboard/contracts-table";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { getRecentContracts, getWorkspaceContext } from "@/lib/dal";
 
-/**
- * Filtre çubuğu (design.md §7.3 "sonraki aksiyon" + gelişmiş filtreler)
- * Aşama B5'te eklenecek; Faz 2 kapsamında basit liste + boş durum yeterli.
- */
 export default async function ContractsPage({ params }: PageProps<"/[locale]/contracts">) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -38,7 +34,7 @@ export default async function ContractsPage({ params }: PageProps<"/[locale]/con
           ctaHref="/contracts/new"
         />
       ) : (
-        <ContractsTable contracts={contracts} canArchive={workspace.role !== "viewer"} />
+        <ContractsTable contracts={contracts} canManage={workspace.role !== "viewer"} />
       )}
     </>
   );

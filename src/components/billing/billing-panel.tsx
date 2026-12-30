@@ -226,7 +226,7 @@ export function BillingPanel({
   const cancelled = status === "cancelled";
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="max-w-5xl space-y-6">
       {refreshing && (
         <p className="text-helper text-stone-600" aria-live="polite">
           {t("returning")}
@@ -238,193 +238,203 @@ export function BillingPanel({
         </p>
       )}
 
-      {/* ── Durum ── */}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("balance.title")}</CardTitle>
-          <CardDescription>{t("balance.hint")}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {state && (
-            <p className="font-heading text-card-title text-ink-950" data-numeric>
-              {t("balance.count", { count: state.balance })}
-            </p>
-          )}
-          {state && status && STATUS_KEYS[status] && (
-            <p className="text-body text-stone-800">
-              {t(STATUS_KEYS[status], {
-                renewsAt: formatDate(state.renewsAt),
-                endsAt: formatDate(state.endsAt),
-              })}
-            </p>
-          )}
-          {notice && (
-            <p className="text-helper text-stone-800" role="status">
-              {notice}
-            </p>
-          )}
-          {canBuy && subscriptionLive && (
-            <div className="flex flex-wrap gap-3 pt-2">
-              <SubscriptionCancelDialog
-                periodEndOffered={!cancelled}
-                periodEnd={formatDate(cancelled ? (state?.endsAt ?? null) : (state?.renewsAt ?? null))}
-                pending={pending === "cancel"}
-                disabled={pending !== null}
-                onChoose={(mode) => void subscriptionAction("cancel", mode)}
-              />
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => void subscriptionAction("portal")}
-                disabled={pending !== null}
-              >
-                {t("subscription.portal")}
-              </Button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* ── Sözleşme hakkı ── */}
-      <Card id="rights">
-        <CardHeader>
-          <CardTitle>{t("rights.title")}</CardTitle>
-          <CardDescription>{t("rights.lead")}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <RightsQuantityPicker id="billing-rights-quantity" value={quantity} onChange={setQuantity} />
-          {canBuy ? (
-            <>
-              <ul className="list-disc space-y-1 pl-5 text-helper text-stone-800">
-                {RIGHTS_INFO_KEYS.map((key) => (
-                  <li key={key}>{t(key)}</li>
-                ))}
-              </ul>
-              <CheckboxField
-                id="billing-rights-consent"
-                required
-                label={t.rich("rights.consentLabel", {
-                  link: (chunks) => (
-                    <Link href="/refunds" className="font-medium text-brand-red-600 hover:text-brand-red-700">
-                      {chunks}
-                    </Link>
-                  ),
-                })}
-              >
-                <Checkbox checked={rightsConsent} onCheckedChange={(checked) => setRightsConsent(checked === true)} />
-              </CheckboxField>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <Button
-                  onClick={() => void startCheckout("rights")}
-                  disabled={!rightsForSale || quantity === null || !rightsConsent || pending !== null}
-                >
-                  {t("rights.action", { count: quantity ?? 1 })}
-                </Button>
-                <p className="text-helper text-stone-600">
-                  {rightsForSale ? t("rights.redirectNote") : t("errors.unavailable")}
-                </p>
-              </div>
-            </>
-          ) : (
-            <p className="text-helper text-stone-600">{t("viewerNote")}</p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* ── Aylık Sınırsız ── (yalnızca satılabiliyorsa ve etkin değilse) */}
-      {subscription && !subscriptionLive && (
-        <Card id="subscription">
+      {/* Telefonda sıra: durum → satın alma → geçmiş. `lg`den itibaren satın
+          alma solda, durum ve geçmiş sağda (design.md §7.5). */}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
+        {/* ── Durum ── */}
+        <Card className="lg:col-start-2 lg:row-start-1">
           <CardHeader>
-            <CardTitle>{t("subscription.title")}</CardTitle>
-            <CardDescription>{t("subscription.audience")}</CardDescription>
+            <CardTitle>{t("balance.title")}</CardTitle>
+            <CardDescription>{t("balance.hint")}</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="font-heading text-card-title text-ink-950" data-numeric>
-              {subscription.firstMonth
-                ? t("subscription.priceWithIntro", { first: subscription.firstMonth, monthly: subscription.monthly })
-                : t("subscription.price", { monthly: subscription.monthly })}
-            </p>
-            {/* Adil kullanım satırı fiyatın hemen altında (/lawyer hak-ve-abonelik R4). */}
-            <p className="text-helper text-stone-800">{t("subscription.fairUse")}</p>
-            <ul className="space-y-2">
-              {SUBSCRIPTION_FEATURE_KEYS.map((key) => (
-                <li key={key} className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 size-4 shrink-0 text-state-success" aria-hidden="true" />
-                  <span className="text-helper text-stone-800">{t(key)}</span>
-                </li>
-              ))}
-            </ul>
-            {canBuy ? (
-              <>
-                <ul className="list-disc space-y-1 pl-5 text-helper text-stone-800">
-                  {SUBSCRIPTION_INFO_KEYS.map((key) => (
-                    <li key={key}>{t(key)}</li>
-                  ))}
-                </ul>
-                <CheckboxField
-                  id="billing-subscription-consent"
-                  required
-                  label={t.rich("subscription.consentLabel", {
-                    link: (chunks) => (
-                      <Link href="/refunds" className="font-medium text-brand-red-600 hover:text-brand-red-700">
-                        {chunks}
-                      </Link>
-                    ),
-                  })}
-                >
-                  <Checkbox
-                    checked={subscriptionInfoConsent}
-                    onCheckedChange={(checked) => setSubscriptionInfoConsent(checked === true)}
-                  />
-                </CheckboxField>
-                <CheckboxField id="billing-subscription-start" required label={t("subscription.startConsentLabel")}>
-                  <Checkbox
-                    checked={subscriptionStartConsent}
-                    onCheckedChange={(checked) => setSubscriptionStartConsent(checked === true)}
-                  />
-                </CheckboxField>
+          <CardContent className="space-y-2">
+            {state && (
+              <p className="text-body text-stone-800">
+                {t("balance.countLabel")}{" "}
+                <span className="block font-heading text-page-title text-ink-950" data-numeric>
+                  {state.balance}
+                </span>
+              </p>
+            )}
+            {state && status && STATUS_KEYS[status] && (
+              <p className="text-body text-stone-800">
+                {t(STATUS_KEYS[status], {
+                  renewsAt: formatDate(state.renewsAt),
+                  endsAt: formatDate(state.endsAt),
+                })}
+              </p>
+            )}
+            {notice && (
+              <p className="text-helper text-stone-800" role="status">
+                {notice}
+              </p>
+            )}
+            {canBuy && subscriptionLive && (
+              <div className="flex flex-wrap gap-3 pt-2">
+                <SubscriptionCancelDialog
+                  periodEndOffered={!cancelled}
+                  periodEnd={formatDate(cancelled ? (state?.endsAt ?? null) : (state?.renewsAt ?? null))}
+                  pending={pending === "cancel"}
+                  disabled={pending !== null}
+                  onChoose={(mode) => void subscriptionAction("cancel", mode)}
+                />
                 <Button
-                  variant="secondary"
-                  onClick={() => void startCheckout("subscription")}
-                  disabled={!subscriptionInfoConsent || !subscriptionStartConsent || pending !== null}
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => void subscriptionAction("portal")}
+                  disabled={pending !== null}
                 >
-                  {t("subscription.action")}
+                  {t("subscription.portal")}
                 </Button>
-              </>
-            ) : (
-              <p className="text-helper text-stone-600">{t("viewerNote")}</p>
+              </div>
             )}
           </CardContent>
         </Card>
-      )}
 
-      {/* ── Geçmiş ── */}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("history.title")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {purchases.length === 0 ? (
-            <p className="text-helper text-stone-600">{t("history.empty")}</p>
-          ) : (
-            <ul className="divide-y divide-stone-200">
-              {purchases.map((p) => (
-                <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
-                  <span className="text-body text-stone-800" data-numeric>
-                    {t("history.row", { quantity: p.quantity, used: p.used })}
-                  </span>
-                  <span className="text-helper text-stone-600">
-                    {p.paidAt ? `${formatDate(p.paidAt)} · ` : ""}
-                    {p.status in PURCHASE_STATUS_KEYS
-                      ? t(PURCHASE_STATUS_KEYS[p.status as keyof typeof PURCHASE_STATUS_KEYS])
-                      : p.status}
-                  </span>
-                </li>
-              ))}
-            </ul>
+        <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          {/* ── Sözleşme hakkı ── */}
+          <Card id="rights">
+            <CardHeader>
+              <CardTitle>{t("rights.title")}</CardTitle>
+              <CardDescription>{t("rights.lead")}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <RightsQuantityPicker id="billing-rights-quantity" value={quantity} onChange={setQuantity} />
+              {canBuy ? (
+                <>
+                  <ul className="list-disc space-y-2 border-t border-stone-200 pl-5 pt-4 text-helper leading-relaxed text-stone-800 marker:text-stone-400">
+                    {RIGHTS_INFO_KEYS.map((key) => (
+                      <li key={key}>{t(key)}</li>
+                    ))}
+                  </ul>
+                  <CheckboxField
+                    id="billing-rights-consent"
+                    required
+                    label={t.rich("rights.consentLabel", {
+                      link: (chunks) => (
+                        <Link href="/refunds" className="font-medium text-brand-red-600 hover:text-brand-red-700">
+                          {chunks}
+                        </Link>
+                      ),
+                    })}
+                  >
+                    <Checkbox checked={rightsConsent} onCheckedChange={(checked) => setRightsConsent(checked === true)} />
+                  </CheckboxField>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <Button
+                      onClick={() => void startCheckout("rights")}
+                      disabled={!rightsForSale || quantity === null || !rightsConsent || pending !== null}
+                    >
+                      {t("rights.action", { count: quantity ?? 1 })}
+                    </Button>
+                    <p className="text-helper text-stone-600">
+                      {rightsForSale ? t("rights.redirectNote") : t("errors.unavailable")}
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <p className="text-helper text-stone-600">{t("viewerNote")}</p>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* ── Aylık Sınırsız ── (yalnızca satılabiliyorsa ve etkin değilse) */}
+          {subscription && !subscriptionLive && (
+            <Card id="subscription">
+              <CardHeader>
+                <CardTitle>{t("subscription.title")}</CardTitle>
+                <CardDescription>{t("subscription.audience")}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="font-heading text-[1.375rem] font-bold leading-snug text-ink-950" data-numeric>
+                  {subscription.firstMonth
+                    ? t("subscription.priceWithIntro", { first: subscription.firstMonth, monthly: subscription.monthly })
+                    : t("subscription.price", { monthly: subscription.monthly })}
+                </p>
+                {/* Adil kullanım satırı fiyatın hemen altında (/lawyer hak-ve-abonelik R4). */}
+                <p className="text-helper text-stone-800">{t("subscription.fairUse")}</p>
+                <ul className="space-y-2">
+                  {SUBSCRIPTION_FEATURE_KEYS.map((key) => (
+                    <li key={key} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 size-4 shrink-0 text-state-success" aria-hidden="true" />
+                      <span className="text-helper text-stone-800">{t(key)}</span>
+                    </li>
+                  ))}
+                </ul>
+                {canBuy ? (
+                  <>
+                    <ul className="list-disc space-y-2 border-t border-stone-200 pl-5 pt-4 text-helper leading-relaxed text-stone-800 marker:text-stone-400">
+                      {SUBSCRIPTION_INFO_KEYS.map((key) => (
+                        <li key={key}>{t(key)}</li>
+                      ))}
+                    </ul>
+                    <CheckboxField
+                      id="billing-subscription-consent"
+                      required
+                      label={t.rich("subscription.consentLabel", {
+                        link: (chunks) => (
+                          <Link href="/refunds" className="font-medium text-brand-red-600 hover:text-brand-red-700">
+                            {chunks}
+                          </Link>
+                        ),
+                      })}
+                    >
+                      <Checkbox
+                        checked={subscriptionInfoConsent}
+                        onCheckedChange={(checked) => setSubscriptionInfoConsent(checked === true)}
+                      />
+                    </CheckboxField>
+                    <CheckboxField id="billing-subscription-start" required label={t("subscription.startConsentLabel")}>
+                      <Checkbox
+                        checked={subscriptionStartConsent}
+                        onCheckedChange={(checked) => setSubscriptionStartConsent(checked === true)}
+                      />
+                    </CheckboxField>
+                    <Button
+                      variant="secondary"
+                      onClick={() => void startCheckout("subscription")}
+                      disabled={!subscriptionInfoConsent || !subscriptionStartConsent || pending !== null}
+                    >
+                      {t("subscription.action")}
+                    </Button>
+                  </>
+                ) : (
+                  <p className="text-helper text-stone-600">{t("viewerNote")}</p>
+                )}
+              </CardContent>
+            </Card>
           )}
-        </CardContent>
-      </Card>
+
+        </div>
+
+        {/* ── Geçmiş ── */}
+        <Card className="lg:col-start-2 lg:row-start-2">
+          <CardHeader>
+            <CardTitle>{t("history.title")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {purchases.length === 0 ? (
+              <p className="text-helper text-stone-600">{t("history.empty")}</p>
+            ) : (
+              <ul className="divide-y divide-stone-200">
+                {purchases.map((p) => (
+                  <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
+                    <span className="text-body text-stone-800" data-numeric>
+                      {t("history.row", { quantity: p.quantity, used: p.used })}
+                    </span>
+                    <span className="text-helper text-stone-600">
+                      {p.paidAt ? `${formatDate(p.paidAt)} · ` : ""}
+                      {p.status in PURCHASE_STATUS_KEYS
+                        ? t(PURCHASE_STATUS_KEYS[p.status as keyof typeof PURCHASE_STATUS_KEYS])
+                        : p.status}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+        </div>
     </div>
   );
 }

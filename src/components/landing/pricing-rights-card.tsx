@@ -38,7 +38,7 @@ export function PricingRightsCard() {
         data-numeric
       >
         {t("rights.price", { price: formatTry(PRICE_PDF_TRY) })}
-        <span className="ml-1.5 text-helper font-normal text-stone-600">{t("rights.unit")}</span>
+        <span className="ml-1.5 text-helper font-normal tracking-normal text-stone-600">{t("rights.unit")}</span>
       </p>
       <p className="mt-3 text-helper leading-relaxed text-stone-600">{t("rights.tagline")}</p>
 

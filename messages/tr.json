@@ -1146,14 +1146,7 @@
         "type": "Tür",
         "status": "Durum",
         "updated": "Güncellendi",
-        "nextAction": "Sonraki aksiyon"
-      },
-      "nextAction": {
-        "draft": "Düzenlemeye devam et",
-        "review": "Gözden geçir",
-        "ready": "PDF oluştur",
-        "shared": "Paylaşımı gör",
-        "error": "Yeniden dene"
+        "archivedAt": "Arşivlendi"
       },
       "untitled": "Adsız sözleşme",
       "actions": {
@@ -1554,7 +1547,7 @@
       },
       "review": {
         "run": "Tutarlılık kontrolü çalıştır",
-        "rerun": "Yeniden çalıştır",
+        "rerun": "Kontrolü yeniden çalıştır",
         "running": "Kontrol ediliyor…",
         "title": "Tutarlılık kontrolü",
         "empty": "Herhangi bir sorun bulunamadı.",
@@ -2042,7 +2035,7 @@
     "balance": {
       "title": "Hakların ve aboneliğin",
       "hint": "Bir hak, bir sözleşmenin ilk PDF'ini açar. Aboneliğin sürerken hak kullanılmaz.",
-      "count": "Kalan sözleşme hakkın: {count}"
+      "countLabel": "Kalan sözleşme hakkın"
     },
     "rights": {
       "title": "Sözleşme hakkı al",

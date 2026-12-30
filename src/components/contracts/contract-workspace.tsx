@@ -137,6 +137,9 @@ function ContractWorkspace({
      sınıra çarpıldığında tekrar denemenin hiçbir faydası yok. Bu, CLAUDE.md'de
      "her non-2xx'i tek boolean'a indirmek" diye kayıtlı olan hatanın bu iki
      çağrı için kapatılmış hâli. */
+  /** Bulgusuz biten kontrolün sürümü. Taslak değişince eşleşme bozulur ve
+      "sorun bulunamadı" kutusu kendiliğinden kalkar. */
+  const [cleanVersionId, setCleanVersionId] = React.useState<string | null>(null);
   const [reviewError, setReviewError] = React.useState<OperationError>(null);
 
   /**
@@ -288,14 +291,18 @@ function ContractWorkspace({
   const handleRunReview = async () => {
     // Şablon katmanında AI yok. Düğmeler zaten render edilmiyor; bu satır
     // açık kalmış eski bir sekmenin çift tıkına karşı — sunucu da 403 döner.
+    const reviewedVersionId = versions[0]?.id ?? null;
     setReviewing(true);
     setReviewError(null);
+    setCleanVersionId(null);
     try {
       const res = await fetch(`/api/contracts/${contractId}/review`, { method: "POST" });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error ?? "generic");
       // `id` = `contract_findings.id` — "AI ile onar" bulguyu bununla gösterir.
-      setFindings(data.findings as Finding[]);
+      const nextFindings = data.findings as Finding[];
+      setFindings(nextFindings);
+      setCleanVersionId(nextFindings.length === 0 ? reviewedVersionId : null);
       setFixedFindingIds([]);
       setFixError(null);
       // Eski bulgulara bağlı, kabul edilmemiş düzeltmeler artık bayat.
@@ -623,6 +630,7 @@ function ContractWorkspace({
           onRunReview={handleRunReview}
           reviewing={reviewing}
           reviewError={reviewError}
+          reviewClean={cleanVersionId !== null && cleanVersionId === versions[0]?.id}
           fix={{
             fixingId: fixingFindingId,
             error: fixError,

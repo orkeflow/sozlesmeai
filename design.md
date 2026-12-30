@@ -321,6 +321,16 @@ Multi-workspace filters and an API/integration area were specified for a "Busine
 that no longer exists. If they return, they return as capabilities of a shared workspace,
 not of a purchased tier.
 
+### 7.5 Lists and plans
+
+- **Contracts and Archive** share one table (`ContractsTable`). The contract name is the row's
+  only link, in `ink-950`. No red in the rows: the red button is "new contract" in the header.
+  Archived contracts open from their name too.
+- Below `md` the type and date columns move under the name. The table never scrolls sideways.
+- **Plans and rights:** from `lg` up the purchase cards are on the left and the balance and
+  purchase history on the right (~20rem). On mobile the order is balance, purchase, history.
+- The pre-purchase information stays open above the consent checkbox. It is never collapsed.
+
 ## 8. Contract creation screen
 
 This screen is the heart of the product.
@@ -340,6 +350,17 @@ swap.
 (Until 2026-09-20 this section described a template-origin screen with no AI surface at
 all. That variant is gone with the two-tier price — every contract now has the chat
 panel, the risk check and clause suggestions.)
+
+### Action bar
+
+Two groups. Left, the tools, all `ghost`: edit by hand, suggest clauses and, once the draft
+stage is over, the consistency check. Right, the decision, with the single red button last:
+the check in `draft`, approval in `review`, PDF in `ready`. On mobile the groups stack and
+wrap; no button may be cut off by the panel.
+
+When a check, suggestion or fix finishes, the document area scrolls to its result. A check
+that finds nothing says so, together with the "not a legal opinion" line, and that message
+disappears as soon as the draft changes.
 
 ### Left panel: AI chat / information gathering
 
