@@ -2,7 +2,7 @@
 
 En yeni en üstte.
 
-## 2026-12-31 — Search Console okundu, rehber soruları başlık oldu, YAYINLANMADI
+## 2026-12-31 — Search Console okundu, rehber soruları başlık oldu, öneksiz adresler 308
 
 Ölçüm (canlı): `check:seo` yeşil; sahibin kiti 12 sayfada 0 kırmızı, 6 sarı.
 Bakılan 7 WebSearch sorgusunun hiçbirinde site yok (araç ABD merkezli, Google
@@ -14,10 +14,11 @@ ve konu ayrımı yapılamaz, veri çok az. Dizin raporu (16.11.2026): 13 sayfa
 dizinde, 58 değil (33'ü 404, 12'si yönlendirme, 4'ü standart sayfası seçilmemiş
 kopya, 3'ü robots, 5'i "keşfedildi", 1'i "tarandı"). Adres listeleri okunmadı.
 
-**Bulgu, düzeltilmedi:** Google `/about`, `/guides`, `/privacy`,
+**Bulgu, düzeltildi:** Google `/about`, `/guides`, `/privacy`,
 `/acceptable-use` gibi `/tr` öneksiz adresleri gösteriyor. Bunlar `/tr/…`ye
 **307** (geçici) gidiyor; kök 2026-10-11'de 308 yapılmıştı, alt sayfalar
-kapsam dışı kalmıştı. Olası neden bu; düzeltme sahibin kararını bekliyor.
+kapsam dışı kalmıştı. Olası neden bu. Sahibin onayıyla `src/proxy.ts` artık
+öneksiz genel adresleri 308 ile yönlendiriyor (test: `locale.spec.ts`).
 
 Yapılanlar:
 

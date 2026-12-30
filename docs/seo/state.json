@@ -27,7 +27,7 @@
     }
   },
   "openItems": [
-    "Oneksiz adresler (/about, /guides, /privacy, /terms, /acceptable-use) /tr'ye 307 (gecici) yonleniyor; kok 308. Google bu oneksiz adresleri hala sonuclarda gosteriyor. Oneri: genel sayfalarda 308 (src/proxy.ts). Sahibin karari bekleniyor.",
+    "Oneksiz adresler (/about, /guides, /privacy, /terms, /acceptable-use) /tr'ye 307 (gecici) yonleniyordu ve Google bunlari sonuclarda gosteriyordu. 2026-12-31'de src/proxy.ts 308'e cevrildi; oneksiz adreslerin sonuclardan dustugu Search Console'da izlenecek.",
     "'Kesfedildi, dizine eklenmedi' durumundaki 5 adresin hangileri oldugu okunmadi; dort rehber URL denetimiyle tek tek kontrol edilmeli.",
     "Eski GoDaddy park sayfasinin indeksten temizlenmesi dogrulanmadi.",
     "Rehber sorulari ve ana sayfa SSS degisikliginin etkisi yayindan 3-4 hafta sonra Search Console'da olculecek."

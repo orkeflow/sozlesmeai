@@ -75,6 +75,19 @@ export default async function proxy(request: NextRequest) {
     url.pathname = `/${routing.defaultLocale}${pathname.slice(3)}`;
     return NextResponse.redirect(url, 308);
   }
+  // Aynı gerekçe alt sayfalar için: `/about` → `/tr/about` kalıcıdır. next-intl'in
+  // 307'si yüzünden Google öneksiz adresleri göstermeyi sürdürüyordu (Search
+  // Console, 2026-12-31). Oturum isteyen ve giriş rotaları kapsam dışı: onlar
+  // dizine girmez, next-intl'in yönlendirmesi yeter.
+  const hasLocalePrefix = (routing.locales as readonly string[]).includes(pathname.split("/")[1]);
+  const isPrivate = [...PROTECTED, ...AUTH_ONLY].some(
+    (p) => pathname === p || pathname.startsWith(p + "/"),
+  );
+  if (!hasLocalePrefix && !isPrivate) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${routing.defaultLocale}${pathname}`;
+    return NextResponse.redirect(url, 308);
+  }
 
   // 1) Supabase: isteği güncelle + yazılacak çerezleri topla.
   const { claims, cookiesToSet } = await refreshSession(request);
