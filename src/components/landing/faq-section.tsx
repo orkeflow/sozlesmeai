@@ -15,6 +15,7 @@ import { SectionHeading } from "@/components/landing/section-heading";
 export const FAQ_ITEMS = [
   "definition",
   "types",
+  "withAi",
   "preparation",
   "process",
   "demo",

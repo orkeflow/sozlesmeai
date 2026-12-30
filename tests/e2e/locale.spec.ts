@@ -20,6 +20,16 @@ test.describe("Dil", () => {
     await expect(page).toHaveURL(/\/tr$/);
   });
 
+  test("öneksiz genel adresler /tr'ye kalıcı yönleniyor", async ({ request }) => {
+    for (const path of ["/about", "/guides/kira-sozlesmesi-hazirlama", "/guides?ref=x"]) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), path).toBe(308);
+      expect(response.headers().location, path).toMatch(new RegExp(`/tr${path.replace("?", "\\?")}$`));
+    }
+    // Oturum isteyen rotalar kapsam dışı: geçici yönlenir.
+    expect((await request.get("/dashboard", { maxRedirects: 0 })).status()).toBe(307);
+  });
+
   test("dil değiştirici yok", async ({ page }) => {
     await page.goto("/tr");
     await expect(page.getByRole("button", { name: "İngilizce" })).toHaveCount(0);

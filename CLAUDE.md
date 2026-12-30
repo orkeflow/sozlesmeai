@@ -49,7 +49,7 @@ npm run check:payments # Lemon Squeezy: mağaza TRY mi, hak varyantı = PRICE_PD
 npm run check:statutes # mevzuat izleme: izlenen maddeler mevzuat.gov.tr'de değişti mi + son 8 günün Resmî Gazete'si (yalnızca GET; çıkış 1 = kapsam eksik, 2 = okunacak bulgu)
 npm run mail:statutes -- --dry-run # aynı kontrolün haftalık e-posta özeti (Railway, pazartesi 07:30); --dry-run olmadan destek@'e GERÇEK posta atar
 
-npm run test:e2e # Playwright: 58 uçtan uca test, 13 dosya (kendi dev sunucusunu 3100'de kaldırır)
+npm run test:e2e # Playwright: 59 uçtan uca test, 13 dosya (kendi dev sunucusunu 3100'de kaldırır)
 npm run test:e2e:ui # aynı paket, Playwright UI modunda
 npm run test:e2e:report # son koşunun HTML raporu
 E2E_BASE_URL=https://sozlesmeai.com npm run test:e2e # aynı paketi canlı siteye karşı koş
@@ -97,7 +97,7 @@ messages/tr.json                     # ALL visible text
 ```
 
 ### i18n
-- **Turkish only (`tr`), configured only in `src/i18n/routing.ts`.** `src/proxy.ts` 308-redirects `/en/*` to `/tr/*`. Adding a language back = routing + a messages file + every `Record<AppLocale, …>` (tsc lists them) + templates + `email.*` copy in the new messages file.
+- **Turkish only (`tr`), configured only in `src/i18n/routing.ts`.** `src/proxy.ts` 308-redirects `/en/*` and unprefixed public paths (`/about`) to `/tr/*`. Adding a language back = routing + a messages file + every `Record<AppLocale, …>` (tsc lists them) + templates + `email.*` copy in the new messages file.
 - **No visible string in a component** — all in `messages/*.json` (exception: `/style-guide`). Adding text means `messages/tr.json`.
 - In-app links: `Link`/`redirect`/`useRouter` from `@/i18n/navigation`, never `next/link`.
 - `tr.json` is the type schema (`global.d.ts`); `check:i18n` covers cross-locale key and `{arg}`/`<tag>` parity. Key-carrying values are typed in `src/lib/i18n-keys.ts`.
