@@ -296,6 +296,7 @@ export const PRIVACY_ARTICLES: readonly LegalArticle[] = [
           "legal.privacy.articles.dataCategories.i7",
           "legal.privacy.articles.dataCategories.i8",
           "legal.privacy.articles.dataCategories.i9",
+          "legal.privacy.articles.dataCategories.i10",
         ],
       },
       { kind: "p", key: "legal.privacy.articles.dataCategories.p2" },
