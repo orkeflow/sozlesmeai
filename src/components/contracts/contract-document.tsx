@@ -397,7 +397,7 @@ function ContractDocument({
 
   return (
     <div
-      className={cn("contract-scale relative mx-auto", className)}
+      className={cn("contract-scale relative mx-auto [overflow-wrap:anywhere]", className)}
       style={{ width: A4.widthPx * scale, height: naturalHeight * scale }}
     >
       {/* Ölçüm katmanı — ekran dışında, ölçeklenmiş ağacın DIŞINDA, a11y'den gizli. */}

@@ -13,6 +13,7 @@ import {
   workspaceBillingStateResultSchema,
 } from "@/lib/db/schemas";
 import { isBillingExempt } from "@/lib/billing/billing-exempt";
+import { DbError } from "@/lib/db/errors";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
 import { lemonSqueezySubscriptionConfigured } from "@/lib/payments/lemonsqueezy/config";
@@ -119,11 +120,12 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  const { data: contract } = await supabase
+  const { data: contract, error: contractError } = await supabase
     .from("contracts")
     .select("id, title, status, workspace_id, contract_type")
     .eq("id", contractId)
     .maybeSingle();
+  if (contractError) throw new DbError("contracts/pdf: contract read", contractError);
   if (!contract) {
     return Response.json({ error: "not_found" }, { status: 404 });
   }
@@ -131,23 +133,25 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
     return Response.json({ error: "not_ready" }, { status: 400 });
   }
 
-  const { data: membership } = await supabase
+  const { data: membership, error: membershipError } = await supabase
     .from("workspace_members")
     .select("role")
     .eq("workspace_id", contract.workspace_id)
     .eq("user_id", userId)
     .maybeSingle();
+  if (membershipError) throw new DbError("contracts/pdf: membership read", membershipError);
   if (!membership || !["admin", "editor"].includes(membership.role)) {
     return Response.json({ error: "unauthorized" }, { status: 403 });
   }
 
-  const { data: latestVersion } = await supabase
+  const { data: latestVersion, error: versionError } = await supabase
     .from("contract_versions")
     .select("id, version_no, sections")
     .eq("contract_id", contractId)
     .order("version_no", { ascending: false })
     .limit(1)
     .maybeSingle();
+  if (versionError) throw new DbError("contracts/pdf: version read", versionError);
 
   const sections = latestVersion ? (sectionsSchema.safeParse(latestVersion.sections).data ?? []) : [];
   if (!latestVersion || sections.length === 0) {
@@ -175,12 +179,15 @@ export const POST = withApiErrors("contracts/pdf", async function POST(
       /* Ödenmemiş sözleşme (2026-10-14): etkin Aylık Sınırsız abonelik varsa
          sözleşme hak düşmeden açılır — onay abonelik checkout'unda alındı.
          Yoksa 402 ve ekran, kalan hak varsa harcama onayını, yoksa satın
-         alma seçeneklerini açar. Durum okunamazsa 402 (kalan 0): kapı
-         kapalı kalır, kullanıcı satın alma adımını görür. */
-      const state = workspaceBillingStateResultSchema.safeParse(
-        (await supabase.rpc("workspace_billing_state", { p_workspace_id: contract.workspace_id })).data,
+         alma seçeneklerini açar. Durum OKUNAMAZSA 5xx: kapı yine kapalı, ama
+         hakkı ya da aboneliği olan kullanıcıya "hakkın yok" denmez. */
+      const state = await dbRpc(
+        "contracts/pdf:workspace_billing_state",
+        () => supabase.rpc("workspace_billing_state", { p_workspace_id: contract.workspace_id }),
+        workspaceBillingStateResultSchema,
       );
-      const billing = state.success ? state.data[0] : null;
+      if (!state.ok) return dbResultToResponse(state);
+      const billing = state.data[0];
       if (!billing?.subscription_active) {
         return Response.json(
           {

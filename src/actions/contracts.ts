@@ -17,11 +17,13 @@ import {
   upsertSections,
   type ContractSection,
 } from "@/lib/contracts/schema";
+import { withdrawApproval } from "@/lib/contracts/approval";
 import { emptyInterviewState } from "@/lib/contracts/interview";
 import { MAX_ANSWER_LENGTH, runInterviewTurn } from "@/lib/ai/interview-turn";
 import { uuidSchema, createContractVersionResultSchema } from "@/lib/db/schemas";
 import { dbRpc } from "@/lib/db/safe";
 import { z } from "zod";
+import { stripNul } from "@/lib/strip-nul";
 import { logAppError } from "@/lib/dev/error-log";
 
 /**
@@ -64,7 +66,7 @@ export async function createContractAction(
 ): Promise<ContractFormState> {
   const guided = formData.get("guided") === "true";
   const title = guided ? "Yeni sözleşme" : String(formData.get("title") ?? "");
-  const firstMessage = String(formData.get("firstMessage") ?? "").trim();
+  const firstMessage = stripNul(String(formData.get("firstMessage") ?? "")).trim();
   const locale = (await getLocale()) as AppLocale;
 
   const fieldErrors: FieldErrors = {};
@@ -261,7 +263,12 @@ const MAX_MANUAL_SECTIONS = 60;
 const MAX_MANUAL_SECTION_BODY = 20000;
 const MAX_MANUAL_TOTAL_CHARS = 150000;
 const manualSectionsInputSchema = z
-  .array(sectionToolInputSchema.extend({ body: z.string().max(MAX_MANUAL_SECTION_BODY) }))
+  .array(
+    sectionToolInputSchema.extend({
+      title: z.string().overwrite(stripNul).min(1),
+      body: z.string().max(MAX_MANUAL_SECTION_BODY).overwrite(stripNul),
+    }),
+  )
   .min(1)
   .max(MAX_MANUAL_SECTIONS)
   .refine((sections) => sections.reduce((n, s) => n + s.title.length + s.body.length, 0) <= MAX_MANUAL_TOTAL_CHARS);
@@ -292,11 +299,15 @@ export async function saveManualSectionsAction(
   /* Rol kontrolü RPC'den ÖNCE de (savunma derinliği). RPC'nin kendi guard'ı
      üye olmayanı 20261009120000'e kadar NULL yüzünden geçiriyordu ve bu action
      yalnızca oturuma bakıyordu (güvenlik denetimi 2026-10-09). */
-  const { data: contract } = await supabase
+  const { data: contract, error: contractError } = await supabase
     .from("contracts")
     .select("workspace_id")
     .eq("id", parsedId.data)
     .maybeSingle();
+  if (contractError) {
+    logAppError("contracts: saveManualSectionsAction", contractError.code, contractError.message);
+    return { error: "generic" };
+  }
   if (!contract) return { error: "not_found" };
   try {
     await requireWorkspaceRole(contract.workspace_id, ["admin", "editor"]);
@@ -309,6 +320,8 @@ export async function saveManualSectionsAction(
   // İstemci TÜM bölüm dizisini (ekleme/silme/sıra dahil) tek seferde
   // gönderir — mevcut sürümle BİRLEŞTİRİLMEZ, olduğu gibi yeni sürüm olur.
   const merged: ContractSection[] = parsedSections.data.map((s) => ({ ...s, lastEditedBy: "user" as const }));
+
+  if (!(await withdrawApproval(supabase, parsedId.data))) return { error: "generic" };
 
   const result = await dbRpc(
     "contracts:saveManualSectionsAction",
@@ -364,13 +377,18 @@ export async function applySuggestionAction(
   await verifySession();
   const supabase = await createClient();
 
-  const { data: latestVersion } = await supabase
+  const { data: latestVersion, error: versionError } = await supabase
     .from("contract_versions")
     .select("sections")
     .eq("contract_id", parsedId.data)
     .order("version_no", { ascending: false })
     .limit(1)
     .maybeSingle();
+
+  if (versionError) {
+    logAppError("contracts: applySuggestionAction", versionError.code, versionError.message);
+    return { error: "generic" };
+  }
 
   const current = latestVersion ? (sectionsSchema.safeParse(latestVersion.sections).data ?? []) : [];
   if (current.length === 0) return { error: "not_found" };
@@ -381,6 +399,8 @@ export async function applySuggestionAction(
     [{ key: sectionKey, title, body, status: "draft", missing }],
     "ai",
   );
+
+  if (!(await withdrawApproval(supabase, parsedId.data))) return { error: "generic" };
 
   const result = await dbRpc(
     "contracts:applySuggestionAction",
@@ -413,16 +433,21 @@ export async function approveContractAction(contractId: string): Promise<{ error
   if (!parsed.success) return { error: "invalid_input" };
 
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data: approved, error } = await supabase
     .from("contracts")
     .update({ status: "ready" })
     .eq("id", parsed.data)
-    .in("status", ["draft", "review"]);
+    // `ready` da kabul: çift tıklama ya da ikinci sekme hata almasın.
+    .in("status", ["draft", "review", "ready"])
+    .not("current_version_id", "is", null)
+    .select("id");
 
   if (error) {
     logAppError("contracts: approveContractAction", error.code, error.message);
     return { error: "generic" };
   }
+  // RLS yetkisiz güncellemeyi HATASIZ sıfır satıra indirir; bu bir başarı değildir.
+  if (approved.length === 0) return { error: "not_found" };
   revalidatePath(`/contracts/${parsed.data}`);
   return {};
 }

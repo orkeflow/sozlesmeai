@@ -27,6 +27,7 @@ import {
 import { guidedFields, nextGuidedField } from "@/lib/contracts/interview/guided";
 import { contractOperationQuotaResultSchema } from "@/lib/db/schemas";
 import { dbRpc } from "@/lib/db/safe";
+import { stripNul } from "@/lib/strip-nul";
 import { logAppError } from "@/lib/dev/error-log";
 import type { AppLocale } from "@/i18n/routing";
 
@@ -57,7 +58,7 @@ import type { AppLocale } from "@/i18n/routing";
 export const MAX_ANSWER_LENGTH = 4000;
 
 /** Rotanın gövde şeması ve sunucu eyleminin ilk mesaj doğrulaması aynı sınır. */
-export const interviewAnswerSchema = z.string().trim().min(1).max(MAX_ANSWER_LENGTH);
+export const interviewAnswerSchema = z.string().overwrite(stripNul).trim().min(1).max(MAX_ANSWER_LENGTH);
 
 /**
  * Rotanın 200 gövdesi. Son üç alan sonradan EKLENDİ (mevcutlar aynı):
@@ -117,32 +118,35 @@ export async function runInterviewTurn({
     return { ok: false, error: "unauthorized", status: 401 };
   }
 
-  const { data: contract } = await supabase
+  const { data: contract, error: contractError } = await supabase
     .from("contracts")
     .select("id, workspace_id, contract_type")
     .eq("id", contractId)
     .maybeSingle();
+  if (contractError) return readFailed("contract", contractError);
   if (!contract) {
     return { ok: false, error: "not_found", status: 404 };
   }
 
-  const { data: membership } = await supabase
+  const { data: membership, error: membershipError } = await supabase
     .from("workspace_members")
     .select("role")
     .eq("workspace_id", contract.workspace_id)
     .eq("user_id", userId)
     .maybeSingle();
+  if (membershipError) return readFailed("membership", membershipError);
   if (!membership || !["admin", "editor"].includes(membership.role)) {
     return { ok: false, error: "unauthorized", status: 403 };
   }
 
-  const { data: row } = await supabase
+  const { data: row, error: rowError } = await supabase
     .from("contract_interviews")
     .select("state, revision")
     .eq("contract_id", contractId)
     .maybeSingle();
   // Satırın yokluğu bir hata değil, bir SEÇİM: bu sözleşme görüşme yolundan
   // geçmiyor (şablondan doğmuş ya da motor gelmeden önce açılmış).
+  if (rowError) return readFailed("row", rowError);
   if (!row) {
     return { ok: false, error: "not_found", status: 404 };
   }
@@ -424,4 +428,10 @@ function formatFactValue(value: JsonValue, language: AppLocale): string {
     return typeof value.currency === "string" ? `${amount} ${value.currency}` : amount;
   }
   return typeof value === "string" ? value : JSON.stringify(value);
+}
+
+/** Okuma hatası "sözleşme yok" ya da "yetkin yok" değildir: 500 döner, kullanıcı tekrar dener. */
+function readFailed(what: string, error: { code: string; message: string }): InterviewTurnResult {
+  logAppError(`interview-turn: ${what} read`, error.code, error.message);
+  return { ok: false, error: "generic", status: 500 };
 }

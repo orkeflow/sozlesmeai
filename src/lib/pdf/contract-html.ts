@@ -141,6 +141,9 @@ export async function buildContractHtml(params: {
     font-size: 11pt;
     line-height: 1.6;
     color: #393633;
+    /* Boşluksuz uzun metin (bağlantı, belge no) sayfadan taşıp KESİLMESİN;
+       ön izleme aynı kuralı contract-document.tsx kökünde taşır. */
+    overflow-wrap: anywhere;
   }
   h1 {
     font-family: "ContractHeading", sans-serif;

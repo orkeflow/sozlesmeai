@@ -80,7 +80,8 @@ export const POST = withApiErrors("billing/subscription", async function POST(
       z.string(),
     );
     if (!ended.ok) {
-      return ended.code === "generic"
+      // 'subscription_inactive': bitirilecek abonelik yok. Diğer her hata kendi koduyla döner.
+      return ended.code === "conflict"
         ? Response.json({ error: "not_found" }, { status: 404 })
         : dbResultToResponse(ended);
     }

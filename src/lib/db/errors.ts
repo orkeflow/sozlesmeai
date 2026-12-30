@@ -111,7 +111,9 @@ function narrow(code: PublicErrorCode, message: string | undefined): PublicError
     return "invalid_input";
   }
   if (label === "append_only" || label === "immutable_column") return "forbidden";
-  if (label === "already_subscribed" || label === "already_paid") return "conflict";
+  if (label === "already_subscribed" || label === "already_paid" || label === "subscription_inactive") {
+    return "conflict";
+  }
   return code;
 }
 

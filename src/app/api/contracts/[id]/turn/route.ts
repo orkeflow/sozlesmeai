@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { createClient } from "@/lib/supabase/server";
+import { createEventStream } from "@/lib/ai/event-stream";
 import { getLlmProvider } from "@/lib/ai/provider";
 import { recordLlmUsage } from "@/lib/ai/usage";
 import type { LlmMessage, LlmToolCall, LlmToolResult } from "@/lib/ai/provider";
@@ -11,6 +12,7 @@ import {
   proposeContractTypeInputSchema,
   upsertSectionsInputSchema,
 } from "@/lib/ai/tool-schemas";
+import { withdrawApproval } from "@/lib/contracts/approval";
 import { sectionsSchema, upsertSections, type ContractSections } from "@/lib/contracts/schema";
 import { routing } from "@/i18n/routing";
 import {
@@ -18,7 +20,9 @@ import {
   createContractVersionResultSchema,
   contractOperationQuotaResultSchema,
 } from "@/lib/db/schemas";
+import { DbError } from "@/lib/db/errors";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
+import { stripNul } from "@/lib/strip-nul";
 import { logAppError } from "@/lib/dev/error-log";
 
 export const dynamic = "force-dynamic";
@@ -41,7 +45,7 @@ const MAX_HISTORY_MESSAGES = 40;
 const MAX_HISTORY_CHARS = 60000;
 
 const turnRequestSchema = z.object({
-  message: z.string().trim().min(1).max(MAX_MESSAGE_LENGTH),
+  message: z.string().overwrite(stripNul).trim().min(1).max(MAX_MESSAGE_LENGTH),
   locale: z.enum(routing.locales).default(routing.defaultLocale),
 });
 
@@ -103,13 +107,14 @@ export const POST = withApiErrors("contracts/turn", async function POST(
     return Response.json({ error: "not_found" }, { status: 404 });
   }
 
-  const { data: membership } = await supabase
+  const { data: membership, error: membershipError } = await supabase
     .from("workspace_members")
     .select("role")
     .eq("workspace_id", contract.workspace_id)
     .eq("user_id", userId)
     .maybeSingle();
 
+  if (membershipError) throw new DbError("contracts/turn: membership read", membershipError);
   if (!membership || !["admin", "editor"].includes(membership.role)) {
     return Response.json({ error: "unauthorized" }, { status: 403 });
   }
@@ -131,12 +136,13 @@ export const POST = withApiErrors("contracts/turn", async function POST(
   // aşmadan. Satırlar istemciden de eklenebildiği için (contract_messages_insert)
   // sınır yoksa her tur bağlam penceresine kadar şişebiliyordu — çağrı sayısı
   // kotası maliyeti sınırlamıyordu.
-  const { data: recentHistory } = await supabase
+  const { data: recentHistory, error: historyError } = await supabase
     .from("contract_messages")
     .select("role, content")
     .eq("contract_id", contractId)
     .order("created_at", { ascending: false })
     .limit(MAX_HISTORY_MESSAGES);
+  if (historyError) throw new DbError("contracts/turn: history read", historyError);
   const history: { role: string; content: string }[] = [];
   let historyChars = 0;
   for (const row of recentHistory ?? []) {
@@ -149,19 +155,19 @@ export const POST = withApiErrors("contracts/turn", async function POST(
     while (history.length > 0 && history[0].role !== "user") history.shift();
   }
 
-  const { data: latestVersion } = await supabase
+  const { data: latestVersion, error: versionError } = await supabase
     .from("contract_versions")
-    .select("id, version_no, sections")
+    .select("sections")
     .eq("contract_id", contractId)
     .order("version_no", { ascending: false })
     .limit(1)
     .maybeSingle();
+  if (versionError) throw new DbError("contracts/turn: version read", versionError);
 
   const currentSections: ContractSections = latestVersion
     ? (sectionsSchema.safeParse(latestVersion.sections).data ?? [])
     : [];
   let currentContractType = contract.contract_type;
-  let latestVersionNo = latestVersion?.version_no ?? 0;
 
   /* Sözleşme başına tur sınırı (20260919120000). /interview, /draft, /review ve
      /suggest bu kapıdan geçiyordu; /turn geçmiyordu ve beş rotanın en pahalı
@@ -230,14 +236,8 @@ export const POST = withApiErrors("contracts/turn", async function POST(
   // kurulmadan önce patlasın ve withApiErrors'a düşsün.
   const provider = getLlmProvider("turn");
 
-  const encoder = new TextEncoder();
-
-  const stream = new ReadableStream<Uint8Array>({
-    async start(controller) {
-      const emit = (event: TurnEvent) => {
-        controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
-      };
-
+  // İstemci ayrılsa da tur tamamlanır ve kaydedilir (bkz. event-stream.ts).
+  const stream = createEventStream<TurnEvent>(async (emit) => {
       try {
         let sectionsState = currentSections;
         let finalText = "";
@@ -288,8 +288,6 @@ export const POST = withApiErrors("contracts/turn", async function POST(
               toolCall,
               supabase,
               contractId,
-              currentSections: sectionsState,
-              latestVersionNo,
               idempotencyKey: `${idemBase}:${iteration}:${toolIndex}`,
             });
 
@@ -297,7 +295,6 @@ export const POST = withApiErrors("contracts/turn", async function POST(
 
             if (result.updatedSections) {
               sectionsState = result.updatedSections;
-              latestVersionNo += 1;
               emit({ type: "sections", sections: sectionsState });
             }
             if (result.contractType) {
@@ -319,9 +316,12 @@ export const POST = withApiErrors("contracts/turn", async function POST(
         const persistedText = ([finalText, ...narrativeParts].filter(Boolean).join("\n\n") ||
           "Tamamlandı.").slice(0, MAX_PERSISTED_ASSISTANT_LENGTH);
 
-        await supabase
+        const { error: assistantMessageError } = await supabase
           .from("contract_messages")
           .insert({ contract_id: contractId, role: "assistant", content: persistedText });
+        if (assistantMessageError) {
+          logAppError("contracts/turn: assistant message", assistantMessageError.code, assistantMessageError.message);
+        }
 
         // Kota sayacının satırı yukarıda, akış başlamadan ayrıldı (reserve).
         // MUAFİYET UYGULANMAZ (lib/billing/billing-exempt.ts başlığındaki kural).
@@ -330,10 +330,7 @@ export const POST = withApiErrors("contracts/turn", async function POST(
       } catch (error) {
         logAppError("contracts/turn", error);
         emit({ type: "error", message: "generic" });
-      } finally {
-        controller.close();
       }
-    },
   });
 
   return new Response(stream, {
@@ -345,8 +342,6 @@ async function executeTool(params: {
   toolCall: LlmToolCall;
   supabase: Awaited<ReturnType<typeof createClient>>;
   contractId: string;
-  currentSections: ContractSections;
-  latestVersionNo: number;
   idempotencyKey: string;
 }): Promise<{
   output: string;
@@ -356,7 +351,7 @@ async function executeTool(params: {
   formRequirement?: string | null;
   narrative?: string;
 }> {
-  const { toolCall, supabase, contractId, currentSections, latestVersionNo, idempotencyKey } = params;
+  const { toolCall, supabase, contractId, idempotencyKey } = params;
 
   switch (toolCall.name) {
     case "propose_contract_type": {
@@ -401,11 +396,27 @@ async function executeTool(params: {
       const parsed = upsertSectionsInputSchema.safeParse(toolCall.input);
       if (!parsed.success) return { output: "invalid_input", isError: true };
 
+      // Güncel bölümler YAZMADAN HEMEN ÖNCE yeniden okunur: model 5–30 sn
+      // düşünürken kullanıcı elle kaydetmiş olabilir ve turun başındaki kopyayla
+      // birleştirmek o kaydı ezerdi (applySuggestionAction ile aynı kural).
+      const { data: latest, error: latestError } = await supabase
+        .from("contract_versions")
+        .select("version_no, sections")
+        .eq("contract_id", contractId)
+        .order("version_no", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const current = latest ? sectionsSchema.safeParse(latest.sections) : null;
+      if (latestError || current?.success === false) {
+        logAppError("contracts/turn: latest version read", latestError?.code, latestError?.message);
+        return { output: "save_failed", isError: true };
+      }
+
       // Birleştirilmiş TAM diziyi create_contract_version'a göndeririz,
       // kısmi diziyi değil — RPC her sürümü sıfırdan yazar.
       // Model bir bölümü "approved" işaretleyemez: AI çıktısı asla nihai değil.
       const merged = upsertSections(
-        currentSections,
+        current?.data ?? [],
         parsed.data.sections.map((s) => ({ ...s, status: "draft" as const })),
         "ai",
       );
@@ -414,7 +425,10 @@ async function executeTool(params: {
       // diğeri olmaz. version_no de RPC içinde kilitli hesaplanır (B5/yarış).
       // İlk sürüm "ai_draft" (draft_generate sayacı), sonrakiler "ai_edit"
       // (bugüne kadarki davranışla birebir aynı ayrım).
-      const source = latestVersionNo === 0 ? "ai_draft" : "ai_edit";
+      if (!(await withdrawApproval(supabase, contractId))) {
+        return { output: "save_failed", isError: true };
+      }
+      const source = !latest ? "ai_draft" : "ai_edit";
       const result = await dbRpc(
         "contracts/turn:upsert_sections",
         () =>

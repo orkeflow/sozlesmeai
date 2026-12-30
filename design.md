@@ -336,6 +336,11 @@ an opus call the user did not ask for, and pure friction for someone who filled 
 template. So approval is available from both `draft` and `review`, and the risk check
 stays optional.
 
+Approval covers the text the user saw. Any new version of an approved contract (chat edit,
+accepted suggestion, manual save) returns it to `draft`; the share link and the PDF wait
+until it is approved again. The risk check changes no text, so it never removes an
+approval (owner's decision 2026-12-31).
+
 The one-primary-action rule still holds, through emphasis rather than availability: in
 `draft` the risk check is the red button and approval is secondary; in `review` they
 swap.

@@ -3,6 +3,7 @@ import "server-only";
 import { hasLocale } from "next-intl";
 
 import { routing, type AppLocale } from "@/i18n/routing";
+import { DbError } from "@/lib/db/errors";
 import { createClient } from "@/lib/supabase/server";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -28,12 +29,13 @@ export async function billingRequestContext(
     return { ok: false, response: Response.json({ error: "unauthorized" }, { status: 401 }) };
   }
 
-  const { data: membership } = await supabase
+  const { data: membership, error: membershipError } = await supabase
     .from("workspace_members")
     .select("role")
     .eq("workspace_id", workspaceId)
     .eq("user_id", userId)
     .maybeSingle();
+  if (membershipError) throw new DbError("billing: membership read", membershipError);
   if (!membership || !["admin", "editor"].includes(membership.role)) {
     return { ok: false, response: Response.json({ error: "unauthorized" }, { status: 403 }) };
   }

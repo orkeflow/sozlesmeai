@@ -18,6 +18,7 @@ import {
   createContractVersionResultSchema,
   contractOperationQuotaResultSchema,
 } from "@/lib/db/schemas";
+import { DbError } from "@/lib/db/errors";
 import { dbRpc, dbResultToResponse, withApiErrors } from "@/lib/db/safe";
 import { logAppError } from "@/lib/dev/error-log";
 import { guidedReady } from "@/lib/contracts/interview/guided";
@@ -95,30 +96,33 @@ export const POST = withApiErrors("contracts/draft", async function POST(
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  const { data: contract } = await supabase
+  const { data: contract, error: contractError } = await supabase
     .from("contracts")
     .select("id, workspace_id, contract_type")
     .eq("id", contractId)
     .maybeSingle();
+  if (contractError) throw new DbError("contracts/draft: contract read", contractError);
   if (!contract) {
     return Response.json({ error: "not_found" }, { status: 404 });
   }
 
-  const { data: membership } = await supabase
+  const { data: membership, error: membershipError } = await supabase
     .from("workspace_members")
     .select("role")
     .eq("workspace_id", contract.workspace_id)
     .eq("user_id", userId)
     .maybeSingle();
+  if (membershipError) throw new DbError("contracts/draft: membership read", membershipError);
   if (!membership || !["admin", "editor"].includes(membership.role)) {
     return Response.json({ error: "unauthorized" }, { status: 403 });
   }
 
-  const { data: row } = await supabase
+  const { data: row, error: rowError } = await supabase
     .from("contract_interviews")
     .select("state, revision")
     .eq("contract_id", contractId)
     .maybeSingle();
+  if (rowError) throw new DbError("contracts/draft: interview read", rowError);
   if (!row) {
     return Response.json({ error: "not_found" }, { status: 404 });
   }
@@ -218,6 +222,14 @@ export const POST = withApiErrors("contracts/draft", async function POST(
     if (error) return Response.json({ error: "generic" }, { status: 500 });
     if (!lease) return Response.json({ error: "stale_state" }, { status: 409 });
     lockedRevision = lease.revision;
+  } else {
+    // Eski görüşmede kilit alanı yok: revizyonu almak yeter, aynı revizyonla gelen ikinci istek 409 alır.
+    const { data: lease, error } = await supabase.from("contract_interviews")
+      .update({ revision: row.revision + 1 })
+      .eq("contract_id", contractId).eq("revision", row.revision).select("revision").maybeSingle();
+    if (error) throw new DbError("contracts/draft: lease", error);
+    if (!lease) return Response.json({ error: "stale_state" }, { status: 409 });
+    lockedRevision = lease.revision;
   }
   const draftFailure = (error: string) => Response.json({ error, ...(state.guided ? { revision: lockedRevision + 1 } : {}) }, { status: 500 });
   try {
@@ -296,6 +308,16 @@ export const POST = withApiErrors("contracts/draft", async function POST(
       return draftFailure("generic");
     }
 
+    // Üretim ~30 sn sürer; bu arada başka bir istek sürüm yazdıysa üstüne yazılmaz.
+    const { count: savedMeanwhile, error: recheckError } = await supabase
+      .from("contract_versions")
+      .select("id", { count: "exact", head: true })
+      .eq("contract_id", contractId);
+    if (recheckError) return draftFailure("generic");
+    if ((savedMeanwhile ?? 0) > 0) {
+      return Response.json({ error: "stale_state" }, { status: 409 });
+    }
+
     // Sayaç satırı yukarıda ayrıldı; aynı anahtar burada no-op olur.
     const versionResult = await dbRpc(
       "contracts/draft:create_contract_version",
@@ -318,9 +340,9 @@ export const POST = withApiErrors("contracts/draft", async function POST(
     // Görüşme kapandı. Ekran buradan sonra mevcut /turn sohbetine devrediyor.
     if (!state.guided) await supabase
       .from("contract_interviews")
-      .update({ state: { ...state, status: "draft_ready" }, revision: row.revision + 1 })
+      .update({ state: { ...state, status: "draft_ready" }, revision: lockedRevision })
       .eq("contract_id", contractId)
-      .eq("revision", row.revision);
+      .eq("revision", lockedRevision);
 
     return Response.json({
       versionId: version.version_id,
@@ -332,6 +354,12 @@ export const POST = withApiErrors("contracts/draft", async function POST(
       // Failed generation is retryable; a completed draft permanently closes the interview.
       const { error } = await supabase.from("contract_interviews")
         .update({ state: { ...state, status: draftSaved ? "draft_ready" : state.status, guided: { ...state.guided, draftLockUntil: undefined } }, revision: lockedRevision + 1 })
+        .eq("contract_id", contractId).eq("revision", lockedRevision);
+      if (error) logAppError("contracts/draft:release", error);
+    } else if (!draftSaved) {
+      // Revizyon geri verilir: ekran eski değeri tutuyor ve yeniden deneyebilmeli.
+      const { error } = await supabase.from("contract_interviews")
+        .update({ revision: row.revision })
         .eq("contract_id", contractId).eq("revision", lockedRevision);
       if (error) logAppError("contracts/draft:release", error);
     }

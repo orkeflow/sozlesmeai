@@ -184,6 +184,10 @@ function ContractWorkspace({
   const displayedVersionNo = versions[displayedIndex]?.versionNo ?? 1;
   const previousSections = versions[displayedIndex + 1]?.sections;
 
+  /** Metin değişince onay düşer — sunucudaki lib/contracts/approval.ts'in ekrandaki karşılığı. */
+  const withdrawApproval = () =>
+    setStatus((prev) => (prev === "ready" || prev === "shared" ? "draft" : prev));
+
   const sendMessage = async (text: string) => {
     // Şablon katmanında AI yok. Düğmeler zaten render edilmiyor; bu satır
     // açık kalmış eski bir sekmenin çift tıkına karşı — sunucu da 403 döner.
@@ -234,6 +238,7 @@ function ContractWorkspace({
             assistantText += event.text;
             setStreamingText(assistantText);
           } else if (event.type === "sections") {
+            withdrawApproval();
             setVersions((prev) => [
               {
                 id: `pending-${Date.now()}`,
@@ -281,6 +286,7 @@ function ContractWorkspace({
     const result = await saveManualSectionsAction(contractId, sections);
     setSaving(false);
     if (result.error || !result.sections) return false;
+    withdrawApproval();
     setVersions((prev) => [
       { id: `pending-${Date.now()}`, versionNo: (prev[0]?.versionNo ?? 0) + 1, source: "manual", sections: result.sections! },
       ...prev,
@@ -307,7 +313,7 @@ function ContractWorkspace({
       setFixError(null);
       // Eski bulgulara bağlı, kabul edilmemiş düzeltmeler artık bayat.
       setSuggestions((prev) => prev.filter((s) => s.findingId === undefined));
-      setStatus("review");
+      setStatus((prev) => (prev === "draft" ? "review" : prev));
     } catch (error) {
       setReviewError(toOperationError(error));
     } finally {
@@ -363,6 +369,7 @@ function ContractWorkspace({
       setSuggestApplyError(true);
       return;
     }
+    withdrawApproval();
     setVersions((prev) => [
       {
         id: `pending-${Date.now()}`,
