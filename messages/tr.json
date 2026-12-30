@@ -57,6 +57,7 @@
         "faq": {
           "prepare": { "question": "Kira sözleşmesi taslağı için hangi bilgileri önceden hazırlamalıyım?", "answer": "Taraf adlarını, istenen kimlik veya vergi bilgilerini, kiralanan adresini, kira bedelini, ödeme bilgilerini, başlangıç tarihini ve süreyi hazırla. Depozito ve özel koşullar varsa onları da belirt. Hazır şablonun alan listesi bu sayfada gösterilir." },
           "adapt": { "question": "Hazır kira şablonunu kendi bilgilerimle nasıl uyarlayabilirim?", "answer": "Şablonun alanlarını gerçek bilgilerle doldur, önizlemede tarafları, adresi, tutarları ve tarihleri kontrol et. Oluşturduğun taslağın bölümlerini daha sonra düzenleyebilirsin. Örneklerdeki ad ve tarihleri kendi belgene taşımadan önce değiştir." },
+          "unknown": {"question": "Kira bedelini veya başlangıç tarihini henüz bilmiyorsam ne olur?", "answer": "SözleşmeAI bu bilgiyi senin yerine doldurmaz. Hazır kira şablonunda kira bedeli ve başlangıç tarihi zorunlu alandır: boşken önizlemede “girilmedi” olarak işaretlenir ve form doldurulmadan belge oluşturulmaz. Depozito ve özel koşullar isteğe bağlıdır, boş bırakabilirsin. Yapay zekâ ile hazırlarken “Bilmiyorum / Sonra tamamlayacağım” diyerek sonraki soruya geçebilirsin; taslak, zorunlu bilgiler tamamlanınca oluşturulur."},
           "specific": { "question": "Şablondaki zorunlu alanlar belgenin geçerliliğini garanti eder mi?", "answer": "Hayır. Zorunlu alan işareti, SözleşmeAI formunda istenen bilgiyi gösterir. Bir taslağın belirli bir kiralama ilişkisine uygunluğu bu işaretlerden çıkarılamaz; koşullar ayrıca değerlendirilmelidir." }
         }
       },
@@ -78,11 +79,12 @@
         "faq": {
           "prepare": { "question": "İş sözleşmesi taslağı için hangi bilgileri hazırlamalıyım?", "answer": "İşveren ve çalışan bilgileri, görev, iş yeri, çalışma şekli, brüt ücret, başlangıç tarihi ve haftalık çalışma süresini hazırla. Varsa bitiş tarihi ve ek izin bilgilerini de belirt. Şablon formundaki alanların tamamı bu sayfada listelenir." },
           "adapt": { "question": "İş şablonunda bitiş tarihi boş bırakılırsa ne olur?", "answer": "Mevcut SözleşmeAI iş şablonu, bitiş tarihi girilmediğinde belirsiz süreli çalışma metnini kullanır; tarih girildiğinde farklı bir süre metni oluşturur. Bu, ürünün şablon davranışıdır. Tarih girilmesi tek başına süreli ilişkinin koşullarının sağlandığını göstermez." },
+          "unknown": {"question": "Ücret veya başlangıç tarihi henüz kesinleşmediyse taslak oluşturabilir miyim?", "answer": "Hazır şablonla hayır: ücret ve başlangıç tarihi zorunlu alandır, boşken önizlemede “girilmedi” olarak işaretlenir ve form belge oluşturmaz. Yıllık izin günü ve özel koşullar isteğe bağlıdır. Yapay zekâ ile hazırlarken “Bilmiyorum / Sonra tamamlayacağım” diyerek sonraki soruya geçebilirsin; taslak, zorunlu bilgiler tamamlanınca oluşturulur."},
           "specific": { "question": "Belirli ve belirsiz süreli iş sözleşmesi için üründe nasıl ilerlemeliyim?", "answer": "Önce çalışma ilişkisinin koşullarını netleştir. Hazır şablonda başlangıç ve isteğe bağlı bitiş tarihi alanları vardır; yapay zekâ yolunda koşulları sorularla açıklayabilirsin. Süre tercihinin somut ilişkiye uygunluğunu ürün alanlarından bağımsız değerlendirmelisin." }
         }
       },
       "service": {
-        "title": "Bağımsız hizmet sözleşmesinde kapsam ve ödeme nasıl açıklanır?",
+        "title": "Freelance (bağımsız) hizmet sözleşmesi için hangi bilgiler gerekir?",
         "metaTitle": "Freelance hizmet sözleşmesi hazırlama rehberi",
         "summary": "Freelancer veya bağımsız hizmet taslağı için kapsam, teslimler, bedel ve ödeme planını netleştir. SözleşmeAI şablon alanlarını ve hazırlık örneklerini incele.",
         "intro": "SözleşmeAI'nin hizmet şablonu, bağımsız hizmet sağlayıcı ile müşteri arasındaki işin kapsamını ve ödeme bilgilerini toplar. Bir ilişkiyi yalnızca freelancer diye adlandırmak niteliğini belirlemez; iş sözleşmesi gerekip gerekmediği ayrıca değerlendirilmelidir.",
@@ -99,6 +101,7 @@
         "faq": {
           "prepare": { "question": "Freelancer sözleşmesi için hangi bilgileri hazırlamalıyım?", "answer": "Hizmet sağlayıcı ve müşteri bilgilerini, iş kapsamını, bedeli, ödeme planını ve tarihleri hazırla. Teslim edilecek çıktılar, kabul beklentileri ve revizyon sınırları üzerinde anlaşılmışsa bunları da açıkla." },
           "adapt": { "question": "Teslim, ödeme ve revizyon kapsamını SözleşmeAI'de nasıl açıklayabilirim?", "answer": "Hizmet kapsamını sonuçlarıyla birlikte yaz; ödeme planını ayrı belirt. Hazır şablonda ayrı revizyon veya kabul alanı yoktur: kapsam açıklamasında belirtip oluşturulan taslakta ilgili bölümü düzenleyebilirsin. Yapay zekâ yolunda da bu koşulları cevaplarına ekleyebilirsin." },
+          "unknown": {"question": "İşin bedeli veya kapsamı henüz netleşmediyse ne olur?", "answer": "SözleşmeAI bedeli ya da kapsamı senin yerine belirlemez. Hazır hizmet şablonunda ikisi de zorunlu alandır: boşken önizlemede “girilmedi” olarak işaretlenir ve form belge oluşturmaz. Bitiş tarihi isteğe bağlıdır. Yapay zekâ ile hazırlarken “Bilmiyorum / Sonra tamamlayacağım” diyerek sonraki soruya geçebilirsin; taslak, zorunlu bilgiler tamamlanınca oluşturulur."},
           "specific": { "question": "Bağımsız hizmet şablonu ile iş sözleşmesi şablonu aynı mı?", "answer": "Hayır. SözleşmeAI'de bağımsız hizmet şablonu sağlayıcı, müşteri, hizmet kapsamı ve ödeme planını; iş şablonu işveren, çalışan, görev ve çalışma düzenini toplar. Şablon seçimi, ilişkinin hukuki niteliğini tek başına belirlemez." }
         }
       },
@@ -120,6 +123,7 @@
         "faq": {
           "prepare": { "question": "Gizlilik sözleşmesi taslağı için hangi bilgileri hazırlamalıyım?", "answer": "Açıklayan ve alan taraf bilgilerini, paylaşım amacını, gizli bilgi kapsamını, yürürlük tarihini ve gizlilik süresini hazırla. Şablondaki ayrı alanlar bu bilgileri birbirinden ayırmanı sağlar." },
           "adapt": { "question": "SözleşmeAI NDA şablonu tek taraflı mı, karşılıklı mı?", "answer": "Mevcut hazır NDA şablonu, Açıklayan Taraf ve Alan Taraf rolleriyle tek yönlü bilgi paylaşımı üzerine kuruludur. İki tarafın da bilgi açıklayacağı bir durumda karşılıklı kapsam ve yükümlülükler ayrıca ele alınmalıdır; hazır şablonun otomatik olarak bu duruma uygun olduğunu varsayma." },
+          "unknown": {"question": "Gizlilik süresini veya kapsamını henüz bilmiyorsam ne olur?", "answer": "Hazır NDA şablonunda gizlilik süresi zorunludur: boşken önizlemede “girilmedi” olarak işaretlenir ve form belge oluşturmaz. Gizli bilgi kapsamı şablonda isteğe bağlıdır; yapay zekâ ile hazırlama yolunda ise zorunlu sorulardandır. Yapay zekâ ile hazırlarken “Bilmiyorum / Sonra tamamlayacağım” diyerek sonraki soruya geçebilirsin; taslak, zorunlu bilgiler tamamlanınca oluşturulur."},
           "specific": { "question": "Gizli bilgi kapsamını nasıl açıklayabilirim?", "answer": "Paylaşılacak bilginin türünü, hangi amaçla paylaşılacağını ve ilgili proje veya görüşmeyi belirt. Teknik çizimler, fiyatlandırma planları veya müşteri listeleri gibi somut örnekler kullanabilirsin. Gerçekte paylaşılmayacak bilgi türlerini sırf geniş görünmesi için ekleme." }
         }
       }
@@ -320,6 +324,10 @@
       "definition": {
         "question": "SözleşmeAI nedir?",
         "answer": "SözleşmeAI, bireylerin ve işletmelerin Türkçe sözleşme taslakları hazırlamasına yardımcı olan şablon tabanlı, yapay zekâ destekli bir belge editörüdür. Hazır şablon doldurabilir veya soruları cevaplayarak başlayabilir; taslağı düzenleyip PDF olarak indirebilirsin."
+      },
+      "withAi": {
+        "question": "Yapay zekâ ile sözleşme nasıl hazırlanır?",
+        "answer": "Neyi düzenlemek istediğini kendi cümlelerinle yazarsın; SözleşmeAI uygun sözleşme türünü önerir ve sen onaylayınca gereken bilgileri tek tek sorar. Bilmediğin soruyu sonraya bırakabilirsin; vermediğin bilgi senin yerine doldurulmaz. Zorunlu bilgiler tamamlanınca maddelere ayrılmış bir taslak oluşur. Taslağı nihai saymadan kontrol eder, istediğin maddeyi düzenler ve kendin onaylarsın."
       },
       "preparation": {
         "question": "Sözleşme hazırlamaya başlamak için hangi bilgiler gerekir?",

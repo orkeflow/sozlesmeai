@@ -10,7 +10,7 @@ export const PRODUCT_GUIDES = [
 
 export type ProductGuide = (typeof PRODUCT_GUIDES)[number];
 export const GUIDE_PUBLISHED_AT = "2026-10-09";
-export const GUIDE_MODIFIED_AT = "2026-10-09";
+export const GUIDE_MODIFIED_AT = "2026-12-31";
 
 export function getActiveProductGuides() {
   return PRODUCT_GUIDES.filter((guide) => getTemplate(guide.templateId));

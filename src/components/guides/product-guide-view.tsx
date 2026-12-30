@@ -13,7 +13,7 @@ import { getActiveProductGuides, GUIDE_MODIFIED_AT, GUIDE_PUBLISHED_AT, type Pro
 import { siteOrigin } from "@/lib/site-url";
 
 const CHECKS = ["parties", "subject", "conditions", "review"] as const;
-const FAQ_KEYS = ["prepare", "adapt", "specific"] as const;
+const FAQ_KEYS = ["prepare", "unknown", "adapt", "specific"] as const;
 const EXAMPLES = ["scope", "conditions"] as const;
 const STEPS = ["purpose", "parties", "conditions", "review"] as const;
 
@@ -107,7 +107,8 @@ export async function ProductGuideView({ locale, guide }: { locale: string; guid
           </section>
           <section id="questions" className="mt-12" aria-labelledby="faq-title">
             <h2 id="faq-title" className="text-2xl font-semibold text-ink-950">{t("faqTitle")}</h2>
-            <dl className="mt-5 flex flex-col gap-6">{faqs.map((faq) => <div key={faq.question}><dt className="text-card-title text-ink-950">{faq.question}</dt><dd className="mt-2 text-body leading-relaxed text-stone-600">{faq.answer}</dd></div>)}</dl>
+            {/* Soru `<h3>`: arama ve yanıt motorları cevabı başlığıyla birlikte alıyor. */}
+            <div className="mt-5 flex flex-col gap-6">{faqs.map((faq) => <div key={faq.question}><h3 className="text-card-title text-ink-950">{faq.question}</h3><p className="mt-2 text-body leading-relaxed text-stone-600">{faq.answer}</p></div>)}</div>
           </section>
           <section className="mt-12 border-t border-stone-200 pt-6" aria-labelledby="method">
             <h2 id="method" className="text-card-title text-ink-950">{t("methodTitle")}</h2>
