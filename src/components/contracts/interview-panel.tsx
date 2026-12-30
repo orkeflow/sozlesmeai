@@ -24,7 +24,7 @@ import type { FieldInputType, InterviewMessageKey } from "@/lib/contracts/interv
  * `ink-800`, kullanıcı mesajı `brand-red-700`), üstüne görüşmeye özgü iki şey:
  * soru için `inputType`a uygun girdi ve eksik bilgi uyarısı.
  *
- * Landing demosu bu sütunu AÇIK zeminde çiziyor; burası koyu kalıyor çünkü
+ * Bu sütun koyu kalıyor çünkü
  * design.md §8 sol paneli bağlayıcı biçimde `ink-950` olarak tanımlıyor ve bu
  * bir marka yüzeyi, karanlık tema değil — `dark:` varyantı kullanılmıyor.
  *

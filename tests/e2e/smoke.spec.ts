@@ -78,8 +78,8 @@ test.describe("Açık yüzey", () => {
 
   test("landing'de tek bir birincil kırmızı CTA var (design.md §3)", async ({ page }) => {
     await page.goto("/tr");
-    // Hero'nun birincil aksiyonu; demo tezgâhındaki "Taslağı oluştur" ancak
-    // görüşme tamamlanınca çizilir, yani ilk görüntüde tek kırmızı kalır.
+    // Hero'nun birincil aksiyonu; örnek sözleşme bölümünde
+    // kırmızı buton yok.
     await expect(page.getByRole("link", { name: "Hesap oluştur" }).first()).toBeVisible();
   });
 });

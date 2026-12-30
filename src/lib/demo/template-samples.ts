@@ -2,20 +2,18 @@ import type { AppLocale } from "@/i18n/routing";
 import type { TemplateValues } from "@/lib/contracts/templates";
 
 /**
- * Landing demosunun şablon yolundaki örnek form değerleri — SAF VERİ.
+ * Landing'deki örnek sözleşmelerin alan değerleri — SAF VERİ.
  *
- * Neden önden dolu: boş bir formda `renderTemplateSections` her zorunlu alan
- * için "[Kiracı girilmedi]" yer tutucusu basar. FR-04 açısından doğru
- * davranış, ama vitrinde ürünün çıktısı kırık görünür. Ziyaretçi alanları
- * değiştirdiğinde belge anında güncellenir; boşaltırsa yer tutucu davranışını
- * da görür, yani kural gizlenmiyor.
+ * Neden her zorunlu alan dolu: boş alanda `renderTemplateSections`
+ * "[Kiracı girilmedi]" yer tutucusu basar. FR-04 açısından doğru
+ * davranış, ama vitrinde ürünün çıktısı kırık görünür.
  *
  * Değerler `messages/*.json`'da DEĞİL: belgeye giren metin, arayüz kopyası
  * değil (şablonların `content` alanıyla aynı gerekçe). Kimlik/vergi numaraları
  * bilerek örnek görünümlü.
  *
  * Tarihler `today`den TÜRETİLİYOR, sabit yazılmıyor: sabit bir tarih birkaç ay
- * sonra geçmişte kalır ve demo bayat görünür.
+ * sonra geçmişte kalır ve örnek bayat görünür.
  */
 
 function iso(date: Date): string {

@@ -119,7 +119,7 @@ const BODY_CLASS =
   "whitespace-pre-wrap text-justify hyphens-auto font-[family-name:var(--font-contract)] text-contract text-stone-800";
 
 /**
- * Demo filigranı — YALNIZCA landing'deki deneme çıktısında (`watermark`
+ * Örnek filigranı — YALNIZCA landing'deki örnek sözleşmelerde (`watermark`
  * prop'u) çizilir. Uygulama içi önizleme ve `lib/pdf/*` ile üretilen gerçek
  * PDF buna hiç uğramaz: ödenmiş belgenin arkasına marka basılmaz.
  *
@@ -174,7 +174,7 @@ function ContractDocument({
   scale?: number;
   className?: string;
   /**
-   * Landing demosunun çıktısına marka filigranı basar. Varsayılan `false`:
+   * Landing'deki örnek sözleşmelere marka filigranı basar. Varsayılan `false`:
    * uygulama içi her çağrı bugünkü davranışta kalır (bkz. WatermarkLayer).
    */
   watermark?: boolean;

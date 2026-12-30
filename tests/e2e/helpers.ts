@@ -18,11 +18,10 @@ export function documentDesk(scope: Locator | Page): Locator {
   return scope.locator(".contract-desk");
 }
 
-/** Demo bölümünü aç ve istenen sekmeye geç; panel çizilene kadar bekle. */
-export async function openDemo(page: Page, tab: "Hazır şablonla" | "Yapay zekâ ile") {
+/** Landing'i aç ve örnek sözleşme bölümüne in. */
+export async function openDemo(page: Page) {
   await page.goto("/tr");
   const demo = demoSection(page);
   await demo.scrollIntoViewIfNeeded();
-  await demo.getByRole("tab", { name: tab }).click();
   return demo;
 }

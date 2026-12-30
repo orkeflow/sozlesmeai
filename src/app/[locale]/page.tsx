@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">): Prom
 
 /**
  * Landing page — design.md §6'daki bölüm sırası.
- * Navbar → Hero → Problem → Ürün akışı → Canlı demo → Hazır şablonlar
+ * Navbar → Hero → Problem → Ürün akışı → Örnek sözleşmeler → Hazır şablonlar
  * → Özellikler (güven mesajları dahil) → Fiyat → SSS → Final CTA.
  */
 export default async function LandingPage({

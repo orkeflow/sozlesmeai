@@ -5,8 +5,6 @@ import { serviceTemplate } from "../../src/lib/contracts/templates/service";
 import { ndaTemplate } from "../../src/lib/contracts/templates/nda";
 import { renderTemplateSections, type TemplateLabels } from "../../src/lib/contracts/templates/render";
 import type { ContractTemplate, TemplateValues } from "../../src/lib/contracts/templates/types";
-import { DEMO_SCENARIOS } from "../../src/lib/demo/scenarios";
-import { renderDemoSections, seedScenarioState } from "../../src/lib/demo/render";
 import { contractDraftingRules } from "../../src/lib/ai/contract-rules";
 
 const labels: TemplateLabels = {
@@ -50,19 +48,11 @@ test("dört taslağın kritik eksik olguları korunur ve ham token kalmaz", () =
     const sections = renderTemplateSections(template, {}, "tr", labels);
     expect(sections[0].key).toBe("parties");
     expect(sections[0].missing.length).toBeGreaterThan(0);
+    // FR-04: boş zorunlu alan uydurulmaz, yer tutucu basılır.
+    expect(sections[0].body).toContain("girilmedi]");
     expect(sections.at(-1)!.key).toBe("final_provisions");
     expect(sections.map(s => s.body).join("\n")).not.toContain("{{");
   }
-});
-
-test("demo güvence ve fesih metni hazır kira taslağıyla aynı korumaları taşır", () => {
-  const scenario = DEMO_SCENARIOS.find(s => s.id === "rental")!;
-  const state = seedScenarioState(scenario, "tr");
-  const sections = renderDemoSections(scenario, state, "tr", {}, "[{label} girilmedi]");
-  expect(sections.find(s => s.key === "deposit")!.body).toContain("vadeli tasarruf hesabına");
-  expect(sections.find(s => s.key === "termination")!.body).not.toContain("Taraflardan her biri");
-  expect(sections.find(s => s.key === "term")!.body).toContain("en az on beş gün");
-  expect(DEMO_SCENARIOS.find(s => s.id === "employment")!.defaults.tr.find(f => f.field === "probation_period")!.value).toContain("kararlaştırılmamıştır");
 });
 
 test("üretim kuralları bilinmeyen türde de ortak korumaları ve tür ayrımını taşır", () => {
