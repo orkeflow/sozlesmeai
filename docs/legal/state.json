@@ -247,7 +247,9 @@
       "date": "2026-12-30",
       "proposal": "returned to caller as text (log 2026-12-30)",
       "items": [
-        "düşük: privacy.articles.contact.p2 presents identity information as something that speeds the request up, while Başvuru Tebliği 5/2 makes listed application contents compulsory; no surface lists them"
+        "APPLIED 2026-12-30 (branch fix/privacy-application-contents; owner-authorised, scope opening added by review): düşük: privacy.articles.contact.p2 presented identity information as something that speeds the request up, while Başvuru Tebliği 5/2 makes listed application contents compulsory. Final text: 6698 sayılı Kanun'un 11. maddesi kapsamındaki başvurunuzda adınızın ve soyadınızın, T.C. kimlik numaranızın (yabancılar için uyruğunuzun ve pasaport numaranızın veya varsa kimlik numaranızın), tebligata esas yerleşim yeri veya iş yeri adresinizin, varsa bildirime esas e-posta adresiniz ile telefon ve faks numaranızın ve talep konusunun bulunması zorunludur. Yazılı başvurularda imzanız da gerekir.",
+        "OPEN orta: privacy.articles.dataCategories (i1, i2, i8) does not list the T.C. kimlik/passport no., postal address, phone and fax that contact.p2 now asks applicants for; collection.p1 omits e-mail and the contact form",
+        "OPEN düşük: docs/account-closure.md step 7 omits the reply contents compulsory under Başvuru Tebliği 6/4, and no step covers an application missing 5/2 items"
       ]
     }
   ],

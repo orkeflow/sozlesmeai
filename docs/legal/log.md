@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-12-30 — `legal.privacy.articles.contact.p2`: compulsory application contents
+
+**Scope.** One sentence, authorised by the owner, on `fix/privacy-application-contents`. The caller edits `messages/tr.json`. Checked against the Başvuru Tebliği 5–6 snapshots of the same day; nothing refetched. Gates before the edit: `check:templates` and `check:i18n` green.
+
+**Verdict.** The proposed list matches 5/2 (a)–(d) in full. One change: it opened with "Başvurunuzda", but `contact.p1` directs questions and other requests to the same section, so it could be read as asking everyone for a T.C. kimlik no. It now opens "6698 sayılı Kanun'un 11. maddesi kapsamındaki başvurunuzda" (the scope of Tebliğ 5/1; same wording as `rights.p1`).
+
+**Final text.** "6698 sayılı Kanun'un 11. maddesi kapsamındaki başvurunuzda adınızın ve soyadınızın, T.C. kimlik numaranızın (yabancılar için uyruğunuzun ve pasaport numaranızın veya varsa kimlik numaranızın), tebligata esas yerleşim yeri veya iş yeri adresinizin, varsa bildirime esas e-posta adresiniz ile telefon ve faks numaranızın ve talep konusunun bulunması zorunludur. Yazılı başvurularda imzanız da gerekir."
+
+**Open, not edited.**
+- **orta:** `dataCategories` does not list the identity number, postal address, phone and fax now asked for, and `collection.p1` omits e-mail and the contact form.
+- **düşük:** `docs/account-closure.md` step 7 omits the reply contents required by Tebliğ 6/4, and no step covers an application that lacks 5/2 items.
+
+**Effective date.** Stays 30 Aralık 2026 if published today; otherwise it moves to the publication date (`changes.p1`).
+
 ## 2026-12-30 — `watch` catch-up, 2026-10-14 → 2026-12-30: nothing relevant
 
 **Scope.** `npm run check:statutes -- --json --since 2026-10-14` on `legal/watch-2026-12-30`. Exit 2: 79 issues, 15 HIT, 48 REVIEW, 0 unreachable. All 96 watched articles are unchanged. Only this log and `state.json` were edited.
